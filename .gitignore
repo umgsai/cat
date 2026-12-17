@@ -16,6 +16,10 @@
 !.gitattributes
 !.gitmodules
 
+# IDE & temp
+.m2-tmp
+.idea
+
 # Node rules:
 ## Grunt intermediate storage (http://gruntjs.com/creating-plugins#storing-task-files)
 .grunt
