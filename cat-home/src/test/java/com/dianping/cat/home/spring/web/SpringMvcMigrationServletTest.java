@@ -64,6 +64,7 @@ public class SpringMvcMigrationServletTest {
 		context.getBeanFactory().registerSingleton("springMvcStatisticsController", new SpringMvcStatisticsController());
 		context.getBeanFactory().registerSingleton("springMvcStorageController", new SpringMvcStorageController());
 		context.getBeanFactory().registerSingleton("springMvcTopController", new SpringMvcTopController());
+		context.getBeanFactory().registerSingleton("springMvcVueController", new SpringMvcVueController());
 		context.getBeanFactory().registerSingleton("springMvcTransactionController", new SpringMvcTransactionController());
 	}
 

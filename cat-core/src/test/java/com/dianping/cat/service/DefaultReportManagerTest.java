@@ -162,9 +162,12 @@ public class DefaultReportManagerTest {
 
 		public Date creationDate;
 
+		private long nextId = 1L;
+
 		@Override
 		public int insert(HourlyReportDO proto) {
 			creationDate = proto.getCreateTime();
+			proto.setId(nextId++);
 			return count++;
 		}
 

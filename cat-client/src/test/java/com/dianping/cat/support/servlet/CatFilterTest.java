@@ -23,6 +23,7 @@ import static com.dianping.cat.Cat.PropertyContext.PARENT_ID;
 import static com.dianping.cat.Cat.PropertyContext.ROOT_ID;
 
 import java.io.IOException;
+import java.net.ServerSocket;
 import java.io.InputStream;
 import java.io.PrintWriter;
 import java.util.EnumSet;
@@ -60,6 +61,8 @@ import com.github.netty.protocol.servlet.ServletContext;
 public class CatFilterTest extends CatClientTestSupport {
 	private HttpServer m_server;
 
+	private int m_port;
+
 	@After
 	public void after() {
 		m_server.close();
@@ -72,12 +75,18 @@ public class CatFilterTest extends CatClientTestSupport {
 
 		Cat.getBootstrap().initializeByDomain("mockApp");
 
-		m_server = new HttpServer();
+		try (ServerSocket socket = new ServerSocket(0)) {
+			m_port = socket.getLocalPort();
+		} catch (IOException e) {
+			throw new IllegalStateException("Unable to allocate a free port", e);
+		}
+
+		m_server = new HttpServer(m_port);
 		m_server.start();
 	}
 
 	private String httpCall(String uri, PropertyContext ctx) throws IOException {
-		String url = "http://localhost:2282" + uri;
+		String url = "http://localhost:" + m_port + uri;
 		final UrlIO u = Urls.forIO().connectTimeout(1000);
 		Map<String, List<String>> responseHeaders = new HashMap<String, List<String>>();
 
@@ -146,8 +155,8 @@ public class CatFilterTest extends CatClientTestSupport {
 	}
 
 	private class HttpServer extends StartupServer {
-		public HttpServer() {
-			super(2282);
+		public HttpServer(int port) {
+			super(port);
 
 			ServletContext servletContext = new ServletContext();
 			EnumSet<DispatcherType> types = EnumSet.of(DispatcherType.REQUEST, DispatcherType.FORWARD);
