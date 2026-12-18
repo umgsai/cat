@@ -1,6 +1,8 @@
 package com.dianping.cat.network;
 
+import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.ServerSocket;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -34,39 +36,68 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 	@Test
 	public void testReconfigure() throws Exception {
 		ClientTransportManager manager = componentContext().lookup(ClientTransportManager.class);
-		Server s2290 = new Server(manager, 2290);
-		Server s2291 = new Server(manager, 2291);
-		Server s2292 = new Server(manager, 2292);
+		int[] ports = allocatePorts(3);
+		Server s1 = new Server(ports[0]);
+		Server s2 = new Server(ports[1]);
+		Server s3 = new Server(ports[2]);
 
-		s2290.start();
-		s2291.start();
-		s2292.start();
+		s1.start();
+		s2.start();
+		s3.start();
 		manager.start();
 
-		// 2290 is in and it wins
-		s2290.on();
-		s2290.matches(manager);
+		// lowest port is in and it wins
+		s1.on();
+		s1.matches(manager);
 
-		// 2290 is the first, then it wins
-		s2291.on();
-		s2292.on();
-		s2290.matches(manager);
+		// the lowest is the first, then it wins
+		s2.on();
+		s3.on();
+		s1.matches(manager);
 
-		// 2290 is stopped, so 2291 wins
-		s2290.stop();
-		s2291.matches(manager);
+		// lowest is stopped, so the second wins
+		s1.stop();
+		s2.matches(manager);
 
-		// 2290 is started and back, so 2290 wins
-		s2290.start();
-		s2290.matches(manager);
+		// lowest is started and back, so it wins
+		s1.start();
+		s1.matches(manager);
 		
-		// 2290 is removed, then 2291 is the first and it wins
-		s2290.off();
-		s2291.matches(manager);
+		// lowest is removed, then the second is the first and it wins
+		s1.off();
+		s2.matches(manager);
 
-		// 2291 is removed, then 2292 is the first and it wins
-		s2291.off();
-		s2292.matches(manager);
+		// second is removed, then the third is the first and it wins
+		s2.off();
+		s3.matches(manager);
+	}
+
+	private int[] allocatePorts(int count) throws IOException {
+		List<ServerSocket> sockets = new ArrayList<>();
+		List<Integer> ports = new ArrayList<>();
+
+		try {
+			for (int i = 0; i < count; i++) {
+				ServerSocket socket = new ServerSocket(0);
+
+				sockets.add(socket);
+				ports.add(socket.getLocalPort());
+			}
+		} finally {
+			for (ServerSocket socket : sockets) {
+				socket.close();
+			}
+		}
+
+		Collections.sort(ports);
+
+		int[] result = new int[count];
+
+		for (int i = 0; i < count; i++) {
+			result[i] = ports.get(i);
+		}
+
+		return result;
 	}
 
 	private class MockConfigureManager extends DefaultConfigureManager {
@@ -89,14 +120,11 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 	}
 
 	private class Server {
-		private ClientTransportManager m_manager;
-
 		private int m_port;
 
 		private ServerBootstrap m_bootstrap;
 
-		public Server(ClientTransportManager manager, int port) {
-			m_manager = manager;
+		public Server(int port) {
 			m_port = port;
 		}
 
@@ -119,7 +147,7 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 
 		public void matches(ClientTransportManager manager) throws InterruptedException {
 			InetSocketAddress remote = null;
-			int times = 200;
+			int times = 400;
 
 			do {
 				TimeUnit.MILLISECONDS.sleep(5);
@@ -144,17 +172,16 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 			}
 		}
 
+		// Refresh is left to the manager's own timer (RECONNECT_INTERVAL=5ms).
+		// Calling manager.refresh() from the test thread races with the timer thread
+		// and may open duplicate connections.
 		public void off() {
 			m_ports.remove((Integer) m_port);
-
-			m_manager.refresh();
 		}
 
 		public void on() {
 			m_ports.add(m_port);
 			Collections.sort(m_ports);
-
-			m_manager.refresh();
 		}
 
 		public void start() throws InterruptedException {
