@@ -22,10 +22,12 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
+import com.dianping.cat.consumer.business.BusinessReportMergerTest;
 import com.dianping.cat.consumer.core.aggregation.CompositeFormatTest;
 import com.dianping.cat.consumer.cross.CrossAnalyzerTest;
 import com.dianping.cat.consumer.cross.CrossInfoTest;
 import com.dianping.cat.consumer.cross.CrossReportMergerTest;
+import com.dianping.cat.consumer.dump.DumpAnalyzerBufferReleaseTest;
 import com.dianping.cat.consumer.event.EventAnalyzerTest;
 import com.dianping.cat.consumer.event.EventReportMergerTest;
 import com.dianping.cat.consumer.heartbeat.HeartbeatAnalyzerTest;
@@ -41,6 +43,7 @@ import com.dianping.cat.consumer.problem.ProblemReportMergerTest;
 import com.dianping.cat.consumer.problem.ProblemReportTest;
 import com.dianping.cat.consumer.state.StateAnalyzerTest;
 import com.dianping.cat.consumer.state.StateReportMergerTest;
+import com.dianping.cat.consumer.storage.DatabaseParserTest;
 import com.dianping.cat.consumer.top.TopAnalyzerTest;
 import com.dianping.cat.consumer.top.TopReportMergerTest;
 import com.dianping.cat.consumer.transaction.TransactionAnalyzerTest;
@@ -108,7 +111,16 @@ import com.dianping.cat.consumer.transaction.TransactionReportTest;
 
 						CrossAnalyzerTest.class,
 
-						MatrixAnalyzerTest.class,	})
+						MatrixAnalyzerTest.class,
+
+/* business */
+						BusinessReportMergerTest.class,
+
+/* dump */
+						DumpAnalyzerBufferReleaseTest.class,
+
+/* storage */
+						DatabaseParserTest.class,	})
 public class AllTests {
 
 }

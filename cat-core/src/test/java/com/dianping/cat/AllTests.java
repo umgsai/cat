@@ -24,6 +24,8 @@ import org.junit.runners.Suite.SuiteClasses;
 
 import com.dianping.cat.analysis.AbstractMessageAnalyzerTest;
 import com.dianping.cat.analysis.PeriodTaskTest;
+import com.dianping.cat.analysis.RealtimeConsumerTest;
+import com.dianping.cat.message.DefaultMessagePathBuilderTest;
 import com.dianping.cat.server.ServerConfigVisitorTest;
 import com.dianping.cat.service.DefaultReportManagerTest;
 import com.dianping.cat.service.ModelPeriodTest;
@@ -55,7 +57,13 @@ import com.dianping.cat.task.TaskManagerTest;
 
 						AbstractMessageAnalyzerTest.class,
 
-						DefaultReportManagerTest.class
+						DefaultReportManagerTest.class,
+
+						RealtimeConsumerTest.class,
+
+						DefaultMessagePathBuilderTest.class
+
+						/* BucketConcurrentTest 类上有 @Ignore，不接入 */
 
 })
 public class AllTests {
