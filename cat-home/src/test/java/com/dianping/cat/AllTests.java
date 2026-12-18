@@ -59,11 +59,17 @@ import com.dianping.cat.home.spring.SpringMvcMigrationConfigurationTest;
 import com.dianping.cat.home.spring.web.SpringMvcAlertControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcAlterationControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcBusinessControllerTest;
+import com.dianping.cat.home.spring.web.SpringMvcBusinessReportControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcCacheControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcConfigControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcCrossControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcDependencyControllerTest;
+import com.dianping.cat.home.spring.web.SpringMvcEventControllerTest;
+import com.dianping.cat.home.spring.web.SpringMvcHealthControllerTest;
+import com.dianping.cat.home.spring.web.SpringMvcHeartbeatControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcHomeControllerTest;
+import com.dianping.cat.home.spring.web.SpringMvcLoginControllerTest;
+import com.dianping.cat.home.spring.web.SpringMvcLogviewControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcMatrixControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcMigrationServletTest;
 import com.dianping.cat.home.spring.web.SpringMvcModelControllerTest;
@@ -78,6 +84,8 @@ import com.dianping.cat.home.spring.web.SpringMvcStateControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcStatisticsControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcStorageControllerTest;
 import com.dianping.cat.home.spring.web.SpringMvcTopControllerTest;
+import com.dianping.cat.home.spring.web.SpringMvcTransactionControllerTest;
+import com.dianping.cat.home.spring.web.SpringMvcVueControllerTest;
 import com.dianping.cat.report.alert.FrontEndJsonTest;
 import com.dianping.cat.report.alert.UserDefineRuleTest;
 import com.dianping.cat.report.page.heartbeat.HeartbeatSvgGraphTest;
@@ -157,11 +165,17 @@ import com.dianping.cat.report.task.utilization.UtilizationReportMergerTest;
 						SpringMvcAlertControllerTest.class,
 						SpringMvcAlterationControllerTest.class,
 						SpringMvcBusinessControllerTest.class,
+						SpringMvcBusinessReportControllerTest.class,
 						SpringMvcCacheControllerTest.class,
 						SpringMvcConfigControllerTest.class,
 						SpringMvcCrossControllerTest.class,
 						SpringMvcDependencyControllerTest.class,
+						SpringMvcEventControllerTest.class,
+						SpringMvcHealthControllerTest.class,
+						SpringMvcHeartbeatControllerTest.class,
 						SpringMvcHomeControllerTest.class,
+						SpringMvcLoginControllerTest.class,
+						SpringMvcLogviewControllerTest.class,
 						SpringMvcMatrixControllerTest.class,
 						SpringMvcMigrationServletTest.class,
 						SpringMvcModelControllerTest.class,
@@ -176,6 +190,8 @@ import com.dianping.cat.report.task.utilization.UtilizationReportMergerTest;
 						SpringMvcStatisticsControllerTest.class,
 						SpringMvcStorageControllerTest.class,
 						SpringMvcTopControllerTest.class,
+						SpringMvcTransactionControllerTest.class,
+						SpringMvcVueControllerTest.class,
 						/* AlertTest 调用 Alert.run() 进入无限循环，非单元测试，不接入 */
 						FrontEndJsonTest.class,
 						/* com.dianping.cat.report.alert.SenderManagerTest 会真实发送邮件/短信，非单元测试，不接入 */
