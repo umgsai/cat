@@ -38,7 +38,9 @@ import org.unidal.cat.message.storage.TokenMappingTest;
 
 						TokenMappingTest.class,
 
+						/* MessageConsumerIpFindTest 依赖 server.xml 中的 HDFS 集群（10.66.59.81），非单元测试，不接入 */
+
 })
-public class AllMessageTests {
+public class AllTests {
 
 }
