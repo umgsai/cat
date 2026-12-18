@@ -139,6 +139,11 @@
 				<version>9.7.0</version>
 			</dependency>
 			<dependency>
+				<groupId>com.h2database</groupId>
+				<artifactId>h2</artifactId>
+				<version>${h2.version}</version>
+			</dependency>
+			<dependency>
 				<groupId>org.apache.hadoop</groupId>
 				<artifactId>hadoop-client</artifactId>
 				<version>2.4.1</version>
@@ -618,6 +623,7 @@ org.eclipse.jdt.core.compiler.compliance=21
 		<fastjson2.version>2.0.62</fastjson2.version>
 		<mybatis.version>3.5.19</mybatis.version>
 		<mybatis-spring.version>4.0.0</mybatis-spring.version>
+		<h2.version>2.3.232</h2.version>
 		<lombok.version>1.18.46</lombok.version>
 		<spring-boot.version>4.1.0</spring-boot.version>
 		<spring-framework.version>7.0.3</spring-framework.version>
