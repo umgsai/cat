@@ -395,10 +395,10 @@
 							<file>
 								<name>.settings/org.eclipse.jdt.core.prefs</name>
 								<content><![CDATA[
-org.eclipse.jdt.core.compiler.codegen.targetPlatform=21
+org.eclipse.jdt.core.compiler.codegen.targetPlatform=25
 eclipse.preferences.version=1
-org.eclipse.jdt.core.compiler.source=21
-org.eclipse.jdt.core.compiler.compliance=21
+org.eclipse.jdt.core.compiler.source=25
+org.eclipse.jdt.core.compiler.compliance=25
                         ]]></content>
 							</file>
 							<file>
@@ -560,7 +560,7 @@ org.eclipse.jdt.core.compiler.compliance=21
 						<configuration>
 							<rules>
 								<requireJavaVersion>
-									<version>[21,22)</version>
+									<version>[25,26)</version>
 								</requireJavaVersion>
 								<requireMavenVersion>
 									<version>[3.9.0,)</version>
@@ -608,7 +608,7 @@ org.eclipse.jdt.core.compiler.compliance=21
 	</pluginRepositories>
 	<properties>
 		<project.build.sourceEncoding>utf-8</project.build.sourceEncoding>
-		<maven.compiler.release>21</maven.compiler.release>
+		<maven.compiler.release>25</maven.compiler.release>
 		<maven-compiler-plugin.version>3.14.1</maven-compiler-plugin.version>
 		<maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>
 		<maven-war-plugin.version>3.5.1</maven-war-plugin.version>

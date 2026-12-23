@@ -9,6 +9,10 @@
    <artifactId>cat-client</artifactId>
    <name>cat-client</name>
    <packaging>jar</packaging>
+   <properties>
+      <!-- cat-client is embedded in business applications: keep it compilable on JDK 21. -->
+      <maven.compiler.release>21</maven.compiler.release>
+   </properties>
    <dependencies>
       <dependency>
          <groupId>io.netty</groupId>
