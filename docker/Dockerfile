@@ -1,4 +1,4 @@
-FROM maven:3.9.12-eclipse-temurin-21 AS mavenrepo
+FROM maven:3.9.12-eclipse-temurin-25 AS mavenrepo
 
 WORKDIR /app
 COPY cat-alarm cat-alarm
@@ -11,7 +11,7 @@ COPY cat-boot cat-boot
 COPY pom.xml pom.xml
 RUN mvn clean package -DskipTests
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 ENV TZ=Asia/Shanghai
 WORKDIR /app
 COPY --from=mavenrepo /app/cat-boot/target/cat-boot-4.0-RC1.jar /app/cat-boot.jar
