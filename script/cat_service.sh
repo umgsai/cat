@@ -56,20 +56,20 @@ OOM_DUMP_PATH=${OOM_DUMP_PATH:-${CAT_LOG_PATH}/oom_dump.hprof}
 # 未指定时优先使用 ${JAVA_HOME}/bin/java，再 fallback 到 PATH 中的 java。
 JAVA_BIN=${JAVA_BIN:-}
 
-# 生产环境使用 JDK 21。启动时会校验 Java 主版本，避免 JAVA_HOME 指到错误版本。
-JAVA_REQUIRED_MAJOR=${JAVA_REQUIRED_MAJOR:-21}
+# 生产环境使用 JDK 25。启动时会校验 Java 主版本，避免 JAVA_HOME 指到错误版本。
+JAVA_REQUIRED_MAJOR=${JAVA_REQUIRED_MAJOR:-25}
 
 # JVM 内存参数默认值。可以按机器规格通过环境变量覆盖。
-# JDK 21 下建议 Xms 和 Xmx 保持一致，减少运行期堆扩容带来的抖动。
+# JDK 25 下建议 Xms 和 Xmx 保持一致，减少运行期堆扩容带来的抖动。
 JAVA_XMS=${JAVA_XMS:-4096m}
 JAVA_XMX=${JAVA_XMX:-4096m}
 JAVA_XSS=${JAVA_XSS:-1024k}
 
 # Metaspace 只设置初始值，不默认设置 MaxMetaspaceSize。
-# JDK 21 的 Metaspace 回收能力已经比较成熟，固定上限容易在 JSP/Tomcat 类加载较多时误触发 OOM。
+# JDK 25 的 Metaspace 回收能力已经比较成熟，固定上限容易在 JSP/Tomcat 类加载较多时误触发 OOM。
 JAVA_METASPACE_SIZE=${JAVA_METASPACE_SIZE:-256m}
 
-# G1 的停顿目标。200ms 是 JDK 21 下比较常用的服务端默认目标；如果更关注吞吐，可适当调大。
+# G1 的停顿目标。200ms 是 JDK 25 下比较常用的服务端默认目标；如果更关注吞吐，可适当调大。
 JAVA_MAX_GC_PAUSE_MILLIS=${JAVA_MAX_GC_PAUSE_MILLIS:-200}
 
 # stop 时等待优雅退出的最长秒数，超时后会 kill -9。
@@ -88,7 +88,7 @@ usage() {
 
 # 定位 Java 可执行文件。
 # 允许用 JAVA_BIN 指定完整路径，例如：
-#   JAVA_BIN=/opt/jdk-21/bin/java bash cat_service.sh start
+#   JAVA_BIN=/opt/jdk-25/bin/java bash cat_service.sh start
 resolve_java_bin() {
   if [ -n "${JAVA_BIN}" ]; then
     return
@@ -103,7 +103,7 @@ resolve_java_bin() {
 }
 
 # 校验 Java 主版本。
-# 当前应用按 JDK 21 生产环境配置 JVM 参数，如果实际运行版本不一致，直接停止启动。
+# 当前应用按 JDK 25 生产环境配置 JVM 参数，如果实际运行版本不一致，直接停止启动。
 validate_java_version() {
   java_version_text=$("${JAVA_BIN}" -version 2>&1 | head -n 1)
   java_major=$(printf '%s\n' "${java_version_text}" | sed -n 's/.*version "\([0-9][0-9]*\).*/\1/p')
