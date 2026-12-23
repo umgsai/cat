@@ -14,7 +14,7 @@ RUN mvn clean package -DskipTests
 FROM eclipse-temurin:25-jre
 ENV TZ=Asia/Shanghai
 WORKDIR /app
-COPY --from=mavenrepo /app/cat-boot/target/cat-boot-4.0-RC1.jar /app/cat-boot.jar
+COPY --from=mavenrepo /app/cat-boot/target/cat-boot-4.1.0.jar /app/cat-boot.jar
 COPY docker/datasources.xml /data/appdatas/cat/datasources.xml
 COPY docker/datasources.sh datasources.sh
 RUN chmod +x datasources.sh
