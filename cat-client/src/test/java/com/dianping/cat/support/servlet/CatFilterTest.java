@@ -65,7 +65,10 @@ public class CatFilterTest extends CatClientTestSupport {
 
 	@After
 	public void after() {
-		m_server.close();
+		if (m_server != null) {
+			m_server.stop();
+		}
+
 		MessageAssert.reset();
 	}
 
