@@ -1,3 +1,14 @@
+function renderStorageCharts(root) {
+	$(root).find('.graph[data-chart]').each(function() {
+		var data = JSON.parse(this.getAttribute('data-chart'));
+		if (this.id === 'piechart') {
+			graphPieChart(this, data);
+		} else {
+			graphLineChart(this, data);
+		}
+	});
+}
+
 $(document).delegate('.storage_graph_link', 'click', function(e){
 	var anchor = this,
 		el = $(anchor),
@@ -25,21 +36,7 @@ $(document).delegate('.storage_graph_link', 'click', function(e){
 					cell.style.display = 'block';
 					cell.parentNode.style.display = 'table-cell';
 					cell.innerHTML = response;
-					
-					var data = $('#countTrendMeta',cell).text();
-					graphLineChart($('#countTrend',cell)[0],eval('('+data+')'));
-					
-					data = $('#longTrendMeta',cell).text();
-					graphLineChart($('#longTrend',cell)[0],eval('('+data+')'));
-					
-					data = $('#avgTrendMeta',cell).text();
-					graphLineChart($('#avgTrend',cell)[0],eval('('+data+')'));
-					
-					data = $('#errorTrendMeta',cell).text();
-					graphLineChart($('#errorTrend',cell)[0],eval('('+data+')'));
-					
-					data = $('#piechartMeta',cell).text();
-					graphPieChart($('#piechart',cell)[0],eval('('+data+')'));
+					renderStorageCharts(cell);
 				}
 			});
 		}

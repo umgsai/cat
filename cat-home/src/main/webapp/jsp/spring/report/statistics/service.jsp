@@ -5,11 +5,11 @@
 <table class="table table-striped table-condensed table-hover">
 	<tr>
 		<th class="left">Server(Domain)</th>
-		<th class="right"><a href="${baseUri}?domain=${encodedDomain}&date=${date}&ip=${encodedIpAddress}&op=${action}&sort=total&reportType=${reportType}">Total</a></th>
-		<th class="right"><a href="${baseUri}?domain=${encodedDomain}&date=${date}&ip=${encodedIpAddress}&op=${action}&sort=failure&reportType=${reportType}">Failure</a></th>
-		<th class="right"><a href="${baseUri}?domain=${encodedDomain}&date=${date}&ip=${encodedIpAddress}&op=${action}&sort=failurePercent&reportType=${reportType}">Failure%</a></th>
-		<th class="right"><a href="${baseUri}?domain=${encodedDomain}&date=${date}&ip=${encodedIpAddress}&op=${action}&sort=availability&reportType=${reportType}">Availability%</a></th>
-		<th class="right"><a href="${baseUri}?domain=${encodedDomain}&date=${date}&ip=${encodedIpAddress}&op=${action}&sort=avg&reportType=${reportType}">Avg(ms)</a></th>
+		<th class="right"><a href="${baseUri}?domain=${encodedDomain}&date=${date}&ip=${encodedIpAddress}&op=${action}&sort=total&reportType=${reportType}${customDate}">Total</a></th>
+		<th class="right"><a href="${baseUri}?domain=${encodedDomain}&date=${date}&ip=${encodedIpAddress}&op=${action}&sort=failure&reportType=${reportType}${customDate}">Failure</a></th>
+		<th class="right"><a href="${baseUri}?domain=${encodedDomain}&date=${date}&ip=${encodedIpAddress}&op=${action}&sort=failurePercent&reportType=${reportType}${customDate}">Failure%</a></th>
+		<th class="right"><a href="${baseUri}?domain=${encodedDomain}&date=${date}&ip=${encodedIpAddress}&op=${action}&sort=availability&reportType=${reportType}${customDate}">Availability%</a></th>
+		<th class="right"><a href="${baseUri}?domain=${encodedDomain}&date=${date}&ip=${encodedIpAddress}&op=${action}&sort=avg&reportType=${reportType}${customDate}">Avg(ms)</a></th>
 	</tr>
 	<c:forEach var="item" items="${serviceList}">
 		<tr>

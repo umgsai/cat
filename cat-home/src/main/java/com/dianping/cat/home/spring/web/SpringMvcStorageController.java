@@ -123,7 +123,7 @@ public class SpringMvcStorageController {
 		String type = (String) model.get("type");
 		String id = (String) model.get("id");
 		String ipAddress = (String) model.get("ipAddress");
-		String operations = (String) model.get("operations");
+		String operations = request.getParameter("operations");
 		String sort = (String) model.get("sort");
 		DateRange range = (DateRange) model.get("range");
 
@@ -132,13 +132,14 @@ public class SpringMvcStorageController {
 			return model;
 		}
 
-		if (StringUtils.isEmpty(operations)) {
+		// An explicit empty selection means all operations, including non-default methods.
+		if (operations == null) {
 			List<String> defaultMethods = storageBuilderManager.getDefaultMethods(type);
 
 			operations = StringUtils.join(defaultMethods, ";");
-			model.put("operationsParam", operations);
-			model.put("encodedOperations", encode(operations));
 		}
+		model.put("operationsParam", operations);
+		model.put("encodedOperations", encode(operations));
 
 		StorageReport report = "history".equals(action) ? queryHistoryReport(id, type, range.getStart(), range.getEnd())
 				: queryHourlyReport(id, type, range.getQueryTime(), ipAddress);
@@ -211,7 +212,6 @@ public class SpringMvcStorageController {
 		String ipAddress = parameter(request, "ip", Constants.ALL);
 		String reportType = normalizeReportType(parameter(request, "reportType", "day"));
 		String type = parameter(request, "type", StorageSQLBuilder.ID);
-		String operations = parameter(request, "operations", "");
 		String project = parameter(request, "project", "");
 		String sort = parameter(request, "sort", "domain");
 		DateRange range = dateRange(request, action, reportType);
@@ -227,7 +227,6 @@ public class SpringMvcStorageController {
 		model.put("encodedDomain", encode(domain));
 		model.put("encodedId", encode(id));
 		model.put("encodedIpAddress", encode(ipAddress));
-		model.put("encodedOperations", encode(operations));
 		model.put("encodedProject", encode(project));
 		model.put("encodedType", encode(type));
 		model.put("frequency", intParameter(request, "frequency", 10));
@@ -239,7 +238,6 @@ public class SpringMvcStorageController {
 		model.put("minuteCounts", intParameter(request, "count", 8));
 		model.put("minute", request.getParameter("minute"));
 		model.put("navs", UrlNav.values());
-		model.put("operationsParam", operations);
 		model.put("project", project);
 		model.put("range", range);
 		model.put("refresh", booleanParameter(request, "refresh", false));

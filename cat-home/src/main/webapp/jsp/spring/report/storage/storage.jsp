@@ -107,7 +107,7 @@
 										<td>
 											<div class="domain">
 												<c:forEach var="storageId" items="${productline.value.storages}">
-													&nbsp;<a class="domainItem ${id eq storageId ? 'current' : ''}" href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${fn:escapeXml(storageId)}&date=${date}&reportType=${reportType}">[&nbsp;<c:out value="${storageId}" />&nbsp;]</a>&nbsp;
+													&nbsp;<a class="domainItem ${id eq storageId ? 'current' : ''}" href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${fn:escapeXml(storageId)}&date=${date}&reportType=${reportType}${customDate}">[&nbsp;<c:out value="${storageId}" />&nbsp;]</a>&nbsp;
 												</c:forEach>
 											</div>
 										</td>
@@ -122,9 +122,9 @@
 					</div>
 					<table class="machines">
 						<tr class="left">
-							<th>&nbsp;[&nbsp;<a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&date=${date}&reportType=${reportType}&operations=${encodedOperations}" class="${ipAddress eq 'All' ? 'current' : ''}">All</a>&nbsp;]&nbsp;
+							<th>&nbsp;[&nbsp;<a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&date=${date}&reportType=${reportType}${customDate}&operations=${encodedOperations}" class="${ipAddress eq 'All' ? 'current' : ''}">All</a>&nbsp;]&nbsp;
 								<c:forEach var="ip" items="${ips}">
-									&nbsp;[&nbsp;<a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${ip}&date=${date}&reportType=${reportType}&operations=${encodedOperations}" class="${ipAddress eq ip ? 'current' : ''}"><c:out value="${ip}" /></a>&nbsp;]&nbsp;
+									&nbsp;[&nbsp;<a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${ip}&date=${date}&reportType=${reportType}${customDate}&operations=${encodedOperations}" class="${ipAddress eq ip ? 'current' : ''}"><c:out value="${ip}" /></a>&nbsp;]&nbsp;
 								</c:forEach>
 							</th>
 						</tr>
@@ -143,7 +143,7 @@
 					<table class="table table-hover table-striped table-condensed table-bordered" style="width:100%">
 						<tr>
 							<th colspan="${historyMode ? 1 : 2}" rowspan="2" class="center" style="vertical-align:middle">
-								<a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&date=${date}&reportType=${reportType}&operations=${encodedOperations}&sort=domain">Domain</a>
+								<a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&date=${date}&reportType=${reportType}${customDate}&operations=${encodedOperations}&sort=domain">Domain</a>
 							</th>
 							<c:forEach var="item" items="${currentOperations}">
 								<th class="center" colspan="4"><c:out value="${item}" /></th>
@@ -151,10 +151,10 @@
 						</tr>
 						<tr>
 							<c:forEach var="item" items="${currentOperations}">
-								<th class="right"><a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&date=${date}&reportType=${reportType}&operations=${encodedOperations}&sort=${item};count">Count</a></th>
-								<th class="right"><a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&date=${date}&reportType=${reportType}&operations=${encodedOperations}&sort=${item};long">Long</a></th>
-								<th class="right"><a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&date=${date}&reportType=${reportType}&operations=${encodedOperations}&sort=${item};avg">Avg</a></th>
-								<th class="right"><a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&date=${date}&reportType=${reportType}&operations=${encodedOperations}&sort=${item};error">Error</a></th>
+								<th class="right"><a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&date=${date}&reportType=${reportType}${customDate}&operations=${encodedOperations}&sort=${item};count">Count</a></th>
+								<th class="right"><a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&date=${date}&reportType=${reportType}${customDate}&operations=${encodedOperations}&sort=${item};long">Long</a></th>
+								<th class="right"><a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&date=${date}&reportType=${reportType}${customDate}&operations=${encodedOperations}&sort=${item};avg">Avg</a></th>
+								<th class="right"><a href="${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&date=${date}&reportType=${reportType}${customDate}&operations=${encodedOperations}&sort=${item};error">Error</a></th>
 							</c:forEach>
 						</tr>
 						<c:forEach var="itemDomain" items="${machine.domains}">
@@ -245,7 +245,7 @@
 				}
 				url = url.substring(0, url.length - 1);
 			}
-			window.location.href = "${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&reportType=${reportType}&date=${date}&operations=" + encodeURIComponent(url);
+			window.location.href = "${baseUri}?op=${action}&type=${encodedType}&domain=${encodedDomain}&id=${encodedId}&ip=${encodedIpAddress}&reportType=${reportType}${customDate}&date=${date}&operations=" + encodeURIComponent(url);
 		}
 		function initOperations() {
 			for (var i = 0; i < fs.length; i++) {

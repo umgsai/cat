@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 36 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 41 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -38,6 +38,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 第九和第十条是 `fulfillment` 的两台主机发出的心跳。两条消息均携带 Java 版本、用户名和 `FrameworkThread` 分组下的 `HttpThread` 线程数。
 
+第 11 至 13 条是 `storeapp` 上报的 SQL 事务。`SQL.Database` 事件携带 `jdbc:mysql://10.1.2.3:3306/shop`，`SQL.Method` 区分操作。该地址作为报文中的样本数据，由 Storage 分析器解析。
+
 | 序号 | 应用 | IP | URL、方法或心跳指标 | 耗时 | 结果 |
 | --- | --- | --- | --- | ---: | --- |
 | 1 | orders | 127.0.0.1 | /orders/101 | 10 ms | 成功 |
@@ -50,6 +52,9 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | 8 | storefront | 127.0.0.2 | Inventory.reserve | 50 ms | 成功 |
 | 9 | fulfillment | 127.0.0.1 | HttpThread | — | worker-1，12 个线程 |
 | 10 | fulfillment | 127.0.0.2 | HttpThread | — | worker-2，35 个线程 |
+| 11 | storeapp | 127.0.0.1 | select | 4 ms | 成功 |
+| 12 | storeapp | 127.0.0.1 | update | 20 ms | 失败 |
+| 13 | storeapp | 127.0.0.1 | replace | 8 ms | 成功 |
 
 通过 `/cat/mvc/r/` 下的 `op=vueData` 接口核验以下结果。轮询只重试查询，一批样本只发送一次。
 
@@ -71,7 +76,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 30 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 35 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
@@ -98,6 +103,11 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `r/state` 历史状态 | `historyGraph` 和 `vueGraphData` 的时间轴与数值数组一致。单日按小时返回 24 个点，两天按日返回 2 个点。浏览器展开图表、切换主机或排序时核对自定义起止日期。 |
 | `r/alteration` | 通过 GET 写入省略 `url` 的 `workflow` 记录，通过 POST 表单写入带编码链接的 `lazyman` 记录。两个入口都能按分钟显示中文详情，核对标题、解码后的链接、主机、项目、时间及单选和多选类型筛选。缺少主机名返回 `lack args`，`t_alteration` 中只有两条有效记录。 |
 | `r/alert` | 通过 GET 和 POST 写入同一分钟的两条告警，核对 `t_alert` 的默认分类 `zabbix`、级别 `warning` 及自定义值。两个入口显式使用 `op=view`，核对分类多选、项目、时间和空结果。缺少项目返回 `lack domain`，记录总数仍为 2。 |
+| `r/statistics` 报表 | 检查服务、容量和 Heavy 的小时及两日历史页面，按失败数排序后仍显示原区间。另检查客户端报表日期和 Jar 列名。 |
+| `r/statistics?op=summary` | 写入 `delivery` 项目变更，POST 查询汇总，收件人留空。核对变更类型、中文标题、主机和精确到秒的时间，排除其他项目和模板错误。 |
+| `r/storage` 小时数据和图表 | 省略 `operations` 时只显示默认 SQL 方法，传空值时包含 `replace`。单选 `update` 后，核对表格和四张图在样本分钟的操作量 1、错误量 1、平均耗时 20 ms 和长响应数 0。浏览器展开项目行检查四张折线图，展开汇总行另检查错误分布图。 |
+| `r/storage?op=history` | 按项目名排序后，仍查询 `shop` 的 `select;update`，日期覆盖 2025 年 2 月 1 日和 2 日。 |
+| `r/storage?op=dashboard` | 选择 10:05 结束的 5 分钟，核对 10:02:11 的 SQL 变更和归入 10:03 的告警详情。切换到 10:10 结束的 5 分钟后，五列都显示访问正常。 |
 | `r/overload` | 在临时库写入小时、天、周、月报表和各自的 `t_overload` 记录。开始和结束时间均等于样本时间时返回四行，核对类型顺序、报表名、项目、IP、大小和显示开关。查询起点晚一分钟时返回空表。 |
 | `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口及包含中文、空格、加号、`&` 和斜杠的查询参数。 |
 | `s/plugin` 和 `s/plugin/chrome` | 默认配置下匿名可打开插件页。核对新旧下载链接、CRX 文件头、源码 ZIP 中的文件名和生产、测试服务器映射。`op=doc` 请求缺失的 PDF 返回 404，非 PDF 文件名返回 400。 |

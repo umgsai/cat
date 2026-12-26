@@ -17,7 +17,7 @@
 	      	  		<td>${item.type}</td>
 	      	  		<td>${item.title}</td>
 	      	  		<td>${item.hostname}</td>
-	      	  		<td>${item.date}</td>
+					<td>${item.changeTime?string("yyyy-MM-dd HH:mm:ss")}</td>
 	      	  	</tr>
 	      	  </#list>
 	      </tbody>

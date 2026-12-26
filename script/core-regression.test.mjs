@@ -63,6 +63,16 @@ function rpc(time, host, index, duration, status) {
     ]);
 }
 
+function storageQuery(time, index, method, duration, status) {
+    const start = timestamp(time);
+    return message(time, 'storeapp', 1, index, [
+        `t${start}\tSQL\tstoreQuery\t`,
+        `E${start}\tSQL.Method\t${method}\t0\t\t`,
+        `E${start}\tSQL.Database\tjdbc:mysql://10.1.2.3:3306/shop\t0\t\t`,
+        `T${timestamp(time + duration)}\tSQL\tstoreQuery\t${status}\t${duration * 1000}us\t\t`
+    ]);
+}
+
 function heartbeat(time, host, threads) {
     const start = timestamp(time);
     const xml = `<status timestamp="${start}">` +
@@ -96,7 +106,9 @@ test('CAT ingestion, real-time reports and Logview', async t => {
     const rpcDate = timestamp(rpcTime).slice(0, 13).replace(/[- ]/g, '');
     await send(tcp, success, failure, order(time, domain, 2, 3, 50), order(time, 'billing', 1, 4, 90), cart,
         rpc(rpcTime, 1, 6, 10, '0'), rpc(rpcTime, 1, 7, 30, 'ERROR'), rpc(rpcTime, 2, 8, 50, '0'),
-        heartbeat(time, 1, 12), heartbeat(time, 2, 35));
+        heartbeat(time, 1, 12), heartbeat(time, 2, 35),
+        storageQuery(time, 11, 'select', 4, '0'), storageQuery(time, 12, 'update', 20, 'ERROR'),
+        storageQuery(time, 13, 'replace', 8, '0'));
 
     async function row(report, type, id, expectedCount, filter = {}) {
         return eventually(async () => {
@@ -751,6 +763,116 @@ test('CAT ingestion, real-time reports and Logview', async t => {
             WHERE alert_time = '2025-02-01 10:04:00' ORDER BY metric`).trim().split(/\r?\n/), [
             'orders\tzabbix\twarning\tcpu', 'orders\tbusiness\terror\torder-rate'
         ]);
+    });
+
+    await t.test('Statistics renders hourly, daily and historical reports through both routes', async () => {
+        const reports = [
+            ['service', 'historyService', 'Server(Domain)'],
+            ['utilization', 'historyUtilization', '单机QPS'],
+            ['heavy', 'historyHeavy', '数据库最多【Service】']
+        ];
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/statistics';
+            for (const [op, history, label] of reports) {
+                const hourly = await text(path, { domain, date: '2025020110', op });
+                assert.ok(hourly.includes('2025-02-01 10:00:00 to 2025-02-01 11:00:00'), op);
+                assert.ok(hourly.includes(label) && hourly.includes(`/cat/mvc/r/statistics?op=${history}&domain=orders`), op);
+                const page = await text(path, { domain, ...historyRange, op: history });
+                assert.ok(page.includes(historyPeriod) && page.includes(label), history);
+                if (op === 'service') {
+                    const sorted = reportLink(page, 'statistics', 'Failure');
+                    assert.equal(sorted.sort, 'failure');
+                    assert.ok((await text(path, sorted)).includes(historyPeriod));
+                }
+            }
+            const client = await text(path, { op: 'client', day: '2025-02-01' });
+            assert.ok(client.includes('value="2025-02-01"') && client.includes('超时时间'));
+            const jar = await text(path, { op: 'jar', date: '2025020110' });
+            assert.ok(jar.includes('cat-client') && jar.includes('cat-core'));
+        }
+    });
+
+    await t.test('Statistics summary POST renders the selected project changes with timestamps', async () => {
+        const change = { type: 'workflow', domain: 'delivery', title: '更新配送', content: '完成', user: 'qa',
+            hostname: 'delivery-a', alterationDate: '2025-02-01 10:02:11' };
+        assert.deepEqual(await insertRecord('r/alteration', change), { status: 200 });
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/statistics';
+            const form = await text(path, { op: 'summary' });
+            assert.ok(form.includes('action="/cat/mvc/r/statistics?op=summary"'));
+            const response = await request(path, { op: 'summary' }, 'POST', {
+                body: new URLSearchParams({ summarydomain: change.domain, summarytime: '2025-02-01 10:05' })
+            });
+            assert.equal(response.status, 200);
+            const page = await response.text();
+            assert.equal(reportRow(page, 'workflow'), 'workflow 更新配送 delivery-a 2025-02-01 10:02:11');
+            assert.doesNotMatch(page, /FreeMarker template error|发布订单/);
+        }
+    });
+
+    const storage = { domain: 'storeapp', id: 'shop', type: 'SQL', date, ip: 'All' };
+
+    await t.test('Storage keeps the selected SQL operation in hourly rows and all four minute charts', async () => {
+        const minute = Math.floor(time / 60000) % 60;
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/storage';
+            const rowLabel = '[:: show ::] storeapp';
+            const defaults = await text(path, { ...storage, op: 'view' });
+            assert.equal(reportRow(defaults, rowLabel), `${rowLabel} 1 0 4.0 0 1 0 20.0 1`);
+            const all = await text(path, { ...storage, operations: '' });
+            assert.equal(reportRow(all, rowLabel), `${rowLabel} 1 0 8.0 0 1 0 4.0 0 1 0 20.0 1`);
+            const selected = { ...storage, operations: 'update', ip: '10.1.2.3' };
+            const page = await text(path, selected);
+            assert.equal(reportRow(page, rowLabel), `${rowLabel} 1 0 20.0 1`);
+            assert.ok(page.includes('project=storeapp&operations=update'));
+            const charts = await text(path, { ...selected, op: 'hourlyGraph', project: 'storeapp' });
+            const values = { countTrend: 1, errorTrend: 1, avgTrend: 20, longTrend: 0 };
+            for (const [name, value] of Object.entries(values)) {
+                const data = charts.match(new RegExp(`id="${name}"[^>]*data-chart="([^"]+)"`));
+                assert.ok(data, name);
+                const series = JSON.parse(data[1].replace(/&(?:quot|#0*34);/g, '"'));
+                assert.deepEqual(series.subTitles, ['update']);
+                assert.equal(series.step, 60000);
+                assert.equal(series.valueObjects[0].length, 60);
+                assert.equal(series.valueObjects[0][minute], value, name);
+            }
+            assert.doesNotMatch(charts, /id="piechart"/);
+            const aggregate = await text(path, { ...storage, op: 'hourlyGraph', project: 'All' });
+            assert.match(aggregate, /id="piechart"/);
+        }
+    });
+
+    await t.test('Storage history keeps the custom date range and SQL operations when sorting', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/storage';
+            const page = await text(path, { ...storage, ...historyRange, op: 'history', operations: 'select;update' });
+            assert.ok(page.includes(historyPeriod));
+            assert.doesNotMatch(page, /class="storage_graph_link"/);
+            const sorted = reportLink(page, 'storage', 'Domain');
+            assert.equal(sorted.operations, 'select;update');
+            assert.equal(sorted.id, 'shop');
+            assert.equal(sorted.sort, 'domain');
+            assert.ok((await text(path, sorted)).includes(historyPeriod));
+        }
+    });
+
+    await t.test('Storage dashboard limits SQL changes and alerts to the selected minutes', async () => {
+        assert.deepEqual(await insertRecord('r/alteration', { type: 'SQL', domain: 'shop', hostname: 'db-a',
+            ip: '10.1.2.3', alterationDate: '2025-02-01 10:02:11', title: '订单变更', content: '新增索引' }), { status: 200 });
+        assert.deepEqual(await insertRecord('r/alert', { domain: 'shop', category: 'SQL', metric: '10.1.2.3;select;avg',
+            alertTime: '2025-02-01 10:04', content: '响应慢' }), { status: 200 });
+        const params = { op: 'dashboard', type: 'SQL', date: '2025020110', minute: 5, count: 5 };
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/storage';
+            const page = await text(path, params);
+            assert.equal(reportRow(page, '10:02:11'), '10:02:11 shop db-a 10.1.2.3 订单变更 新增索引');
+            assert.ok(page.includes('id="dialog-message-shop-10-03"'));
+            assert.equal(reportRow(page, '10.1.2.3'), '10.1.2.3 select 响应时间 响应慢');
+            assert.doesNotMatch(page, /发布订单|订单量下降/);
+            const later = await text(path, { ...params, minute: 10 });
+            assert.doesNotMatch(later, /订单变更|响应慢/);
+            assert.equal(later.match(/数据库访问正常/g)?.length, 5);
+        }
     });
 
     await t.test('Both Overload routes resolve all four report tables within the selected period', async () => {

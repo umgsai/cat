@@ -14,12 +14,6 @@
          <page name="event" title="Event" path="e" view="/jsp/report/event/event.jsp">
             <description>Event Summary Report</description>
          </page>
-         <page name="statistics" title="Statistics" path="statistics" view="/jsp/report/bug/bug.jsp" standalone="false" template="default">
-            <description>Statistics</description>
-         </page>
-         <page name="storage" title="Storage" path="storage" template="default">
-            <description>Storage</description>
-         </page>
       </module>
    </webapp>
 </wizard>

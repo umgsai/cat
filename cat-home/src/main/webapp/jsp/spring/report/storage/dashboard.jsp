@@ -108,7 +108,7 @@
 							<tr class="text-success"><th class="center">时间</th><th class="center">${storageName}</th><th class="center">主机名</th><th class="center">IP</th><th class="center">标题</th><th class="left">内容</th><th class="center">状态</th></tr>
 							<c:forEach var="alt" items="${alterations}">
 								<tr>
-									<td><fmt:formatDate value="${alt.date}" pattern="HH:mm:ss" /></td>
+									<td><fmt:formatDate value="${alt.changeTime}" pattern="HH:mm:ss" /></td>
 									<td><c:out value="${alt.domain}" /></td>
 									<td><c:out value="${alt.hostname}" /></td>
 									<td><c:out value="${alt.ip}" /></td>
