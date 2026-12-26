@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 15 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 16 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -59,7 +59,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 9 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 10 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
@@ -70,8 +70,9 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `s/business?op=list` 和 `s/login` | 匿名访问业务列表得到登录地址。使用临时密码提交登录表单，核对 302 的回跳地址，携带会话 Cookie 访问原地址，确认业务列表正常渲染。 |
 | 模块默认入口 | 默认权限配置下，`/cat/r` 跳转登录，`/cat/r/` 打开 Top。两个前缀的 `s` 和 `s/` 均检查配置页权限，匿名 GET、POST 跳转登录并保留原地址。 |
 | `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口及包含中文、空格、加号、`&` 和斜杠的查询参数。 |
+| `r/monitor` | 两个前缀分别用 GET 查询串和 POST 表单提交 `count`、`avg`、`sum`、`batch`。16 种组合均返回 HTTP 200、`text/html;charset=UTF-8` 和空正文。 |
 | `s/launch` | 按 `lib/java` 的请求参数获取 XML，核对服务器地址和本次实例的 TCP、HTTP 端口。`/cat/mvc` 根路径仍返回健康状态。 |
-| `s/router` | `api` 返回本次实例的上报地址，`properties` 和 `json` 返回客户端使用的 `{key=value, ...}` 配置，核对路由、采样、阻断和事务类型。 |
+| `s/router` | 省略 `op` 和指定 `api` 都返回本次实例的上报地址。测试库没有路由日报时，`model` 返回空正文。`properties` 和 `json` 返回客户端使用的 `{key=value, ...}` 配置，核对路由、采样、阻断和事务类型。 |
 
 `SpringMvcRouterControllerTest` 用 `ClientConfigHelper` 回读启动 XML，验证节点顺序、端口、禁用节点过滤，以及没有可用节点时的 HTTP 503 响应。
 

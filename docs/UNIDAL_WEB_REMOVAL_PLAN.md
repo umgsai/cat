@@ -84,9 +84,15 @@ rg -n 'SpringMvcRuntime|SpringMvcServlet|ReportModule|SystemModule|ModuleMeta|Mo
 
 `SpringMvcLogviewController` 调用 `logviewModelService`。`/r/m/{messageId}` 默认使用 `jsp/spring/report/logview/logview.jsp`，`header=no` 使用 `logviewFragment.jsp`，`op=vueData` 返回 JSON。`SpringMvcModelController` 通过 `localMessageService` 提供 `r/model/logview` 的 gzip XML。两组接口都支持 `/cat/` 和 `/cat/mvc/` 前缀。Vue 入口见[Vue 页面直达](CORE_REGRESSION_TESTS.md#vue-页面直达)。
 
+- [x] 删除 Monitor 和 Router 的旧页面层
+
+删除两组旧页面的 14 个顶层 Java 类、无调用方的 `monitor/HttpStatus`、`jsp/report/monitor.jsp`、`jsp/system/router/` 下的 `api.jsp` 和 `router.jsp`，同步移除 `wizard.xml` 中的两个页面定义。
+
+`SpringMvcRouterController` 继续使用 `system/page/router/config` 和 `service` 中的路由配置与缓存，`ReportFacade` 使用 `task/RouterConfigBuilder` 生成路由报表。`system/page/config/JspFile` 仍引用 `jsp/system/router/routerConfig.jsp`。两个前缀下的请求与预期响应见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+
 - [ ] 旧 report/system 页面层类解耦或删除
 
-删除 Model 和 Logview 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 116 个降到 108 个，其中包括 25 个 Handler、25 个 JspViewer、25 个 Payload 和 24 个 Model。计入使用全限定类名的 25 个 Action 后，共有 133 个文件引用 Unidal MVC。主要目录如下。
+删除 Monitor 和 Router 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 108 个降到 100 个，其中包括 23 个 Handler、23 个 JspViewer、23 个 Payload 和 22 个 Model。计入使用全限定类名的 23 个 Action 后，共有 123 个文件引用 Unidal MVC。主要目录如下。
 
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
@@ -533,32 +539,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 #### `/r/monitor`
 
-状态：已完成 `/mvc/r/monitor` 新链路。
-
-路由状态：
-
-```text
-旧接口: /cat/r/monitor?op=count&timestamp={timestamp}&group={group}&domain={domain}&key={key}&value={value}
-目标新链路: /cat/mvc/r/monitor?op=count&timestamp={timestamp}&group={group}&domain={domain}&key={key}&value={value}
-当前状态: SpringMvcMigrationServlet 已注册 /r/monitor GET/POST，SpringMvcMonitorController 已覆盖
-```
-
-旧实现入口：
-
-```text
-模块注册: cat-home/src/main/java/com/dianping/cat/report/ReportModule.java
-旧 Handler: cat-home/src/main/java/com/dianping/cat/report/page/monitor/Handler.java
-旧 Payload: cat-home/src/main/java/com/dianping/cat/report/page/monitor/Payload.java
-旧 Action: cat-home/src/main/java/com/dianping/cat/report/page/monitor/Action.java
-旧 JSP: cat-home/src/main/webapp/jsp/report/monitor.jsp
-```
-
-迁移结果：
-
-1. 已覆盖 `op=count/avg/sum/batch`。
-2. 旧 Handler 当前没有业务写入逻辑，旧 JSP 只输出 `model.status`，实际响应为 `200 text/html;charset=UTF-8` 空 body。
-3. 新 controller 保留旧行为，直接返回 `text/html;charset=UTF-8` 空响应，不再依赖 Unidal `Payload/Model/Action/JspViewer`。
-4. 已同时注册 GET/POST，保留外部调用兼容性。
+`SpringMvcMigrationServlet` 将 `/cat/r/monitor` 和 `/cat/mvc/r/monitor` 的 GET、POST 请求交给 `SpringMvcMonitorController`。旧 Handler 没有写入指标的逻辑，Spring 控制器沿用原有响应。`count`、`avg`、`sum`、`batch` 均返回 HTTP 200、`text/html;charset=UTF-8` 和空正文。
 
 验收 URL 示例：
 
@@ -889,8 +870,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批清理 Monitor 和 Router 的旧页面实现。
+下一批清理 Plugin 和 Project 的旧页面实现。
 
-1. 先补齐两个前缀下 `/r/monitor` 的 GET、POST 回归，核对 `count`、`avg`、`sum`、`batch` 均返回 HTTP 200、UTF-8 HTML 和空正文。核对 `report/page/monitor` 中的 `HttpStatus` 和旧页面类的引用，再清理旧实现和 `jsp/report/monitor.jsp`。
-2. 核对 `system/page/router` 顶层页面类、`jsp/system/router/api.jsp`、`router.jsp` 及生成配置。保留 `config`、`service`、`task` 子包和 `system/page/config/JspFile` 引用的 `routerConfig.jsp`。
-3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，验证 `/s/launch`、`/s/router` 的客户端配置，以及从 `/cat/mvc/vue/r/t` 到失败样本 Logview 的访问流程。
+1. 先核对两个前缀下 `/s/plugin`、`/s/plugin/chrome` 和 `/s/project` 的访问权限。用独立测试库验证插件页、下载链接、服务器映射、`domains` 和 `projectUpdate` 的响应及项目更新结果。
+2. 核对 `system/page/plugin`、`system/page/project` 的旧页面类以及 `jsp/system/plugin/plugin.jsp`、`jsp/system/project.jsp`、`jsp/system/project/json.jsp` 和生成配置。保留 `SpringMvcProjectController` 使用的 `UpdateStatus`、配置页引用的 `project/project.jsp` 与 `project/projectAdd.jsp`，以及 Spring 的插件页面和下载资源。
+3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，核对项目列表、客户端配置和从 `/cat/mvc/vue/r/t` 到失败样本 Logview 的访问流程。

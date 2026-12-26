@@ -264,6 +264,25 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
+    await t.test('Both monitor endpoints return empty HTML for GET and POST metrics', async () => {
+        const metric = { domain, timestamp: date, group: 'test', key: 'orders', value: 2 };
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/monitor';
+            for (const op of ['count', 'avg', 'sum', 'batch']) {
+                const params = op === 'batch' ? { op, batch: 'test' } : { op, ...metric };
+                for (const method of ['GET', 'POST']) {
+                    const response = method === 'GET'
+                        ? await request(path, params)
+                        : await request(path, {}, method, { body: new URLSearchParams(params) });
+                    const label = `${method} ${path} op=${op}`;
+                    assert.equal(response.status, 200, label);
+                    assert.match(response.headers.get('content-type') || '', /^text\/html;\s*charset=utf-8$/i, label);
+                    assert.equal(await response.text(), '', label);
+                }
+            }
+        }
+    });
+
     await t.test('Both launch endpoints advertise the running TCP and HTTP servers', async () => {
         assert.equal((await (await request('mvc')).json()).status, 'UP');
         const params = { ip: '192.0.2.1', env: 'test', hostname: 'orders-node' };
@@ -285,6 +304,8 @@ test('CAT ingestion, real-time reports and Logview', async t => {
             const route = op => text(prefix + 's/router', { op, domain, ip });
             const routers = await route('api');
             assert.equal(routers, `${ip}:${tcp};`);
+            assert.equal(await text(prefix + 's/router', { domain, ip }), routers);
+            assert.equal(await route('model'), '', 'The test database has no daily router report');
             for (const op of ['json', 'properties']) {
                 const body = await route(op);
                 assert.match(body, /^\{.*\}$/, `${prefix}s/router?op=${op} returned ${body}`);
