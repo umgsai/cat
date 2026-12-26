@@ -80,15 +80,15 @@ public class SpringMvcProjectController {
 			}
 
 			ProjectDO existing = projectService.findByDomain(project.getDomain());
+			boolean saved;
 
 			if (existing == null) {
-				projectService.insert(project);
-				LOGGER.info("Inserted project config, domain={}.", project.getDomain());
+				saved = projectService.insert(project);
 			} else {
-				projectService.update(project);
-				LOGGER.info("Updated project config, domain={}.", project.getDomain());
+				project.setId(existing.getId());
+				saved = projectService.update(project);
 			}
-			return UpdateStatus.SUCCESS.getStatusJson();
+			return (saved ? UpdateStatus.SUCCESS : UpdateStatus.INTERNAL_ERROR).getStatusJson();
 		} catch (Exception e) {
 			LOGGER.error("Unable to update project config, domain={}.", project.getDomain(), e);
 			Cat.logError(e);

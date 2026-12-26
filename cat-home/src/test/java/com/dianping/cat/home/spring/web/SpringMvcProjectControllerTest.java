@@ -71,9 +71,25 @@ public class SpringMvcProjectControllerTest {
 
 		Assert.assertEquals("{\"status\":200, \"info\":\"success\"}", result);
 		Assert.assertNull(service.getInserted());
+		Assert.assertEquals(Long.valueOf(42), service.getUpdated().getId());
 		Assert.assertEquals("cat", service.getUpdated().getDomain());
 		Assert.assertEquals("cmdb-cat", service.getUpdated().getCmdbDomain());
 		Assert.assertEquals(Integer.valueOf(2), service.getUpdated().getLevel());
+	}
+
+	@Test
+	public void shouldReportAnUnsuccessfulWrite() {
+		SpringMvcProjectController controller = new SpringMvcProjectController();
+		controller.setProjectService(new StubProjectService("cat") {
+			@Override
+			public boolean update(ProjectDO project) {
+				return false;
+			}
+		});
+
+		String result = controller.updateProject(request("projectUpdate", "project.domain", "cat"));
+
+		Assert.assertEquals("{\"status\":500, \"info\":\"internal error\"}", result);
 	}
 
 	@Test
@@ -149,6 +165,7 @@ public class SpringMvcProjectControllerTest {
 
 			ProjectDO project = new ProjectDO();
 
+			project.setId(42L);
 			project.setDomain(domainName);
 			return project;
 		}

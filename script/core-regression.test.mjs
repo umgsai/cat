@@ -49,7 +49,7 @@ async function send(port, first, ...rest) {
 }
 
 test('CAT ingestion, real-time reports and Logview', async t => {
-    const { tcp, get, request, login } = await startCat(t);
+    const { tcp, get, request, login, sql } = await startCat(t);
     const time = Date.now();
     const date = timestamp(time).slice(0, 13).replace(/[- ]/g, '');
     const query = { op: 'vueData', domain, date, ip };
@@ -226,17 +226,21 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
+    async function adminHeaders(prefix, target) {
+        const signedIn = await login(prefix + 's/login', target);
+        assert.equal(signedIn.status, 302, signedIn.url);
+        assert.equal(signedIn.headers.get('location'), target);
+        const token = signedIn.headers.getSetCookie().find(value => value.startsWith('ct='));
+        assert.ok(token, 'Missing session cookie');
+        return { Cookie: token.split(';')[0] };
+    }
+
     await t.test('Login returns to the original business list with a working session', async () => {
         for (const prefix of prefixes) {
             const path = prefix + 's/business';
             const params = { op: 'list' };
             const target = await expectLogin(path, params);
-            const signedIn = await login(prefix + 's/login', target);
-            assert.equal(signedIn.status, 302, signedIn.url);
-            assert.equal(signedIn.headers.get('location'), target);
-            const token = signedIn.headers.getSetCookie().find(value => value.startsWith('ct='));
-            assert.ok(token, 'Missing session cookie');
-            const headers = { Cookie: token.split(';')[0] };
+            const headers = await adminHeaders(prefix, target);
             const page = await request(path, params, 'GET', { headers });
             assert.equal(page.status, 200, page.url);
             assert.ok((await page.text()).includes('/cat/mvc/s/business?op=list'));
@@ -261,6 +265,62 @@ test('CAT ingestion, real-time reports and Logview', async t => {
             for (const method of ['GET', 'POST']) {
                 await expectLogin(prefix + 's/config', params, method);
             }
+        }
+    });
+
+    await t.test('Both plugin pages link to working Chrome downloads and server mappings', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 's/plugin';
+            const page = await text(path);
+            for (const suffix of ['', '?source=true', '?mapping=true']) {
+                assert.ok(page.includes(`href="/cat/mvc/s/plugin/chrome${suffix}"`), path + suffix);
+            }
+            assert.ok(page.includes('href="/cat/s/plugin/chrome"'), path);
+            const chrome = path + '/chrome';
+            const extension = await request(chrome);
+            assert.equal(extension.status, 200, extension.url);
+            assert.match(extension.headers.get('content-disposition') || '', /filename=cat\.crx$/);
+            assert.equal(Buffer.from(await extension.arrayBuffer()).toString('ascii', 0, 4), 'Cr24');
+            const source = await request(chrome, { source: true });
+            assert.equal(source.status, 200, source.url);
+            assert.match(source.headers.get('content-disposition') || '', /filename=cat\.zip$/);
+            const zip = Buffer.from(await source.arrayBuffer());
+            assert.equal(zip.readUInt32LE(0), 0x04034b50);
+            for (const file of ['manifest.json', 'cat.js', 'cat.png']) assert.ok(zip.includes(file), file);
+            const mapping = JSON.parse(await text(chrome, { mapping: true }));
+            assert.equal(mapping['10.1.6.37:8080'], 'cat.dianpingoa.com');
+            assert.equal(mapping['192.168.7.70:8080'], 'cat.qa.dianpingoa.com');
+            assert.equal((await request(path, { op: 'doc', file: 'missing.pdf' })).status, 404);
+            assert.equal((await request(path, { op: 'doc', file: 'readme.txt' })).status, 400);
+        }
+    });
+
+    await t.test('Project updates keep the same database ID, domain list and Vue configuration', async () => {
+        const name = 'regression-project';
+        const headers = await adminHeaders('mvc/', '/cat/mvc/s/config?op=projects');
+        let projectId;
+        for (const prefix of prefixes) {
+            const path = prefix + 's/project';
+            const owner = prefix ? '订单团队' : 'platform';
+            const params = { op: 'projectUpdate', 'project.domain': name, 'project.owner': owner, 'project.level': 2 };
+            if (!prefix) params['project.cmdbDomain'] = 'regression-cmdb';
+            const response = await request(path, params, 'GET', { headers });
+            assert.equal(response.status, 200, response.url);
+            assert.deepEqual(await response.json(), { status: 200, info: 'success' });
+            const record = sql("SELECT id, owner, cmdb_domain FROM cat.t_project WHERE domain = 'regression-project'").trim();
+            projectId ??= Number(record.split('\t')[0]);
+            assert.ok(projectId > 0);
+            assert.equal(record, `${projectId}\t${owner}\tregression-cmdb`);
+            for (const query of [{}, { op: 'domains' }]) {
+                const { domains } = JSON.parse(await text(path, query));
+                assert.ok(domains.includes(name), path);
+            }
+            const config = await request('mvc/s/config', { op: 'vueData', vueAction: 'projects' }, 'GET', { headers });
+            assert.equal(config.status, 200, config.url);
+            const project = (await config.json()).projects.find(item => item.domain === name);
+            assert.equal(project?.id, projectId);
+            assert.equal(project.owner, owner);
+            assert.equal(project.cmdbDomain, 'regression-cmdb');
         }
     });
 

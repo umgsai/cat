@@ -77,6 +77,7 @@ async function initDatabase(children, home, bin, port, http, tcp) {
     sql(`CREATE DATABASE cat CHARACTER SET utf8mb4; USE cat;\n${schema}\n` +
         `INSERT INTO t_config(name, content) VALUES ('server-config', X'${Buffer.from(config).toString('hex')}'),` +
         `('routerConfig', X'${Buffer.from(router).toString('hex')}');`);
+    return sql;
 }
 
 export async function startCat(t) {
@@ -107,7 +108,7 @@ export async function startCat(t) {
         }
     });
 
-    await initDatabase(children, home, bin, db, http, tcp);
+    const sql = await initDatabase(children, home, bin, db, http, tcp);
     const datasource = readFileSync(join(root, 'docker/datasources.xml'), 'utf8')
         .replace('MYSQL_URL', host).replace('MYSQL_PORT', String(db)).replace('MYSQL_SCHEMA', 'cat')
         .replace('MYSQL_USERNAME', 'root').replace('MYSQL_PASSWD', '');
@@ -135,5 +136,5 @@ export async function startCat(t) {
         return response.json();
     };
     await eventually(async () => assert.equal((await get('health')).status, 'UP'), 90000);
-    return { tcp, get, request, login };
+    return { tcp, get, request, login, sql };
 }

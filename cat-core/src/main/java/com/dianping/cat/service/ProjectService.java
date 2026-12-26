@@ -212,12 +212,11 @@ public class ProjectService {
 	public boolean insert(ProjectDO project) {
 		ensureInitialized();
 
-		domainToProjects.put(project.getDomain(), project);
-
 		try {
 			int result = projectRepository.insert(project);
 
 			if (result == 1) {
+				cacheProject(project);
 				LOGGER.info("Inserted project, domain={}, id={}.", project.getDomain(), project.getId());
 				return true;
 			} else {
@@ -241,16 +240,36 @@ public class ProjectService {
 		project.setCmdbProductline(DEFAULT);
 		project.setBu(DEFAULT);
 
-		try {
-			insert(project);
-			domains.put(domain, domain);
+		return insert(project);
+	}
 
-			return true;
-		} catch (Exception ex) {
-			LOGGER.error("Unable to insert default project, domain={}.", domain, ex);
-			Cat.logError(ex);
+	private void cacheProject(ProjectDO project) {
+		String domain = project.getDomain();
+		ProjectDO previous = domainToProjects.get(domain);
+
+		if (previous != null) {
+			// ProjectMapper skips null fields on partial updates.
+			if (project.getCmdbDomain() == null) {
+				project.setCmdbDomain(previous.getCmdbDomain());
+			}
+			if (project.getBu() == null) {
+				project.setBu(previous.getBu());
+			}
+			if (project.getCmdbProductline() == null) {
+				project.setCmdbProductline(previous.getCmdbProductline());
+			}
+			if (project.getOwner() == null) {
+				project.setOwner(previous.getOwner());
+			}
+			if (previous.getCmdbDomain() != null && !previous.getCmdbDomain().equals(project.getCmdbDomain())) {
+				cmdbToProjects.remove(previous.getCmdbDomain(), previous);
+			}
 		}
-		return false;
+		domainToProjects.put(domain, project);
+		domains.put(domain, domain);
+		if (project.getCmdbDomain() != null && !project.getCmdbDomain().isEmpty()) {
+			cmdbToProjects.put(project.getCmdbDomain(), project);
+		}
 	}
 
 	protected void refresh() {
@@ -286,10 +305,12 @@ public class ProjectService {
 	public boolean update(ProjectDO project) {
 		ensureInitialized();
 
-		domainToProjects.put(project.getDomain(), project);
-
 		try {
-			projectRepository.updateByPK(project);
+			if (projectRepository.updateByPK(project) != 1) {
+				LOGGER.warn("Project update missed, domain={}, id={}.", project.getDomain(), project.getId());
+				return false;
+			}
+			cacheProject(project);
 			LOGGER.info("Updated project, domain={}, id={}.", project.getDomain(), project.getId());
 			return true;
 		} catch (RuntimeException e) {
