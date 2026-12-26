@@ -141,6 +141,7 @@ public class Handler implements PageHandler<Context> {
 
 			model.setContent(routerInfo);
 			break;
+		case PROPERTIES:
 		case JSON:
 			Map<String, String> kvs = buildKvs(report, domain, ip);
 

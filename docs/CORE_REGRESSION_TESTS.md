@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。`clean verify` 会清除前一版本的产物。核对 Maven 构建成功、没有新增跳过项，并确认 5 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 9 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -50,6 +50,17 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 3. **子事务和 Event** 第一台主机 SQL 2 次、平均 3 ms，`e` 中 Cache 2 次，均成功。`OrderException` 1 次、失败 1 次，链接指向第 2 条。
 4. **Problem** `p` 中 `URL` 和 `error` 各有 1 次，状态分别是 `/orders/{num}` 和 `OrderException`，两个明细都包含第 2 条消息 ID。
 5. **Logview** `m/{messageId}` 能分别读回成功和失败请求，均包含 SQL。失败链带中文异常标记和 `request-2`，成功链带 `request-1` 且没有失败链内容。
+
+### 新旧 HTTP 接口兼容性
+
+同一个实例和同一批消息分别通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 4 个场景。
+
+| 场景 | 预期行为 |
+| --- | --- |
+| `r/model/transaction` | 返回 gzip XML。IP、类型和名称过滤后只返回目标主机的 URL 明细，共 2 次、失败 1 次。指定范围之外的分钟明细被过滤。 |
+| `r/t`、`r/m/{messageId}` 和 `r/model/logview` | 报表包含归一化 URL 和失败 ID。按路径或 `messageId` 参数查到同一条调用链，包含中文异常和 SQL。 |
+| `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口和查询参数。 |
+| `s/router` | `api` 返回地址列表，`properties` 和 `json` 返回客户端使用的 `{key=value, ...}` 配置，核对路由、采样、阻断和事务类型。 |
 
 ## 按重构范围追加的用例
 

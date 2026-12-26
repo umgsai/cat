@@ -4,11 +4,13 @@
 
 ## 0. 移除条件清单
 
-更新时间：2026-06-29
+更新时间：2026-12-26
 
 当前结论：暂不具备完全移除 Unidal Web 依赖的条件。`/mvc/*` 新链路已经覆盖已注册旧页面，但工程中仍保留旧 `/r/*`、`/s/*` 入口、旧 Unidal MVC runtime、旧页面层类、旧 JSP taglib 和 Maven 依赖。
 
-### 0.1 当前扫描基线
+`cat-core` 已移除 `web-framework`，Maven Enforcer 会检查直接依赖和传递依赖。旧页面模型和 `PayloadNormalizer` 已移入 `cat-home`，两个 Model 入口通过 `ApiPayloadBinder` 解析 HTTP 参数。回归验证见 [新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+
+### 0.1 2026-06-29 扫描基线
 
 本次基线扫描范围：
 
@@ -42,7 +44,6 @@ Web 相关 Unidal 总命中文件: 344
 ```text
 cat-home/pom.xml -> org.unidal.webres:WebResServer
 cat-home/pom.xml -> org.unidal.framework:web-framework
-cat-core/pom.xml -> org.unidal.framework:web-framework
 pom.xml          -> dependencyManagement 中仍声明 web-framework、WebResServer
 ```
 
@@ -110,7 +111,7 @@ rg -n "org\\.unidal\\.web\\.lifecycle|org\\.unidal\\.web\\.mvc|SpringMvcRuntime|
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
 cat-home/src/main/java/com/dianping/cat/system/**
-cat-core/src/main/java/com/dianping/cat/mvc/**
+cat-home/src/main/java/com/dianping/cat/mvc/**
 ```
 
 重点类型：
@@ -127,7 +128,7 @@ BaseJspViewer / ViewModel / PageHandler / ActionPayload / FieldMeta
 
 1. Spring Controller 不再复用旧 `Action/Payload/Model/Handler/JspViewer` 作为请求执行链路。
 2. 纯业务服务类可以保留，但包名在 `report.page`、`system.page` 下时，需要确认没有继续 import `org.unidal.web.mvc.*`。
-3. `cat-core/src/main/java/com/dianping/cat/mvc/AbstractReportPayload.java`、`AbstractReportModel.java`、`ApiPayload.java` 需要替换为不依赖 Unidal 注解/接口的 Spring DTO 或普通基类。
+3. 旧页面迁移完成后，在 `cat-home` 清理 `AbstractReportPayload`、`AbstractReportModel` 和 `PayloadNormalizer`。`cat-core` 中的 `ApiPayload` 已是普通 Java DTO。
 
 验证命令：
 
@@ -201,7 +202,7 @@ rg -n "org\\.unidal\\.cat\\.message\\.storage" cat-home/src/main/java cat-core/s
 3. 清理旧页面层：删除或解耦不再被 Spring Controller 使用的旧 `Action/Payload/Model/Handler/JspViewer`。
 4. 清理 JSP：删除旧 `jsp/report/**`、`jsp/system/**` 中不再访问的页面，或把仍需要的页面迁到 `jsp/spring/**` 并替换 taglib。
 5. 清理 TLD 和 WebRes 初始化：删除 `webres.tld`、`web-core.tld`、`app.tld` 中依赖 Unidal 的函数和 tag。
-6. 删除 Maven 依赖：从 `cat-home`、`cat-core` 和根 `pom.xml` 删除 `web-framework`、`WebResServer`。
+6. 从 `cat-home` 和根 `pom.xml` 删除 `web-framework`、`WebResServer` 及旧仓库配置。
 7. 全量验证：执行完整编译打包和核心 URL 回归。
 
 ### 0.5 最终验收标准
@@ -964,14 +965,9 @@ web.xml /mvc/* -> SpringMvcMigrationServlet -> SpringMvcTransactionController ->
 
 下一次实际改代码建议按以下顺序推进：
 
-1. 解耦 `SpringMvcBusinessController`。
-   - 目标：移除对 `com.dianping.cat.system.page.business.Action/Context/Model/Payload` 以及 `org.unidal.web.*` 的依赖。
-   - 做法：改成普通 `Map<String, Object>` request attribute 模型，Spring JSP 直接读取新字段。
-   - 验证：`SpringMvcBusinessControllerTest`、`mvn -pl cat-home -Dtest=SpringMvcBusinessControllerTest test`。
+1. 核对 `lib/java` 的 `/cat/s/launch` 客户端配置协议。当前旧入口返回 HTML，`/cat/mvc/s/launch` 返回 404，客户端期望 XML。明确远端配置的提供方后再确定兼容方案。
 
-2. 删除 `SpringMvcWebResourceInitializer` 的新链路调用。
-   - 当前只由 `SpringMvcBusinessController` 调用。
-   - `/mvc` 新 JSP 不应再依赖 WebRes runtime，移除调用后该类可进入删除候选。
+2. 在 `SpringMvcMigrationServlet` 和相关控制器处理新旧路径差异。重点检查 `getServletPath()`、`getPathInfo()`、Logview 的消息 ID 提取和权限过滤器的回跳路径。
 
 3. 切换主路径 `/r/*`、`/s/*`。
    - 优先改造 `SpringMvcMigrationServlet` 同时处理 `/mvc/*`、`/r/*`、`/s/*`。

@@ -40,6 +40,7 @@ import org.unidal.web.mvc.annotation.PayloadMeta;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.tree.MessageId;
+import com.dianping.cat.mvc.ApiPayloadBinder;
 import com.dianping.cat.report.ReportPage;
 import com.dianping.cat.report.service.LocalModelService;
 import com.dianping.cat.report.service.ModelPeriod;
@@ -102,7 +103,7 @@ public class Handler implements PageHandler<Context> {
 	@PayloadMeta(Payload.class)
 	@InboundActionMeta(name = "model")
 	public void handleInbound(Context ctx) throws ServletException, IOException {
-		// display only, no action here
+		ApiPayloadBinder.bind(ctx.getHttpServletRequest(), ctx.getPayload());
 	}
 
 	@Override

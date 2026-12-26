@@ -49,7 +49,7 @@ async function send(port, first, ...rest) {
 }
 
 test('CAT ingestion, real-time reports and Logview', async t => {
-    const { tcp, get } = await startCat(t);
+    const { tcp, get, request } = await startCat(t);
     const time = Date.now();
     const date = timestamp(time).slice(0, 13).replace(/[- ]/g, '');
     const query = { op: 'vueData', domain, date, ip };
@@ -127,5 +127,82 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         const passed = await log(success.id);
         assert.match(passed, /request-1/);
         assert.doesNotMatch(passed, /OrderException|request-2/);
+    });
+
+    const prefixes = ['', 'mvc/'];
+
+    async function text(path, params) {
+        const response = await request(path, params);
+        assert.equal(response.status, 200, response.url);
+        return response.text();
+    }
+
+    async function remoteReport(prefix, report, params) {
+        const period = Math.floor(Date.now() / hour) === Math.floor(time / hour) ? 'CURRENT' : 'LAST';
+        const response = await request(`${prefix}r/model/${report}/${domain}/${period}`, { op: 'xml', ...params });
+        assert.equal(response.status, 200, response.url);
+        assert.equal(response.headers.get('content-encoding'), 'gzip', response.url);
+        assert.match(response.headers.get('content-type') || '', /^application\/xml/i);
+        return response.text();
+    }
+
+    await t.test('Both model endpoints apply the same host, type and minute filters', async () => {
+        const filter = { ip, type: 'URL', name: '/orders/{num}' };
+        for (const prefix of prefixes) {
+            const xml = await remoteReport(prefix, 'transaction', filter);
+            assert.match(xml, /<transaction-report domain="orders"/);
+            assert.deepEqual([...xml.matchAll(/<machine ip="([^"]+)"/g)].map(match => match[1]), [ip]);
+            assert.match(xml, /<name id="\/orders\/\{num\}"[^>]*totalCount="2"[^>]*failCount="1"/);
+            assert.doesNotMatch(xml, /<type id="SQL"/);
+            assert.match(xml, /<range [^>]*count="2"/);
+            const excluded = await remoteReport(prefix, 'transaction', { ...filter, min: 60, max: 61 });
+            assert.match(excluded, /<name id="\/orders\/\{num\}"/);
+            assert.doesNotMatch(excluded, /<range /);
+        }
+    });
+
+    await t.test('Both report pages and remote Logview resolve the failed trace', async () => {
+        for (const prefix of prefixes) {
+            const page = await text(prefix + 'r/t', { ...query, op: 'view', type: 'URL' });
+            assert.ok(page.includes('/orders/{num}'));
+            assert.ok(page.includes(failure.id));
+            const log = await text(prefix + 'r/m/' + failure.id, { domain, ip });
+            const remote = await remoteReport(prefix, 'logview', { messageId: failure.id });
+            for (const body of [log, remote]) {
+                assert.match(body, /failed-order-订单-2/);
+                assert.match(body, /findOrder/);
+                assert.doesNotMatch(body, /request-1/);
+            }
+        }
+    });
+
+    await t.test('Both configuration endpoints send anonymous GET and POST requests back through login', async () => {
+        for (const prefix of prefixes) {
+            for (const method of ['GET', 'POST']) {
+                const response = await request(prefix + 's/config', { op: 'projects' }, method);
+                assert.equal(response.status, 302, response.url);
+                const login = new URL(response.headers.get('location'), response.url);
+                assert.equal(login.pathname, '/cat/mvc/vue/s/login');
+                assert.equal(login.searchParams.get('rtnUrl'), `/cat/${prefix}s/config?op=projects`);
+            }
+        }
+    });
+
+    await t.test('Both router endpoints serve plain addresses and client configuration', async () => {
+        for (const prefix of prefixes) {
+            const route = op => text(prefix + 's/router', { op, domain, ip });
+            const routers = await route('api');
+            assert.match(routers, /^127\.0\.0\.1:\d+;$/);
+            for (const op of ['json', 'properties']) {
+                const body = await route(op);
+                assert.match(body, /^\{.*\}$/, `${prefix}s/router?op=${op} returned ${body}`);
+                const fields = Object.fromEntries(body.slice(1, -1).split(/,\s*/).map(pair => pair.split('=')));
+                assert.equal(fields.routers, routers);
+                assert.equal(fields.block, 'false');
+                assert.equal(fields.sample, '1.0');
+                assert.ok(fields.startTransactionTypes.includes('Cache.'));
+                assert.equal(fields.matchTransactionTypes, 'SQL');
+            }
+        }
     });
 });

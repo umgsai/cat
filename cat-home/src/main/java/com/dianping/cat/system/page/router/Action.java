@@ -23,6 +23,8 @@ public enum Action implements org.unidal.web.mvc.Action {
 
 	JSON("json"),
 
+	PROPERTIES("properties"),
+
 	BUILD("build"),
 
 	MODEL("model");

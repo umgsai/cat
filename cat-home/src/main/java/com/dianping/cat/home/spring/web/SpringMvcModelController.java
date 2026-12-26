@@ -15,6 +15,7 @@ import javax.servlet.http.HttpServletResponse;
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.tree.MessageId;
 import com.dianping.cat.mvc.ApiPayload;
+import com.dianping.cat.mvc.ApiPayloadBinder;
 import com.dianping.cat.report.service.LocalModelService;
 import com.dianping.cat.report.service.ModelPeriod;
 import com.dianping.cat.report.service.ModelRequest;
@@ -72,7 +73,9 @@ public class SpringMvcModelController {
 	@GetMapping("/mvc/r/model/**")
 	public void model(HttpServletRequest request, HttpServletResponse response) throws IOException {
 		PathParts path = pathParts(request);
-		String xml = render(path, payload(request));
+		ApiPayload payload = new ApiPayload();
+		ApiPayloadBinder.bind(request, payload);
+		String xml = render(path, payload);
 
 		if (xml != null) {
 			ServletOutputStream outputStream = response.getOutputStream();
@@ -83,7 +86,7 @@ public class SpringMvcModelController {
 		}
 	}
 
-	String render(PathParts path, ModelApiPayload payload) {
+	String render(PathParts path, ApiPayload payload) {
 		initialize();
 
 		try {
@@ -180,57 +183,11 @@ public class SpringMvcModelController {
 		return parts.length > index ? parts[index] : null;
 	}
 
-	private ModelApiPayload payload(HttpServletRequest request) {
-		ModelApiPayload payload = new ModelApiPayload();
-
-		payload.setMessageId(request.getParameter("messageId"));
-		payload.setIpAddress(request.getParameter("ip"));
-		payload.setWaterfall("true".equalsIgnoreCase(request.getParameter("waterfall")));
-		payload.setChannel(request.getParameter("channel"));
-		payload.setCity(request.getParameter("city"));
-		payload.setDatabase(request.getParameter("database"));
-		payload.setMetricType(request.getParameter("metricType"));
-		payload.setName(request.getParameter("name"));
-		payload.setProvince(request.getParameter("province"));
-		payload.setQueryType(request.getParameter("queryType"));
-		payload.setThreadId(request.getParameter("thread"));
-		payload.setType(request.getParameter("type"));
-		payload.setCdn(parameter(request, "cdn", "ALL"));
-		payload.setMin(intParameter(request, "min", -1));
-		payload.setMax(intParameter(request, "max", -1));
-		return payload;
-	}
-
-	private int intParameter(HttpServletRequest request, String name, int defaultValue) {
-		String value = request.getParameter(name);
-
-		if (value != null && value.length() > 0) {
-			try {
-				return Integer.parseInt(value);
-			} catch (NumberFormatException e) {
-				return defaultValue;
-			}
-		}
-		return defaultValue;
-	}
-
-	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		return value == null ? defaultValue : value;
-	}
-
-	private ModelRequest request(PathParts path, ModelApiPayload payload) {
+	private ModelRequest request(PathParts path, ApiPayload payload) {
 		if ("logview".equals(path.getReport())) {
 			return new ModelRequest(path.getDomain(), MessageId.parse(payload.getMessageId()).getTimestamp());
 		}
 		return new ModelRequest(path.getDomain(), path.getPeriod().getStartTime());
-	}
-
-	static class ModelApiPayload extends ApiPayload {
-		public void setMetricType(String metricType) {
-			super.setMeticType(metricType);
-		}
 	}
 
 	static class PathParts {

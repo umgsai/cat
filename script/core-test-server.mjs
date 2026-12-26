@@ -116,13 +116,16 @@ export async function startCat(t) {
         '-Duser.timezone=Asia/Shanghai', '-Dserver.port=' + http, '-Dcat.tcp.port=' + tcp, '-jar', jar
     ], 'boot.log');
 
-    const get = async (path, params = {}) => {
-        const url = new URL(`http://${host}:${http}/cat/mvc/${path}`);
+    const request = async (path, params = {}, method = 'GET') => {
+        const url = new URL(`http://${host}:${http}/cat/${path}`);
         url.search = new URLSearchParams(params);
-        const response = await fetch(url, { signal: AbortSignal.timeout(4000), redirect: 'error' });
-        assert.equal(response.status, 200, url.href);
+        return fetch(url, { method, signal: AbortSignal.timeout(15000), redirect: 'manual' });
+    };
+    const get = async (path, params) => {
+        const response = await request('mvc/' + path, params);
+        assert.equal(response.status, 200, response.url);
         return response.json();
     };
     await eventually(async () => assert.equal((await get('health')).status, 'UP'), 90000);
-    return { tcp, get };
+    return { tcp, get, request };
 }

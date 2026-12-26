@@ -6,6 +6,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Collections;
+import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
 import javax.servlet.ServletOutputStream;
@@ -13,6 +14,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import com.dianping.cat.mvc.ApiPayload;
+import com.dianping.cat.mvc.ApiPayloadBinder;
 import com.dianping.cat.report.service.LocalModelService;
 import com.dianping.cat.report.service.ModelPeriod;
 import com.dianping.cat.report.service.ModelRequest;
@@ -21,6 +23,46 @@ import org.junit.Test;
 
 public class SpringMvcModelControllerTest {
 	@Test
+	public void shouldBindModelQueryParameters() {
+		Map<String, String> params = Map.ofEntries(
+				Map.entry("ip", "127.0.0.2"), Map.entry("thread", "worker"), Map.entry("messageId", "trace-1"),
+				Map.entry("waterfall", "TRUE"), Map.entry("type", "URL"), Map.entry("name", "/orders/{num}"),
+				Map.entry("city", "Shanghai"), Map.entry("province", "Shanghai"), Map.entry("database", "orders"),
+				Map.entry("channel", "web"), Map.entry("metricType", "sum"), Map.entry("queryType", "detail"),
+				Map.entry("cdn", "edge"), Map.entry("min", "0"), Map.entry("max", "59"));
+		ApiPayload payload = new ApiPayload();
+		ApiPayloadBinder.bind(SpringMvcControllerTestSupport.request(params, Map.of(), "/cat/r/model", null), payload);
+
+		Assert.assertEquals("127.0.0.2", payload.getIpAddress());
+		Assert.assertEquals("worker", payload.getThreadId());
+		Assert.assertEquals("trace-1", payload.getMessageId());
+		Assert.assertTrue(payload.isWaterfall());
+		Assert.assertEquals("URL", payload.getType());
+		Assert.assertEquals("/orders/{num}", payload.getName());
+		Assert.assertEquals("Shanghai", payload.getCity());
+		Assert.assertEquals("Shanghai", payload.getProvince());
+		Assert.assertEquals("orders", payload.getDatabase());
+		Assert.assertEquals("web", payload.getChannel());
+		Assert.assertEquals("sum", payload.getMetricType());
+		Assert.assertEquals("detail", payload.getQueryType());
+		Assert.assertEquals("edge", payload.getCdn());
+		Assert.assertEquals(0, payload.getMin());
+		Assert.assertEquals(59, payload.getMax());
+	}
+
+	@Test
+	public void shouldDefaultMissingAndInvalidModelParameters() {
+		ApiPayload payload = new ApiPayload();
+		Map<String, String> params = Map.of("min", "invalid", "max", "");
+		ApiPayloadBinder.bind(SpringMvcControllerTestSupport.request(params, Map.of(), "/cat/mvc/r/model", null), payload);
+		Assert.assertEquals(-1, payload.getMin());
+		Assert.assertEquals(-1, payload.getMax());
+		Assert.assertEquals("ALL", payload.getCdn());
+		Assert.assertFalse(payload.isWaterfall());
+		Assert.assertNull(payload.getIpAddress());
+	}
+
+	@Test
 	public void shouldRenderXmlFromLocalModelService() {
 		SpringMvcModelController controller = new SpringMvcModelController();
 		StubLocalModelService service = new StubLocalModelService("transaction");
@@ -28,7 +70,7 @@ public class SpringMvcModelControllerTest {
 		controller.setLocalServices(Collections.<String, LocalModelService>singletonMap("transaction", service));
 
 		String xml = controller.render(new SpringMvcModelController.PathParts("transaction", "cat", "CURRENT"),
-				new SpringMvcModelController.ModelApiPayload());
+				new ApiPayload());
 
 		Assert.assertEquals("<report domain=\"cat\" period=\"CURRENT\"/>", xml);
 		Assert.assertEquals("cat", service.domain);

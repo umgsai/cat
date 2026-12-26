@@ -18,53 +18,36 @@
  */
 package com.dianping.cat.mvc;
 
-import org.unidal.web.mvc.payload.annotation.FieldMeta;
-
 public class ApiPayload {
 
-	@FieldMeta("ip")
 	private String m_ipAddress;
 
-	@FieldMeta("messageId")
 	private String m_messageId;
 
-	@FieldMeta("waterfall")
 	private boolean m_waterfall;
 
-	@FieldMeta("name")
 	private String m_name;
 
-	@FieldMeta("city")
 	private String m_city;
 
-	@FieldMeta("channel")
 	private String m_channel;
 
-	@FieldMeta("thread")
 	private String m_threadId;
 
-	@FieldMeta("type")
 	private String m_type;
 
-	@FieldMeta("metricType")
 	private String m_metricType;
 
-	@FieldMeta("database")
 	private String m_database;
 
-	@FieldMeta("province")
 	private String m_province;
 
-	@FieldMeta("queryType")
 	private String m_queryType;
 
-	@FieldMeta("min")
 	private int m_min = -1;
 
-	@FieldMeta("max")
 	private int m_max = -1;
 
-	@FieldMeta("cdn")
 	private String m_cdn = "ALL";
 
 	public String getCdn() {
@@ -127,6 +110,10 @@ public class ApiPayload {
 		return m_metricType;
 	}
 
+	public void setMetricType(String metricType) {
+		m_metricType = metricType;
+	}
+
 	public int getMin() {
 		return m_min;
 	}
@@ -184,7 +171,7 @@ public class ApiPayload {
 	}
 
 	public void setMeticType(String metricType) {
-		m_metricType = metricType;
+		setMetricType(metricType);
 	}
 
 }
