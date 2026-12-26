@@ -36,6 +36,7 @@ import com.dianping.cat.report.page.DomainGroupConfigManager;
 import com.dianping.cat.report.page.transaction.DisplayTypes;
 import com.dianping.cat.report.page.transaction.service.TransactionReportService;
 import com.dianping.cat.report.page.transaction.transform.TransactionMergeHelper;
+import com.dianping.cat.report.service.ModelPeriod;
 import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
@@ -330,6 +331,68 @@ public class SpringMvcTransactionControllerTest {
 		second.addType(secondType);
 		report.addMachine(second);
 		return report;
+	}
+
+	@Test
+	public void shouldNavigateHoursAndClampFutureRequestsToTheCurrentHour() {
+		Fixture fixture = new Fixture(new SampleConfig(), null);
+		long now = System.currentTimeMillis();
+		long currentHour = now - now % TimeHelper.ONE_HOUR;
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMddHH");
+
+		for (int hoursAgo = 0; hoursAgo <= 2; hoursAgo++) {
+			String date = hoursAgo == 0 ? "" : format.format(new Date(currentHour - hoursAgo * TimeHelper.ONE_HOUR));
+
+			for (int step = -2; step <= hoursAgo + 1; step++) {
+				Map<String, Object> model = fixture.model(SpringMvcControllerTestSupport.params("date", date, "step",
+				      String.valueOf(step)));
+				int offset = Math.max(0, hoursAgo - step);
+				long actual = (Long) model.get("longDate");
+				ModelPeriod period = offset == 0 ? ModelPeriod.CURRENT : offset == 1 ? ModelPeriod.LAST : ModelPeriod.HISTORICAL;
+
+				Assert.assertEquals(currentHour - offset * TimeHelper.ONE_HOUR, actual);
+				Assert.assertEquals(period, ModelPeriod.getByTime(actual));
+			}
+		}
+	}
+
+	private void checkHistory(String period, String date, int step, String start, String end) {
+		Fixture fixture = new Fixture(new SampleConfig(), null);
+		Map<String, Object> model = fixture.model(SpringMvcControllerTestSupport.params("op", "history", "reportType",
+		      period, "date", date, "step", String.valueOf(step)));
+
+		Assert.assertEquals(start, model.get("date"));
+		Assert.assertEquals(new Date(millis(start, "yyyyMMdd")), fixture.reportService.m_lastStart);
+		Assert.assertEquals(new Date(millis(end, "yyyyMMdd")), fixture.reportService.m_lastEnd);
+	}
+
+	@Test
+	public void shouldNavigateCompleteDays() {
+		SimpleDateFormat format = new SimpleDateFormat("yyyyMMdd");
+		long now = System.currentTimeMillis();
+		String today = format.format(new Date(now));
+		String yesterday = format.format(new Date(now - TimeHelper.ONE_DAY));
+		String previous = format.format(new Date(now - 2 * TimeHelper.ONE_DAY));
+
+		checkHistory("day", today, -1, yesterday, today);
+		checkHistory("day", yesterday, -1, previous, yesterday);
+		checkHistory("day", previous, 1, yesterday, today);
+		checkHistory("day", yesterday, 1, yesterday, today);
+	}
+
+	@Test
+	public void shouldNavigateSaturdayToSaturdayWeeks() {
+		checkHistory("week", "2024011012", -1, "20231230", "20240106");
+		checkHistory("week", "20231230", -1, "20231223", "20231230");
+		checkHistory("week", "20231223", 1, "20231230", "20240106");
+		checkHistory("week", "20231230", 1, "20240106", "20240113");
+	}
+
+	@Test
+	public void shouldNavigateCalendarMonthsAcrossLeapDay() {
+		checkHistory("month", "2024031508", -1, "20240201", "20240301");
+		checkHistory("month", "20240201", -1, "20240101", "20240201");
+		checkHistory("month", "20240101", 1, "20240201", "20240301");
 	}
 
 	@Test

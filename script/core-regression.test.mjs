@@ -469,7 +469,7 @@ test('CAT ingestion, real-time reports and Logview', async t => {
 
     function reportRow(page, prefix) {
         const rows = page.match(/<tr\b[^>]*>.*?<\/tr>/gs) || [];
-        const row = rows.map(row => row.replace(/<[^>]*>/g, ' ').trim().replace(/\s+/g, ' '))
+        const row = rows.map(row => row.replace(/<[^>]*>|&nbsp;/g, ' ').trim().replace(/\s+/g, ' '))
             .find(row => row.startsWith(prefix));
         assert.ok(row, `Missing report row for ${prefix}`);
         return row;
@@ -477,7 +477,7 @@ test('CAT ingestion, real-time reports and Logview', async t => {
 
     function reportLink(page, report, label) {
         const link = [...page.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
-            .find(([, href, text]) => href.startsWith(`/cat/mvc/r/${report}?`) && text === label);
+            .find(([, href, text]) => href.startsWith(`/cat/mvc/r/${report}?`) && text.trim() === label);
         assert.ok(link, `Missing ${report} link for ${label}`);
         return Object.fromEntries(new URLSearchParams(link[1].split('?')[1].replaceAll('&amp;', '&')));
     }
@@ -608,6 +608,97 @@ test('CAT ingestion, real-time reports and Logview', async t => {
     const historyRange = { date: '20250201', startDate: '20250201', endDate: '20250203', reportType: 'day' };
     const historyPeriod = '2025-02-01 00:00:00 to 2025-02-02 23:59:59';
     const hosts = [ip, '127.0.0.2'];
+
+    const reports = [
+        { route: 't', type: 'URL', name: '/orders/{num}', failures: 1 },
+        { route: 'e', type: 'Cache', name: 'lookup', failures: 0 }
+    ];
+
+    await t.test('Transaction and Event keep group totals and failure samples when drilling down and sorting', async () => {
+        for (const prefix of prefixes) {
+            for (const { route, type, name, failures } of reports) {
+                const path = `${prefix}r/${route}`;
+                const params = { domain, date, ip: 'All', op: 'groupReport', group: 'primary' };
+                const link = reportLink(await text(path, params), route, type);
+                assert.equal(link.op, params.op);
+                assert.equal(link.group, params.group);
+                const page = await text(path, link);
+                const detailRow = reportRow(page, `[:: show ::] ${name} `);
+                assert.ok(detailRow.includes(`${name} 2 ${failures} `), detailRow);
+                const sorted = reportLink(page, route, 'Total');
+                assert.equal(sorted.group, params.group);
+                assert.equal(sorted.op, params.op);
+                const data = JSON.parse(await text(path, { ...sorted, op: 'vueData', vueAction: sorted.op }));
+                assert.deepEqual(data.ips, [ip]);
+                const detail = data.rows.find(row => row.id === name);
+                assert.deepEqual([detail.totalCount, detail.failCount], [2, failures]);
+                if (route === 't') {
+                    assert.equal(detail.avg, 20);
+                    assert.equal(detail.messageUrl, failure.id);
+                    assert.ok(page.includes(`/cat/mvc/r/m/${failure.id}?`));
+                }
+                const secondary = JSON.parse(await text(path, {
+                    ...params, type, group: 'secondary', op: 'vueData', vueAction: params.op
+                }));
+                assert.deepEqual(secondary.ips, [hosts[1]]);
+                assert.equal(secondary.rows.find(row => row.id === name).totalCount, 1);
+            }
+            const error = { domain, date, ip: 'All', type: 'Exception', group: 'primary', op: 'groupReport' };
+            const page = await text(prefix + 'r/e', error);
+            assert.ok(page.includes(`/cat/mvc/r/m/${failure.id}?`));
+            assert.match(reportRow(page, '[:: show ::] OrderException '), /OrderException 1 1 /);
+        }
+    });
+
+    await t.test('Hourly graphs count only the selected hosts in HTML distributions and Vue minute series', async () => {
+        const minute = Math.floor(time / 60000) % 60;
+        for (const prefix of prefixes) {
+            for (const { route, type, name, failures } of reports) {
+                const path = `${prefix}r/${route}`;
+                const params = { domain, date, ip: 'All', type, name };
+                const groups = [['primary', [ip], 2, 20], ['secondary', [hosts[1]], 1, 50], ['', hosts, 3, 30]];
+                for (const [group, expected, count, avg] of groups) {
+                    const op = group ? 'groupGraphs' : 'graphs';
+                    const page = await text(path, { ...params, group, op });
+                    assert.match(page, /id="distributionChartMeta"/);
+                    assert.deepEqual(hosts.filter(host => page.includes(host)), expected);
+                    const graph = JSON.parse(await text(path, { ...params, group, op: 'vueGraphData', vueAction: op }));
+                    assert.deepEqual(graph.distributionDetails.map(row => row.ip).sort(), expected);
+                    assert.equal(JSON.parse(graph.hitTrend).values[0][minute], count);
+                    const errors = JSON.parse(graph.errorTrend || graph.failureTrend);
+                    assert.equal(errors.values[0][minute], group === 'secondary' ? 0 : failures);
+                    if (route === 't') {
+                        assert.equal(JSON.parse(graph.responseTrend).values[0][minute], avg);
+                    }
+                }
+            }
+        }
+    });
+
+    await t.test('Transaction and Event preserve custom history dates in group links and empty trends', async () => {
+        for (const prefix of prefixes) {
+            for (const { route, type } of reports) {
+                const path = `${prefix}r/${route}`;
+                for (const group of ['', 'primary']) {
+                    const op = group ? 'historyGroupReport' : 'history';
+                    const params = { ...historyRange, domain, ip: 'All', type, group, op };
+                    const page = await text(path, params);
+                    assert.ok(page.includes(historyPeriod));
+                    const link = reportLink(page, route, '[:: show ::]');
+                    assert.equal(link.op, group ? 'historyGroupGraph' : 'historyGraph');
+                    assert.equal(link.group || '', group);
+                    assert.equal(link.startDate, historyRange.startDate);
+                    assert.equal(link.endDate, historyRange.endDate);
+                    assert.match(await text(path, link), /id="hitTrendMeta"/);
+                    const graph = JSON.parse(await text(path, { ...link, op: 'vueGraphData', vueAction: link.op }));
+                    const hits = JSON.parse(graph.hitTrend);
+                    assert.equal(hits.start, '2025/02/01 00:00');
+                    assert.equal(hits.size, 2880);
+                    assert.deepEqual(hits.values, [[]]);
+                }
+            }
+        }
+    });
 
     await t.test('Heartbeat HTML and Vue show the selected host and HTTP thread count at the sample minute', async () => {
         const minute = Math.floor(time / 60000) % 60;

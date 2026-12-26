@@ -37,7 +37,6 @@ import com.dianping.cat.report.page.event.EventTrendGraphBuilderTest;
 import com.dianping.cat.report.page.problem.ProblemReportMergerTest;
 import com.dianping.cat.report.page.problem.ProblemTrendGraphBuilderTest;
 import com.dianping.cat.report.page.state.StateReportMergerTest;
-import com.dianping.cat.report.page.transaction.PayloadTest;
 import com.dianping.cat.report.page.transaction.TransactionReportFilterTest;
 import com.dianping.cat.report.page.transaction.TransactionTrendGraphBuilderTest;
 import com.dianping.cat.report.task.TaskConsumerTest;
@@ -106,7 +105,6 @@ import com.dianping.cat.report.task.utilization.UtilizationReportMergerTest;
 						ProblemReportMergerTest.class,
 
 /* . report.page.transcation */
-						PayloadTest.class,
 
 /* . report.page.cross */
 						CrossReportMergerTest.class,

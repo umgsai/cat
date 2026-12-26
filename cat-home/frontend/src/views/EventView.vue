@@ -142,6 +142,7 @@ import ReportQueryBar from '../components/ReportQueryBar.vue'
 import ReportSelectorPanel from '../components/ReportSelectorPanel.vue'
 import { getFrequentDomains } from '../utils/domainCookies'
 import { formatDecimal, formatInteger, formatPercent, formatRate } from '../utils/reportFormatters'
+import { reportScope, selectedGroup } from '../utils/reportScope'
 
 interface DomainLine {
   name: string
@@ -245,13 +246,12 @@ const currentType = computed(() => report.value?.type || currentParams.value.get
 const domainGroups = computed(() => report.value?.domainGroups || [])
 const isNameView = computed(() => Boolean(currentType.value))
 const isHistoryMode = computed(() => report.value?.historyMode ?? isHistoryAction(currentParams.value.get('op')))
-const defaultAction = computed(() => isHistoryMode.value ? 'history' : 'view')
+const currentGroup = computed(() => selectedGroup(currentParams.value, report.value?.group))
 const currentHistoryNav = computed(() => historyNavs.find((item) => item.label === currentReportType.value) || historyNavs[2])
 const modeSwitchText = computed(() => isHistoryMode.value ? '切到小时模式' : '切到历史模式')
 const modeSwitchUrl = computed(() => {
-  const params = new URLSearchParams()
+  const params = reportScope(!isHistoryMode.value, currentGroup.value)
 
-  params.set('op', isHistoryMode.value ? 'view' : 'history')
   params.set('domain', currentDomain.value)
   params.set('ip', currentIp.value)
   if (currentType.value) {
@@ -297,11 +297,14 @@ const groupSelectorRows = computed(() => {
     return []
   }
   return [
-    report.value.groups.map((item) => ({
-      current: report.value?.group === item,
-      href: eventUrl({ op: 'groupReport', group: item }),
-      label: item
-    }))
+    [
+      { current: !currentGroup.value, href: eventUrl({ group: '', ip: 'All' }), label: 'All' },
+      ...report.value.groups.map((item) => ({
+        current: currentGroup.value === item,
+        href: eventUrl({ group: item, ip: 'All' }),
+        label: item
+      }))
+    ]
   ]
 })
 
@@ -384,7 +387,7 @@ function dataUrl() {
 function domainUrl(domain: string) {
   const params = new URLSearchParams()
 
-  params.set('op', defaultAction.value)
+  params.set('op', isHistoryMode.value ? 'history' : 'view')
   params.set('domain', domain)
   params.set('ip', 'All')
   if (currentDate.value) {
@@ -397,9 +400,8 @@ function domainUrl(domain: string) {
 }
 
 function eventUrl(overrides: Record<string, string | undefined>) {
-  const params = baseEventParams()
+  const params = baseEventParams(overrides.group)
 
-  params.set('op', overrides.op ?? defaultAction.value)
   if (overrides.domain !== undefined) {
     params.set('domain', overrides.domain)
   }
@@ -411,9 +413,6 @@ function eventUrl(overrides: Record<string, string | undefined>) {
   }
   if (overrides.step !== undefined) {
     params.set('step', overrides.step)
-  }
-  if (overrides.group !== undefined) {
-    params.set('group', overrides.group)
   }
   if (overrides.sort !== undefined) {
     params.set('sort', overrides.sort)
@@ -428,9 +427,17 @@ function eventUrl(overrides: Record<string, string | undefined>) {
   return `${contextPath.value}/mvc/vue/r/e?${params.toString()}`
 }
 
-function baseEventParams() {
-  const params = new URLSearchParams()
+function baseEventParams(group = currentGroup.value, graph = false) {
+  const params = reportScope(isHistoryMode.value, group, graph)
 
+  if (isHistoryMode.value) {
+    for (const key of ['startDate', 'endDate']) {
+      const value = currentParams.value.get(key)
+      if (value) {
+        params.set(key, value)
+      }
+    }
+  }
   params.set('domain', currentDomain.value)
   if (currentDate.value) {
     params.set('date', currentDate.value)
@@ -452,9 +459,8 @@ function goDomain() {
 }
 
 function graphUrl(row?: EventRow) {
-  const params = baseEventParams()
+  const params = baseEventParams(currentGroup.value, true)
 
-  params.set('op', report.value?.historyMode ? 'historyGraph' : 'graphs')
   if (currentType.value) {
     params.set('type', currentType.value)
   } else if (row?.id) {
@@ -480,9 +486,8 @@ function graphLinkText(key: string) {
 }
 
 function historyUrl(overrides: Record<string, string | undefined>) {
-  const params = new URLSearchParams()
+  const params = reportScope(true, currentGroup.value)
 
-  params.set('op', 'history')
   params.set('domain', overrides.domain || currentDomain.value)
   params.set('ip', overrides.ip || currentIp.value)
   if (overrides.date) {
@@ -501,9 +506,8 @@ function historyUrl(overrides: Record<string, string | undefined>) {
 }
 
 function hourlyNowUrl() {
-  const params = new URLSearchParams()
+  const params = reportScope(false, currentGroup.value)
 
-  params.set('op', 'view')
   params.set('domain', currentDomain.value)
   params.set('ip', currentIp.value)
   if (currentType.value) {

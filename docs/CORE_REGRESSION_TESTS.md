@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 41 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 44 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -76,7 +76,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 35 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 38 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
@@ -97,6 +97,9 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `r/cross` 项目与明细 | 从 `inventory` 进入 `10.0.0.8:8080` 和 `Inventory.reserve`，核对项目、日期、IP 和远端地址。按不存在的方法筛选为空，三个历史视图均显示指定区间。 |
 | `r/cross` 方法搜索 | HTML 和 Vue 查询 `reserve`，第一台主机有 2 次、失败 1 次、平均 20 ms。Vue 查第二台为 1 次成功、50 ms，查 `All` 为 3 次、失败 1 次、平均 30 ms。切换主机保留方法名。 |
 | `r/dependency` | 调用方 `storefront` 和服务方 `inventory` 的趋势图在样本分钟均为 3 次、1 次错误、平均 30 ms。空项目的拓扑图和看板保留分钟导航，图中没有关联项目。`SpringMvcDependencyControllerTest` 用模拟节点核对跳转链接，并检查异常项目的错误名转义与次数。 |
+| `r/t` 和 `r/e` 分组下钻 | 临时库的 `domainGroup` 将 `orders` 两台主机分别分配到 `primary` 和 `secondary`。按类型下钻、排序后分别有 2 条和 1 条请求。主组 URL 平均 20 ms，失败事务和 OrderException 都指向同一条失败链。 |
+| `r/t` 和 `r/e` 小时图表 | 依次查询主组、第二组、全部主机。HTML 主机分布和 Vue 分钟图表分别包含 2、1、3 次请求，URL 平均耗时为 20、50、30 ms，失败数为 1、0、1。 |
+| `r/t` 和 `r/e` 历史图表 | 普通和分组报表都保留 2025 年 2 月 1 日至 3 日的左闭右开区间。图表覆盖 2880 分钟，空趋势的数值数组为空。 |
 | `r/h` 实时心跳 | `All` 默认展示第一台主机。切换至第二台后，HTML 和 Vue 显示对应的用户名。检查 SVG 柱的位置和 Vue 曲线中样本分钟的线程数，分别为 12 和 35。 |
 | `r/h` 历史心跳 | `history` 和 Vue 的历史范围从 2025 年 2 月 1 日到 2 日，空报表不显示实时样本。`historyPart` 请求 `type=extension` 和 `extensionType=FrameworkThread`，图表数组为空，数量为 0。 |
 | `r/state` 实时状态 | `fulfillment` 列出两台主机。`graph` 和 `vueGraphData` 支持 `fulfillment:total`，每分钟一个点，共 60 个点。HTML 选择 `All` 时另有分布图，单机仅有趋势图。 |
@@ -121,6 +124,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 `SpringMvcAlertControllerTest` 用模拟 `SenderManager` 覆盖 `op=alert`，核对邮件和短信通道、组别、类型、标题、内容、收件人列表及发送失败响应。浏览器验收时在临时库中打开 `r/alteration?op=view` 和 `r/alert?op=view`，选择包含样本的时间范围，点击项目名检查详情弹窗，切换类型后重新查询。
 
 ### 主路径切换验证
+
+`SpringMvcTransactionControllerTest` 覆盖小时导航、完整日、周六起算的周报和闰月翻页。浏览器直达并刷新 `/cat/mvc/vue/r/t`，在事务和事件页依次选择分组、下钻类型、展开名称图表，检查主机分布。由失败样本打开 Logview，并从首页排名进入 Problem 核对异常。
 
 `SpringMvcMigrationServletTest`、`SpringMvcModelControllerTest` 和 `SpringMvcLogviewControllerTest` 分别覆盖 Servlet 路径拆分、报表域名与周期、HTML 和 Vue 消息 ID。`SpringMvcLoginControllerTest` 使用模拟登录服务，验证自定义上下文中的回跳目标和登录循环处理。
 

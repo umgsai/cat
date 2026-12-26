@@ -76,7 +76,11 @@ async function initDatabase(children, home, bin, port, http, tcp) {
     const schema = readFileSync(join(root, 'script/CatApplication.sql'), 'utf8');
     sql(`CREATE DATABASE cat CHARACTER SET utf8mb4; USE cat;\n${schema}\n` +
         `INSERT INTO t_config(name, content) VALUES ('server-config', X'${Buffer.from(config).toString('hex')}'),` +
-        `('routerConfig', X'${Buffer.from(router).toString('hex')}');`);
+        `('routerConfig', X'${Buffer.from(router).toString('hex')}'),` +
+        `('domainGroup', '<domain-group><domain id="orders">
+            <group id="primary"><ip>127.0.0.1</ip></group>
+            <group id="secondary"><ip>127.0.0.2</ip></group>
+        </domain></domain-group>');`);
     return sql;
 }
 

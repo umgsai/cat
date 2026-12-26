@@ -25,7 +25,10 @@ public class CatHomeSpringConfigurationTest {
 			Assert.assertTrue(context.containsBeanDefinition("catHomeDatabaseConfiguration"));
 			Assert.assertTrue(context.containsBeanDefinition("catHomeRuntimeBootstrap"));
 			Assert.assertTrue(context.containsBeanDefinition("springMvcHomeController"));
-			Assert.assertTrue(context.containsBeanDefinition("transactionHandler"));
+			Assert.assertTrue(context.containsBeanDefinition("springMvcTransactionController"));
+			Assert.assertTrue(context.containsBeanDefinition("springMvcEventController"));
+			Assert.assertFalse(context.containsBeanDefinition("transactionHandler"));
+			Assert.assertFalse(context.containsBeanDefinition("eventHandler"));
 			Assert.assertFalse(context.containsBeanDefinition("springMvcMigrationConfiguration"));
 			Assert.assertFalse(context.containsBeanDefinition("springStorageComponentConfiguration"));
 		}

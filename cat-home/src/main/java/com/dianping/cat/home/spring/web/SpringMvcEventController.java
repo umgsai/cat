@@ -112,7 +112,7 @@ public class SpringMvcEventController {
 
 		Map<String, Object> model = eventModel(request);
 		String view = isHistoryGraphAction(action) ? "/jsp/spring/report/event/eventHistoryGraphs.jsp"
-				: "graphs".equals(action) ? "/jsp/spring/report/event/eventGraphs.jsp"
+				: isHourlyGraphAction(action) ? "/jsp/spring/report/event/eventGraphs.jsp"
 						: "/jsp/spring/report/event/event.jsp";
 
 		for (Map.Entry<String, Object> entry : model.entrySet()) {
@@ -131,8 +131,9 @@ public class SpringMvcEventController {
 		String contextPath = request.getContextPath();
 		String action = parameter(request, "op", "view");
 
-		if ("vueData".equals(action) || "vueGraphData".equals(action)) {
-			action = parameter(request, "vueAction", "view");
+		boolean vueGraph = "vueGraphData".equals(action);
+		if ("vueData".equals(action) || vueGraph) {
+			action = parameter(request, "vueAction", vueGraph ? "graphs" : "view");
 		}
 		String domain = parameter(request, "domain", Constants.CAT);
 		String ipAddress = parameter(request, "ip", Constants.ALL);
@@ -150,14 +151,15 @@ public class SpringMvcEventController {
 		}
 		reportType = historyMode ? historyDates.getReportType() : reportType;
 
-		EventReport report = historyMode ? queryHistoryReport(domain, historyDates) : queryHourlyReport(domain, ipAddress, type, date);
+		List<String> groupIps = domainGroupConfigManager.queryIpByDomainAndGroup(domain, group);
+		EventReport report;
 
-		if (report != null && isGroupAction(action)) {
-			report = filterReportByGroup(report, domain, group);
-		}
-
-		if (report != null) {
-			report = eventMergeHelper.mergeAllIps(report, ipAddress);
+		if (historyMode) {
+			report = queryHistoryReport(domain, historyDates);
+		} else if (isHourlyGraphAction(action)) {
+			report = queryHourlyGraphReport(domain, ipAddress, type, name, date);
+		} else {
+			report = queryHourlyReport(domain, ipAddress, type, date);
 		}
 		if (report == null) {
 			report = new EventReport(domain);
@@ -165,10 +167,24 @@ public class SpringMvcEventController {
 			report.setEndTime(historyMode ? historyDates.getEnd() : new Date(date + TimeHelper.ONE_HOUR));
 		}
 
-		if ("graphs".equals(action)) {
-			buildGraphs(model, domain, ipAddress, type, name, date);
+		if (isGroupAction(action)) {
+			report.getMachines().keySet().retainAll(groupIps);
+		}
+		if ((isHourlyGraphAction(action) || isHistoryGraphAction(action)) && Constants.ALL.equalsIgnoreCase(ipAddress)) {
+			buildDistribution(model, report, type, name);
+		}
+		if (isHourlyGraphAction(action) && StringUtils.isEmpty(name)) {
+			report = eventMergeHelper.mergeAllNames(report, ipAddress, Constants.ALL);
+		} else {
+			report = eventMergeHelper.mergeAllIps(report, ipAddress);
+		}
+
+		if (isHourlyGraphAction(action)) {
+			String graphName = StringUtils.isEmpty(name) ? Constants.ALL : name;
+
+			buildEventNameGraph(model, report, type, graphName, ipAddress);
 		} else if (isHistoryGraphAction(action)) {
-			buildHistoryGraphs(model, domain, ipAddress, type, name, group, action, historyDates);
+			buildEventTrendGraph(model, report, type, name, ipAddress, historyDates);
 		} else if (StringUtils.isEmpty(type)) {
 			model.put("displayTypeReport", new DisplayTypes().display(sortBy, ipAddress, report));
 		} else {
@@ -178,7 +194,14 @@ public class SpringMvcEventController {
 			model.put("pieChart", buildEventNamePieChart(displayNames.getResults()));
 		}
 
+		model.put("historyMode", historyMode);
+		if (vueGraph) {
+			return model;
+		}
 		List<String> ips = report.getIps() == null ? new ArrayList<String>() : SortHelper.sortIpAddress(report.getIps());
+		if (isGroupAction(action)) {
+			ips.retainAll(groupIps);
+		}
 
 		model.put("action", action);
 		model.put("contextPath", contextPath);
@@ -199,12 +222,12 @@ public class SpringMvcEventController {
 		model.put("ipToHostnameStr", new JsonBuilder().toJson(ipToHostname(ips)));
 		model.put("groups", domainGroupConfigManager.queryDomainGroup(domain));
 		model.put("group", group);
-		model.put("groupIps", domainGroupConfigManager.queryIpByDomainAndGroup(domain, group));
+		model.put("encodedGroup", encode(group));
+		model.put("groupIps", groupIps);
 		model.put("domainGroups", domainGroups());
 		model.put("navs", UrlNav.values());
 		model.put("navPrefix", "ip=" + ipAddress + "&domain=" + report.getDomain()
 				+ (type == null ? "" : "&type=" + encode(type)));
-		model.put("historyMode", historyMode);
 		model.put("historyNavs", HistoryNav.values());
 		model.put("currentNav", HistoryNav.getByName(reportType));
 		model.put("customDate", historyMode ? historyDates.getCustomDate() : "");
@@ -396,52 +419,14 @@ public class SpringMvcEventController {
 		return from.format(start) + "~" + to.format(end);
 	}
 
-	private void buildGraphs(Map<String, Object> model, String domain, String ipAddress, String type, String name,
-			long date) {
-		EventReport report = queryHourlyGraphReport(domain, ipAddress, type, name, date);
+	private void buildDistribution(Map<String, Object> model, EventReport report, String type, String name) {
+		PieGraphChartVisitor chartVisitor = new PieGraphChartVisitor(type, name);
+		DistributionDetailVisitor detailVisitor = new DistributionDetailVisitor(type, name);
 
-		if (report != null) {
-			if (Constants.ALL.equalsIgnoreCase(ipAddress)) {
-				PieGraphChartVisitor chartVisitor = new PieGraphChartVisitor(type, name);
-				DistributionDetailVisitor detailVisitor = new DistributionDetailVisitor(type, name);
-
-				chartVisitor.visitEventReport(report);
-				detailVisitor.visitEventReport(report);
-				model.put("distributionChart", chartVisitor.getPieChart().getJsonString());
-				model.put("distributionDetails", detailVisitor.getDetails());
-			}
-
-			report = eventMergeHelper.mergeAllIps(report, ipAddress);
-			String graphName = StringUtils.isEmpty(name) ? Constants.ALL : name;
-
-			if (StringUtils.isEmpty(name)) {
-				report = eventMergeHelper.mergeAllNames(report, ipAddress, graphName);
-			}
-			buildEventNameGraph(model, report, type, graphName, ipAddress);
-		}
-	}
-
-	private void buildHistoryGraphs(Map<String, Object> model, String domain, String ipAddress, String type, String name,
-			String group, String action, HistoryDates dates) {
-		EventReport report = queryHistoryReport(domain, dates);
-
-		if (report != null) {
-			if (isGroupAction(action)) {
-				report = filterReportByGroup(report, domain, group);
-			}
-			if (Constants.ALL.equalsIgnoreCase(ipAddress)) {
-				PieGraphChartVisitor chartVisitor = new PieGraphChartVisitor(type, name);
-				DistributionDetailVisitor detailVisitor = new DistributionDetailVisitor(type, name);
-
-				chartVisitor.visitEventReport(report);
-				detailVisitor.visitEventReport(report);
-				model.put("distributionChart", chartVisitor.getPieChart().getJsonString());
-				model.put("distributionDetails", detailVisitor.getDetails());
-			}
-
-			report = eventMergeHelper.mergeAllIps(report, ipAddress);
-			buildEventTrendGraph(model, report, type, name, ipAddress, dates);
-		}
+		chartVisitor.visitEventReport(report);
+		detailVisitor.visitEventReport(report);
+		model.put("distributionChart", chartVisitor.getPieChart().getJsonString());
+		model.put("distributionDetails", detailVisitor.getDetails());
 	}
 
 	private void buildEventTrendGraph(Map<String, Object> model, EventReport report, String type, String name,
@@ -592,23 +577,6 @@ public class SpringMvcEventController {
 		return URLEncoder.encode(value, StandardCharsets.UTF_8);
 	}
 
-	private EventReport filterReportByGroup(EventReport report, String domain, String group) {
-		List<String> ips = domainGroupConfigManager.queryIpByDomainAndGroup(domain, group);
-		List<String> removes = new ArrayList<String>();
-
-		for (Machine machine : report.getMachines().values()) {
-			String ip = machine.getIp();
-
-			if (!ips.contains(ip)) {
-				removes.add(ip);
-			}
-		}
-		for (String ip : removes) {
-			report.getMachines().remove(ip);
-		}
-		return report;
-	}
-
 	private Date historyEndDate(long date, String reportType, String customEnd) {
 		Date custom = parseCustomDate(customEnd);
 
@@ -663,6 +631,10 @@ public class SpringMvcEventController {
 
 	private boolean isHistoryAction(String action) {
 		return action != null && action.startsWith("history");
+	}
+
+	private boolean isHourlyGraphAction(String action) {
+		return "graphs".equals(action) || "groupGraphs".equals(action);
 	}
 
 	private boolean isHistoryGraphAction(String action) {

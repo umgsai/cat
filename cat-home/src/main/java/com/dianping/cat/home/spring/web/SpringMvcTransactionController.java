@@ -113,7 +113,7 @@ public class SpringMvcTransactionController {
 
 		Map<String, Object> model = transactionModel(request);
 		String view = isHistoryGraphAction(action) ? "/jsp/spring/report/transaction/transactionHistoryGraphs.jsp"
-				: "graphs".equals(action) ? "/jsp/spring/report/transaction/transactionGraphs.jsp"
+				: isHourlyGraphAction(action) ? "/jsp/spring/report/transaction/transactionGraphs.jsp"
 						: "/jsp/spring/report/transaction/transaction.jsp";
 
 		for (Map.Entry<String, Object> entry : model.entrySet()) {
@@ -132,8 +132,9 @@ public class SpringMvcTransactionController {
 		String contextPath = request.getContextPath();
 		String action = parameter(request, "op", "view");
 
-		if ("vueData".equals(action)) {
-			action = parameter(request, "vueAction", "view");
+		boolean vueGraph = "vueGraphData".equals(action);
+		if ("vueData".equals(action) || vueGraph) {
+			action = parameter(request, "vueAction", vueGraph ? "graphs" : "view");
 		}
 		String domain = parameter(request, "domain", Constants.CAT);
 		String ipAddress = parameter(request, "ip", Constants.ALL);
@@ -152,14 +153,15 @@ public class SpringMvcTransactionController {
 		}
 		reportType = historyMode ? historyDates.getReportType() : reportType;
 
-		TransactionReport report = historyMode ? queryHistoryReport(domain, historyDates) : queryHourlyReport(domain, ipAddress, type, date);
+		List<String> groupIps = domainGroupConfigManager.queryIpByDomainAndGroup(domain, group);
+		TransactionReport report;
 
-		if (report != null && isGroupAction(action)) {
-			report = filterReportByGroup(report, domain, group);
-		}
-
-		if (report != null) {
-			report = transactionMergeHelper.mergeAllMachines(report, ipAddress);
+		if (historyMode) {
+			report = queryHistoryReport(domain, historyDates);
+		} else if (isHourlyGraphAction(action)) {
+			report = queryHourlyGraphReport(domain, ipAddress, type, name, date);
+		} else {
+			report = queryHourlyReport(domain, ipAddress, type, date);
 		}
 		if (report == null) {
 			report = new TransactionReport(domain);
@@ -167,10 +169,24 @@ public class SpringMvcTransactionController {
 			report.setEndTime(historyMode ? historyDates.getEnd() : new Date(date + TimeHelper.ONE_HOUR));
 		}
 
-		if ("graphs".equals(action)) {
-			buildGraphs(model, domain, ipAddress, type, name, date);
+		if (isGroupAction(action)) {
+			report.getMachines().keySet().retainAll(groupIps);
+		}
+		if ((isHourlyGraphAction(action) || isHistoryGraphAction(action)) && Constants.ALL.equalsIgnoreCase(ipAddress)) {
+			buildDistribution(model, report, type, name);
+		}
+		if (isHourlyGraphAction(action) && StringUtils.isEmpty(name)) {
+			report = transactionMergeHelper.mergeAllNames(report, ipAddress, Constants.ALL);
+		} else {
+			report = transactionMergeHelper.mergeAllMachines(report, ipAddress);
+		}
+
+		if (isHourlyGraphAction(action)) {
+			String graphName = StringUtils.isEmpty(name) ? Constants.ALL : name;
+
+			buildTransactionNameGraph(model, report, type, graphName, ipAddress);
 		} else if (isHistoryGraphAction(action)) {
-			buildHistoryGraphs(model, domain, ipAddress, type, name, group, action, historyDates);
+			buildTransactionTrendGraph(model, report, type, name, ipAddress, historyDates);
 		} else if (StringUtils.isEmpty(type)) {
 			model.put("displayTypeReport", new DisplayTypes().display(sortBy, ipAddress, report));
 		} else {
@@ -180,7 +196,14 @@ public class SpringMvcTransactionController {
 			model.put("pieChart", buildTransactionNamePieChart(displayNames.getResults()));
 		}
 
+		model.put("historyMode", historyMode);
+		if (vueGraph) {
+			return model;
+		}
 		List<String> ips = report.getIps() == null ? new ArrayList<String>() : SortHelper.sortIpAddress(report.getIps());
+		if (isGroupAction(action)) {
+			ips.retainAll(groupIps);
+		}
 
 		model.put("action", action);
 		model.put("contextPath", contextPath);
@@ -203,12 +226,12 @@ public class SpringMvcTransactionController {
 		model.put("ipToHostnameStr", new JsonBuilder().toJson(ipToHostname(ips)));
 		model.put("groups", domainGroupConfigManager.queryDomainGroup(domain));
 		model.put("group", group);
-		model.put("groupIps", domainGroupConfigManager.queryIpByDomainAndGroup(domain, group));
+		model.put("encodedGroup", encode(group));
+		model.put("groupIps", groupIps);
 		model.put("domainGroups", domainGroups());
 		model.put("navs", UrlNav.values());
 		model.put("navPrefix", "ip=" + ipAddress + "&queryname=" + (queryName == null ? "" : queryName) + "&domain="
 				+ report.getDomain() + (type == null ? "" : "&type=" + encode(type)));
-		model.put("historyMode", historyMode);
 		model.put("historyNavs", HistoryNav.values());
 		model.put("currentNav", HistoryNav.getByName(reportType));
 		model.put("customDate", historyMode ? historyDates.getCustomDate() : "");
@@ -275,25 +298,10 @@ public class SpringMvcTransactionController {
 	}
 
 	private VueTransactionGraph vueTransactionGraph(HttpServletRequest request) {
-		String action = parameter(request, "vueAction", "graphs");
-		String domain = parameter(request, "domain", Constants.CAT);
-		String ipAddress = parameter(request, "ip", Constants.ALL);
-		String reportType = parameter(request, "reportType", "day");
-		String type = emptyToNull(request.getParameter("type"));
-		String name = emptyToNull(request.getParameter("name"));
-		String group = emptyToNull(request.getParameter("group"));
-		boolean historyMode = isHistoryAction(action);
-		HistoryDates historyDates = historyMode ? historyDates(request, reportType) : null;
-		long date = historyMode ? historyDates.getDate() : date(request.getParameter("date"), intParameter(request, "step", 0));
-		Map<String, Object> model = new LinkedHashMap<String, Object>();
+		Map<String, Object> model = transactionModel(request);
 		VueTransactionGraph graph = new VueTransactionGraph();
 
-		if (historyMode) {
-			buildHistoryGraphs(model, domain, ipAddress, type, name, group, action, historyDates);
-		} else {
-			buildGraphs(model, domain, ipAddress, type, name, date);
-		}
-		graph.setHistoryMode(historyMode);
+		graph.setHistoryMode((Boolean) model.get("historyMode"));
 		graph.setGraph1((String) model.get("graph1"));
 		graph.setGraph2((String) model.get("graph2"));
 		graph.setGraph3((String) model.get("graph3"));
@@ -440,49 +448,14 @@ public class SpringMvcTransactionController {
 		return from.format(start) + "~" + to.format(end);
 	}
 
-	private void buildGraphs(Map<String, Object> model, String domain, String ipAddress, String type, String name,
-			long date) {
-		TransactionReport report = queryHourlyGraphReport(domain, ipAddress, type, name, date);
+	private void buildDistribution(Map<String, Object> model, TransactionReport report, String type, String name) {
+		PieGraphChartVisitor chartVisitor = new PieGraphChartVisitor(type, name);
+		DistributionDetailVisitor detailVisitor = new DistributionDetailVisitor(type, name);
 
-		if (report != null) {
-			if (Constants.ALL.equalsIgnoreCase(ipAddress)) {
-				PieGraphChartVisitor chartVisitor = new PieGraphChartVisitor(type, name);
-				DistributionDetailVisitor detailVisitor = new DistributionDetailVisitor(type, name);
-
-				chartVisitor.visitTransactionReport(report);
-				detailVisitor.visitTransactionReport(report);
-				model.put("distributionChart", chartVisitor.getPieChart().getJsonString());
-				model.put("distributionDetails", detailVisitor.getDetails());
-			}
-
-			String graphName = StringUtils.isEmpty(name) ? Constants.ALL : name;
-
-			report = transactionMergeHelper.mergeAllNames(report, ipAddress, graphName);
-			buildTransactionNameGraph(model, report, type, graphName, ipAddress);
-		}
-	}
-
-	private void buildHistoryGraphs(Map<String, Object> model, String domain, String ipAddress, String type, String name,
-			String group, String action, HistoryDates dates) {
-		TransactionReport report = queryHistoryReport(domain, dates);
-
-		if (report != null) {
-			if (isGroupAction(action)) {
-				report = filterReportByGroup(report, domain, group);
-			}
-			if (Constants.ALL.equalsIgnoreCase(ipAddress)) {
-				PieGraphChartVisitor chartVisitor = new PieGraphChartVisitor(type, name);
-				DistributionDetailVisitor detailVisitor = new DistributionDetailVisitor(type, name);
-
-				chartVisitor.visitTransactionReport(report);
-				detailVisitor.visitTransactionReport(report);
-				model.put("distributionChart", chartVisitor.getPieChart().getJsonString());
-				model.put("distributionDetails", detailVisitor.getDetails());
-			}
-
-			report = transactionMergeHelper.mergeAllMachines(report, ipAddress);
-			buildTransactionTrendGraph(model, report, type, name, ipAddress, dates);
-		}
+		chartVisitor.visitTransactionReport(report);
+		detailVisitor.visitTransactionReport(report);
+		model.put("distributionChart", chartVisitor.getPieChart().getJsonString());
+		model.put("distributionDetails", detailVisitor.getDetails());
 	}
 
 	private void buildTransactionTrendGraph(Map<String, Object> model, TransactionReport report, String type, String name,
@@ -665,23 +638,6 @@ public class SpringMvcTransactionController {
 		return URLEncoder.encode(value, StandardCharsets.UTF_8);
 	}
 
-	private TransactionReport filterReportByGroup(TransactionReport report, String domain, String group) {
-		List<String> ips = domainGroupConfigManager.queryIpByDomainAndGroup(domain, group);
-		List<String> removes = new ArrayList<String>();
-
-		for (Machine machine : report.getMachines().values()) {
-			String ip = machine.getIp();
-
-			if (!ips.contains(ip)) {
-				removes.add(ip);
-			}
-		}
-		for (String ip : removes) {
-			report.getMachines().remove(ip);
-		}
-		return report;
-	}
-
 	private Date historyEndDate(long date, String reportType, String customEnd) {
 		Date custom = parseCustomDate(customEnd);
 
@@ -736,6 +692,10 @@ public class SpringMvcTransactionController {
 
 	private boolean isHistoryAction(String action) {
 		return action != null && action.startsWith("history");
+	}
+
+	private boolean isHourlyGraphAction(String action) {
+		return "graphs".equals(action) || "groupGraphs".equals(action);
 	}
 
 	private boolean isHistoryGraphAction(String action) {

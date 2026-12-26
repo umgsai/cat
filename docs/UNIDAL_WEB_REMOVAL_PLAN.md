@@ -140,9 +140,13 @@ State 的历史图表按数据数组长度返回点数。Vue 展开图表、切�
 
 删除 14 个旧页面类、23 个旧 JSP 和 `wizard.xml` 中的两个生成条目。旧 JSP 包含 `exceptionAlert` 下依赖旧 Statistics 模型的 5 个文件。Spring 控制器继续使用统计服务和任务、存储分组配置、报表过滤与图表转换代码。方法筛选、历史区间、告警与变更时间的验证见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
+- [x] 删除 Transaction 和 Event 的旧页面层
+
+删除 15 个旧页面类、12 个 JSP 和两条页面生成配置。保留展示、聚合、图表和报表服务，将日期导航测试迁到 Spring 控制器。小时图表和历史图表在主机汇总前按组筛选，列表下钻、排序和图表链接保留所选分组与历史范围。验证见[核心回归测试](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+
 - [ ] 旧 report/system 页面层类解耦或删除
 
-删除 Statistics 和 Storage 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 36 个降到 28 个，其中包括 5 个 Handler、5 个 JspViewer、5 个 Payload 和 4 个 Model。计入使用全限定类名的 5 个 Action 后，共有 33 个文件引用 Unidal MVC。主要目录如下。
+删除 Transaction 和 Event 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 28 个降到 19 个，其中包括 3 个 Handler、3 个 JspViewer、3 个 Payload 和 2 个 Model。计入使用全限定类名的 3 个 Action 后，共有 22 个文件引用 Unidal MVC。剩余页面为 Home、Problem 和系统配置。主要目录如下。
 
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
@@ -823,8 +827,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批清理 Transaction 和 Event 的旧页面实现。
+下一批清理 Problem 的旧页面实现。
 
-1. 通过两个前缀验证 `/r/t` 和 `/r/e` 的小时、历史、分组报表及图表，核对 HTML 和 Vue 的计数、耗时、失败样本和筛选参数。
-2. 核对旧页面类、JSP 和 `wizard.xml` 的引用，保留 Spring 使用的 `DisplayNames`、`DisplayTypes`、图表构造器、聚合转换和报表服务。
+1. 通过两个前缀验证 `/r/p` 的异常分类、主机与时间筛选、分组统计及失败消息下钻。核对 HTML 和 Vue 的次数及消息 ID。
+2. 核对旧页面类、JSP 和 `wizard.xml` 的引用，保留 Spring 及报表服务使用的异常聚合、筛选和样本查询逻辑。
 3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，用浏览器直达并刷新 `/cat/mvc/vue/r/t`，复测事务和事件下钻、首页排名、Problem 与 Logview 跳转。
