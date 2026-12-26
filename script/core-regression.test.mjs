@@ -167,12 +167,23 @@ test('CAT ingestion, real-time reports and Logview', async t => {
             assert.ok(page.includes('/orders/{num}'));
             assert.ok(page.includes(failure.id));
             const log = await text(prefix + 'r/m/' + failure.id, { domain, ip });
+            const fragment = await text(prefix + 'r/m/' + failure.id, { domain, ip, header: 'no' });
+            assert.match(log, /<html\b/i);
+            assert.doesNotMatch(fragment, /<html\b/i);
             const remote = await remoteReport(prefix, 'logview', { messageId: failure.id });
-            for (const body of [log, remote]) {
+            for (const body of [log, fragment, remote]) {
                 assert.match(body, /failed-order-订单-2/);
                 assert.match(body, /findOrder/);
                 assert.doesNotMatch(body, /request-1/);
             }
+        }
+    });
+
+    await t.test('Vue transaction and Logview deep links serve the packaged frontend', async () => {
+        const entry = await text('assets/vue/index.html');
+        assert.match(entry, /id="app"/);
+        for (const path of ['mvc/vue/r/t', 'mvc/vue/r/m/' + failure.id]) {
+            assert.equal(await text(path), entry, path);
         }
     });
 

@@ -98,7 +98,7 @@ import com.dianping.cat.report.task.utilization.UtilizationReportMergerTest;
 /* .report.graph */
 						ValueTranslaterTest.class,
 
-/* .report.page.model */
+/* Report filters and merger */
 						EventReportFilterTest.class,
 
 						TransactionReportFilterTest.class,

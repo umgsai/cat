@@ -17,12 +17,6 @@
          <page name="heartbeat" title="Heartbeat" path="h" view="/jsp/report/heartbeat/heartbeat.jsp">
             <description>Heartbeat Summary Report</description>
          </page>
-         <page name="logview" title="Logview" path="m" view="/jsp/report/logview/logview.jsp" standalone="false">
-            <description>Log View Details</description>
-         </page>
-         <page name="model" title="Model" path="model" standalone="false">
-            <description>Service Model</description>
-         </page>
          <page name="matrix" title="Matrix" path="matrix" view="/jsp/report/matrix/matrix.jsp" standalone="false">
             <description>Matrix</description>
          </page>

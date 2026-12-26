@@ -78,9 +78,15 @@ cat-home/src/main/webapp/WEB-INF/web.xml
 rg -n 'SpringMvcRuntime|SpringMvcServlet|ReportModule|SystemModule|ModuleMeta|ModulePagesMeta|org\.unidal\.web\.lifecycle' cat-home/src cat-core/src
 ```
 
+- [x] 删除 Model 和 Logview 的旧页面层
+
+删除 `report/page/model` 和 `report/page/logview` 下共 14 个顶层页面类、`jsp/report/model.jsp` 和 `jsp/report/logview/` 下的 3 个 JSP，同步删除 `META-INF/wizard/webapp/wizard.xml` 中两个页面定义。`report/page/logview/service` 下的 4 个查询服务继续提供实时、历史和远程查询。
+
+`SpringMvcLogviewController` 调用 `logviewModelService`。`/r/m/{messageId}` 默认使用 `jsp/spring/report/logview/logview.jsp`，`header=no` 使用 `logviewFragment.jsp`，`op=vueData` 返回 JSON。`SpringMvcModelController` 通过 `localMessageService` 提供 `r/model/logview` 的 gzip XML。两组接口都支持 `/cat/` 和 `/cat/mvc/` 前缀。Vue 入口见[Vue 页面直达](CORE_REGRESSION_TESTS.md#vue-页面直达)。
+
 - [ ] 旧 report/system 页面层类解耦或删除
 
-删除桥接层后，`cat-home/src/main/java` 中有 116 个文件直接导入 `org.unidal.web.mvc.*`，其中包括 27 个 Handler、27 个 JspViewer、27 个 Payload 和 26 个 Model。主要目录如下。
+删除 Model 和 Logview 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 116 个降到 108 个，其中包括 25 个 Handler、25 个 JspViewer、25 个 Payload 和 24 个 Model。计入使用全限定类名的 25 个 Action 后，共有 133 个文件引用 Unidal MVC。主要目录如下。
 
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
@@ -313,7 +319,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 #### `/r/model`
 
-状态：已完成 `/mvc/r/model/*` 新链路。
+`/r/model/*` 和 `/mvc/r/model/*` 都由 `SpringMvcModelController` 处理，旧页面已删除。
 
 路由状态：
 
@@ -321,16 +327,6 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 旧页面/API: /cat/r/model/{report}/{domain}/{period}?op=xml
 目标新链路: /cat/mvc/r/model/{report}/{domain}/{period}?op=xml
 当前状态: SpringMvcMigrationServlet 已注册 /r/model 和 /r/model/*，SpringMvcModelController 已覆盖
-```
-
-旧实现入口：
-
-```text
-模块注册: cat-home/src/main/java/com/dianping/cat/report/ReportModule.java
-旧 Handler: cat-home/src/main/java/com/dianping/cat/report/page/model/Handler.java
-旧 Payload: cat-home/src/main/java/com/dianping/cat/report/page/model/Payload.java
-旧 Action: cat-home/src/main/java/com/dianping/cat/report/page/model/Action.java
-旧 JSP: cat-home/src/main/webapp/jsp/report/model.jsp
 ```
 
 迁移结果：
@@ -893,8 +889,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批先清理 Model 和 Logview 的旧页面实现。
+下一批清理 Monitor 和 Router 的旧页面实现。
 
-1. 核对 `report/page/model`、`report/page/logview` 顶层页面类与旧 JSP 的引用，清理 `jsp/report/model.jsp` 和 `jsp/report/logview/`，同步核对 `META-INF/wizard/webapp/wizard.xml` 中的旧视图配置。
-2. 保留 `report/page/logview/service` 中的消息查询服务和 `jsp/spring` 下的现用页面，核对 `SpringMvcModelController` 和 `SpringMvcLogviewController` 的调用关系。
-3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，核对两个入口的模型过滤、gzip XML、失败消息 ID、中文异常和 SQL 调用链。
+1. 先补齐两个前缀下 `/r/monitor` 的 GET、POST 回归，核对 `count`、`avg`、`sum`、`batch` 均返回 HTTP 200、UTF-8 HTML 和空正文。核对 `report/page/monitor` 中的 `HttpStatus` 和旧页面类的引用，再清理旧实现和 `jsp/report/monitor.jsp`。
+2. 核对 `system/page/router` 顶层页面类、`jsp/system/router/api.jsp`、`router.jsp` 及生成配置。保留 `config`、`service`、`task` 子包和 `system/page/config/JspFile` 引用的 `routerConfig.jsp`。
+3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，验证 `/s/launch`、`/s/router` 的客户端配置，以及从 `/cat/mvc/vue/r/t` 到失败样本 Logview 的访问流程。

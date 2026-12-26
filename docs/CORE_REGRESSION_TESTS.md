@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 14 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 15 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -51,6 +51,12 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 4. **Problem** `p` 中 `URL` 和 `error` 各有 1 次，状态分别是 `/orders/{num}` 和 `OrderException`，两个明细都包含第 2 条消息 ID。
 5. **Logview** `m/{messageId}` 能分别读回成功和失败请求，均包含 SQL。失败链带中文异常标记和 `request-2`，成功链带 `request-1` 且没有失败链内容。
 
+### Vue 页面直达
+
+第 6 个场景直接请求 `/cat/mvc/vue/r/t` 和 `/cat/mvc/vue/r/m/{messageId}`，其中 `messageId` 取第 2 条失败消息。两个请求均应返回 HTTP 200，响应正文与打包的 `/cat/assets/vue/index.html` 一致，并包含 Vue 挂载点 `id="app"`。
+
+浏览器验收时，直接打开并刷新 `/cat/mvc/vue/r/t`，核对脚本、样式和 `op=vueData` 请求均成功。选中 `orders`、`127.0.0.1` 和 `URL` 后，从 `/orders/{num}` 行点击 `Log View`，核对地址中的失败消息 ID 和页面里的 `findOrder`、`failed-order-订单-2`。
+
 ### 新旧 HTTP 接口兼容性
 
 同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 9 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
@@ -58,7 +64,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | 场景 | 预期行为 |
 | --- | --- |
 | `r/model/transaction` | 返回 gzip XML。IP、类型和名称过滤后只返回目标主机的 URL 明细，共 2 次、失败 1 次。指定范围之外的分钟明细被过滤。 |
-| `r/t`、`r/m/{messageId}` 和 `r/model/logview` | 报表包含归一化 URL 和失败 ID。按路径或 `messageId` 参数查到同一条调用链，包含中文异常和 SQL。 |
+| `r/t`、`r/m/{messageId}` 和 `r/model/logview` | 报表包含归一化 URL 和失败 ID。Logview 默认返回完整 HTML，`header=no` 返回片段。完整页面、片段和远程 gzip XML 都包含同一条失败链的中文异常和 SQL，排除成功样本。 |
 | `r/t?op=vueData` | 携带已有 Cookie 请求 `orders` 的 URL 明细。两条路径都返回 JSON，计数为 2，失败 ID 指向第 2 条，并写入路径为 `/cat` 的 `CAT_DOMAINS=orders`。 |
 | `s/business` 和 `s/permission?op=error` | 匿名提交 `addSubmit` 跳转登录，`vueData` 返回 401 和带原始地址的登录链接。权限错误页显示中文提示。 |
 | `s/business?op=list` 和 `s/login` | 匿名访问业务列表得到登录地址。使用临时密码提交登录表单，核对 302 的回跳地址，携带会话 Cookie 访问原地址，确认业务列表正常渲染。 |
