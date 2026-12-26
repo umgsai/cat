@@ -133,7 +133,7 @@ async function loadPermission() {
     const response = await fetch(dataUrl(), { headers: { Accept: 'application/json' } })
 
     if (response.redirected && response.url.includes('/mvc/vue/s/login')) {
-      window.location.href = response.url
+      window.location.replace(loginUrl.value)
       return
     }
     if (!response.ok) {

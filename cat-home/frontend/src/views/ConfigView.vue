@@ -1759,6 +1759,14 @@ onMounted(() => {
   loadConfig()
 })
 
+function redirectToLogin(loginUrl: string) {
+  const url = new URL(loginUrl, window.location.origin)
+  const { pathname, search, hash } = window.location
+
+  url.searchParams.set('rtnUrl', pathname + search + hash)
+  window.location.replace(url.href)
+}
+
 async function loadConfig() {
   loading.value = true
   loadError.value = ''
@@ -1767,14 +1775,14 @@ async function loadConfig() {
     const response = await fetch(dataUrl(), { headers: { Accept: 'application/json' } })
 
     if (response.redirected && response.url.includes('/mvc/vue/s/login')) {
-      window.location.href = response.url
+      redirectToLogin(response.url)
       return
     }
     if (response.status === 401 && isJsonResponse(response)) {
       const data = await response.json() as { loginUrl?: string; message?: string }
 
       if (data.loginUrl) {
-        window.location.href = data.loginUrl
+        redirectToLogin(data.loginUrl)
         return
       }
       throw new Error(data.message || '请先登录后查看项目配置')

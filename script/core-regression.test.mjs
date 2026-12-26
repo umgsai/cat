@@ -247,6 +247,51 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
+    await t.test('Both login routes serve Vue, keep the return URL on validation errors and clear the cookie on logout', async () => {
+        const entry = await text('assets/vue/index.html');
+        for (const prefix of prefixes) {
+            const path = prefix + 's/login';
+            const rtnUrl = `/cat/${prefix}s/config?op=projects&domain=orders`;
+            assert.equal(await text(path, { rtnUrl }), entry, path);
+            const invalid = await request(path, {}, 'POST', { body: new URLSearchParams({ rtnUrl }) });
+            assert.equal(invalid.status, 302, invalid.url);
+            const redirect = new URL(invalid.headers.get('location'), invalid.url);
+            assert.equal(redirect.pathname, '/cat/mvc/vue/s/login');
+            assert.equal(redirect.searchParams.get('error'), 'biz.login');
+            assert.equal(redirect.searchParams.get('rtnUrl'), rtnUrl);
+            assert.ok(!invalid.headers.getSetCookie().some(cookie => cookie.startsWith('ct=')));
+
+            const headers = await adminHeaders(prefix, rtnUrl);
+            const logout = await request(path, { op: 'logout' }, 'GET', { headers });
+            assert.equal(logout.status, 302, logout.url);
+            assert.equal(logout.headers.get('location'), '/cat/mvc/vue/s/config?op=projects');
+            const cleared = logout.headers.getSetCookie().find(cookie => cookie.startsWith('ct='));
+            assert.match(cleared || '', /; Max-Age=0(?:;|$)/i);
+            assert.match(cleared, /; Path=\/(?:;|$)/i);
+        }
+    });
+
+    await t.test('Both permission routes render user and resource forms and return Vue XML', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 's/permission';
+            const headers = await adminHeaders(prefix, `/cat/${path}?op=user`);
+            for (const op of ['user', 'resource']) {
+                const page = await request(path, { op }, 'GET', { headers });
+                assert.equal(page.status, 200, page.url);
+                assert.ok((await page.text()).includes(`action="/cat/mvc/s/permission?op=${op}"`), page.url);
+                const data = await request(path, { op: 'vueData', vueAction: op }, 'GET', { headers });
+                assert.equal(data.status, 200, data.url);
+                const model = await data.json();
+                assert.equal(model.actionName, op);
+                assert.equal(model.contextPath, '/cat');
+                assert.ok(model.content.includes(`<${op}-config`), data.url);
+            }
+            const error = await request(path, { op: 'error' }, 'POST', { headers });
+            assert.equal(error.status, 200, error.url);
+            assert.match(await error.text(), /没有权限查看此页面/);
+        }
+    });
+
     await t.test('Module roots resolve the Top report and enforce configuration permissions', async () => {
         await expectLogin('r');
         assert.ok((await text('r/')).includes('/cat/mvc/r/top?op=history'));

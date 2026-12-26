@@ -55,14 +55,8 @@
          </page>
       </module>
       <module name="system" path="s" default="false">
-         <page name="login" title="Login" path="login" standalone="false">
-            <description>Login</description>
-         </page>
          <page name="business" title="Business" path="business" template="default">
             <description>Business</description>
-         </page>
-         <page name="permission" title="Permission" path="permission" template="default">
-            <description>Permission</description>
          </page>
       </module>
    </webapp>

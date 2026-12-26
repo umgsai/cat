@@ -96,9 +96,15 @@ rg -n 'SpringMvcRuntime|SpringMvcServlet|ReportModule|SystemModule|ModuleMeta|Mo
 
 `SpringMvcProjectController` 使用 `UpdateStatus` 返回写入结果。更新已有项目时使用数据库主键，写入成功后再更新项目缓存和域名列表。回归测试会同时检查数据库和 Vue 配置页，见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
+- [x] 删除 Login 和 Permission 的旧页面层
+
+删除两组旧页面的 14 个 Java 类、`jsp/system/login.jsp`、`jsp/system/permission/` 下的 3 个 JSP 和两个生成条目。`SpringMvcLoginController` 转发至 Vue 登录页，沿用 `system/page/login/service` 和 `spi`。`web.xml` 仍注册 `PermissionFilter`，`SpringMvcPermissionController` 使用 `UserConfigManager`、`ResourceConfigManager` 和 `jsp/spring/system/permission/`。登录与退出、权限表单和 Vue XML 验证见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+
+配置页加载数据时如果需要重新登录，`ConfigView` 将当前 Vue 页面的路径、查询串和片段写入 `rtnUrl`。权限页使用当前权限操作对应的 Vue 地址。浏览器回归步骤见[Vue 页面直达](CORE_REGRESSION_TESTS.md#vue-页面直达)。
+
 - [ ] 旧 report/system 页面层类解耦或删除
 
-删除 Plugin 和 Project 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 100 个降到 92 个，其中包括 21 个 Handler、21 个 JspViewer、21 个 Payload 和 20 个 Model。计入使用全限定类名的 21 个 Action 后，共有 113 个文件引用 Unidal MVC。主要目录如下。
+删除 Login 和 Permission 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 92 个降到 84 个，其中包括 19 个 Handler、19 个 JspViewer、19 个 Payload 和 18 个 Model。计入使用全限定类名的 19 个 Action 后，共有 103 个文件引用 Unidal MVC。主要目录如下。
 
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
@@ -876,8 +882,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批清理 Login 和 Permission 的旧页面实现。
+下一批清理业务报表和业务配置的旧页面实现。
 
-1. 通过两个前缀核对登录入口、表单校验、成功回跳、退出和 Cookie 失效，验证权限页的 HTML、Vue 数据和错误提示。
-2. 核对 `system/page/login`、`system/page/permission` 的顶层旧页面类、`jsp/system/login.jsp`、`jsp/system/permission/` 和生成配置。保留登录服务与 SPI、`PermissionFilter`、两个权限配置管理器以及 Spring 的权限页。
-3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，复测 Vue 登录入口、项目列表和从 `/cat/mvc/vue/r/t` 到失败样本 Logview 的访问流程。
+1. 通过两个前缀验证 `/r/business` 的 HTML 和 Vue 报表数据，以及 `/s/business` 的登录回跳、列表、表单和 Vue 配置数据。在独立测试库中核对配置写入和回读。
+2. 核对 `report/page/business`、`system/page/business`、两个旧 JSP 目录和 `wizard.xml` 中分属两个模块的 `business` 定义。保留报表控制器使用的 `Type`、`BusinessGraphCreator`，两个控制器共享的 `BusinessTagConfigManager` 及 Spring 页面。
+3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，复测 Vue 登录、项目列表、业务页面和报表到失败样本的访问流程。

@@ -177,6 +177,23 @@ test.describe('管理后台导航入口测试', () => {
     await login(page)
   })
 
+  test('配置接口会话过期后重新登录返回原 Vue 页面', async ({ page }) => {
+    const target = '/cat/mvc/vue/s/config?op=projects&domain=cat'
+    await page.route('**/cat/mvc/s/config?*', async route => {
+      const api = new URL(route.request().url())
+      const loginUrl = `/cat/mvc/vue/s/login?rtnUrl=${encodeURIComponent(api.pathname + api.search)}`
+
+      await route.fulfill({ status: 401, json: { loginUrl } })
+    }, { times: 1 })
+
+    await page.goto(target)
+    await page.waitForURL(/\/cat\/mvc\/vue\/s\/login\?/)
+    expect(new URL(page.url()).searchParams.get('rtnUrl')).toBe(target)
+    await submitLogin(page)
+    await expect(page).toHaveURL(target)
+    await assertVueBackendPage(page)
+  })
+
   for (const pageCase of sidebarNavigationCases) {
     test(`左侧菜单可以进入 ${pageCase.activeSubItem}`, async ({ page }) => {
       await openBackendPage(page, pageCase.startPath)
@@ -223,11 +240,15 @@ async function login(page: Page) {
   await page.goto('/cat/mvc/vue/s/config?op=projects&domain=cat')
 
   if (new URL(page.url()).pathname.endsWith('/cat/mvc/vue/s/login')) {
-    await page.getByPlaceholder('请输入账号').fill(adminUsername)
-    await page.getByPlaceholder('请输入密码').fill(adminPassword)
-    await page.getByRole('button', { name: '登录' }).click()
+    await submitLogin(page)
     await page.waitForURL(/\/cat\/mvc\/vue\/s\/config/)
   }
+}
+
+async function submitLogin(page: Page) {
+  await page.getByPlaceholder('请输入账号').fill(adminUsername)
+  await page.getByPlaceholder('请输入密码').fill(adminPassword)
+  await page.getByRole('button', { name: '登录' }).click()
 }
 
 async function openBackendPage(page: Page, path: string) {
