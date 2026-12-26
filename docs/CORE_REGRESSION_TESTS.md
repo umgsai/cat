@@ -4,15 +4,15 @@
 
 ## 如何运行
 
-在仓库根目录用 PowerShell 执行。全量构建使用 JDK 25 和 Maven。端到端测试使用 Node.js 24 内置测试框架和 Windows 版 XAMPP 的 MariaDB 工具，`CAT_TEST_MYSQL_BIN` 指向含 `mysql_install_db.exe`、`mysqld.exe`、`mysql.exe` 的目录。
+在仓库根目录用 PowerShell 执行。CAT 4.2.0 使用 JDK 25 和 Maven 3.9.0 及以上版本，首次检出时先按 [README](../README.md) 构建前端。端到端测试使用 Node.js 内置测试框架和 Windows 版 XAMPP 的 MariaDB 工具，`CAT_TEST_MYSQL_BIN` 指向含 `mysql_install_db.exe`、`mysqld.exe`、`mysql.exe` 的目录。
 
 ```powershell
 $env:CAT_TEST_MYSQL_BIN = 'D:\Tools\xampp\mysql\bin'
-mvn -B -ntp '-Dmaven.javadoc.skip=true' verify
+mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-每次先构建当前代码。Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，单独执行时会复用上次构建产物。首次运行或切换版本后若存在多个版本，运行 `mvn clean verify`。两条命令都需成功，核对 5 个端到端子用例全部通过，且 Maven 没有新增跳过项。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。`clean verify` 会清除前一版本的产物。核对 Maven 构建成功、没有新增跳过项，并确认 5 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 

@@ -6,7 +6,7 @@ networks:
 
 services:
   cat:
-    image: cat:4.1.0-jdk25
+    image: cat:4.2.0-jdk25
     container_name: cat
     build:
       context: ../

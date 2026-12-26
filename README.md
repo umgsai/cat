@@ -29,17 +29,18 @@
 - 高吞吐：海量监控数据的收集，需要高吞吐能力做保证
 - 可扩展：支持分布式、跨 IDC 部署，横向扩展的监控系统
 
-> 由于仓库的git历史记录众多，对于不关注历史，只关注最新版本或者基于最新版本贡献的新用户，可以在第一次克隆代码时增加--depth=1参数以加快下载速度，如
+要获取 CAT 4.2.0 的源码，可直接检出发布标签。
+
 ```bash
-git clone --depth=1 https://github.com/dianping/cat.git
+git clone --depth=1 --branch v4.2.0 https://github.com/umgsai/cat.git
 ```
 
 ### 更新日志
 
-- [**最新版本特性一览**](https://github.com/dianping/cat/wiki/new)
+- [**v4.2.0**](docs/RELEASE_v4.2.0.md)（2026-12-26）服务端升级至 JDK 25 和 Spring Boot 4.2.1，更新 Hadoop 客户端和前端工具链，新增核心链路回归测试。
+- [v4.1.0](docs/RELEASE_v4.1.0.md) 迁移至 Spring MVC 和 MyBatis，使用 Vue 3 与 ECharts 重构报表页。
+- [上游历史版本特性](https://github.com/dianping/cat/wiki/new)
 
-    - 注意cat的3.0代码分支更新都发布在master上，包括最新文档也都是这个分支
-    - 注意文档请用最新master里面的代码文档作为标准，一些开源网站上面一些老版本的一些配置包括数据库等可能遇到不兼容情况，请以master代码为准，这份文档都是美团点评内部同学为这个版本统一整理汇总。内部同学已经核对，包括也验证过，如果遇到一些看不懂，或者模糊的地方，欢迎提交PR。
     - 多语言客户端：Java、C/C++、Node.js、Python、Go [传送门](https://github.com/dianping/cat/tree/master/lib)
         
         * [**Java**](https://github.com/dianping/cat/blob/master/lib/java)
@@ -67,9 +68,10 @@ git clone --depth=1 https://github.com/dianping/cat.git
 - cat-alarm: 实时告警，提供报表指标的监控告警
 - cat-hadoop: 数据存储，logview 存储至 Hdfs
 - cat-home: 管理端，报表展示、配置管理等
+- cat-boot: 内嵌 Tomcat 的可执行 JAR，打包 cat-home 并启动服务
 
 > 1. 根目录下 cat-client 模块以后不再维护，下个大版本更新计划移除。新版Java客户端参考：lib/java
-> 2. 管理端、服务端、告警服务均使用 cat-home 模块部署即可
+> 2. 使用 cat-boot 启动管理端、服务端和告警服务。
 
 #### 其他模块
 
@@ -78,6 +80,18 @@ git clone --depth=1 https://github.com/dianping/cat.git
 - script：CAT 数据库脚本
 
 ### Quick Start
+
+#### 构建 CAT 4.2.0
+
+服务端使用 JDK 25 和 Maven 3.9.0 及以上版本。`cat-client` 的编译目标为 Java 21。前端使用 Node.js 和 npm，本次发布使用 Node.js 26.15.1。请在仓库根目录依次执行以下命令，先生成前端资源，再将其打包进服务端。若已有服务正在使用 `target` 下的文件，请在另一份源码目录中构建。
+
+```bash
+npm --prefix cat-home/frontend ci
+npm --prefix cat-home/frontend run build
+mvn -B -ntp clean verify
+```
+
+构建产物为 `cat-boot/target/cat-boot-4.2.0.jar`。启动前请按环境配置数据库和 `cat.home`。[升级与启动说明](docs/RELEASE_v4.2.0.md) · [Docker 部署](docker/README.md) · [核心回归测试](docs/CORE_REGRESSION_TESTS.md)
 
 - [部署FAQ](https://github.com/dianping/cat/wiki/cat_faq)
 

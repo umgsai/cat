@@ -1,6 +1,6 @@
-# CAT JDK 25 + Spring Boot 4.2.1 升级计划
+# CAT 4.2.0 的 JDK 25 和 Spring Boot 4.2.1 升级记录
 
-> 分支：`dev_202612_update`（起点 `48aa049be`）
+> 分支 `dev_202612_update`，升级起点 `48aa049be`。部署步骤见 [CAT 4.2.0 发布说明](RELEASE_v4.2.0.md)。
 
 ## 目标
 
@@ -8,14 +8,13 @@
 - Spring Boot 从 4.1.0 升到 4.2.1，Spring Framework 从 7.0.3 升到配套的 7.1.1。
 - `cat-client` 保持 JDK 21 编译级别，不影响接入方。
 
-不在本次范围内：`javax.servlet` 到 `jakarta.servlet` 的迁移、内嵌 Tomcat 9 的替换、Unidal 和 Hadoop 的升级。
+服务端沿用 `javax.servlet` 和内嵌 Tomcat 9。后续依赖更新将 Unidal `web-framework` 升至 4.1.1，并切换至 Hadoop 3.5.0 客户端。
 
 ## 已确认的事实
 
 - Spring Boot 4.2.1 于 2026-12-17 发布，配套 Spring Framework 7.1.1，Java 基线为 17。
 - Spring Boot 在本项目中只是启动外壳（`cat-boot` 仅使用 `SpringApplication.run`），4.2 的破坏性变更不涉及本项目。
-- 内嵌 Tomcat 9.0.112 由项目自己锁定，不受 Boot 4.2 默认 Tomcat 11 的影响。
-- Lombok 1.18.46 自 1.18.40 起支持 JDK 25，无需升级。
+- 项目在根 POM 中指定内嵌 Tomcat 9.0.125 和 Lombok 1.18.48。
 - 源码中没有直接使用 `sun.misc.Unsafe`、Security Manager 或 `javax.xml.bind`。
 - Docker 镜像标签 `maven:3.9.12-eclipse-temurin-25` 和 `eclipse-temurin:25-jre` 均存在，且包含 linux/amd64。
 
@@ -30,9 +29,8 @@
 
 ## 工具链
 
-- JDK 25：`C:\Tools\zulu25.38.201-ca-jdk25.0.5.1-win_x64`
-- JDK 21：`C:\Tools\zulu21.54.201-ca-jdk21.0.13.1-win_x64`
-- Maven：`C:\Tools\apache-maven-3.10.3`
+- Maven Enforcer 要求 JDK 25 和 Maven 3.9.0 及以上版本。用 `mvn -version` 确认实际使用的 JDK。
+- 发布验证使用 Zulu JDK 25.0.5.1、Maven 3.9.12 和 Node.js 26.15.1。
 
 ## 任务
 
@@ -55,8 +53,7 @@
 - 文件路径：`pom.xml`
 - 第 628 行：`<spring-boot.version>4.1.0</spring-boot.version>` 改为 `4.2.1`
 - 第 629 行：`<spring-framework.version>7.0.3</spring-framework.version>` 改为 `7.1.1`
-- 验证：JDK 25 下执行 `mvn -B -ntp verify`，结果为 BUILD SUCCESS，测试数与基线一致（468 个，0 失败，1 跳过）
-- 若 mybatis-spring 4.0.0 与 Spring 7.1.1 不兼容导致失败，再单独评估升级 mybatis-spring，不提前改动
+- 依赖更新后使用 MyBatis 3.6.0 和 MyBatis-Spring 4.1.0。回归测试在原有 468 个用例的基础上补充了消息链路和存储测试。
 
 ### 任务 3：CI 使用 JDK 25
 - 文件路径：`.github/workflows/maven-build.yml`
@@ -72,8 +69,7 @@
 - 第 1 行：`maven:3.9.12-eclipse-temurin-21` 改为 `maven:3.9.12-eclipse-temurin-25`
 - 第 14 行：`eclipse-temurin:21-jre` 改为 `eclipse-temurin:25-jre`
 - 文件路径：`docker/docker-compose.yml`
-- 第 9 行：`cat:4.0-RC1-jdk21` 改为 `cat:4.0-RC1-jdk25`
-- 验证：本机没有 Docker 命令，镜像构建需要在有 Docker 的环境执行 `docker build -f docker/Dockerfile .`
+- 镜像名为 `cat:4.2.0-jdk25`，Dockerfile 从构建阶段复制 `cat-boot-4.2.0.jar`。构建命令见 [Docker 部署](../docker/README.md)。
 
 ### 任务 5：服务脚本校验 JDK 25
 - 文件路径：`script/cat_service.sh`
@@ -85,10 +81,10 @@
 - 验证：改动后，用 JDK 25 执行版本校验通过；用 JDK 21 执行时输出 `JDK 25 is required`
 
 ### 任务 6：JDK 25 启动冒烟
-- 启动：`java -Dcat.home=<临时目录> -Dserver.port=18080 -jar cat-boot/target/cat-boot-4.0-RC1.jar`
+- 启动：`java -Dcat.home=.tmp-cat-home -Dserver.port=18080 -jar cat-boot/target/cat-boot-4.2.0.jar`
 - 验证：日志中出现 Spring Boot 和内嵌 Tomcat 启动成功的记录
 - 验证：访问 `http://localhost:18080/cat/mvc/health` 返回成功
-- 验证：访问一个 JSP 页面，日志中没有 JSP 编译错误（确认 406 个 JSP 能在 JDK 25 上编译）
+- JSP 冒烟检查可访问一个 JSP 页面并检查编译日志。完整的消息与报表验证见 [核心回归测试](CORE_REGRESSION_TESTS.md)。
 
 ### 任务 7：文档
 - 在本文件末尾补充实际验证结果
@@ -103,4 +99,13 @@
 
 ## 验证结果
 
-（执行后补充）
+2026-12-26 在 Windows 上使用独立构建目录验证 CAT 4.2.0。
+
+| 检查项 | 结果 |
+| --- | --- |
+| `npm run build` | Vue 类型检查和 Vite 生产构建通过。已检查可执行 JAR 内的 Vue 和 JSP 版本说明，以及入口引用的 JS 和 CSS。 |
+| `mvn -B -o -ntp clean verify` | 8 个模块构建成功。477 个测试中 476 个通过，1 个跳过，0 个失败，0 个错误。 |
+| 字节码 | `cat-client` 中 `Cat.class` 的主版本为 65（Java 21），`cat-core` 中 `CatConstants.class` 为 69（Java 25）。 |
+| `node --test script/core-regression.test.mjs` | 在临时 MariaDB 环境下启动 `cat-boot-4.2.0.jar`，健康检查返回 `UP`，5 个端到端子用例全部通过。 |
+
+`MessageContextTest.testAsyncContext` 仍带有 `@Ignore`，`IndexTest` 运行时仍出现 Netty `ByteBuf` 泄漏告警。详见 [核心回归测试](CORE_REGRESSION_TESTS.md)。本机缺少 Docker 命令，镜像构建尚未实测。

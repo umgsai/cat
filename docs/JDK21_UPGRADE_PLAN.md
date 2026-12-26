@@ -1,5 +1,7 @@
 # CAT JDK 21 升级计划
 
+> 本文记录 JDK 21 阶段的迁移过程。CAT 4.2.0 服务端已使用 JDK 25，详见 [JDK 25 升级记录](JDK25_SPRINGBOOT42_UPGRADE_PLAN.md)。
+
 ## 目标
 
 将当前 CAT 工程升级到 JDK 21 构建和运行，替换高风险历史依赖，并逐步从“外置 Tomcat + WAR”部署方式迁移到“JDK 21 + 可执行 JAR + 内嵌容器”部署方式。
