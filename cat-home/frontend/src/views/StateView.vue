@@ -373,6 +373,17 @@ function formatMetric(metric: StateMetric) {
   return formatInteger(metric.value)
 }
 
+function preserveHistoryRange(params: URLSearchParams) {
+  if (isHistoryMode.value) {
+    for (const name of ['startDate', 'endDate']) {
+      const value = currentParams.value.get(name)
+      if (value) {
+        params.set(name, value)
+      }
+    }
+  }
+}
+
 function graphUrl(key: string) {
   const params = new URLSearchParams()
 
@@ -384,6 +395,7 @@ function graphUrl(key: string) {
   if (currentReportType.value) {
     params.set('reportType', currentReportType.value)
   }
+  preserveHistoryRange(params)
   params.set('key', key)
   return `${contextPath.value}/mvc/r/state?${params.toString()}`
 }
@@ -412,6 +424,9 @@ function sortUrl(sort: string) {
 function stateUrl(overrides: Record<string, string | undefined>) {
   const params = baseStateParams()
 
+  if (!overrides.step && !overrides.reportType) {
+    preserveHistoryRange(params)
+  }
   for (const [key, value] of Object.entries(overrides)) {
     if (value === undefined) {
       params.delete(key)

@@ -126,9 +126,15 @@ Cache 的实时页和历史页通过 `jsp:include` 引入 `cacheContent.jsp`。�
 
 Cross 方法搜索按所选主机统计，HTML 搜索表单保留主机和自定义时间范围，切换主机时保留方法名。跨项目调用与依赖报表共用三条 RPC 样本，验收步骤见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
+- [x] 删除 Heartbeat 和 State 的旧页面层
+
+删除 14 个旧页面类、仅由旧 Handler 调用的 `HistoryGraphs` 和 `report.page.state.StateGraphBuilder`、6 个旧 JSP 及 `wizard.xml` 中的两个生成条目。`SpringMvcHeartbeatController` 复用 `HeartbeatSvgGraph` 和 `HeartbeatDisplayPolicyManager`。`SpringMvcStateController` 使用 `StateBuilder`、`StateDisplay` 和 `home.spring.view.state.StateGraphBuilder`。
+
+State 的历史图表按数据数组长度返回点数。Vue 展开图表、切换主机和排序时保留 `startDate`、`endDate`。两台主机的心跳和状态图表检查见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+
 - [ ] 旧 report/system 页面层类解耦或删除
 
-删除 Cross 和 Dependency 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 60 个降到 52 个，其中包括 11 个 Handler、11 个 JspViewer、11 个 Payload 和 10 个 Model。计入使用全限定类名的 11 个 Action 后，共有 63 个文件引用 Unidal MVC。主要目录如下。
+删除 Heartbeat 和 State 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 52 个降到 44 个，其中包括 9 个 Handler、9 个 JspViewer、9 个 Payload 和 8 个 Model。计入使用全限定类名的 9 个 Action 后，共有 53 个文件引用 Unidal MVC。主要目录如下。
 
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
@@ -894,8 +900,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批清理 Heartbeat 和 State 的旧页面实现。
+下一批清理 Alteration 和 Alert 的旧页面实现。
 
-1. 通过两个前缀验证 `/r/h` 的实时与历史心跳、`historyPart` 局部图表和 `/r/state` 的状态汇总、`graph`、`historyGraph`，核对 `vueData` 与 `vueGraphData` 返回的指标。
-2. 核对 `report/page/heartbeat`、`report/page/state`、旧 JSP 和 `wizard.xml` 的引用。保留 `HeartbeatSvgGraph`、`HeartbeatDisplayPolicyManager`、`StateBuilder`、`StateDisplay`、报表服务和 Spring 页面。
-3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，复测 Vue 首页排名、事务报表、失败样本、心跳和状态页面。
+1. 在临时数据库中通过两个前缀验证 `/r/alteration` 和 `/r/alert` 的查询、筛选和写入。用模拟 `SenderManager` 验证 `op=alert` 的通道与参数。
+2. 核对 `report/page/alteration`、`report/page/alert`、旧 JSP 和 `wizard.xml` 的引用，保留 Spring 页面、数据访问和告警发送服务。
+3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，复测 Vue 首页排名、事务报表、失败样本、变更记录和告警页面。

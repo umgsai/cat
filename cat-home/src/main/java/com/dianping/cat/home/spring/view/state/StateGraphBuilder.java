@@ -38,7 +38,6 @@ public class StateGraphBuilder {
 	}
 
 	private Pair<LineChart, PieChart> buildHistoryGraph(String domain, Date start, Date end, String key, String ip) {
-		List<StateReport> reports = new ArrayList<StateReport>();
 		StateHistoryGraphVisitor builder = new StateHistoryGraphVisitor(ip, start.getTime(), end.getTime(), key);
 		StateDistirbutionVisitor visitor = new StateDistirbutionVisitor(key);
 		long step;
@@ -54,12 +53,12 @@ public class StateGraphBuilder {
 			report.accept(builder);
 			report.accept(visitor);
 		}
-		int size = reports.size();
+		double[] values = builder.getData();
 		LineChart linechart = new LineChart();
 
-		linechart.setStart(start).setSize(size).setTitle(key).setStep(step);
+		linechart.setStart(start).setSize(values.length).setTitle(key).setStep(step);
 		linechart.addSubTitle(key);
-		linechart.addValue(builder.getData());
+		linechart.addValue(values);
 
 		PieChart piechart = buildPiechart(visitor.getDistribute());
 

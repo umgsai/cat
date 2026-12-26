@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 30 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 34 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -36,7 +36,9 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 `script/core-regression.test.mjs` 在同一 TCP 连接上发送下列 PT1 数据。首帧长度分两次写入，随后合并发送剩余内容、空帧、未知协议 `XYZ` 及其余正常帧。前四条请求都带成功的 `SQL/findOrder`（3 ms）和 `Cache/lookup`。第五条包含两次 `Cache.Redis/cart:get`（1 ms 和 3 ms）、一次 `Cache.Redis/cart:missed` 事件和一次 `SQL/readCart`（6 ms）。第六至八条用上一分钟的时间戳上报 `PigeonCall`，通过 `PigeonCall.app` 和 `PigeonCall.server` 指明目标为 `inventory` 的 `10.0.0.8:8080`。
 
-| 序号 | 应用 | IP | URL 或方法 | 耗时 | 结果 |
+第九和第十条是 `fulfillment` 的两台主机发出的心跳。两条消息均携带 Java 版本、用户名和 `FrameworkThread` 分组下的 `HttpThread` 线程数。
+
+| 序号 | 应用 | IP | URL、方法或心跳指标 | 耗时 | 结果 |
 | --- | --- | --- | --- | ---: | --- |
 | 1 | orders | 127.0.0.1 | /orders/101 | 10 ms | 成功 |
 | 2 | orders | 127.0.0.1 | /orders/102 | 30 ms | 失败，携带 `Exception/OrderException` |
@@ -46,6 +48,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | 6 | storefront | 127.0.0.1 | Inventory.reserve | 10 ms | 成功 |
 | 7 | storefront | 127.0.0.1 | Inventory.reserve | 30 ms | 失败 |
 | 8 | storefront | 127.0.0.2 | Inventory.reserve | 50 ms | 成功 |
+| 9 | fulfillment | 127.0.0.1 | HttpThread | — | worker-1，12 个线程 |
+| 10 | fulfillment | 127.0.0.2 | HttpThread | — | worker-2，35 个线程 |
 
 通过 `/cat/mvc/r/` 下的 `op=vueData` 接口核验以下结果。轮询只重试查询，一批样本只发送一次。
 
@@ -67,7 +71,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 24 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 28 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
@@ -88,6 +92,10 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `r/cross` 项目与明细 | 从 `inventory` 进入 `10.0.0.8:8080` 和 `Inventory.reserve`，核对项目、日期、IP 和远端地址。按不存在的方法筛选为空，三个历史视图均显示指定区间。 |
 | `r/cross` 方法搜索 | HTML 和 Vue 查询 `reserve`，第一台主机有 2 次、失败 1 次、平均 20 ms。Vue 查第二台为 1 次成功、50 ms，查 `All` 为 3 次、失败 1 次、平均 30 ms。切换主机保留方法名。 |
 | `r/dependency` | 调用方 `storefront` 和服务方 `inventory` 的趋势图在样本分钟均为 3 次、1 次错误、平均 30 ms。空项目的拓扑图和看板保留分钟导航，图中没有关联项目。`SpringMvcDependencyControllerTest` 用模拟节点核对跳转链接，并检查异常项目的错误名转义与次数。 |
+| `r/h` 实时心跳 | `All` 默认展示第一台主机。切换至第二台后，HTML 和 Vue 显示对应的用户名。检查 SVG 柱的位置和 Vue 曲线中样本分钟的线程数，分别为 12 和 35。 |
+| `r/h` 历史心跳 | `history` 和 Vue 的历史范围从 2025 年 2 月 1 日到 2 日，空报表不显示实时样本。`historyPart` 请求 `type=extension` 和 `extensionType=FrameworkThread`，图表数组为空，数量为 0。 |
+| `r/state` 实时状态 | `fulfillment` 列出两台主机。`graph` 和 `vueGraphData` 支持 `fulfillment:total`，每分钟一个点，共 60 个点。HTML 选择 `All` 时另有分布图，单机仅有趋势图。 |
+| `r/state` 历史状态 | `historyGraph` 和 `vueGraphData` 的时间轴与数值数组一致。单日按小时返回 24 个点，两天按日返回 2 个点。浏览器展开图表、切换主机或排序时核对自定义起止日期。 |
 | `r/overload` | 在临时库写入小时、天、周、月报表和各自的 `t_overload` 记录。开始和结束时间均等于样本时间时返回四行，核对类型顺序、报表名、项目、IP、大小和显示开关。查询起点晚一分钟时返回空表。 |
 | `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口及包含中文、空格、加号、`&` 和斜杠的查询参数。 |
 | `s/plugin` 和 `s/plugin/chrome` | 默认配置下匿名可打开插件页。核对新旧下载链接、CRX 文件头、源码 ZIP 中的文件名和生产、测试服务器映射。`op=doc` 请求缺失的 PDF 返回 404，非 PDF 文件名返回 400。 |

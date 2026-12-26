@@ -14,12 +14,6 @@
          <page name="event" title="Event" path="e" view="/jsp/report/event/event.jsp">
             <description>Event Summary Report</description>
          </page>
-         <page name="heartbeat" title="Heartbeat" path="h" view="/jsp/report/heartbeat/heartbeat.jsp">
-            <description>Heartbeat Summary Report</description>
-         </page>
-         <page name="state" title="State" path="state" view="/jsp/report/state/state.jsp">
-            <description>State</description>
-         </page>
          <page name="statistics" title="Statistics" path="statistics" view="/jsp/report/bug/bug.jsp" standalone="false" template="default">
             <description>Statistics</description>
          </page>

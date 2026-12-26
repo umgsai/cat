@@ -63,6 +63,16 @@ function rpc(time, host, index, duration, status) {
     ]);
 }
 
+function heartbeat(time, host, threads) {
+    const start = timestamp(time);
+    const xml = `<status timestamp="${start}">` +
+        `<runtime java-version="25" user-name="worker-${host}"><user-dir>/srv/fulfillment</user-dir>` +
+        '<java-classpath>fulfillment.jar</java-classpath></runtime>' +
+        '<message produced="0" overflowed="0" bytes="0"/>' +
+        `<extension id="FrameworkThread"><extensionDetail id="HttpThread" value="${threads}"/></extension></status>`;
+    return message(time, 'fulfillment', host, 8 + host, [`H${start}\tHeartbeat\tHeartbeat\t0\t${xml}\t`]);
+}
+
 async function send(port, first, ...rest) {
     const socket = createConnection({ host: ip, port });
     socket.setTimeout(5000, () => socket.destroy(new Error('TCP upload timed out')));
@@ -85,7 +95,8 @@ test('CAT ingestion, real-time reports and Logview', async t => {
     const rpcTime = time - 60000;
     const rpcDate = timestamp(rpcTime).slice(0, 13).replace(/[- ]/g, '');
     await send(tcp, success, failure, order(time, domain, 2, 3, 50), order(time, 'billing', 1, 4, 90), cart,
-        rpc(rpcTime, 1, 6, 10, '0'), rpc(rpcTime, 1, 7, 30, 'ERROR'), rpc(rpcTime, 2, 8, 50, '0'));
+        rpc(rpcTime, 1, 6, 10, '0'), rpc(rpcTime, 1, 7, 30, 'ERROR'), rpc(rpcTime, 2, 8, 50, '0'),
+        heartbeat(time, 1, 12), heartbeat(time, 2, 35));
 
     async function row(report, type, id, expectedCount, filter = {}) {
         return eventually(async () => {
@@ -578,6 +589,101 @@ test('CAT ingestion, real-time reports and Logview', async t => {
                 const graph = JSON.parse(page.match(/var data\s*=\s*(\{.*?\})\s*;/s)[1]);
                 if (op === 'dependencyGraph') assert.deepEqual(graph, { id: empty.domain, type: 'project', status: 1 });
                 else assert.deepEqual(graph, { productLines: {}, edges: [] });
+            }
+        }
+    });
+
+    const historyRange = { date: '20250201', startDate: '20250201', endDate: '20250203', reportType: 'day' };
+    const historyPeriod = '2025-02-01 00:00:00 to 2025-02-02 23:59:59';
+    const hosts = [ip, '127.0.0.2'];
+
+    await t.test('Heartbeat HTML and Vue show the selected host and HTTP thread count at the sample minute', async () => {
+        const minute = Math.floor(time / 60000) % 60;
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/h';
+            for (const [host, index, count] of [['All', 0, 12], [hosts[1], 1, 35]]) {
+                const params = { domain: 'fulfillment', date, ip: host };
+                const report = JSON.parse(await text(path, { ...params, op: 'vueData' }));
+                assert.deepEqual(report.ips, hosts);
+                assert.equal(report.realIp, hosts[index]);
+                const user = `worker-${index + 1}`;
+                assert.equal(report.staticInfo.find(item => item.name === 'system.user.name').value, user);
+                const group = report.extensionGroups.find(item => item.name === 'FrameworkThread');
+                const chart = group.charts.find(item => item.key === 'HttpThread');
+                assert.equal(chart.values.length, 60);
+                assert.equal(chart.values[minute], count);
+                const page = await text(path, params);
+                assert.ok(page.includes(user));
+                assert.ok(page.includes(`id="HttpThread${minute}"`));
+            }
+        }
+    });
+
+    await t.test('Heartbeat history and extension frames keep empty intervals separate from live samples', async () => {
+        const params = { ...historyRange, domain: 'fulfillment', ip };
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/h';
+            const page = await text(path, { ...params, op: 'history' });
+            assert.ok(page.includes(historyPeriod));
+            const report = JSON.parse(await text(path, { ...params, op: 'vueData', vueAction: 'history' }));
+            assert.equal(report.historyMode, true);
+            assert.equal(`${report.reportStart} to ${report.reportEnd}`, historyPeriod);
+            assert.deepEqual(report.extensionGroups, []);
+            assert.deepEqual(report.staticInfo, []);
+            const frame = await text(path, { ...params, op: 'historyPart', type: 'extension', extensionType: 'FrameworkThread' });
+            assert.match(frame, /var extensionHistoryGraphs = \[\];/);
+            assert.match(frame, /var count = 0;/);
+        }
+    });
+
+    await t.test('State lists both heartbeat hosts and exposes minute charts for the reporting domain', async () => {
+        const params = { domain: 'cat', date, ip: 'All' };
+        const key = 'fulfillment:total';
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/state';
+            const report = JSON.parse(await text(path, { ...params, op: 'vueData' }));
+            const project = report.processDomains.find(item => item.name === 'fulfillment');
+            assert.equal(project.machineCount, 2);
+            assert.deepEqual(project.ips.toSorted(), hosts);
+            assert.ok(project.total >= 2);
+            assert.equal(project.totalLoss, 0);
+            const page = await text(path, params);
+            assert.ok(page.includes(`op=graph&ip=All&date=${date}&key=${key}`));
+            const graph = await text(path, { ...params, op: 'graph', key });
+            assert.match(graph, /id="distributionMeta"/);
+            const data = JSON.parse(await text(path, { ...params, op: 'vueGraphData', vueAction: 'graph', key }));
+            const series = JSON.parse(data.graph);
+            assert.deepEqual([series.title, series.size, series.step], [key, 60, 60000]);
+            assert.equal(series.valueObjects[0].length, 60);
+            assert.ok(series.valueObjects[0].some(value => value > 0));
+            assert.ok(report.ips.length > 0);
+            const single = await text(path, { ...params, op: 'graph', ip: report.ips[0], key });
+            assert.match(single, /id="trendMeta"/);
+            assert.doesNotMatch(single, /id="distributionMeta"/);
+        }
+    });
+
+    await t.test('State history chart sizes match hourly and daily points in both HTML and Vue', async () => {
+        const params = { ...historyRange, domain: 'cat', ip: 'All' };
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/state';
+            const page = await text(path, { ...params, op: 'history' });
+            assert.ok(page.includes(historyPeriod));
+            assert.ok(page.includes('startDate=20250201&endDate=20250203&key=total'));
+            const report = JSON.parse(await text(path, { ...params, op: 'vueData', vueAction: 'history' }));
+            assert.equal(report.historyMode, true);
+            assert.deepEqual(report.processDomains, []);
+            assert.equal(report.metrics.find(item => item.key === 'total').value, 0);
+            for (const [endDate, step, size] of [['20250203', 24 * hour, 2], ['20250202', hour, 24]]) {
+                const selection = { ...params, endDate, key: 'total' };
+                const html = await text(path, { ...selection, op: 'historyGraph' });
+                const data = JSON.parse(await text(path, { ...selection, op: 'vueGraphData', vueAction: 'historyGraph' }));
+                const series = JSON.parse(data.graph);
+                assert.deepEqual(JSON.parse(html.match(/id="trendMeta">([^<]+)</)[1]), series);
+                assert.deepEqual([series.title, series.start, series.step], ['total', '2025/02/01 00:00', step]);
+                assert.equal(series.values[0].length, size);
+                assert.equal(series.size, size);
+                assert.deepEqual(JSON.parse(data.pieChart).items, []);
             }
         }
     });
