@@ -1339,7 +1339,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { Pencil, Plus, Trash2 } from '@lucide/vue'
 import ConfigSidebar from '../components/ConfigSidebar.vue'
 import ThemeSwitcher from '../components/ThemeSwitcher.vue'
 import TopbarUser from '../components/TopbarUser.vue'

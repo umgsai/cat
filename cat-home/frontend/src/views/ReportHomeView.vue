@@ -146,7 +146,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { CircleCheck, TriangleAlert } from 'lucide-vue-next'
+import { CircleCheck, TriangleAlert } from '@lucide/vue'
 
 import ReportSidebar from '../components/ReportSidebar.vue'
 import ThemeSwitcher from '../components/ThemeSwitcher.vue'

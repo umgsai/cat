@@ -124,7 +124,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ChevronDown, Cloud, Cog, PanelLeftClose, PanelLeftOpen, Settings, Zap } from 'lucide-vue-next'
+import { ChevronDown, Cloud, Cog, PanelLeftClose, PanelLeftOpen, Settings, Zap } from '@lucide/vue'
 
 const sidebarCollapsedKey = 'catConfigSidebarCollapsed'
 

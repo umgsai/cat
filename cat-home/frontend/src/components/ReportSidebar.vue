@@ -37,7 +37,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   RadioTower
-} from 'lucide-vue-next'
+} from '@lucide/vue'
 
 const sidebarCollapsedKey = 'catReportSidebarCollapsed'
 

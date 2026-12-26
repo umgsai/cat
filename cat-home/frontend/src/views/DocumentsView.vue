@@ -122,7 +122,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { BookOpen, Home, KeyRound, PanelLeftClose, PanelLeftOpen } from 'lucide-vue-next'
+import { BookOpen, Home, KeyRound, PanelLeftClose, PanelLeftOpen } from '@lucide/vue'
 import TopbarUser from '../components/TopbarUser.vue'
 import ThemeSwitcher from '../components/ThemeSwitcher.vue'
 
