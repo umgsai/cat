@@ -63,6 +63,7 @@ rg -n "<groupId>org\\.unidal\\.framework</groupId>|<groupId>org\\.unidal\\.webre
 cat-home/src/main/webapp/WEB-INF/web.xml
   /r/* -> mvc-servlet -> com.dianping.cat.mvc.SpringMvcServlet
   /s/* -> mvc-servlet -> com.dianping.cat.mvc.SpringMvcServlet
+  /s/launch -> spring-mvc-migration-servlet -> SpringMvcRouterController.launch
 ```
 
 移除条件：
@@ -247,7 +248,7 @@ mvn -pl cat-home test
    - 已迁移页面不进入旧 `ReportModule`、旧 `SystemModule`、旧 `PageHandler`、旧 `SpringMvcRuntime`。
 
 2. `/r/*` 和 `/s/*`
-   - 由 `SpringMvcServlet` 处理。
+   - `/s/launch` 精确映射到 `SpringMvcMigrationServlet`，其余路径由 `SpringMvcServlet` 处理。
    - 虽然 servlet 名称是 Spring MVC，但内部 `SpringMvcRuntime` 仍复用了 `org.unidal.web.mvc.*` 的 Module、PageHandler、Payload、ViewModel、JspViewer 模型。
    - 这是当前不能删除 `org.unidal.framework:web-framework` 的核心原因。
 
@@ -961,23 +962,25 @@ web.xml /mvc/* -> SpringMvcMigrationServlet -> SpringMvcTransactionController ->
 4. 不要只迁移默认 `op=view`，必须检查旧 `Action.java` 的全部 action。
 5. 不要让新 Spring JSP 引入 `/WEB-INF/app.tld`、`web-core.tld`、`webres.tld`。
 
-## 7. 当前下一步
+## 7. 客户端启动配置与后续迁移
 
-下一次实际改代码建议按以下顺序推进：
+`lib/java` 的 `ApplicationEnvironment` 在缺少本地配置和可用缓存时，向 `CAT_HOST` 请求 `GET /cat/s/launch?ip=...&env=...&hostname=...`。`/cat/s/launch` 和 `/cat/mvc/s/launch` 共用 `SpringMvcRouterController.launch`，直接返回 UTF-8 XML。客户端从 `config/servers/server` 读取 `ip`、`port` 和 `http-port`，再带应用名请求 `/cat/mvc/s/router?op=properties` 刷新路由。
 
-1. 核对 `lib/java` 的 `/cat/s/launch` 客户端配置协议。当前旧入口返回 HTML，`/cat/mvc/s/launch` 返回 404，客户端期望 XML。明确远端配置的提供方后再确定兼容方案。
+启动节点来自服务端 `ConfigureManager` 已加载的服务器列表，例如 `${cat.home}/client.xml`。部署时应配置客户端可访问的地址和端口。启动接口按配置顺序返回已启用且地址非空、两个端口均有效的节点，列表为空时返回 HTTP 503。`ip`、`env`、`hostname` 作为客户端信息随请求传入，当前所有客户端共用同一份启动节点列表。
 
-2. 在 `SpringMvcMigrationServlet` 和相关控制器处理新旧路径差异。重点检查 `getServletPath()`、`getPathInfo()`、Logview 的消息 ID 提取和权限过滤器的回跳路径。
+下一步按以下顺序推进：
 
-3. 切换主路径 `/r/*`、`/s/*`。
+1. 在 `SpringMvcMigrationServlet` 和相关控制器处理新旧前缀映射的路径差异。重点检查 `getServletPath()`、`getPathInfo()`、Logview 的消息 ID 提取和权限过滤器的回跳路径。
+
+2. 切换主路径 `/r/*`、`/s/*`。
    - 优先改造 `SpringMvcMigrationServlet` 同时处理 `/mvc/*`、`/r/*`、`/s/*`。
    - 从 `web.xml` 移除 `SpringMvcServlet` 对 `/r/*`、`/s/*` 的映射。
    - 保留 `/mvc/*` 作为兼容入口。
 
-4. 跑一次主路径 smoke test。
+3. 运行[核心回归测试](CORE_REGRESSION_TESTS.md)并验证以下主路径。
    - `/cat/r/t?...op=view`
    - `/cat/s/config?op=projects`
    - `/cat/s/business?op=list`
    - `/cat/s/permission?op=error`
 
-5. 主路径切换稳定后，进入旧 Unidal MVC 代码删除批次。
+4. 主路径切换稳定后，进入旧 Unidal MVC 代码删除批次。

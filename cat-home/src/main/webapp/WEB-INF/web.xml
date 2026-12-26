@@ -115,6 +115,10 @@
 		<servlet-name>spring-mvc-migration-servlet</servlet-name>
 		<url-pattern>/mvc/*</url-pattern>
 	</servlet-mapping>
+	<servlet-mapping>
+		<servlet-name>spring-mvc-migration-servlet</servlet-name>
+		<url-pattern>/s/launch</url-pattern>
+	</servlet-mapping>
 	<jsp-config>
 		<taglib>
 			<taglib-uri>/WEB-INF/app.tld</taglib-uri>

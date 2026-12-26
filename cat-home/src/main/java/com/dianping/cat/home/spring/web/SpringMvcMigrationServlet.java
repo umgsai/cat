@@ -148,6 +148,7 @@ public class SpringMvcMigrationServlet extends HttpServlet {
 		register(routes, "GET", "/s/plugin", springMvcPluginController::plugin);
 		register(routes, "GET", "/s/plugin/chrome", springMvcPluginController::chrome);
 		register(routes, "GET", "/s/project", springMvcProjectController::project);
+		register(routes, "GET", "/s/launch", springMvcRouterController::launch);
 		register(routes, "GET", "/s/router", springMvcRouterController::router);
 		register(routes, "GET", "/vue", springMvcVueController::vue);
 		register(routes, "GET", "/vue/*", springMvcVueController::vue);
@@ -185,7 +186,7 @@ public class SpringMvcMigrationServlet extends HttpServlet {
 
 	private void handle(String method, HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		String path = normalizePath(request.getPathInfo());
+		String path = normalizePath(request);
 		RouteHandler handler = routes.get(new RouteKey(method, path));
 
 		if (handler == null) {
@@ -199,11 +200,13 @@ public class SpringMvcMigrationServlet extends HttpServlet {
 		handler.handle(request, response);
 	}
 
-	private String normalizePath(String path) {
-		if (path == null || path.length() == 0) {
-			return "/";
+	private String normalizePath(HttpServletRequest request) {
+		// Exact servlet mappings have no path info. The /mvc/* mapping uses the path after /mvc.
+		String path = request.getPathInfo();
+		if (path == null && !"/mvc".equals(request.getServletPath())) {
+			path = request.getServletPath();
 		}
-		return path;
+		return path == null || path.isEmpty() ? "/" : path;
 	}
 
 	private void register(Map<RouteKey, RouteHandler> routes, String method, String path, RouteHandler handler) {

@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 9 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 10 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -53,14 +53,17 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息分别通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 4 个场景。
+同一个实例和同一批消息分别通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 5 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。
 
 | 场景 | 预期行为 |
 | --- | --- |
 | `r/model/transaction` | 返回 gzip XML。IP、类型和名称过滤后只返回目标主机的 URL 明细，共 2 次、失败 1 次。指定范围之外的分钟明细被过滤。 |
 | `r/t`、`r/m/{messageId}` 和 `r/model/logview` | 报表包含归一化 URL 和失败 ID。按路径或 `messageId` 参数查到同一条调用链，包含中文异常和 SQL。 |
 | `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口和查询参数。 |
-| `s/router` | `api` 返回地址列表，`properties` 和 `json` 返回客户端使用的 `{key=value, ...}` 配置，核对路由、采样、阻断和事务类型。 |
+| `s/launch` | 按 `lib/java` 的请求参数获取 XML，核对服务器地址和本次实例的 TCP、HTTP 端口。`/cat/mvc` 根路径仍返回健康状态。 |
+| `s/router` | `api` 返回本次实例的上报地址，`properties` 和 `json` 返回客户端使用的 `{key=value, ...}` 配置，核对路由、采样、阻断和事务类型。 |
+
+`SpringMvcRouterControllerTest` 用 `ClientConfigHelper` 回读启动 XML，验证节点顺序、端口、禁用节点过滤，以及没有可用节点时的 HTTP 503 响应。
 
 ## 按重构范围追加的用例
 

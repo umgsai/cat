@@ -20,6 +20,9 @@ import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.Cat;
 import com.dianping.cat.config.sample.SampleConfigManager;
 import com.dianping.cat.config.server.ServerFilterConfigManager;
+import com.dianping.cat.configuration.ConfigureManager;
+import com.dianping.cat.configuration.model.ClientConfigHelper;
+import com.dianping.cat.configuration.model.entity.ClientConfig;
 import com.dianping.cat.home.router.entity.Domain;
 import com.dianping.cat.home.router.entity.RouterConfig;
 import com.dianping.cat.home.router.entity.Server;
@@ -45,6 +48,34 @@ public class SpringMvcRouterController {
 
 	@Resource
 	private RouterConfigHandler routerConfigHandler;
+
+	@GetMapping("/s/launch")
+	public void launch(HttpServletRequest request, HttpServletResponse response) throws IOException {
+		ConfigureManager manager = Cat.getBootstrap().getComponentContext().lookup(ConfigureManager.class);
+		writeLaunchConfig(manager.getServers(), response);
+	}
+
+	void writeLaunchConfig(List<com.dianping.cat.configuration.model.entity.Server> servers,
+			HttpServletResponse response) throws IOException {
+		ClientConfig config = new ClientConfig().setDynamicAttribute("mode", "client");
+
+		for (var server : servers) {
+			if (server.isEnabled() && server.getIp() != null && !server.getIp().isBlank()
+					&& validPort(server.getPort()) && validPort(server.getHttpPort())) {
+				config.addServer(server);
+			}
+		}
+		if (config.getServers().isEmpty()) {
+			response.setStatus(HttpServletResponse.SC_SERVICE_UNAVAILABLE);
+			return;
+		}
+		response.setContentType("application/xml;charset=utf-8");
+		response.getWriter().write(ClientConfigHelper.asXml(config));
+	}
+
+	private boolean validPort(int port) {
+		return port > 0 && port <= 65535;
+	}
 
 	@GetMapping("/s/router")
 	public void router(HttpServletRequest request, HttpServletResponse response) throws IOException {

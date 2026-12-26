@@ -41,6 +41,8 @@ final class SpringMvcControllerTestSupport {
 	}
 
 	static class ResponseState {
+		int status = HttpServletResponse.SC_OK;
+
 		String redirect;
 
 		int redirectCount;
@@ -121,6 +123,10 @@ final class SpringMvcControllerTestSupport {
 					public Object invoke(Object proxy, Method method, Object[] args) {
 						String name = method.getName();
 
+						if ("setStatus".equals(name)) {
+							state.status = (int) args[0];
+							return null;
+						}
 						if ("sendRedirect".equals(name)) {
 							state.redirect = (String) args[0];
 							state.redirectCount++;

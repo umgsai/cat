@@ -188,11 +188,27 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
+    await t.test('Both launch endpoints advertise the running TCP and HTTP servers', async () => {
+        assert.equal((await (await request('mvc')).json()).status, 'UP');
+        const params = { ip: '192.0.2.1', env: 'test', hostname: 'orders-node' };
+        for (const prefix of prefixes) {
+            const response = await request(prefix + 's/launch', params);
+            assert.equal(response.status, 200, response.url);
+            assert.match(response.headers.get('content-type') || '', /^application\/xml/i, response.url);
+            const xml = await response.text();
+            assert.match(xml, /<config\b[^>]*>\s*<servers>\s*<server\b[^>]*\/>\s*<\/servers>\s*<\/config>/);
+            assert.ok(xml.includes(`ip="${ip}"`), xml);
+            assert.ok(xml.includes(`port="${tcp}"`), xml);
+            assert.ok(xml.includes(`http-port="${new URL(response.url).port}"`), xml);
+            assert.doesNotMatch(xml, /192\.0\.2\.1|orders-node/);
+        }
+    });
+
     await t.test('Both router endpoints serve plain addresses and client configuration', async () => {
         for (const prefix of prefixes) {
             const route = op => text(prefix + 's/router', { op, domain, ip });
             const routers = await route('api');
-            assert.match(routers, /^127\.0\.0\.1:\d+;$/);
+            assert.equal(routers, `${ip}:${tcp};`);
             for (const op of ['json', 'properties']) {
                 const body = await route(op);
                 assert.match(body, /^\{.*\}$/, `${prefix}s/router?op=${op} returned ${body}`);

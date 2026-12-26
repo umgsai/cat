@@ -50,7 +50,7 @@ async function launch(children, cwd, file, args, logName) {
     }
 }
 
-async function initDatabase(children, home, bin, port, http) {
+async function initDatabase(children, home, bin, port, http, tcp) {
     const data = join(home, 'mysql');
     const options = { cwd: home, windowsHide: true, timeout: 30000, stdio: 'pipe', encoding: 'utf8' };
     execFileSync(join(bin, 'mysql_install_db.exe'), ['--datadir=' + data, '--port=' + port], options);
@@ -70,9 +70,12 @@ async function initDatabase(children, home, bin, port, http) {
         .replace('127.0.0.1:8080', host + ':' + http)
         .replace('/data/appdatas/cat/bucket/', join(home, 'bucket').replaceAll('\\', '/').replaceAll('&', '&amp;') + '/')
         .replace(/name="(job|send|alarm)-machine" value="true"/g, 'name="$1-machine" value="false"');
+    const router = readFileSync(join(root, 'cat-home/src/main/resources/config/routerConfig.xml'), 'utf8')
+        .replaceAll('port="2280"', `port="${tcp}"`);
     const schema = readFileSync(join(root, 'script/CatApplication.sql'), 'utf8');
     sql(`CREATE DATABASE cat CHARACTER SET utf8mb4; USE cat;\n${schema}\n` +
-        `INSERT INTO t_config(name, content) VALUES ('server-config', X'${Buffer.from(config).toString('hex')}');`);
+        `INSERT INTO t_config(name, content) VALUES ('server-config', X'${Buffer.from(config).toString('hex')}'),` +
+        `('routerConfig', X'${Buffer.from(router).toString('hex')}');`);
 }
 
 export async function startCat(t) {
@@ -103,7 +106,7 @@ export async function startCat(t) {
         }
     });
 
-    await initDatabase(children, home, bin, db, http);
+    await initDatabase(children, home, bin, db, http, tcp);
     const datasource = readFileSync(join(root, 'docker/datasources.xml'), 'utf8')
         .replace('MYSQL_URL', host).replace('MYSQL_PORT', String(db)).replace('MYSQL_SCHEMA', 'cat')
         .replace('MYSQL_USERNAME', 'root').replace('MYSQL_PASSWD', '');

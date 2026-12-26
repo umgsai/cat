@@ -30,6 +30,7 @@ public class SpringMvcMigrationServletTest {
 			Map<?, ?> routes = routes(servlet);
 
 			Assert.assertTrue(routes.containsKey(new SpringMvcMigrationServlet.RouteKey("GET", "/r/t")));
+			Assert.assertTrue(routes.containsKey(new SpringMvcMigrationServlet.RouteKey("GET", "/s/launch")));
 			Assert.assertTrue(routes.containsKey(new SpringMvcMigrationServlet.RouteKey("POST", "/s/config")));
 			Assert.assertTrue(routes.containsKey(new SpringMvcMigrationServlet.RouteKey("GET", "/r/model/*")));
 		}

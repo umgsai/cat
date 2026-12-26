@@ -7,6 +7,7 @@ import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
@@ -16,12 +17,48 @@ import org.junit.Test;
 
 import com.dianping.cat.config.sample.SampleConfigManager;
 import com.dianping.cat.config.server.ServerFilterConfigManager;
+import com.dianping.cat.configuration.model.ClientConfigHelper;
+import com.dianping.cat.configuration.model.entity.ClientConfig;
 import com.dianping.cat.home.router.entity.Server;
 import com.dianping.cat.system.page.router.config.RouterConfigHandler;
 import com.dianping.cat.system.page.router.config.RouterConfigManager;
 import com.dianping.cat.system.page.router.service.CachedRouterConfigService;
 
 public class SpringMvcRouterControllerTest {
+	@Test
+	public void shouldLaunchWithEnabledServersInConfiguredOrder() throws Exception {
+		ClientConfig source = ClientConfigHelper.fromXml("""
+				<config><servers>
+				  <server ip="10.0.0.2" port="3020" http-port="8090"/>
+				  <server ip="10.0.0.3" enabled="false"/>
+				  <server ip="10.0.0.4" port="0"/>
+				  <server ip="10.0.0.5" http-port="65536"/>
+				  <server ip="10.0.0.1" port="2280" http-port="8080"/>
+				</servers></config>
+				""");
+		var state = new SpringMvcControllerTestSupport.ResponseState();
+		controller().writeLaunchConfig(source.getServers(), SpringMvcControllerTestSupport.response(state));
+
+		Assert.assertEquals(200, state.status);
+		Assert.assertEquals("application/xml;charset=utf-8", state.contentType);
+		ClientConfig config = ClientConfigHelper.fromXml(state.body.toString());
+		Assert.assertEquals("client", config.getDynamicAttribute("mode"));
+		Assert.assertEquals(2, config.getServers().size());
+		var first = config.getServers().get(0);
+		Assert.assertEquals("10.0.0.2", first.getIp());
+		Assert.assertEquals(3020, first.getPort());
+		Assert.assertEquals(8090, first.getHttpPort());
+		Assert.assertEquals("10.0.0.1", config.getServers().get(1).getIp());
+	}
+
+	@Test
+	public void shouldReturnUnavailableWhenNoServerIsUsable() throws Exception {
+		var state = new SpringMvcControllerTestSupport.ResponseState();
+		controller().writeLaunchConfig(List.of(), SpringMvcControllerTestSupport.response(state));
+		Assert.assertEquals(503, state.status);
+		Assert.assertEquals("", state.body.toString());
+	}
+
 	@Test
 	public void shouldDefaultToApiAction() {
 		SpringMvcRouterController controller = controller();
