@@ -17,12 +17,6 @@
          <page name="statistics" title="Statistics" path="statistics" view="/jsp/report/bug/bug.jsp" standalone="false" template="default">
             <description>Statistics</description>
          </page>
-         <page name="alteration" title="Change" path="alteration" view="/jsp/report/alteration/alter_view.jsp" standalone="false" template="default">
-            <description>Alteration</description>
-         </page>
-         <page name="alert" title="Alert" path="alert" template="default">
-            <description>Alert</description>
-         </page>
          <page name="storage" title="Storage" path="storage" template="default">
             <description>Storage</description>
          </page>

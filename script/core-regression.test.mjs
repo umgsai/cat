@@ -688,6 +688,71 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
+    const recordWindow = { op: 'view', domain, startTime: '2025-02-01 10:00', endTime: '2025-02-01 10:05' };
+
+    async function insertRecord(path, fields, method = 'GET') {
+        const params = { op: 'insert', ...fields };
+        const response = method === 'GET' ? await request(path, params)
+            : await request(path, {}, 'POST', { body: new URLSearchParams(params) });
+        assert.equal(response.status, 200, response.url);
+        return response.json();
+    }
+
+    await t.test('Both Alteration routes persist changes and filter details by host, project, time and type', async () => {
+        const change = { domain, type: 'workflow', hostname: 'host-a', user: 'qa', alterationDate: '2025-02-01 10:04:17',
+            title: '发布订单', content: '部署完成' };
+        assert.deepEqual(await insertRecord('r/alteration', change), { status: 200 });
+        const link = 'https://example.org/release/2';
+        assert.deepEqual(await insertRecord('mvc/r/alteration', { ...change, type: 'lazyman', hostname: 'host-b',
+            title: '更新配置', content: '配置已生效', url: encodeURIComponent(link) }, 'POST'), { status: 200 });
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/alteration';
+            assert.deepEqual(await insertRecord(path, { ...change, hostname: '' }), { status: 500, errorMessage: 'lack args' });
+            const page = await text(path, { ...recordWindow, altType: 'workflow,lazyman,' });
+            assert.ok(page.includes('变更时间：02-01 10:04'));
+            assert.ok(page.includes('变更类型：workflow'));
+            assert.ok(page.includes('<span class="text-primary">发布订单</span>'));
+            assert.ok(page.includes(`href="${link}">更新配置</a>`));
+            for (const filter of [{ hostname: 'host-a' }, { type: 'workflow' }, { altType: 'puppet,workflow,' }]) {
+                const selected = await text(path, { ...recordWindow, ...filter });
+                assert.match(selected, /部署完成/);
+                assert.doesNotMatch(selected, /配置已生效/);
+            }
+            for (const filter of [{ domain: 'billing' }, { endTime: '2025-02-01 10:04' }]) {
+                assert.match(await text(path, { ...recordWindow, ...filter }), /没有变更信息/);
+            }
+        }
+        assert.deepEqual(sql(`SELECT hostname, type, change_time, title, url FROM cat.t_alteration
+            WHERE domain = 'orders' ORDER BY hostname`).trim().split(/\r?\n/), [
+            'host-a\tworkflow\t2025-02-01 10:04:17\t发布订单\t', `host-b\tlazyman\t2025-02-01 10:04:17\t更新配置\t${link}`
+        ]);
+    });
+
+    await t.test('Both Alert routes persist records and filter the minute details by project, time and category', async () => {
+        const alert = { domain, alertTime: '2025-02-01 10:04', metric: 'cpu', content: '负载过高' };
+        assert.deepEqual(await insertRecord('r/alert', alert), { status: 200 });
+        assert.deepEqual(await insertRecord('mvc/r/alert', { ...alert, category: 'business', level: 'error',
+            metric: 'order-rate', content: '订单量下降' }, 'POST'), { status: 200 });
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/alert';
+            assert.deepEqual(await insertRecord(path, { ...alert, domain: '' }), { status: 500, errorMessage: 'lack domain' });
+            const page = await text(path, recordWindow);
+            assert.ok(page.includes('告警时间：02-01 10:04'));
+            assert.ok(page.includes('告警类型：zabbix'));
+            assert.match(page, /<td>warning<\/td>\s*<td><span class="text-primary">cpu<\/span><br>负载过高/);
+            const selected = await text(path, { ...recordWindow, alertType: 'system,business,' });
+            assert.match(selected, /<td>error<\/td>\s*<td><span class="text-primary">order-rate<\/span><br>订单量下降/);
+            assert.doesNotMatch(selected, /负载过高/);
+            for (const filter of [{ domain: 'billing' }, { startTime: '2025-02-01 10:05' }, { alertType: 'system' }]) {
+                assert.match(await text(path, { ...recordWindow, ...filter }), /没有告警信息/);
+            }
+        }
+        assert.deepEqual(sql(`SELECT domain, category, type, metric FROM cat.t_alert
+            WHERE alert_time = '2025-02-01 10:04:00' ORDER BY metric`).trim().split(/\r?\n/), [
+            'orders\tzabbix\twarning\tcpu', 'orders\tbusiness\terror\torder-rate'
+        ]);
+    });
+
     await t.test('Both Overload routes resolve all four report tables within the selected period', async () => {
         const periods = ['hourly', 'daily', 'weekly', 'monthly'];
         const sample = '2025-02-01 10:00';

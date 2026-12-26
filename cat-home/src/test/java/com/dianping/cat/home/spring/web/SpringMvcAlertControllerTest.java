@@ -101,6 +101,30 @@ public class SpringMvcAlertControllerTest {
 	}
 
 	@Test
+	public void shouldPassManualAlertDetailsAndReportSenderFailure() throws Exception {
+		SpringMvcAlertController controller = controller();
+		ResponseRecorder response = new ResponseRecorder();
+
+		controller.setSenderManager(new SenderManager() {
+			@Override
+			public boolean sendAlert(AlertChannel channel, SendMessageEntity message) {
+				Assert.assertEquals(AlertChannel.SMS, channel);
+				Assert.assertEquals("orders", message.getGroup());
+				Assert.assertEquals("business", message.getType());
+				Assert.assertEquals("Order rate", message.getTitle());
+				Assert.assertEquals("Below threshold", message.getContent());
+				Assert.assertEquals("u1,u2", message.getReceiverString());
+				return false;
+			}
+		});
+
+		controller.alert(request(Map.of("op", "alert", "channel", "sms", "group", "orders", "type", "business",
+				"title", "Order rate", "content", "Below threshold", "receivers", "u1,,u2,")), response(response));
+
+		Assert.assertEquals("{\"status\":500, \"errorMessage\":\"send failed, please retry again\"}", response.body.toString());
+	}
+
+	@Test
 	public void shouldRejectManualAlertWithoutReceivers() throws Exception {
 		SpringMvcAlertController controller = controller();
 		ResponseRecorder response = new ResponseRecorder();

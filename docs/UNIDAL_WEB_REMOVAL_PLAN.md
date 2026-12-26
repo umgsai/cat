@@ -132,9 +132,13 @@ Cross 方法搜索按所选主机统计，HTML 搜索表单保留主机和自定
 
 State 的历史图表按数据数组长度返回点数。Vue 展开图表、切换主机和排序时保留 `startDate`、`endDate`。两台主机的心跳和状态图表检查见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
+- [x] 删除 Alteration 和 Alert 的旧页面层
+
+删除 `report/page/alteration` 和 `report/page/alert` 下的 14 个旧页面类、5 个旧 JSP 及 `wizard.xml` 中的两个生成条目。两个前缀共用 Spring 控制器。变更写入支持省略 `url`，视图模型公开分钟和项目属性供 JSP 读取。回归覆盖临时库写入、有数据的页面渲染和筛选，人工告警通过模拟 `SenderManager` 验证。详见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+
 - [ ] 旧 report/system 页面层类解耦或删除
 
-删除 Heartbeat 和 State 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 52 个降到 44 个，其中包括 9 个 Handler、9 个 JspViewer、9 个 Payload 和 8 个 Model。计入使用全限定类名的 9 个 Action 后，共有 53 个文件引用 Unidal MVC。主要目录如下。
+删除 Alteration 和 Alert 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 44 个降到 36 个，其中包括 7 个 Handler、7 个 JspViewer、7 个 Payload 和 6 个 Model。计入使用全限定类名的 7 个 Action 后，共有 43 个文件引用 Unidal MVC。主要目录如下。
 
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
@@ -594,26 +598,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 #### `/r/alteration`
 
-状态：已完成 `/mvc/r/alteration` 新链路。
-
-路由状态：
-
-```text
-旧页面/API: /cat/r/alteration?op=view&domain={domain}&startTime={yyyy-MM-dd HH:mm}&endTime={yyyy-MM-dd HH:mm}
-目标新链路: /cat/mvc/r/alteration?op=view&domain={domain}&startTime={yyyy-MM-dd HH:mm}&endTime={yyyy-MM-dd HH:mm}
-当前状态: SpringMvcMigrationServlet 已注册 /r/alteration GET/POST，SpringMvcAlterationController 已覆盖
-```
-
-旧实现入口：
-
-```text
-模块注册: cat-home/src/main/java/com/dianping/cat/report/ReportModule.java
-旧 Handler: cat-home/src/main/java/com/dianping/cat/report/page/alteration/Handler.java
-旧 Payload: cat-home/src/main/java/com/dianping/cat/report/page/alteration/Payload.java
-旧 Action: cat-home/src/main/java/com/dianping/cat/report/page/alteration/Action.java
-旧查询 JSP: cat-home/src/main/webapp/jsp/report/alteration/alter_view.jsp
-旧插入结果 JSP: cat-home/src/main/webapp/jsp/report/alteration/alter_insertResult.jsp
-```
+`/cat/r/alteration` 和 `/cat/mvc/r/alteration` 的 GET、POST 请求均由 `SpringMvcAlterationController` 处理。查询结果使用 `jsp/spring/report/alteration/alteration.jsp`。普通变更省略 `url` 时按空字符串保存，页面显示纯文本标题。
 
 迁移结果：
 
@@ -635,26 +620,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 #### `/r/alert`
 
-状态：已完成 `/mvc/r/alert` 新链路。
-
-路由状态：
-
-```text
-旧页面/API: /cat/r/alert?op=view&domain={domain}&startTime={yyyy-MM-dd HH:mm}&endTime={yyyy-MM-dd HH:mm}
-目标新链路: /cat/mvc/r/alert?op=view&domain={domain}&startTime={yyyy-MM-dd HH:mm}&endTime={yyyy-MM-dd HH:mm}
-当前状态: SpringMvcMigrationServlet 已注册 /r/alert GET/POST，SpringMvcAlertController 已覆盖
-```
-
-旧实现入口：
-
-```text
-模块注册: cat-home/src/main/java/com/dianping/cat/report/ReportModule.java
-旧 Handler: cat-home/src/main/java/com/dianping/cat/report/page/alert/Handler.java
-旧 Payload: cat-home/src/main/java/com/dianping/cat/report/page/alert/Payload.java
-旧 Action: cat-home/src/main/java/com/dianping/cat/report/page/alert/Action.java
-旧查询 JSP: cat-home/src/main/webapp/jsp/report/alert/alertView.jsp
-旧结果 JSP: cat-home/src/main/webapp/jsp/report/alert/alertResult.jsp
-```
+`/cat/r/alert` 和 `/cat/mvc/r/alert` 的 GET、POST 请求均由 `SpringMvcAlertController` 处理。查询时显式指定 `op=view`，由 `jsp/spring/report/alert/alert.jsp` 渲染。省略 `op` 时默认进入人工告警发送逻辑。
 
 迁移结果：
 
@@ -900,8 +866,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批清理 Alteration 和 Alert 的旧页面实现。
+下一批清理 Statistics 和 Storage 的旧页面实现。
 
-1. 在临时数据库中通过两个前缀验证 `/r/alteration` 和 `/r/alert` 的查询、筛选和写入。用模拟 `SenderManager` 验证 `op=alert` 的通道与参数。
-2. 核对 `report/page/alteration`、`report/page/alert`、旧 JSP 和 `wizard.xml` 的引用，保留 Spring 页面、数据访问和告警发送服务。
-3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，复测 Vue 首页排名、事务报表、失败样本、变更记录和告警页面。
+1. 通过两个前缀验证 `/r/statistics` 的服务、客户端、使用率、Jar、Heavy、历史报表和告警汇总，核对 `/r/storage` 的 `view`、`hourlyGraph`、`history` 和 `dashboard`。
+2. 核对旧页面类、JSP 和 `wizard.xml` 的引用，保留统计报表服务和任务、存储分组配置、图表转换及告警展示代码。
+3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，复测 Vue 首页排名、事务报表、失败样本、统计报表和存储看板。

@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 34 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 36 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -71,7 +71,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 28 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 30 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
@@ -96,6 +96,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `r/h` 历史心跳 | `history` 和 Vue 的历史范围从 2025 年 2 月 1 日到 2 日，空报表不显示实时样本。`historyPart` 请求 `type=extension` 和 `extensionType=FrameworkThread`，图表数组为空，数量为 0。 |
 | `r/state` 实时状态 | `fulfillment` 列出两台主机。`graph` 和 `vueGraphData` 支持 `fulfillment:total`，每分钟一个点，共 60 个点。HTML 选择 `All` 时另有分布图，单机仅有趋势图。 |
 | `r/state` 历史状态 | `historyGraph` 和 `vueGraphData` 的时间轴与数值数组一致。单日按小时返回 24 个点，两天按日返回 2 个点。浏览器展开图表、切换主机或排序时核对自定义起止日期。 |
+| `r/alteration` | 通过 GET 写入省略 `url` 的 `workflow` 记录，通过 POST 表单写入带编码链接的 `lazyman` 记录。两个入口都能按分钟显示中文详情，核对标题、解码后的链接、主机、项目、时间及单选和多选类型筛选。缺少主机名返回 `lack args`，`t_alteration` 中只有两条有效记录。 |
+| `r/alert` | 通过 GET 和 POST 写入同一分钟的两条告警，核对 `t_alert` 的默认分类 `zabbix`、级别 `warning` 及自定义值。两个入口显式使用 `op=view`，核对分类多选、项目、时间和空结果。缺少项目返回 `lack domain`，记录总数仍为 2。 |
 | `r/overload` | 在临时库写入小时、天、周、月报表和各自的 `t_overload` 记录。开始和结束时间均等于样本时间时返回四行，核对类型顺序、报表名、项目、IP、大小和显示开关。查询起点晚一分钟时返回空表。 |
 | `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口及包含中文、空格、加号、`&` 和斜杠的查询参数。 |
 | `s/plugin` 和 `s/plugin/chrome` | 默认配置下匿名可打开插件页。核对新旧下载链接、CRX 文件头、源码 ZIP 中的文件名和生产、测试服务器映射。`op=doc` 请求缺失的 PDF 返回 404，非 PDF 文件名返回 400。 |
@@ -105,6 +107,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `s/router` | 省略 `op` 和指定 `api` 都返回本次实例的上报地址。测试库没有路由日报时，`model` 返回空正文。`properties` 和 `json` 返回客户端使用的 `{key=value, ...}` 配置，核对路由、采样、阻断和事务类型。 |
 
 `SpringMvcRouterControllerTest` 用 `ClientConfigHelper` 回读启动 XML，验证节点顺序、端口、禁用节点过滤，以及没有可用节点时的 HTTP 503 响应。
+
+`SpringMvcAlertControllerTest` 用模拟 `SenderManager` 覆盖 `op=alert`，核对邮件和短信通道、组别、类型、标题、内容、收件人列表及发送失败响应。浏览器验收时在临时库中打开 `r/alteration?op=view` 和 `r/alert?op=view`，选择包含样本的时间范围，点击项目名检查详情弹窗，切换类型后重新查询。
 
 ### 主路径切换验证
 

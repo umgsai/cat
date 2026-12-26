@@ -273,7 +273,7 @@ public class SpringMvcAlterationController {
 		payload.status = intParameter(request, "status", 0);
 		payload.title = title(request.getParameter("title"));
 		payload.type = request.getParameter("type");
-		payload.url = request.getParameter("url");
+		payload.url = StringUtils.defaultIfEmpty(request.getParameter("url"), "");
 		payload.user = request.getParameter("user");
 		return payload;
 	}
@@ -351,7 +351,7 @@ public class SpringMvcAlterationController {
 		response.getWriter().write(result);
 	}
 
-	static class AlterationDomain {
+	public static class AlterationDomain {
 		private final Map<String, List<AlterationDO>> alterationsByType = new HashMap<String, List<AlterationDO>>();
 
 		private final String name;
@@ -389,7 +389,7 @@ public class SpringMvcAlterationController {
 		}
 	}
 
-	static class AlterationMinute {
+	public static class AlterationMinute {
 		private final String date;
 
 		private final Map<String, AlterationDomain> domains = new HashMap<String, AlterationDomain>();
