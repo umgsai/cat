@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 24 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 27 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -34,7 +34,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 `script/core-test-server.mjs` 在系统临时目录初始化独立 MariaDB，核对 `@@datadir` 后导入 `script/CatApplication.sql`，为数据库、HTTP 和 TCP 分配临时端口。测试单独设置 `cat.home` 和 Tomcat 目录。成功后清理临时目录，失败时输出目录路径，检查 `mariadb.log`、`boot.log` 和 `logs/`。`/cat/mvc/health` 返回 `UP` 只表示可以开始发包。
 
-`script/core-regression.test.mjs` 在同一小时、同一 TCP 连接上发送下列 PT1 数据。首帧长度分两次写入，随后合并发送剩余内容、空帧、未知协议 `XYZ` 及其余正常帧。每条请求都带成功的 `SQL/findOrder`（3 ms）和 `Cache/lookup`。
+`script/core-regression.test.mjs` 在同一小时、同一 TCP 连接上发送下列 PT1 数据。首帧长度分两次写入，随后合并发送剩余内容、空帧、未知协议 `XYZ` 及其余正常帧。前四条请求都带成功的 `SQL/findOrder`（3 ms）和 `Cache/lookup`。第五条包含两次 `Cache.Redis/cart:get`（1 ms 和 3 ms）、一次 `Cache.Redis/cart:missed` 事件和一次 `SQL/readCart`（6 ms）。
 
 | 序号 | 应用 | IP | URL | 耗时 | 结果 |
 | --- | --- | --- | --- | ---: | --- |
@@ -42,6 +42,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | 2 | orders | 127.0.0.1 | /orders/102 | 30 ms | 失败，携带 `Exception/OrderException` |
 | 3 | orders | 127.0.0.2 | /orders/103 | 50 ms | 成功 |
 | 4 | billing | 127.0.0.1 | /orders/104 | 90 ms | 成功 |
+| 5 | checkout | 127.0.0.1 | /checkout/confirm | 20 ms | 成功，缓存命中率 50% |
 
 通过 `/cat/mvc/r/` 下的 `op=vueData` 接口核验以下结果。轮询只重试查询，一批样本只发送一次。
 
@@ -63,7 +64,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 18 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 21 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
@@ -78,6 +79,9 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `s/permission` | 登录后读取 `user`、`resource` 表单并核对提交地址，`vueData` 返回对应的 XML 根元素、操作名和上下文路径。POST `op=error` 显示中文权限提示。 |
 | 模块默认入口 | 默认权限配置下，`/cat/r` 跳转登录，登录后回到原地址显示 Top。`/cat/r/`、`/cat/mvc/r` 和 `/cat/mvc/r/` 直接打开 Top。两个前缀的 `s` 和 `s/` 均检查配置页权限，匿名 GET、POST 跳转登录并保留原地址。 |
 | `r/top` | 以失败订单所在分钟查询，`api` 和 `vueData` 均显示 `orders` 的 1 次 `OrderException`，HTML 含异常和对应的 Problem 链接。`health` 中第一台主机 URL 总数 2、失败 1、总耗时 40 ms、平均 20 ms，异常数为 1。 |
+| `r/cache` | `Cache.Redis` 汇总和 `cart` 明细均显示读取 2 次、未命中 1 次、命中率 50%、均值 2 ms。沿汇总页链接进入明细，核对排序和切换主机时的项目、日期及类型，按不存在的名称筛选得到空表。 |
+| `r/matrix` | `/checkout/confirm` 总耗时 20 ms。SQL 调用 1 次占 30%，缓存调用 2 次占 20%。样本链接指向第 5 条消息，Logview 包含 `cart:missed` 和 `readCart`。 |
+| Cache 和 Matrix 历史与空数据 | 从 `20250201` 查到 `20250203`，显示截至 2 月 2 日 23:59:59 的范围。Cache 排序链接保留自定义起止日期。历史空表和空项目都没有实时样本。 |
 | `r/overload` | 在临时库写入小时、天、周、月报表和各自的 `t_overload` 记录。开始和结束时间均等于样本时间时返回四行，核对类型顺序、报表名、项目、IP、大小和显示开关。查询起点晚一分钟时返回空表。 |
 | `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口及包含中文、空格、加号、`&` 和斜杠的查询参数。 |
 | `s/plugin` 和 `s/plugin/chrome` | 默认配置下匿名可打开插件页。核对新旧下载链接、CRX 文件头、源码 ZIP 中的文件名和生产、测试服务器映射。`op=doc` 请求缺失的 PDF 返回 404，非 PDF 文件名返回 400。 |

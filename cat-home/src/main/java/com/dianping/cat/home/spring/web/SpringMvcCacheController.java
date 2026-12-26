@@ -109,6 +109,11 @@ public class SpringMvcCacheController {
 		}
 
 		List<String> ips = report.getIps() == null ? new ArrayList<String>() : SortHelper.sortDomain(report.getIps());
+		String reportDate = historyMode ? dayFormat.format(new Date(date)) : hourlyFormat.format(new Date(date));
+		String listQuery = "domain=" + encode(domain) + "&date=" + reportDate;
+		if (historyMode) {
+			listQuery = "op=history&" + listQuery + "&reportType=" + reportType + historyDates.getCustomDate();
+		}
 
 		model.put("action", historyMode ? "history" : "view");
 		model.put("contextPath", contextPath);
@@ -116,7 +121,9 @@ public class SpringMvcCacheController {
 		model.put("displayDomain", domain);
 		model.put("ipAddress", ipAddress);
 		model.put("reportType", reportType);
-		model.put("date", historyMode ? dayFormat.format(new Date(date)) : hourlyFormat.format(new Date(date)));
+		model.put("date", reportDate);
+		model.put("listQueryPrefix", listQuery);
+		model.put("sortQueryPrefix", listQuery + "&ip=" + encode(ipAddress));
 		model.put("longDate", date);
 		model.put("report", report);
 		model.put("reportStart", subtitleFormat.format(historyMode ? historyDates.getStart() : report.getStartTime()));

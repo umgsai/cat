@@ -32,7 +32,10 @@
 			<c:forEach var="item" items="${report.typeItems}" varStatus="status">
 				<c:set var="e" value="${item.type}" />
 				<tr class="right">
-					<td class="left"><a href="${contextPath}/mvc/r/cache?${listQueryPrefix}&ip=${ipAddress}&type=${e.id}"><c:out value="${e.id}" /></a></td>
+					<c:url var="detailUrl" value="/mvc/r/cache?${sortQueryPrefix}">
+						<c:param name="type" value="${e.id}" />
+					</c:url>
+					<td class="left"><a href="${fn:escapeXml(detailUrl)}"><c:out value="${e.id}" /></a></td>
 					<td><fmt:formatNumber value="${e.totalCount}" pattern="#,###,###,###,##0" /></td>
 					<td><fmt:formatNumber value="${item.missed}" pattern="#,###,###,###,##0" /></td>
 					<td><fmt:formatNumber value="${item.hited}" pattern="0.0000%" /></td>

@@ -8,8 +8,6 @@
 <c:set var="date" value="${empty date ? '' : date}" />
 <c:set var="reportType" value="${empty reportType ? 'day' : reportType}" />
 <c:set var="encodedType" value="${empty encodedType ? '' : encodedType}" />
-<c:set var="listQueryPrefix" value="op=history&domain=${domain}&date=${date}&reportType=${reportType}${customDate}" />
-<c:set var="sortQueryPrefix" value="op=history&domain=${domain}&date=${date}&ip=${ipAddress}&reportType=${reportType}${customDate}" />
 <!doctype html>
 <html lang="en">
 <head>

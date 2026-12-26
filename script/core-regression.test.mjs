@@ -21,21 +21,36 @@ function frame(text) {
     return Buffer.concat([size, body]);
 }
 
-function order(time, app, host, index, duration, failed = false) {
+function message(time, app, host, index, lines) {
     const id = `${app}-7f00000${host}-${Math.floor(time / hour)}-${index}`;
     const header = ['PT1', app, 'node' + host, '127.0.0.' + host, 'main', '42', 'worker', id, '', '', ''];
+    return { id, bytes: frame([header.join('\t'), ...lines].join('\n') + '\n') };
+}
+
+function order(time, app, host, index, duration, failed = false) {
     const start = timestamp(time);
     const path = '/orders/' + (100 + index);
     const status = failed ? 'ERROR' : '0';
     const lines = [
-        header.join('\t'),
         `t${start}\tURL\t${path}\t`,
         `A${start}\tSQL\tfindOrder\t0\t3000us\torder-${index}\t`,
         `E${start}\tCache\tlookup\t0\thit\t`
     ];
     if (failed) lines.push(`E${start}\tException\tOrderException\tERROR\tfailed-order-订单-${index}\t`);
     lines.push(`T${timestamp(time + duration)}\tURL\t${path}\t${status}\t${duration * 1000}us\trequest-${index}\t`);
-    return { id, bytes: frame(lines.join('\n') + '\n') };
+    return message(time, app, host, index, lines);
+}
+
+function checkout(time) {
+    const start = timestamp(time);
+    return message(time, 'checkout', 1, 5, [
+        `t${start}\tURL\t/checkout/confirm\t`,
+        `A${start}\tCache.Redis\tcart:get\t0\t1000us\t\t`,
+        `A${start}\tCache.Redis\tcart:get\t0\t3000us\t\t`,
+        `E${start}\tCache.Redis\tcart:missed\t0\tmiss\t`,
+        `A${start}\tSQL\treadCart\t0\t6000us\t\t`,
+        `T${timestamp(time + 20)}\tURL\t/checkout/confirm\t0\t20000us\t\t`
+    ]);
 }
 
 async function send(port, first, ...rest) {
@@ -55,7 +70,8 @@ test('CAT ingestion, real-time reports and Logview', async t => {
     const query = { op: 'vueData', domain, date, ip };
     const success = order(time, domain, 1, 1, 10);
     const failure = order(time, domain, 1, 2, 30, true);
-    await send(tcp, success, failure, order(time, domain, 2, 3, 50), order(time, 'billing', 1, 4, 90));
+    const cart = checkout(time);
+    await send(tcp, success, failure, order(time, domain, 2, 3, 50), order(time, 'billing', 1, 4, 90), cart);
 
     async function row(report, type, id, expectedCount, filter = {}) {
         return eventually(async () => {
@@ -409,6 +425,71 @@ test('CAT ingestion, real-time reports and Logview', async t => {
             const page = await text(path, params);
             assert.ok(page.includes(`/cat/mvc/r/p?domain=${domain}&date=${date}`));
             assert.match(page, /OrderException/);
+        }
+    });
+
+    const checkoutParams = { domain: 'checkout', date, ip };
+
+    function reportRow(page, prefix) {
+        const rows = page.match(/<tr\b[^>]*>.*?<\/tr>/gs) || [];
+        const row = rows.map(row => row.replace(/<[^>]*>/g, ' ').trim().replace(/\s+/g, ' '))
+            .find(row => row.startsWith(prefix));
+        assert.ok(row, `Missing report row for ${prefix}`);
+        return row;
+    }
+
+    function cacheLink(page, label) {
+        const link = [...page.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
+            .find(([, href, text]) => href.startsWith('/cat/mvc/r/cache?') && text === label);
+        assert.ok(link, `Missing cache link for ${label}`);
+        return Object.fromEntries(new URLSearchParams(link[1].split('?')[1].replaceAll('&amp;', '&')));
+    }
+
+    await t.test('Both Cache routes combine Redis transactions with misses and filter the detail rows', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/cache';
+            const page = await text(path, checkoutParams);
+            assert.match(reportRow(page, 'Cache.Redis '), /^Cache\.Redis 2 1 50\.0000% 2\.0 /);
+            const params = cacheLink(page, 'Cache.Redis');
+            assert.deepEqual(params, { ...checkoutParams, type: 'Cache.Redis' });
+            const detail = await text('mvc/r/cache', params);
+            assert.match(reportRow(detail, 'cart '), /^cart 2 2 1 50\.0000% 2\.0 /);
+            assert.deepEqual(cacheLink(detail, 'Total'), { ...params, sort: 'total', queryname: '' });
+            assert.deepEqual(cacheLink(detail, 'All'), { domain: 'checkout', date, type: 'Cache.Redis', queryname: '' });
+            const filtered = await text(path, { ...params, queryname: 'absent' });
+            assert.doesNotMatch(filtered, /<tr class="right">/);
+        }
+    });
+
+    await t.test('Both Matrix routes show the SQL and cache costs and link to the checkout trace', async () => {
+        for (const prefix of prefixes) {
+            const page = await text(prefix + 'r/matrix', checkoutParams);
+            const row = reportRow(page, 'URL /checkout/confirm ');
+            assert.match(row, /^URL \/checkout\/confirm 1 20\.0 /);
+            assert.match(row, /1 1 1\.0 6 30\.0% L 2 2 2\.0 2 20\.0% L$/);
+            assert.ok(page.includes(`/cat/mvc/r/m/${cart.id}?domain=checkout`));
+            const trace = await text(`${prefix}r/m/${cart.id}`, { domain: 'checkout' });
+            assert.match(trace, /cart:missed/);
+            assert.match(trace, /readCart/);
+        }
+    });
+
+    await t.test('Cache and Matrix preserve the historical interval and isolate projects with no data', async () => {
+        const history = { op: 'history', domain: 'checkout', reportType: 'day', startDate: '20250201', endDate: '20250203' };
+        for (const prefix of prefixes) {
+            for (const report of ['cache', 'matrix']) {
+                const path = prefix + 'r/' + report;
+                const page = await text(path, history);
+                assert.ok(page.includes('2025-02-01 00:00:00 to 2025-02-02 23:59:59'), path);
+                assert.ok(page.includes('domain=checkout'), path);
+                if (report === 'cache') {
+                    assert.deepEqual(cacheLink(page, 'Total'), { ...history, date: history.startDate, ip: 'All', sort: 'total' });
+                }
+                assert.doesNotMatch(page, /Cache\.Redis|\/checkout\/confirm/);
+                const empty = await text(path, { domain: 'empty-check', date });
+                assert.ok(empty.includes('domain=empty-check'), path);
+                assert.doesNotMatch(empty, /Cache\.Redis|\/checkout\/confirm/);
+            }
         }
     });
 
