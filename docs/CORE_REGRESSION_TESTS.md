@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 22 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 24 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -63,7 +63,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 16 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 18 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
@@ -76,7 +76,9 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `s/business` 写入及 `r/business` 报表 | 从 `/cat/s/business` 新增 `orders` 的 `paid` 指标和 `paidCustom` 公式，再从 `/cat/mvc/s/business` 修改标题。每次核对成功回跳、临时库 `t_business_config` 中的 XML、Vue 列表和编辑表单。HTML 和 Vue 报表均包含对应的 COUNT 和 AVG 图表，Vue 返回最新标题及 60 秒步长。 |
 | `s/login` 和 `s/login?op=logout` | GET 返回打包的 Vue 入口。表单缺少账号和密码时跳转到 Vue 登录页，保留完整 `rtnUrl`，返回 `biz.login` 错误且不签发 `ct`。登录后退出，核对重定向至 Vue 项目列表和 `ct` 的 `Max-Age=0`、`Path=/`。 |
 | `s/permission` | 登录后读取 `user`、`resource` 表单并核对提交地址，`vueData` 返回对应的 XML 根元素、操作名和上下文路径。POST `op=error` 显示中文权限提示。 |
-| 模块默认入口 | 默认权限配置下，`/cat/r` 跳转登录，`/cat/r/` 打开 Top。两个前缀的 `s` 和 `s/` 均检查配置页权限，匿名 GET、POST 跳转登录并保留原地址。 |
+| 模块默认入口 | 默认权限配置下，`/cat/r` 跳转登录，登录后回到原地址显示 Top。`/cat/r/`、`/cat/mvc/r` 和 `/cat/mvc/r/` 直接打开 Top。两个前缀的 `s` 和 `s/` 均检查配置页权限，匿名 GET、POST 跳转登录并保留原地址。 |
+| `r/top` | 以失败订单所在分钟查询，`api` 和 `vueData` 均显示 `orders` 的 1 次 `OrderException`，HTML 含异常和对应的 Problem 链接。`health` 中第一台主机 URL 总数 2、失败 1、总耗时 40 ms、平均 20 ms，异常数为 1。 |
+| `r/overload` | 在临时库写入小时、天、周、月报表和各自的 `t_overload` 记录。开始和结束时间均等于样本时间时返回四行，核对类型顺序、报表名、项目、IP、大小和显示开关。查询起点晚一分钟时返回空表。 |
 | `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口及包含中文、空格、加号、`&` 和斜杠的查询参数。 |
 | `s/plugin` 和 `s/plugin/chrome` | 默认配置下匿名可打开插件页。核对新旧下载链接、CRX 文件头、源码 ZIP 中的文件名和生产、测试服务器映射。`op=doc` 请求缺失的 PDF 返回 404，非 PDF 文件名返回 400。 |
 | `s/project` | 管理员从 `/cat/s/project` 新增 `regression-project`，再经 `/cat/mvc/s/project` 修改负责人。两次 `projectUpdate` 后都从临时库的 `t_project` 核对同一个主键、负责人和 CMDB 域名。默认操作和 `domains` 都包含该项目，登录后的 `s/config?op=vueData&vueAction=projects` 显示一致的记录。 |

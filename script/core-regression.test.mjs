@@ -356,13 +356,89 @@ test('CAT ingestion, real-time reports and Logview', async t => {
     });
 
     await t.test('Module roots resolve the Top report and enforce configuration permissions', async () => {
-        await expectLogin('r');
-        assert.ok((await text('r/')).includes('/cat/mvc/r/top?op=history'));
+        const target = await expectLogin('r');
+        const headers = await adminHeaders('mvc/', target);
+        for (const path of ['r', 'r/', 'mvc/r', 'mvc/r/']) {
+            const page = await text(path, {}, path === 'r' ? headers : undefined);
+            assert.ok(page.includes('/cat/mvc/r/top?op=history'), path);
+        }
         for (const prefix of prefixes) {
             for (const path of ['s', 's/']) {
                 await expectLogin(prefix + path);
                 await expectLogin(prefix + path, { op: 'projects' }, 'POST');
             }
+        }
+    });
+
+    await t.test('Both Top routes show the failed order in HTML, rankings, health metrics and Vue', async () => {
+        const minuteKey = timestamp(time).slice(0, 16);
+        const label = minuteKey.slice(-5);
+        const minute = Number(minuteKey.slice(-2));
+        const params = { domain, ip, date, minute, count: 3, tops: 4, refresh: true, frequency: 13 };
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/top';
+            async function top(op) {
+                const response = await request(path, { ...params, op });
+                assert.equal(response.status, 200, response.url);
+                assert.match(response.headers.get('content-type') || '', /^application\/json/i);
+                return response.json();
+            }
+            const { error } = await top('api');
+            assert.equal(error.minuteCount, params.count);
+            assert.equal(error.itemSize, params.tops);
+            const ranked = error.result[label]?.find(item => item.domain === domain);
+            assert.equal(ranked?.value, 1);
+            assert.equal(ranked.exceptions.OrderException, 1);
+
+            const { metrics } = await top('health');
+            assert.equal(metrics[minuteKey]?.exception, 1);
+            assert.deepEqual(metrics[minuteKey].items.URL, { count: 2, fail: 1, sum: 40, avg: 20 });
+
+            const dashboard = await top('vueData');
+            assert.equal(dashboard.domain, domain);
+            assert.equal(dashboard.ipAddress, ip);
+            assert.equal(dashboard.date, date);
+            assert.equal(dashboard.minute, minute);
+            assert.equal(dashboard.refresh, true);
+            assert.equal(dashboard.frequency, params.frequency);
+            const group = dashboard.topResults.find(row => row.minute === label);
+            const item = group?.items.find(entry => entry.domain === domain);
+            assert.equal(item?.value, ranked.value);
+            assert.match(item.errorInfo, /OrderException/);
+
+            const page = await text(path, params);
+            assert.ok(page.includes(`/cat/mvc/r/p?domain=${domain}&date=${date}`));
+            assert.match(page, /OrderException/);
+        }
+    });
+
+    await t.test('Both Overload routes resolve all four report tables within the selected period', async () => {
+        const periods = ['hourly', 'daily', 'weekly', 'monthly'];
+        const sample = '2025-02-01 10:00';
+        for (const [index, period] of periods.entries()) {
+            const type = index + 1;
+            sql(`INSERT INTO cat.t_${period}_report (name, domain, ip, period)
+                 VALUES ('capacity-${period}', 'orders', '127.0.0.${type}', '${sample}');
+                 INSERT INTO cat.t_overload (report_id, report_type, report_size, period)
+                 VALUES (LAST_INSERT_ID(), ${type}, ${type + 0.5}, '${sample}');`);
+        }
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/overload';
+            const page = await text(path, { startTime: sample, endTime: sample, showDaily: false });
+            assert.ok(page.includes('id="dailyStatus" value="false"'));
+            assert.ok(page.includes('id="hourlyStatus" value="true"'));
+            const rows = [...page.matchAll(/<tr class="reportType(\d)">(.*?)<\/tr>/gs)];
+            assert.equal(rows.length, periods.length);
+            for (const [index, period] of periods.entries()) {
+                const type = index + 1;
+                const [, reportType, row] = rows[index];
+                assert.equal(Number(reportType), type);
+                const cells = [...row.matchAll(/<td>(.*?)<\/td>/gs)].map(match => match[1].trim());
+                assert.deepEqual(cells.slice(2, 5), [`capacity-${period}`, domain, `127.0.0.${type}`]);
+                assert.equal(cells[6], String(type + 0.5));
+            }
+            const outside = await text(path, { startTime: '2025-02-01 10:01', endTime: '2025-02-01 11:00' });
+            assert.doesNotMatch(outside, /<tr class="reportType\d">/);
         }
     });
 

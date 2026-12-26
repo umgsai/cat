@@ -108,9 +108,15 @@ rg -n 'SpringMvcRuntime|SpringMvcServlet|ReportModule|SystemModule|ModuleMeta|Mo
 
 `SpringMvcBusinessReportController` 使用 `Type` 和 `BusinessGraphCreator` 生成图表，与 `SpringMvcBusinessController` 共用 `BusinessTagConfigManager`。报表和配置表单使用 `jsp/spring/report/` 下的页面。双前缀表单、配置写入和报表回读见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
+- [x] 删除 Top 和 Overload 的旧页面层
+
+删除 `report/page/top` 和 `report/page/overload` 下的 14 个旧页面类、`jsp/report/top/` 下的 3 个 JSP、`jsp/report/overload.jsp`、`jsp/report/overload/overload.jsp` 和 `wizard.xml` 中的两个生成条目。
+
+`SpringMvcMigrationServlet` 将 `/r`、`/r/` 和 `/r/top` 分发给 `SpringMvcTopController`。Top 使用 `DomainInfo`、`TransactionReportVisitor`、`ProblemReportVisitor` 和 `TopReportService`，Vue 首页从 `r/top?op=vueData` 读取排名。`SpringMvcOverloadController` 通过 `TableCapacityService` 读取容量统计任务写入的数据。默认入口、异常排名、健康统计和四类容量报表的校验见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+
 - [ ] 旧 report/system 页面层类解耦或删除
 
-删除业务报表和业务配置旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 84 个降到 76 个，其中包括 17 个 Handler、17 个 JspViewer、17 个 Payload 和 16 个 Model。计入使用全限定类名的 17 个 Action 后，共有 93 个文件引用 Unidal MVC。主要目录如下。
+删除 Top 和 Overload 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 76 个降到 68 个，其中包括 15 个 Handler、15 个 JspViewer、15 个 Payload 和 14 个 Model。计入使用全限定类名的 15 个 Action 后，共有 83 个文件引用 Unidal MVC。主要目录如下。
 
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
@@ -888,8 +894,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批清理 Top 和 Overload 的旧页面实现。
+下一批清理 Cache 和 Matrix 的旧页面实现。
 
-1. 通过两个前缀验证 `/r/top` 的 HTML、`api`、`health`、`vueData` 和 `/r/overload` 的容量报表，核对报表模块默认入口及其登录跳转。
-2. 核对 `report/page/top`、`report/page/overload`、旧 JSP 和 `wizard.xml` 的引用。保留 `DomainInfo`、报表访问器、`TopReportService`、容量统计任务和 Spring 页面。
-3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，复测 Vue 报表入口、失败样本、项目列表和业务配置。
+1. 通过两个前缀验证 `/r/cache` 和 `/r/matrix` 的实时与历史报表，核对项目、时间范围、明细及无数据时的页面行为。
+2. 核对 `report/page/cache`、`report/page/matrix`、旧 JSP 和 `wizard.xml` 的引用。保留 `CacheReport`、`TransactionReportVistor`、`DisplayMatrix`、`MatrixReportService` 及 Spring 页面。
+3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，复测 Vue 首页排名、事务报表、失败样本和业务配置。
