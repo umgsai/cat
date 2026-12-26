@@ -134,11 +134,11 @@ public class SpringMvcLogviewController {
 	}
 
 	private String messageId(HttpServletRequest request) {
-		String uri = request.getRequestURI();
-		String prefix = request.getContextPath() + "/mvc/r/m/";
+		String path = SpringMvcRequestPath.resolve(request);
+		String prefix = "/r/m/";
 
-		if (uri.startsWith(prefix)) {
-			return uri.substring(prefix.length());
+		if (path.startsWith(prefix)) {
+			return path.substring(prefix.length());
 		}
 		return "";
 	}

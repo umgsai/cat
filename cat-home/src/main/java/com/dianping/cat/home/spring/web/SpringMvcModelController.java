@@ -161,17 +161,14 @@ public class SpringMvcModelController {
 	}
 
 	private PathParts pathParts(HttpServletRequest request) {
-		String path = request.getPathInfo();
+		String path = SpringMvcRequestPath.resolve(request);
 		String prefix = "/r/model/";
 
-		if (path == null) {
-			path = "";
-		}
 		if (path.startsWith(prefix)) {
 			path = path.substring(prefix.length());
 		} else if (path.startsWith("/mvc" + prefix)) {
 			path = path.substring(("/mvc" + prefix).length());
-		} else if (path.startsWith(prefix.substring(0, prefix.length() - 1))) {
+		} else {
 			path = "";
 		}
 		String[] parts = path.length() == 0 ? new String[0] : path.split("/");

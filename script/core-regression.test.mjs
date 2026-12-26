@@ -177,13 +177,14 @@ test('CAT ingestion, real-time reports and Logview', async t => {
     });
 
     await t.test('Both configuration endpoints send anonymous GET and POST requests back through login', async () => {
+        const params = { op: 'projects', domain: '订单 + & /', page: '2' };
         for (const prefix of prefixes) {
             for (const method of ['GET', 'POST']) {
-                const response = await request(prefix + 's/config', { op: 'projects' }, method);
+                const response = await request(prefix + 's/config', params, method);
                 assert.equal(response.status, 302, response.url);
                 const login = new URL(response.headers.get('location'), response.url);
                 assert.equal(login.pathname, '/cat/mvc/vue/s/login');
-                assert.equal(login.searchParams.get('rtnUrl'), `/cat/${prefix}s/config?op=projects`);
+                assert.equal(login.searchParams.get('rtnUrl'), `/cat/${prefix}s/config?${new URLSearchParams(params)}`);
             }
         }
     });

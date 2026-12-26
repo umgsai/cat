@@ -82,6 +82,8 @@ final class SpringMvcControllerTestSupport {
 
 	static HttpServletRequest request(final String contextPath, final String uri,
 			final Map<String, String> parameters, final Map<String, Object> attributes, final Dispatcher dispatcher) {
+		String path = uri.startsWith(contextPath) ? uri.substring(contextPath.length()) : uri;
+		int split = path.indexOf('/', 1);
 		return (HttpServletRequest) Proxy.newProxyInstance(SpringMvcControllerTestSupport.class.getClassLoader(),
 				new Class<?>[] { HttpServletRequest.class }, new InvocationHandler() {
 					@Override
@@ -93,6 +95,12 @@ final class SpringMvcControllerTestSupport {
 						}
 						if ("getRequestURI".equals(name)) {
 							return uri;
+						}
+						if ("getServletPath".equals(name)) {
+							return split < 0 ? path : path.substring(0, split);
+						}
+						if ("getPathInfo".equals(name)) {
+							return split < 0 ? null : path.substring(split);
 						}
 						if ("getParameter".equals(name)) {
 							return parameters.get(args[0]);

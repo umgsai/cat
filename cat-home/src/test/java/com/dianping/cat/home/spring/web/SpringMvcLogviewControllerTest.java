@@ -99,6 +99,24 @@ public class SpringMvcLogviewControllerTest {
 	}
 
 	@Test
+	public void shouldReadTraceIdFromLegacyPathForHtmlAndVue() throws Exception {
+		String messageId = currentMessageId();
+		for (String action : new String[] { "view", "vueData" }) {
+			Fixture fixture = new Fixture();
+			fixture.service.m_model = "linked /cat/r/m/child";
+			fixture.controller.logview(SpringMvcControllerTestSupport.request("/monitor", "/monitor/r/m/" + messageId,
+					Map.of("op", action), fixture.attributes, fixture.dispatcher),
+					SpringMvcControllerTestSupport.response(fixture.state));
+			Assert.assertEquals(messageId, fixture.service.m_lastRequest.getProperty("messageId"));
+			if ("view".equals(action)) {
+				Assert.assertEquals("linked /monitor/mvc/r/m/child", fixture.attributes.get("logView"));
+			} else {
+				Assert.assertTrue(fixture.state.body.toString().contains("/monitor/mvc/vue/r/m/child"));
+			}
+		}
+	}
+
+	@Test
 	public void shouldRenderFragmentWithoutHeaderAndPassWaterfall() throws Exception {
 		Fixture fixture = new Fixture();
 		String messageId = currentMessageId();

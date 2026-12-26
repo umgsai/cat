@@ -186,7 +186,7 @@ public class SpringMvcMigrationServlet extends HttpServlet {
 
 	private void handle(String method, HttpServletRequest request, HttpServletResponse response)
 			throws ServletException, IOException {
-		String path = normalizePath(request);
+		String path = SpringMvcRequestPath.resolve(request);
 		RouteHandler handler = routes.get(new RouteKey(method, path));
 
 		if (handler == null) {
@@ -198,15 +198,6 @@ public class SpringMvcMigrationServlet extends HttpServlet {
 			return;
 		}
 		handler.handle(request, response);
-	}
-
-	private String normalizePath(HttpServletRequest request) {
-		// Exact servlet mappings have no path info. The /mvc/* mapping uses the path after /mvc.
-		String path = request.getPathInfo();
-		if (path == null && !"/mvc".equals(request.getServletPath())) {
-			path = request.getServletPath();
-		}
-		return path == null || path.isEmpty() ? "/" : path;
 	}
 
 	private void register(Map<RouteKey, RouteHandler> routes, String method, String path, RouteHandler handler) {

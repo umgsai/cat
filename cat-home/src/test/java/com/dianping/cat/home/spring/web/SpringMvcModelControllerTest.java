@@ -6,6 +6,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
@@ -76,6 +77,20 @@ public class SpringMvcModelControllerTest {
 		Assert.assertEquals("cat", service.domain);
 		Assert.assertEquals(ModelPeriod.CURRENT, service.period);
 		Assert.assertEquals("cat", service.request.getDomain());
+	}
+
+	@Test
+	public void shouldResolveDomainAndPeriodUnderBothReportMappings() throws Exception {
+		SpringMvcModelController controller = new SpringMvcModelController();
+		StubLocalModelService service = new StubLocalModelService("transaction");
+		controller.setLocalServices(Map.of("transaction", service));
+		for (String prefix : List.of("/monitor", "/monitor/mvc")) {
+			var request = SpringMvcControllerTestSupport.request("/monitor", prefix + "/r/model/transaction/orders/LAST",
+					Map.of(), Map.of(), null);
+			ByteArrayOutputStream body = new ByteArrayOutputStream();
+			controller.model(request, response(body, new HeaderRecorder()));
+			Assert.assertEquals("<report domain=\"orders\" period=\"LAST\"/>", unzip(body.toByteArray()));
+		}
 	}
 
 	@Test

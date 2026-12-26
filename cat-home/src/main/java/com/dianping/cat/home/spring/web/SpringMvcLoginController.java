@@ -1,6 +1,7 @@
 package com.dianping.cat.home.spring.web;
 
 import java.io.IOException;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
@@ -99,9 +100,18 @@ public class SpringMvcLoginController {
 
 	private String resolveReturnUrl(HttpServletRequest request) {
 		String rtnUrl = request.getParameter("rtnUrl");
+		String contextPath = request.getContextPath();
 
-		if (rtnUrl == null || rtnUrl.length() == 0 || rtnUrl.contains("/cat/s/login")
-				|| rtnUrl.contains("/cat/mvc/s/login") || rtnUrl.contains("/cat/mvc/vue/s/login")) {
+		if (rtnUrl == null || !rtnUrl.startsWith(contextPath + "/") || rtnUrl.startsWith("//")) {
+			return defaultReturnUrl(request);
+		}
+		try {
+			String path = URI.create(rtnUrl).normalize().getPath();
+			if (!path.startsWith(contextPath + "/") || path.equals(contextPath + "/s/login")
+					|| path.equals(contextPath + "/mvc/s/login") || path.equals(contextPath + "/mvc/vue/s/login")) {
+				return defaultReturnUrl(request);
+			}
+		} catch (IllegalArgumentException e) {
 			return defaultReturnUrl(request);
 		}
 		return rtnUrl;

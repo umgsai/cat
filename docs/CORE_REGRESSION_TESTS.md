@@ -59,11 +59,17 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | --- | --- |
 | `r/model/transaction` | 返回 gzip XML。IP、类型和名称过滤后只返回目标主机的 URL 明细，共 2 次、失败 1 次。指定范围之外的分钟明细被过滤。 |
 | `r/t`、`r/m/{messageId}` 和 `r/model/logview` | 报表包含归一化 URL 和失败 ID。按路径或 `messageId` 参数查到同一条调用链，包含中文异常和 SQL。 |
-| `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口和查询参数。 |
+| `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口及包含中文、空格、加号、`&` 和斜杠的查询参数。 |
 | `s/launch` | 按 `lib/java` 的请求参数获取 XML，核对服务器地址和本次实例的 TCP、HTTP 端口。`/cat/mvc` 根路径仍返回健康状态。 |
 | `s/router` | `api` 返回本次实例的上报地址，`properties` 和 `json` 返回客户端使用的 `{key=value, ...}` 配置，核对路由、采样、阻断和事务类型。 |
 
 `SpringMvcRouterControllerTest` 用 `ClientConfigHelper` 回读启动 XML，验证节点顺序、端口、禁用节点过滤，以及没有可用节点时的 HTTP 503 响应。
+
+### 主路径切换验证
+
+`SpringMvcMigrationServletTest`、`SpringMvcModelControllerTest` 和 `SpringMvcLogviewControllerTest` 分别覆盖 Servlet 路径拆分、报表域名与周期、HTML 和 Vue 消息 ID。`SpringMvcLoginControllerTest` 使用模拟登录服务，验证自定义上下文中的回跳目标和登录循环处理。
+
+先用默认打包配置运行上述 10 个场景。再在隔离目录复制 `cat-home/target/cat-home`，仅将副本 `WEB-INF/web.xml` 中 `/r/*`、`/s/*` 的 `servlet-name` 改为 `spring-mvc-migration-servlet`。在独立 PowerShell 会话中将 `JDK_JAVA_OPTIONS` 设为 `-Dcat.home.webapp=副本绝对路径`，再跑 `node --test script/core-regression.test.mjs`。核对 `EmbeddedCatServer` 的启动日志指向该副本。两轮应返回相同的报表计数、调用链、路由地址和登录回跳目标。
 
 ## 按重构范围追加的用例
 

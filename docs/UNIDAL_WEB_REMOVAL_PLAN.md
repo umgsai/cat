@@ -968,19 +968,18 @@ web.xml /mvc/* -> SpringMvcMigrationServlet -> SpringMvcTransactionController ->
 
 启动节点来自服务端 `ConfigureManager` 已加载的服务器列表，例如 `${cat.home}/client.xml`。部署时应配置客户端可访问的地址和端口。启动接口按配置顺序返回已启用且地址非空、两个端口均有效的节点，列表为空时返回 HTTP 503。`ip`、`env`、`hostname` 作为客户端信息随请求传入，当前所有客户端共用同一份启动节点列表。
 
+`SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
+
 下一步按以下顺序推进：
 
-1. 在 `SpringMvcMigrationServlet` 和相关控制器处理新旧前缀映射的路径差异。重点检查 `getServletPath()`、`getPathInfo()`、Logview 的消息 ID 提取和权限过滤器的回跳路径。
-
-2. 切换主路径 `/r/*`、`/s/*`。
-   - 优先改造 `SpringMvcMigrationServlet` 同时处理 `/mvc/*`、`/r/*`、`/s/*`。
-   - 从 `web.xml` 移除 `SpringMvcServlet` 对 `/r/*`、`/s/*` 的映射。
+1. 切换主路径 `/r/*`、`/s/*`。
+   - 在源码 `web.xml` 中把两个映射的 `servlet-name` 改为 `spring-mvc-migration-servlet`，核对过滤器顺序。
    - 保留 `/mvc/*` 作为兼容入口。
 
-3. 运行[核心回归测试](CORE_REGRESSION_TESTS.md)并验证以下主路径。
+2. 运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)并验证以下主路径。
    - `/cat/r/t?...op=view`
    - `/cat/s/config?op=projects`
    - `/cat/s/business?op=list`
    - `/cat/s/permission?op=error`
 
-4. 主路径切换稳定后，进入旧 Unidal MVC 代码删除批次。
+3. 主路径切换稳定后，进入旧 Unidal MVC 代码删除批次。

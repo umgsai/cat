@@ -133,6 +133,36 @@ public class SpringMvcLoginControllerTest {
 	}
 
 	@Test
+	public void shouldKeepTheOriginalPathAndQueryAfterLogin() throws Exception {
+		for (String path : new String[] { "/s/config", "/mvc/s/config", "/mvc/vue/s/config" }) {
+			String target = "/monitor" + path + "?op=projects&name=A%26B&from=/cat/s/login";
+			Assert.assertEquals(target, loginRedirect("/monitor", target));
+		}
+	}
+
+	@Test
+	public void shouldResolveLoginLoopsWithinTheDeploymentContext() throws Exception {
+		for (String context : new String[] { "", "/monitor" }) {
+			String fallback = context + "/mvc/vue/s/config?op=projects";
+			for (String path : new String[] { "/s/login?op=logout", "/mvc/s/login", "/mvc/vue/s/login" }) {
+				Assert.assertEquals(fallback, loginRedirect(context, context + path));
+			}
+		}
+		String fallback = "/monitor/mvc/vue/s/config?op=projects";
+		Assert.assertEquals(fallback, loginRedirect("/monitor", "/other/s/config"));
+		Assert.assertEquals(fallback, loginRedirect("/monitor", "/monitor/s/config?op=%"));
+	}
+
+	private String loginRedirect(String context, String target) throws Exception {
+		Fixture fixture = new Fixture();
+		fixture.signinService.m_session = session();
+		var params = Map.of("account", "admin", "password", "secret", "rtnUrl", target);
+		fixture.controller.submit(SpringMvcControllerTestSupport.request(context, context + "/mvc/s/login", params,
+				fixture.attributes, fixture.dispatcher), SpringMvcControllerTestSupport.response(fixture.state));
+		return fixture.state.redirect;
+	}
+
+	@Test
 	public void shouldRejectLoginLoopReturnUrl() throws Exception {
 		Fixture fixture = new Fixture();
 

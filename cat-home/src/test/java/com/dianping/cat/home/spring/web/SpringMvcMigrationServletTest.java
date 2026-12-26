@@ -18,6 +18,20 @@ import com.dianping.cat.home.spring.CatHomeSpringContextListener;
 
 public class SpringMvcMigrationServletTest {
 	@Test
+	public void shouldResolveReportAndSystemRoutesUsingTheirServletMappings() {
+		for (String path : new String[] { "/r/t", "/s/config", "/r/m/trace", "/r/model/event/orders/LAST" }) {
+			for (String prefix : new String[] { "/monitor", "/monitor/mvc" }) {
+				var request = SpringMvcControllerTestSupport.request("/monitor", prefix + path, Map.of(), Map.of(), null);
+				Assert.assertEquals(prefix + path, path, SpringMvcRequestPath.resolve(request));
+			}
+		}
+		for (String path : new String[] { "/r", "/s", "/r/", "/s/" }) {
+			var request = SpringMvcControllerTestSupport.request("", path, Map.of(), Map.of(), null);
+			Assert.assertEquals(path, SpringMvcRequestPath.resolve(request));
+		}
+	}
+
+	@Test
 	public void shouldInjectControllersWithResourceAnnotationsDuringServletInit() throws Exception {
 		try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
 			registerControllerBeans(context);
