@@ -25,6 +25,7 @@ import org.junit.runners.Suite.SuiteClasses;
 import com.dianping.cat.analysis.AbstractMessageAnalyzerTest;
 import com.dianping.cat.analysis.PeriodTaskTest;
 import com.dianping.cat.analysis.RealtimeConsumerTest;
+import com.dianping.cat.message.CodecCompatibilityTest;
 import com.dianping.cat.message.DefaultMessagePathBuilderTest;
 import com.dianping.cat.mybatis.MapperCrudSqlTest;
 import com.dianping.cat.mybatis.MapperQuerySqlTest;
@@ -62,6 +63,8 @@ import com.dianping.cat.task.TaskManagerTest;
 						DefaultReportManagerTest.class,
 
 						RealtimeConsumerTest.class,
+
+						CodecCompatibilityTest.class,
 
 						DefaultMessagePathBuilderTest.class,
 

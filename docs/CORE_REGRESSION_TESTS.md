@@ -1,0 +1,67 @@
+# CAT 重构回归测试
+
+每次合并重构前，用同一组输入验证客户端协议、消息接收、报表聚合和原始调用链。若结果发生变化，先对照下表确认是哪项行为改变。只有业务口径或协议明确变更时才更新预期，并保留旧版本样本的兼容性测试。
+
+## 如何运行
+
+在仓库根目录用 PowerShell 执行。全量构建使用 JDK 25 和 Maven。端到端测试使用 Node.js 24 内置测试框架和 Windows 版 XAMPP 的 MariaDB 工具，`CAT_TEST_MYSQL_BIN` 指向含 `mysql_install_db.exe`、`mysqld.exe`、`mysql.exe` 的目录。
+
+```powershell
+$env:CAT_TEST_MYSQL_BIN = 'D:\Tools\xampp\mysql\bin'
+mvn -B -ntp '-Dmaven.javadoc.skip=true' verify
+if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
+```
+
+每次先构建当前代码。Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，单独执行时会复用上次构建产物。首次运行或切换版本后若存在多个版本，运行 `mvn clean verify`。两条命令都需成功，核对 5 个端到端子用例全部通过，且 Maven 没有新增跳过项。
+
+开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
+
+```powershell
+mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,RealtimeConsumerTest,MessageBlockTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
+```
+
+## 已自动化的行为
+
+| 测试入口 | 输入与检查点 |
+| --- | --- |
+| `MessagePipelineTest` | Java 客户端序列化带中文的 Cache 事件，验证 4 字节帧长和 NT1 逐字节内容。 |
+| `CodecCompatibilityTest` | 用固定 PT1、NT1 报文还原失败的 `/orders/101`。验证父子及根 ID、GMT+8 时间、URL 归一化、30123 微秒耗时、异常和转义数据。 |
+| `CodecCompatibilityTest` | NM1 同包解出两项指标，SUM 为 2 次共 12.5，DURATION 为 3 次共 350。有效截断标记把根耗时补到 120 ms，子 SQL 保留 3123 微秒。无效标记保留原耗时。 |
+| `RealtimeConsumerTest` | 两个相邻小时在整点交接。整点前 1 ms 属于上一小时，整点及以后属于新小时。给定 3 分钟宽限期，提前开启和延迟关闭各触发一次。 |
+| `MessageBlockTest` | 向已有 GZIP 数据和索引追加 Snappy 块。关闭后重新打开，按 3、1、2、0 的顺序读取，逐字节核对中文、多行内容和索引偏移。 |
+
+## 真实服务验收
+
+`script/core-test-server.mjs` 在系统临时目录初始化独立 MariaDB，核对 `@@datadir` 后导入 `script/CatApplication.sql`，为数据库、HTTP 和 TCP 分配临时端口。测试单独设置 `cat.home` 和 Tomcat 目录。成功后清理临时目录，失败时输出目录路径，检查 `mariadb.log`、`boot.log` 和 `logs/`。`/cat/mvc/health` 返回 `UP` 只表示可以开始发包。
+
+`script/core-regression.test.mjs` 在同一小时、同一 TCP 连接上发送下列 PT1 数据。首帧长度分两次写入，随后合并发送剩余内容、空帧、未知协议 `XYZ` 及其余正常帧。每条请求都带成功的 `SQL/findOrder`（3 ms）和 `Cache/lookup`。
+
+| 序号 | 应用 | IP | URL | 耗时 | 结果 |
+| --- | --- | --- | --- | ---: | --- |
+| 1 | orders | 127.0.0.1 | /orders/101 | 10 ms | 成功 |
+| 2 | orders | 127.0.0.1 | /orders/102 | 30 ms | 失败，携带 `Exception/OrderException` |
+| 3 | orders | 127.0.0.2 | /orders/103 | 50 ms | 成功 |
+| 4 | billing | 127.0.0.1 | /orders/104 | 90 ms | 成功 |
+
+通过 `/cat/mvc/r/` 下的 `op=vueData` 接口核验以下结果。轮询只重试查询，一批样本只发送一次。
+
+1. **Transaction** `t` 中 `orders` 第一台主机只有一个 URL 明细 `/orders/{num}`。总数 2，失败 1，`failPercent=0.5`，最小、平均、最大分别为 10、20、30 ms，样本链接指向第 2 条。
+2. **筛选与隔离** 第二台主机 1 次、平均 50 ms。`orders` 选择 `All` 后 3 次、失败 1 次、平均 30 ms。`billing` 仅 1 次、平均 90 ms，两个单独的成功样本均无失败。
+3. **子事务和 Event** 第一台主机 SQL 2 次、平均 3 ms，`e` 中 Cache 2 次，均成功。`OrderException` 1 次、失败 1 次，链接指向第 2 条。
+4. **Problem** `p` 中 `URL` 和 `error` 各有 1 次，状态分别是 `/orders/{num}` 和 `OrderException`，两个明细都包含第 2 条消息 ID。
+5. **Logview** `m/{messageId}` 能分别读回成功和失败请求，均包含 SQL。失败链带中文异常标记和 `request-2`，成功链带 `request-1` 且没有失败链内容。
+
+## 按重构范围追加的用例
+
+以下场景需要在对应模块开始重构前建立基线。P0 在改动该模块前补齐，P1 在发布前验证。
+
+| 优先级与模块 | 操作 | 验收条件 |
+| --- | --- | --- |
+| P0 存储与历史报表 | 用上表数据完成小时结算，关闭实例，复用同一测试库和存储目录启动新实例，再重复执行一次结算任务。 | `orders` 历史报表仍为 3 次、1 次失败、均值 30 ms。按第 2 条 ID 查回异常，重复任务不增加总数。 |
+| P0 客户端与路由 | 启动两个可记录消息 ID 的接收端，切换路由并停掉旧端。等待配置生效，发送带新 ID 的 10 条消息。 | 新端收到 10 个不同 ID，旧端没有新 ID。记录切换窗口的丢弃和重试数量。 |
+| P0 异步链路 | 连续两次在同一个线程池工作线程中恢复不同请求的上下文，各发一个子调用并结束。 | 子调用继承各自的根和父 ID，第二次请求没有第一次的标记，线程归还时上下文已清空。 |
+| P0 告警 | 配置连续 3 个窗口失败率大于 5% 触发，接入测试发送器。依次送入 5%、6%、6%、6%，再送正常窗口并重新触发。 | 前 3 个窗口无通知，第 4 个窗口触发一次。按配置检查恢复和再次触发，收件人及应用匹配。 |
+| P0 配置与权限 | 匿名、只读、管理员分别修改同一测试项目的配置，查询接口和数据库后重启。 | 前两种身份写入被拒绝且数据一致，管理员更新一次，重启后读到新值。 |
+| P1 资源与过载 | 分别模拟发送队列满、连接断开、写入抛错和正常发送。捕获传入缓冲区，等待异步任务结束。 | 各路径的缓冲区引用计数最终归零，丢弃计数与输入相符，恢复后可继续处理正常消息。 |
+
+本次基线中 `MessageContextTest.testAsyncContext` 带 `@Ignore`。`cat-hadoop` 的 `IndexTest` 报告了 Netty `ByteBuf` 泄漏，分配栈经过 `LocalIndex`、`Cat.logEvent` 和 `MessageSerializer`。排查时可从 `cat-hadoop/target/surefire-reports/TEST-org.unidal.cat.message.storage.IndexTest.xml` 查看堆栈。上述存储自动化覆盖消息块重开，完整的进程重启与小时结算按 P0 场景验收。

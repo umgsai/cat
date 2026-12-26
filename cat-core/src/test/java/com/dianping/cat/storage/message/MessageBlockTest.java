@@ -22,9 +22,14 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.HexFormat;
 
 import org.junit.Assert;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.xerial.snappy.SnappyOutputStream;
 
 import com.dianping.cat.message.storage.MessageBlock;
@@ -33,34 +38,61 @@ import com.dianping.cat.message.storage.MessageBlockWriter;
 
 public class MessageBlockTest {
 
-	private String baseDir = "target/bucket/hdfs/dump/test";
+	@Rule
+	public TemporaryFolder folder = new TemporaryFolder();
 
 	@Test
 	public void testReadAndWrite() throws IOException {
-		File dataFile = new File(baseDir);
-
-		dataFile.delete();
-
-		MessageBlockWriter write = new MessageBlockWriter(dataFile);
-		MessageBlockReader reader = new MessageBlockReader(dataFile);
-
+		File dataFile = folder.newFile("messages");
 		String data1 = "This is test data1";
 
-		ByteArrayOutputStream baos = new ByteArrayOutputStream(4);
-		DataOutputStream out = new DataOutputStream(new SnappyOutputStream(baos));
+		append(dataFile, 1, data1);
+		MessageBlockReader reader = new MessageBlockReader(dataFile);
+		try {
+			Assert.assertArrayEquals(data1.getBytes(StandardCharsets.UTF_8), reader.readMessage(1));
+		} finally {
+			reader.close();
+		}
+	}
 
-		out.writeInt(data1.getBytes().length);
-		out.writeBytes(data1);
-		out.close();
+	@Test
+	public void legacyGzipIndexesSurviveSnappyAppendAndReopen() throws IOException {
+		File dataFile = folder.newFile("messages");
+		File indexFile = folder.newFile("messages.idx");
+		// Pre-existing GZIP block. IDs 0 and 1 start at uncompressed byte offsets 0 and 22.
+		Files.write(dataFile.toPath(), HexFormat.of().parseHex("000000351f8b080000000000000a636060107adad7f6b47fd3"
+		      + "8b758b9ef64ee54acb2c2a2e616060602b4e4dcecf4b0100f4559b4620000000"));
+		Files.write(indexFile.toPath(), HexFormat.of().parseHex("000000000000000000000016"));
 
-		byte[] results = baos.toByteArray();
+		append(dataFile, 2, "新订单", "last");
+		MessageBlockReader reader = new MessageBlockReader(dataFile);
+		try {
+			Assert.assertArrayEquals("last".getBytes(StandardCharsets.UTF_8), reader.readMessage(3));
+			Assert.assertArrayEquals("second".getBytes(StandardCharsets.UTF_8), reader.readMessage(1));
+			Assert.assertArrayEquals("新订单".getBytes(StandardCharsets.UTF_8), reader.readMessage(2));
+			Assert.assertArrayEquals("历史订单\nfirst".getBytes(StandardCharsets.UTF_8), reader.readMessage(0));
+		} finally {
+			reader.close();
+		}
+	}
 
-		MessageBlock block = new MessageBlock(baseDir);
-		block.setData(results);
-		block.addIndex(1, 0);
-
-		write.writeBlock(block);
-
-		Assert.assertEquals(data1, new String(reader.readMessage(1)));
+	private void append(File dataFile, int firstIndex, String... messages) throws IOException {
+		MessageBlock block = new MessageBlock(dataFile.getPath());
+		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		try (DataOutputStream out = new DataOutputStream(new SnappyOutputStream(bytes))) {
+			for (int i = 0; i < messages.length; i++) {
+				byte[] content = messages[i].getBytes(StandardCharsets.UTF_8);
+				out.writeInt(content.length);
+				out.write(content);
+				block.addIndex(firstIndex + i, Integer.BYTES + content.length);
+			}
+		}
+		block.setData(bytes.toByteArray());
+		MessageBlockWriter writer = new MessageBlockWriter(dataFile);
+		try {
+			writer.writeBlock(block);
+		} finally {
+			writer.close();
+		}
 	}
 }

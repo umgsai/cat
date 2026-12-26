@@ -4,10 +4,50 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import com.dianping.cat.CatClientTestSupport;
+import com.dianping.cat.message.internal.DefaultEvent;
 import com.dianping.cat.message.internal.DefaultMessageTree;
+import com.dianping.cat.message.pipeline.handler.MessageSerializer;
+
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.ByteBufUtil;
 
 public class MessagePipelineTest extends CatClientTestSupport {
 	private int m_count;
+
+	@Test
+	public void serializerFramesNativeEventWithUtf8ByteLength() {
+		DefaultMessageTree tree = new DefaultMessageTree(null);
+		DefaultEvent event = new DefaultEvent("Cache", "lookup");
+		event.setTimestamp(1735758245006L);
+		event.setStatus("0");
+		event.addData("命中");
+		tree.setDomain("shop");
+		tree.setHostName("node");
+		tree.setIpAddress("127.0.0.1");
+		tree.setMessageId("shop-7f000001-482155-7");
+		tree.setMessage(event);
+
+		DefaultMessagePipeline pipeline = new DefaultMessagePipeline();
+		pipeline.addLast(new MessageSerializer());
+		pipeline.addLast(new MessageHandlerAdaptor() {
+			@Override
+			public void handleMessage(MessageHandlerContext ctx, Object message) {
+				ByteBuf frame = (ByteBuf) message;
+				try {
+					int length = frame.readInt();
+					Assert.assertEquals(frame.readableBytes(), length);
+					Assert.assertEquals("4e54310473686f70046e6f6465093132372e302e302e31000000"
+					      + "1673686f702d37663030303030312d3438323135352d37000000"
+					      + "458ed9839ac232054361636865066c6f6f6b7570013006e591bde4b8ad", ByteBufUtil.hexDump(frame));
+					m_count++;
+				} finally {
+					frame.release();
+				}
+			}
+		});
+		pipeline.headContext(tree).fireMessage(tree);
+		Assert.assertEquals(1, m_count);
+	}
 
 	@Test
 	public void test() {

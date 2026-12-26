@@ -33,6 +33,40 @@ import io.netty.buffer.Unpooled;
 
 public class RealtimeConsumerTest {
 	@Test
+	public void adjacentPeriodsAssignTheHourBoundaryOnce() {
+		long boundary = 482156L * RealtimeConsumer.HOUR;
+		MessageAnalyzerManager analyzers = new EmptyAnalyzerManager();
+		ServerStatisticManager statistics = new ServerStatisticManager();
+		Period previous = new Period(boundary - RealtimeConsumer.HOUR, boundary, analyzers, statistics);
+		Period current = new Period(boundary, boundary + RealtimeConsumer.HOUR, analyzers, statistics);
+
+		Assert.assertTrue(previous.isIn(boundary - 1));
+		Assert.assertFalse(current.isIn(boundary - 1));
+		Assert.assertFalse(previous.isIn(boundary));
+		Assert.assertTrue(current.isIn(boundary));
+		Assert.assertTrue(current.isIn(boundary + 1));
+	}
+
+	@Test
+	public void prepareAndRetirePeriodsOnceAcrossTheGraceWindow() {
+		long hour = RealtimeConsumer.HOUR;
+		long start = 482155L * hour;
+		long boundary = start + hour;
+		long grace = 3 * 60 * 1000L;
+		PeriodStrategy strategy = new PeriodStrategy(hour, grace, grace);
+
+		// A positive result starts a period, a negative result closes one, zero means no action.
+		Assert.assertEquals(start, strategy.next(start));
+		Assert.assertEquals(0, strategy.next(boundary - grace - 1));
+		Assert.assertEquals(boundary, strategy.next(boundary - grace));
+		Assert.assertEquals(0, strategy.next(boundary - grace + 1));
+		Assert.assertEquals(0, strategy.next(boundary));
+		Assert.assertEquals(0, strategy.next(boundary + grace - 1));
+		Assert.assertEquals(-start, strategy.next(boundary + grace));
+		Assert.assertEquals(0, strategy.next(boundary + grace + 1));
+	}
+
+	@Test
 	public void releaseBufferWhenRealtimePeriodMissing() throws Exception {
 		ServerStatisticManager statisticManager = new ServerStatisticManager();
 		RealtimeConsumer consumer = new RealtimeConsumer();
