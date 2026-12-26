@@ -19,7 +19,6 @@
 package com.dianping.cat.report;
 
 import org.unidal.web.mvc.Page;
-import org.unidal.web.mvc.annotation.ModuleMeta;
 
 public enum ReportPage implements Page {
 
@@ -110,13 +109,7 @@ public enum ReportPage implements Page {
 	}
 
 	public String getModuleName() {
-		ModuleMeta meta = ReportModule.class.getAnnotation(ModuleMeta.class);
-
-		if (meta != null) {
-			return meta.name();
-		} else {
-			return null;
-		}
+		return "r";
 	}
 
 	@Override

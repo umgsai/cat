@@ -19,7 +19,6 @@
 package com.dianping.cat.system;
 
 import org.unidal.web.mvc.Page;
-import org.unidal.web.mvc.annotation.ModuleMeta;
 
 public enum SystemPage implements Page {
 
@@ -74,13 +73,7 @@ public enum SystemPage implements Page {
 	}
 
 	public String getModuleName() {
-		ModuleMeta meta = SystemModule.class.getAnnotation(ModuleMeta.class);
-
-		if (meta != null) {
-			return meta.name();
-		} else {
-			return null;
-		}
+		return "s";
 	}
 
 	@Override

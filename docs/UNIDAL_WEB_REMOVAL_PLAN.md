@@ -6,7 +6,7 @@
 
 更新时间：2026-12-26
 
-`/r/*`、`/s/*` 和 `/mvc/*` 已统一由 `SpringMvcMigrationServlet` 分发。`cat-home` 仍保留旧 Unidal MVC 桥接源码、页面层类、JSP taglib 和 Maven 依赖。
+`/r/*`、`/s/*` 和 `/mvc/*` 已统一由 `SpringMvcMigrationServlet` 分发。旧 Unidal MVC 桥接层和模块注册类已删除。`cat-home` 仍保留旧页面层类、JSP taglib 和 Maven 依赖。
 
 `cat-core` 已移除 `web-framework`，Maven Enforcer 会检查直接依赖和传递依赖。旧页面模型和 `PayloadNormalizer` 已移入 `cat-home`，两个 Model 入口通过 `ApiPayloadBinder` 解析 HTTP 参数。回归验证见 [新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
@@ -68,36 +68,19 @@ cat-home/src/main/webapp/WEB-INF/web.xml
 
 已移除 `SpringMvcServlet` 的启动注册及 `/s/launch` 单独映射。客户端启动请求通过 `/s/*` 到达 `SpringMvcRouterController.launch`。验证方法见[主路径切换验证](CORE_REGRESSION_TESTS.md#主路径切换验证)。
 
-- [ ] `SpringMvcRuntime` 桥接层删除
+- [x] 删除旧 MVC 桥接层和模块注册类
 
-当前阻塞文件：
+已删除 `SpringMvcServlet`、`SpringMvcRuntime`、`ReportModule` 和 `SystemModule`。`ReportPage.getModuleName()` 和 `SystemPage.getModuleName()` 直接返回原模块名 `r` 和 `s`。两个枚举仍实现旧页面层使用的 `Page` 接口。
 
-```text
-cat-home/src/main/java/com/dianping/cat/mvc/SpringMvcRuntime.java
-cat-home/src/main/java/com/dianping/cat/mvc/SpringMvcServlet.java
-```
-
-这些文件仍使用：
-
-```text
-org.unidal.web.lifecycle.*
-org.unidal.web.mvc.*
-org.unidal.web.mvc.annotation.*
-org.unidal.web.mvc.payload.*
-org.unidal.web.mvc.model.*
-```
-
-移除条件：
+用以下命令检查残留引用，预期结果为空。打包后还需核对 `cat-home.war` 和启动 JAR 内嵌 WAR 的 `WEB-INF/classes` 中没有这四个类。
 
 ```bash
-rg -n "org\\.unidal\\.web\\.lifecycle|org\\.unidal\\.web\\.mvc|SpringMvcRuntime|SpringMvcServlet" cat-home/src/main/java cat-core/src/main/java
+rg -n 'SpringMvcRuntime|SpringMvcServlet|ReportModule|SystemModule|ModuleMeta|ModulePagesMeta|org\.unidal\.web\.lifecycle' cat-home/src cat-core/src
 ```
-
-结果必须为空，或只剩文档/测试中明确保留的非生产说明。
 
 - [ ] 旧 report/system 页面层类解耦或删除
 
-当前主要阻塞目录：
+删除桥接层后，`cat-home/src/main/java` 中有 116 个文件直接导入 `org.unidal.web.mvc.*`，其中包括 27 个 Handler、27 个 JspViewer、27 个 Payload 和 26 个 Model。主要目录如下。
 
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
@@ -108,7 +91,6 @@ cat-home/src/main/java/com/dianping/cat/mvc/**
 重点类型：
 
 ```text
-ReportModule / SystemModule
 ReportContext / SystemContext
 ReportPage / SystemPage
 Action / Payload / Model / Handler / JspViewer
@@ -189,7 +171,7 @@ rg -n "org\\.unidal\\.cat\\.message\\.storage" cat-home/src/main/java cat-core/s
 ### 0.4 推荐执行顺序
 
 1. 已完成主路径切换。`/r/*` 和 `/s/*` 直接调用 Spring Controller。
-2. 删除 `SpringMvcServlet`、`SpringMvcRuntime` 源码，再处理 `ReportPage`、`SystemPage` 对 `ReportModule`、`SystemModule` 注解的读取。
+2. 已删除旧分发器和模块注册类，页面枚举已解除 `@ModuleMeta` 依赖。
 3. 清理旧页面层：删除或解耦不再被 Spring Controller 使用的旧 `Action/Payload/Model/Handler/JspViewer`。
 4. 清理 JSP：删除旧 `jsp/report/**`、`jsp/system/**` 中不再访问的页面，或把仍需要的页面迁到 `jsp/spring/**` 并替换 taglib。
 5. 清理 TLD 和 WebRes 初始化：删除 `webres.tld`、`web-core.tld`、`app.tld` 中依赖 Unidal 的函数和 tag。
@@ -230,7 +212,7 @@ mvn -pl cat-home test
 
 ## 1. 当前结论
 
-主路径和 `/mvc/*` 兼容入口共用 `SpringMvcMigrationServlet` 的路由表。旧 `SpringMvcRuntime` 已退出请求处理流程。旧页面类仍引用 `org.unidal.web.mvc.*`，编译 `cat-home` 还需要 `web-framework`。
+主路径和 `/mvc/*` 兼容入口共用 `SpringMvcMigrationServlet` 的路由表。旧页面类仍引用 `org.unidal.web.mvc.*`，编译 `cat-home` 还需要 `web-framework`。
 
 已确认示例 URL：
 
@@ -282,9 +264,13 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 /r/overload
 /r/matrix
 /r/model
+/r/dependency
 /r/cache
 /r/statistics
+/r/alteration
+/r/monitor
 /r/alert
+/r/storage
 /r/business
 /s/login
 /s/config
@@ -295,15 +281,9 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 /s/permission
 ```
 
-### 3.2 缺少 `/mvc` 新链路的已注册旧页面
+### 3.2 旧模块路由覆盖验证
 
-以下页面在 `ReportModule` 或 `SystemModule` 中注册，但 `SpringMvcMigrationServlet` 尚未覆盖：
-
-```text
-无
-```
-
-已注册旧页面均已具备 `/mvc` 兼容入口，主路径切换已完成。
+`SpringMvcMigrationServletTest` 在 Servlet 初始化后逐项检查旧模块注册的 20 个报表页、7 个系统页，以及 `/r/model/*`、`/s/launch` 和 8 条页面 POST 路由。测试清单独立于旧模块源码，删除旧页面后仍可用于回归。
 
 ### 3.2.1 2026-06-28 复扫基线
 
@@ -329,7 +309,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 ### 3.2.2 路由迁移详情
 
-以下页面来自已注册旧路由清单。已完成项用于记录验收范围；未完成项仍应优先迁移。
+以下页面来自已注册旧路由清单。旧实现中的模块注册文件可在提交 `0e3c520121` 中查阅。
 
 #### `/r/model`
 
@@ -720,7 +700,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 ### 3.3 枚举存在但模块未注册页面
 
-以下页面在枚举中存在，但当前旧模块未注册 Handler。暂不作为主迁移缺口，但删除枚举和旧模块前必须确认没有外部链接或隐藏入口：
+以下页面在枚举中存在，旧模块从未注册对应的 Handler。清理枚举时需核对外部链接和导航引用。
 
 ```text
 /r/network
@@ -740,20 +720,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 状态：已完成。
 
-目标：把当前事实固化，防止后续迁移时漏页面。
-
-任务：
-
-1. 为 `SpringMvcMigrationServlet` 的白名单路由建立自动化覆盖测试。
-2. 建立旧模块注册页面清单测试，确保 `ReportModule`、`SystemModule` 中的 Handler 都能被发现。
-3. 建立差异测试：已注册旧页面必须有 `/mvc` 路由或显式标记为废弃。
-4. 对示例 URL `/mvc/r/t?...op=view` 增加 smoke test，确认走 `SpringMvcTransactionController`。
-
-完成标准：
-
-1. 能自动输出“已覆盖路由”和“缺失路由”。
-2. 缺失清单与本文档 3.2 一致。
-3. 新增迁移页面时测试会强制更新清单。
+`SpringMvcMigrationServletTest` 按第 3.2 节的清单检查注册结果。缺少入口时，断言给出请求方法和路径。`script/core-regression.test.mjs` 在真实服务上核对 `/r/t` 和 `/mvc/r/t` 的 HTML 与 JSON 返回值。
 
 ### 阶段 1：补齐 `/mvc` 页面和接口
 
@@ -836,13 +803,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 任务：
 
-1. 删除或隔离不再使用的入口：
-   - `SpringMvcServlet`
-   - `SpringMvcRuntime`
-   - `ReportModule`
-   - `SystemModule`
-   - `ReportContext`
-   - `SystemContext`
+1. 旧分发器和模块注册类已删除。待旧页面清理完成后，删除 `ReportContext` 和 `SystemContext`。
 
 2. 删除旧页面组件：
    - `report/page/*/Handler.java`
@@ -932,8 +893,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批清理旧 Unidal MVC 代码。
+下一批先清理 Model 和 Logview 的旧页面实现。
 
-1. 删除已经退出启动流程的 `SpringMvcServlet` 和 `SpringMvcRuntime`，确认生产代码和打包配置中没有剩余调用。
-2. 核对 `ReportPage`、`SystemPage` 读取模块名的调用方，解除对 `@ModuleMeta` 的依赖后移除 `ReportModule` 和 `SystemModule`。
-3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，覆盖主路径与 `/mvc/*` 兼容入口。后续按页面清理旧 Handler、JSP 和 taglib。
+1. 核对 `report/page/model`、`report/page/logview` 顶层页面类与旧 JSP 的引用，清理 `jsp/report/model.jsp` 和 `jsp/report/logview/`，同步核对 `META-INF/wizard/webapp/wizard.xml` 中的旧视图配置。
+2. 保留 `report/page/logview/service` 中的消息查询服务和 `jsp/spring` 下的现用页面，核对 `SpringMvcModelController` 和 `SpringMvcLogviewController` 的调用关系。
+3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，核对两个入口的模型过滤、gzip XML、失败消息 ID、中文异常和 SQL 调用链。

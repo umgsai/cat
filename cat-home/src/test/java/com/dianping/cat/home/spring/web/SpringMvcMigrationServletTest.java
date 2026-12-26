@@ -5,6 +5,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import javax.servlet.ServletConfig;
@@ -32,7 +33,7 @@ public class SpringMvcMigrationServletTest {
 	}
 
 	@Test
-	public void shouldInjectControllersWithResourceAnnotationsDuringServletInit() throws Exception {
+	public void shouldRegisterReportAndSystemRoutesDuringServletInit() throws Exception {
 		try (AnnotationConfigApplicationContext context = new AnnotationConfigApplicationContext()) {
 			registerControllerBeans(context);
 			context.refresh();
@@ -43,10 +44,16 @@ public class SpringMvcMigrationServletTest {
 
 			Map<?, ?> routes = routes(servlet);
 
-			Assert.assertTrue(routes.containsKey(new SpringMvcMigrationServlet.RouteKey("GET", "/r/t")));
-			Assert.assertTrue(routes.containsKey(new SpringMvcMigrationServlet.RouteKey("GET", "/s/launch")));
-			Assert.assertTrue(routes.containsKey(new SpringMvcMigrationServlet.RouteKey("POST", "/s/config")));
-			Assert.assertTrue(routes.containsKey(new SpringMvcMigrationServlet.RouteKey("GET", "/r/model/*")));
+			for (String path : List.of("/r/home", "/r/p", "/r/t", "/r/e", "/r/h", "/r/m/*", "/r/model", "/r/model/*",
+					"/r/matrix", "/r/dependency", "/r/cross", "/r/cache", "/r/state", "/r/statistics", "/r/alteration",
+					"/r/monitor", "/r/alert", "/r/overload", "/r/storage", "/r/top", "/r/business",
+					"/s/login", "/s/config", "/s/plugin", "/s/router", "/s/project", "/s/business", "/s/permission", "/s/launch")) {
+				Assert.assertTrue("GET " + path, routes.containsKey(new SpringMvcMigrationServlet.RouteKey("GET", path)));
+			}
+			for (String path : List.of("/r/monitor", "/r/alteration", "/r/alert", "/r/statistics",
+					"/s/login", "/s/config", "/s/business", "/s/permission")) {
+				Assert.assertTrue("POST " + path, routes.containsKey(new SpringMvcMigrationServlet.RouteKey("POST", path)));
+			}
 		}
 	}
 
