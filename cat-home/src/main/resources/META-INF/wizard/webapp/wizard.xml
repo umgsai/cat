@@ -50,14 +50,6 @@
          <page name="top" title="Top" default="true" path="top" view="/jsp/report/top/top.jsp" template="default">
             <description>Top</description>
          </page>
-         <page name="business" title="Business" path="business" template="default">
-            <description>Business</description>
-         </page>
-      </module>
-      <module name="system" path="s" default="false">
-         <page name="business" title="Business" path="business" template="default">
-            <description>Business</description>
-         </page>
       </module>
    </webapp>
 </wizard>

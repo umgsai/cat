@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 20 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 22 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -59,9 +59,11 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 在项目列表退出后重新登录，核对浏览器已清除原 `ct`，登录表单的 `rtnUrl` 指向原 Vue 页面，登录后地址栏查询参数完整且项目列表可见。`cat-home/frontend/tests/backend-navigation.spec.ts` 中的“配置接口会话过期后重新登录返回原 Vue 页面”用例模拟 `vueData` 接口返回 401。在已配置测试服务与管理员账号的 `cat-home/frontend` 目录执行 `npm run test:backend:navigation -- --grep 配置接口会话过期`。
 
+在独立测试库中选择一个测试项目，从 `/cat/mvc/vue/s/config?op=businessCustomAdd&domain=项目名` 新增自定义指标，提交后核对业务配置列表的指标 ID 和标题。打开 `/cat/mvc/vue/r/business?type=domain&name=项目名&timeRange=1` 并刷新，核对图表标题和所选项目。
+
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 14 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 16 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
@@ -70,6 +72,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `r/t?op=vueData` | 携带已有 Cookie 请求 `orders` 的 URL 明细。两条路径都返回 JSON，计数为 2，失败 ID 指向第 2 条，并写入路径为 `/cat` 的 `CAT_DOMAINS=orders`。 |
 | `s/business` 和 `s/permission?op=error` | 匿名提交 `addSubmit` 跳转登录，`vueData` 返回 401 和带原始地址的登录链接。权限错误页显示中文提示。 |
 | `s/business?op=list` 和 `s/login` | 匿名访问业务列表得到登录地址。使用临时密码提交登录表单，核对 302 的回跳地址，携带会话 Cookie 访问原地址，确认业务列表正常渲染。 |
+| `s/business` 配置表单 | 登录后通过 `add`、`customAdd`、`tagConfig` 和 `alertRuleAdd` 检查指标标题、公式、标签内容和告警指标类型字段。 |
+| `s/business` 写入及 `r/business` 报表 | 从 `/cat/s/business` 新增 `orders` 的 `paid` 指标和 `paidCustom` 公式，再从 `/cat/mvc/s/business` 修改标题。每次核对成功回跳、临时库 `t_business_config` 中的 XML、Vue 列表和编辑表单。HTML 和 Vue 报表均包含对应的 COUNT 和 AVG 图表，Vue 返回最新标题及 60 秒步长。 |
 | `s/login` 和 `s/login?op=logout` | GET 返回打包的 Vue 入口。表单缺少账号和密码时跳转到 Vue 登录页，保留完整 `rtnUrl`，返回 `biz.login` 错误且不签发 `ct`。登录后退出，核对重定向至 Vue 项目列表和 `ct` 的 `Max-Age=0`、`Path=/`。 |
 | `s/permission` | 登录后读取 `user`、`resource` 表单并核对提交地址，`vueData` 返回对应的 XML 根元素、操作名和上下文路径。POST `op=error` 显示中文权限提示。 |
 | 模块默认入口 | 默认权限配置下，`/cat/r` 跳转登录，`/cat/r/` 打开 Top。两个前缀的 `s` 和 `s/` 均检查配置页权限，匿名 GET、POST 跳转登录并保留原地址。 |

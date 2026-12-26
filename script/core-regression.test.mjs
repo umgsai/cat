@@ -131,8 +131,8 @@ test('CAT ingestion, real-time reports and Logview', async t => {
 
     const prefixes = ['', 'mvc/'];
 
-    async function text(path, params) {
-        const response = await request(path, params);
+    async function text(path, params, headers) {
+        const response = await request(path, params, 'GET', { headers });
         assert.equal(response.status, 200, response.url);
         return response.text();
     }
@@ -241,9 +241,72 @@ test('CAT ingestion, real-time reports and Logview', async t => {
             const params = { op: 'list' };
             const target = await expectLogin(path, params);
             const headers = await adminHeaders(prefix, target);
-            const page = await request(path, params, 'GET', { headers });
-            assert.equal(page.status, 200, page.url);
-            assert.ok((await page.text()).includes('/cat/mvc/s/business?op=list'));
+            assert.ok((await text(path, params, headers)).includes('/cat/mvc/s/business?op=list'));
+        }
+    });
+
+    await t.test('Both business configuration routes render metric, formula, tag and alert forms', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 's/business';
+            const headers = await adminHeaders(prefix, `/cat/${path}?op=list&domain=${domain}`);
+            const form = op => text(path, { op, domain, key: 'paid' }, headers);
+            assert.match(await form('add'), /name="businessItemConfig\.title"/);
+            assert.match(await form('customAdd'), /name="customConfig\.pattern"/);
+            assert.match(await form('tagConfig'), /name="content"/);
+            assert.match(await form('alertRuleAdd'), /name="metricType" value="COUNT"/);
+        }
+    });
+
+    await t.test('Business metric and formula changes reach the database, Vue configuration and both reports', async () => {
+        const headers = await adminHeaders('mvc/', '/cat/mvc/s/business?op=list');
+        const pattern = '${orders,paid,COUNT}';
+        for (const prefix of prefixes) {
+            const path = prefix + 's/business';
+            const title = prefix ? '已支付订单' : '支付总数';
+            async function submit(op, fields) {
+                const response = await request(path, { op, domain, vue: true }, 'POST', {
+                    headers, body: new URLSearchParams(fields)
+                });
+                assert.equal(response.status, 302, response.url);
+                assert.equal(response.headers.get('location'),
+                    `/cat/mvc/vue/s/config?op=businessList&domain=${domain}&opState=Success`);
+            }
+            await submit('addSubmit', {
+                'businessItemConfig.id': 'paid', 'businessItemConfig.title': title, 'businessItemConfig.showCount': true
+            });
+            await submit('customAddSubmit', {
+                'customConfig.id': 'paidCustom', 'customConfig.title': title + '公式', 'customConfig.pattern': pattern
+            });
+            const xml = sql("SELECT content FROM cat.t_business_config WHERE domain = 'orders' AND name = 'base'");
+            assert.ok(xml.includes(`title="${title}"`));
+            assert.ok(xml.includes(`title="${title}公式"`));
+            assert.ok(xml.includes(`<pattern>${pattern}</pattern>`));
+
+            const list = JSON.parse(await text(path, { op: 'vueData', domain }, headers));
+            assert.equal(list.domain, domain);
+            const metric = list.configs.find(item => item.id === 'paid');
+            assert.equal(metric?.title, title);
+            assert.equal(metric.showCount, true);
+            assert.equal(list.customConfigs.find(item => item.id === 'paidCustom')?.title, title + '公式');
+            const edit = { op: 'vueData', domain, vueAction: 'customAdd', key: 'paidCustom' };
+            assert.equal(JSON.parse(await text(path, edit, headers)).customConfig.pattern, pattern);
+
+            const report = prefix + 'r/business';
+            const params = { name: domain, type: 'domain', timeRange: 1 };
+            const html = await text(report, params);
+            const data = JSON.parse(await text(report, { ...params, op: 'vueData' }));
+            assert.equal(data.domain, domain);
+            assert.equal(data.timeRange, 1);
+            const charts = [
+                [`${domain}:paid:COUNT`, title + '(次数)'],
+                [`${domain}:paidCustom:AVG`, title + '公式(平均)']
+            ];
+            for (const [id, label] of charts) {
+                assert.ok(html.includes(`id="${id}" class="metricGraph"`), id);
+                const chart = data.lineCharts.find(item => item.id === id);
+                assert.equal(chart?.title, label);
+                assert.equal(chart.step, 60000);
+            }
         }
     });
 
