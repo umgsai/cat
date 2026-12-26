@@ -145,19 +145,40 @@
 					<table>
 						<tr>
 							<th>
-								<span class="text-danger" style="padding-left:5px;">查询当前这个时间段内，一个方法被哪些应用调用</span>
-								<input type="text" class="input-xxlarge" id="method" size="100" value="${fn:escapeXml(method)}">
-								<input type="submit" class="btn btn-primary btn-sm" onclick="queryCrossMethod()">
+								<form action="${contextPath}/mvc/r/cross" method="get">
+									<input type="hidden" name="op" value="query">
+									<input type="hidden" name="domain" value="${fn:escapeXml(domain)}">
+									<input type="hidden" name="ip" value="${fn:escapeXml(ipAddress)}">
+									<input type="hidden" name="date" value="${date}">
+									<input type="hidden" name="reportType" value="${fn:escapeXml(reportType)}">
+									<c:if test="${historyMode}">
+										<input type="hidden" name="startDate" value="${fn:escapeXml(param.startDate)}">
+										<input type="hidden" name="endDate" value="${fn:escapeXml(param.endDate)}">
+									</c:if>
+									<label for="method" class="text-danger" style="padding-left:5px;">查询当前这个时间段内，一个方法被哪些应用调用</label>
+									<input type="text" class="input-xxlarge" id="method" name="method" size="100" value="${fn:escapeXml(method)}">
+									<input type="submit" class="btn btn-primary btn-sm" value="查询">
+								</form>
 							</th>
 						</tr>
 					</table>
+					<c:url var="machineUrl" value="/mvc/r/cross">
+						<c:param name="op" value="${action}" />
+						<c:param name="domain" value="${domain}" />
+						<c:param name="date" value="${date}" />
+						<c:param name="reportType" value="${reportType}" />
+						<c:param name="project" value="${project}" />
+						<c:param name="remote" value="${remoteIp}" />
+						<c:param name="queryName" value="${queryName}" />
+						<c:if test="${queryView}"><c:param name="method" value="${method}" /></c:if>
+					</c:url>
 					<table class="machines">
 						<tr class="left">
 							<th>&nbsp;[&nbsp;
-								<a href="${contextPath}/mvc/r/cross?op=${action}&domain=${domain}&date=${date}&reportType=${reportType}&project=${project}&remote=${remoteIp}&queryName=${queryName}${customDate}" class="${ipAddress eq 'All' ? 'current' : ''}">All</a>
+								<a href="${fn:escapeXml(machineUrl)}${customDate}" class="${ipAddress eq 'All' ? 'current' : ''}">All</a>
 								&nbsp;]&nbsp;
 								<c:forEach var="ip" items="${ips}">
-									&nbsp;[&nbsp;<a href="${contextPath}/mvc/r/cross?op=${action}&domain=${domain}&ip=${ip}&date=${date}&reportType=${reportType}&project=${project}&remote=${remoteIp}&queryName=${queryName}${customDate}" class="${ipAddress eq ip ? 'current' : ''}"><c:out value="${ip}" /></a>&nbsp;]&nbsp;
+									&nbsp;[&nbsp;<a href="${fn:escapeXml(machineUrl)}${customDate}&amp;ip=${fn:escapeXml(ip)}" class="${ipAddress eq ip ? 'current' : ''}"><c:out value="${ip}" /></a>&nbsp;]&nbsp;
 								</c:forEach>
 							</th>
 						</tr>
@@ -460,10 +481,6 @@
 			window.location.href = '${contextPath}/mvc/r/cross?op=${methodAction}&domain=' + domain + '&ip=' + ip + '&date=' + date
 					+ '&queryName=' + encodeURIComponent(queryName) + '&remote=${remoteIp}&project=${project}'
 					+ '&reportType=${reportType}&serviceSort=${serviceSort}&callSort=${callSort}${customDate}';
-		}
-		function queryCrossMethod() {
-			var method = $('#method').val();
-			window.location.href = '${contextPath}/mvc/r/cross?op=query&domain=${domain}&date=${date}&reportType=${reportType}&method=' + encodeURIComponent(method);
 		}
 		$(document).ready(function() {
 			var domains = getcookie('CAT_DOMAINS') || '';

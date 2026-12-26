@@ -17,14 +17,8 @@
          <page name="heartbeat" title="Heartbeat" path="h" view="/jsp/report/heartbeat/heartbeat.jsp">
             <description>Heartbeat Summary Report</description>
          </page>
-         <page name="cross" title="Cross" path="cross" view="/jsp/report/cross/cross.jsp">
-            <description>Cross</description>
-         </page>
          <page name="state" title="State" path="state" view="/jsp/report/state/state.jsp">
             <description>State</description>
-         </page>
-         <page name="dependency" title="Dependency" path="dependency" view="/jsp/report/dependency/dependency.jsp" template="default">
-            <description>Dependency</description>
          </page>
          <page name="statistics" title="Statistics" path="statistics" view="/jsp/report/bug/bug.jsp" standalone="false" template="default">
             <description>Statistics</description>

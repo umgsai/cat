@@ -32,6 +32,7 @@ import com.dianping.cat.helper.Chinese;
 import com.dianping.cat.helper.SortHelper;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.page.dependency.graph.GraphConstrant;
+import org.springframework.web.util.HtmlUtils;
 
 public class ProblemInfoVisitor extends BaseVisitor {
 
@@ -58,7 +59,8 @@ public class ProblemInfoVisitor extends BaseVisitor {
 		}
 		m_errors = SortHelper.sortMap(m_errors, compator);
 		for (java.util.Map.Entry<String, Integer> error : m_errors.entrySet()) {
-			sb.append(error.getKey()).append(GraphConstrant.DELIMITER).append(error.getValue()).append(GraphConstrant.ENTER);
+			sb.append(HtmlUtils.htmlEscape(String.valueOf(error.getKey()))).append(GraphConstrant.DELIMITER)
+					.append(error.getValue()).append(GraphConstrant.ENTER);
 		}
 		return sb.toString();
 	}

@@ -28,6 +28,7 @@ import com.dianping.cat.home.dependency.graph.entity.TopologyNode;
 import com.dianping.cat.home.dependency.graph.transform.DefaultJsonBuilder;
 import com.dianping.cat.mvc.UrlNav;
 import com.dianping.cat.report.graph.LineChart;
+import com.dianping.cat.report.page.dependency.ExternalInfoBuilder;
 import com.dianping.cat.report.page.dependency.config.TopoGraphFormatConfigManager;
 import com.dianping.cat.report.page.dependency.graph.LineGraphBuilder;
 import com.dianping.cat.report.page.dependency.graph.ProductLinesDashboard;
@@ -48,6 +49,9 @@ public class SpringMvcDependencyController {
 
 	@Resource(name = "dependencyModelService")
 	private ModelService<DependencyReport> dependencyModelService;
+
+	@Resource
+	private ExternalInfoBuilder externalInfoBuilder;
 
 	@Resource
 	private TopologyGraphManager topologyGraphManager;
@@ -94,6 +98,10 @@ public class SpringMvcDependencyController {
 
 	void setDependencyModelService(ModelService<DependencyReport> service) {
 		dependencyModelService = service;
+	}
+
+	void setExternalInfoBuilder(ExternalInfoBuilder builder) {
+		externalInfoBuilder = builder;
 	}
 
 	void setTopoGraphFormatConfigManager(TopoGraphFormatConfigManager manager) {
@@ -247,6 +255,7 @@ public class SpringMvcDependencyController {
 
 		buildHourlyReport(report, model);
 		buildTopologyNodeLinks(model, topologyGraph);
+		externalInfoBuilder.buildExceptionInfoOnGraph((Long) model.get("longDate"), topologyGraph);
 		model.put("reportStart", displayFormat.format(new Date(((Long) model.get("longDate")).longValue())));
 		model.put("reportEnd",
 				displayFormat.format(new Date(((Long) model.get("longDate")).longValue() + TimeHelper.ONE_HOUR - 1)));

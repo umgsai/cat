@@ -135,7 +135,7 @@ public class SpringMvcCrossController {
 		MethodQueryInfo queryInfo = null;
 
 		if (queryAction) {
-			CrossMethodVisitor visitor = new CrossMethodVisitor(method);
+			CrossMethodVisitor visitor = new CrossMethodVisitor(method, ipAddress);
 
 			visitor.visitCrossReport(report);
 			queryInfo = visitor.getInfo();

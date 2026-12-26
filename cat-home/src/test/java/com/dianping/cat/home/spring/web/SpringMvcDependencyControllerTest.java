@@ -13,9 +13,12 @@ import com.dianping.cat.consumer.dependency.model.entity.Dependency;
 import com.dianping.cat.consumer.dependency.model.entity.DependencyReport;
 import com.dianping.cat.consumer.dependency.model.entity.Index;
 import com.dianping.cat.consumer.dependency.model.entity.Segment;
+import com.dianping.cat.consumer.problem.model.entity.ProblemReport;
 import com.dianping.cat.home.dependency.graph.entity.TopologyGraph;
 import com.dianping.cat.home.dependency.graph.entity.TopologyNode;
+import com.dianping.cat.report.page.dependency.ExternalInfoBuilder;
 import com.dianping.cat.report.page.dependency.config.TopoGraphFormatConfigManager;
+import com.dianping.cat.report.page.dependency.graph.GraphConstrant;
 import com.dianping.cat.report.page.dependency.graph.ProductLinesDashboard;
 import com.dianping.cat.report.page.dependency.graph.TopologyGraphManager;
 import com.dianping.cat.report.service.ModelRequest;
@@ -44,7 +47,11 @@ public class SpringMvcDependencyControllerTest {
 		Map<String, Object> model = controller.dependencyModel(request("dependencyGraph"));
 
 		Assert.assertEquals("dependencyGraph", model.get("action"));
-		Assert.assertNotNull(model.get("topologyGraph"));
+		String link = "?op=dependencyGraph&minute=0&domain=remote&date=" + model.get("date");
+		String graph = model.get("topologyGraph").toString();
+
+		Assert.assertTrue(graph.contains(link));
+		Assert.assertTrue(graph.contains("Timeout&lt;Order&gt; 2"));
 		Assert.assertNotNull(model.get("segment"));
 	}
 
@@ -54,13 +61,43 @@ public class SpringMvcDependencyControllerTest {
 		Map<String, Object> model = controller.dependencyModel(request("dashboard"));
 
 		Assert.assertEquals("dashboard", model.get("action"));
-		Assert.assertNotNull(model.get("dashboardGraph"));
+		ProductLinesDashboard graph = (ProductLinesDashboard) model.get("dashboardGraphData");
+		String link = "?op=dependencyGraph&minute=0&domain=remote&date=" + model.get("date");
+		Assert.assertEquals(link, graph.getNodes().get("checkout").get(0).getLink());
+		Assert.assertTrue(model.get("dashboardGraph").toString().contains("remote"));
 		Assert.assertEquals("{}", model.get("format"));
 	}
 
 	private SpringMvcDependencyController controller() throws Exception {
 		SpringMvcDependencyController controller = new SpringMvcDependencyController();
+		ExternalInfoBuilder info = new ExternalInfoBuilder();
 
+		info.setProblemModelService(new ModelService<ProblemReport>() {
+			@Override
+			public String getName() {
+				return "problemModelService";
+			}
+
+			@Override
+			public ModelResponse<ProblemReport> invoke(ModelRequest request) {
+				Assert.assertEquals("remote", request.getDomain());
+				Assert.assertEquals(0, request.getStartTime() % 3600000);
+				ProblemReport report = new ProblemReport(request.getDomain());
+				report.setStartTime(new Date(request.getStartTime()));
+				report.findOrCreateMachine("10.0.0.8").findOrCreateEntity("timeout").setType("error")
+						.setStatus("Timeout<Order>").findOrCreateDuration(1).setCount(2);
+				ModelResponse<ProblemReport> response = new ModelResponse<ProblemReport>();
+
+				response.setModel(report);
+				return response;
+			}
+
+			@Override
+			public boolean isEligible(ModelRequest request) {
+				return true;
+			}
+		});
+		controller.setExternalInfoBuilder(info);
 		controller.setDependencyModelService(new ModelService<DependencyReport>() {
 			@Override
 			public String getName() {
@@ -83,15 +120,15 @@ public class SpringMvcDependencyControllerTest {
 		controller.setTopologyGraphManager(new TopologyGraphManager() {
 			@Override
 			public ProductLinesDashboard buildDependencyDashboard(long time) {
-				return new ProductLinesDashboard();
+				return new ProductLinesDashboard().addNode("checkout", new TopologyNode("remote").setType("project"));
 			}
 
 			@Override
 			public TopologyGraph buildTopologyGraph(String domain, long time) {
 				TopologyGraph graph = new TopologyGraph();
 
-				graph.setId(domain);
-				graph.addTopologyNode(new TopologyNode("remote").setType("project"));
+				graph.setId(domain).setStatus(GraphConstrant.OK);
+				graph.addTopologyNode(new TopologyNode("remote").setType(GraphConstrant.PROJECT).setStatus(GraphConstrant.ERROR));
 				return graph;
 			}
 		});

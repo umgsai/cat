@@ -120,9 +120,15 @@ rg -n 'SpringMvcRuntime|SpringMvcServlet|ReportModule|SystemModule|ModuleMeta|Mo
 
 Cache 的实时页和历史页通过 `jsp:include` 引入 `cacheContent.jsp`。控制器把列表和排序链接的查询参数放入请求模型，让明细、排序和主机切换保留当前项目与时间范围。回归步骤见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
+- [x] 删除 Cross 和 Dependency 的旧页面层
+
+删除 `report/page/cross` 和 `report/page/dependency` 下的 14 个旧页面类、15 个旧 JSP 及 `wizard.xml` 中的两个生成条目。`SpringMvcCrossController` 继续使用 `CrossMethodVisitor` 和 `CrossReportService`。`SpringMvcDependencyController` 复用趋势图与拓扑图服务，Top 和告警仍使用 `TopMetric`、`TopExceptionExclude`。
+
+Cross 方法搜索按所选主机统计，HTML 搜索表单保留主机和自定义时间范围，切换主机时保留方法名。跨项目调用与依赖报表共用三条 RPC 样本，验收步骤见[新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+
 - [ ] 旧 report/system 页面层类解耦或删除
 
-删除 Cache 和 Matrix 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 68 个降到 60 个，其中包括 13 个 Handler、13 个 JspViewer、13 个 Payload 和 12 个 Model。计入使用全限定类名的 13 个 Action 后，共有 73 个文件引用 Unidal MVC。主要目录如下。
+删除 Cross 和 Dependency 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 60 个降到 52 个，其中包括 11 个 Handler、11 个 JspViewer、11 个 Payload 和 10 个 Model。计入使用全限定类名的 11 个 Action 后，共有 63 个文件引用 Unidal MVC。主要目录如下。
 
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
@@ -664,7 +670,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 #### `/r/dependency`
 
-状态：已完成 `/mvc/r/dependency` 新链路。
+`/cat/r/dependency` 和 `/cat/mvc/r/dependency` 均由 `SpringMvcDependencyController` 处理。
 
 路由状态：
 
@@ -674,23 +680,11 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 当前状态: SpringMvcMigrationServlet 已注册 /r/dependency，SpringMvcDependencyController 已覆盖
 ```
 
-旧实现入口：
-
-```text
-模块注册: cat-home/src/main/java/com/dianping/cat/report/ReportModule.java
-旧 Handler: cat-home/src/main/java/com/dianping/cat/report/page/dependency/Handler.java
-旧 Payload: cat-home/src/main/java/com/dianping/cat/report/page/dependency/Payload.java
-旧 Action: cat-home/src/main/java/com/dianping/cat/report/page/dependency/Action.java
-旧趋势 JSP: cat-home/src/main/webapp/jsp/report/dependency/dependency.jsp
-旧拓扑 JSP: cat-home/src/main/webapp/jsp/report/dependency/dependencyTopologyGraph.jsp
-旧 dashboard JSP: cat-home/src/main/webapp/jsp/report/dependency/dependencyDashboard.jsp
-```
-
 迁移结果：
 
 1. 已覆盖 `op=lineChart`、`op=dependencyGraph`、`op=dashboard`。
 2. `op=lineChart` 继续查询 `dependencyModelService`，并复用 `LineGraphBuilder` 构造趋势图数据。
-3. `op=dependencyGraph` 继续复用 `TopologyGraphManager#buildTopologyGraph`。
+3. `op=dependencyGraph` 使用 `TopologyGraphManager#buildTopologyGraph`。控制器设置节点链接，再将报表小时传给 `ExternalInfoBuilder`。它从 Problem 报表汇总异常项目的错误次数，查询失败时保留原有拓扑和节点描述。
 4. `op=dashboard` 继续复用 `TopologyGraphManager#buildDependencyDashboard` 和 `TopoGraphFormatConfigManager#buildFormatJson`。
 5. 已新建 `jsp/spring/report/dependency/*`，不再使用 `/WEB-INF/app.tld`、`web-core`、`webres`。
 
@@ -900,8 +894,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批清理 Cross 和 Dependency 的旧页面实现。
+下一批清理 Heartbeat 和 State 的旧页面实现。
 
-1. 通过两个前缀验证 `/r/cross` 的 HTML、Vue 调用明细以及 `/r/dependency` 的依赖报表、拓扑图和看板，核对筛选与空数据行为。
-2. 核对 `report/page/cross`、`report/page/dependency`、旧 JSP 和 `wizard.xml` 的引用。保留 `CrossMethodVisitor`、`CrossReportService`、拓扑图服务、Top 和告警共用的 `TopMetric`、`TopExceptionExclude` 及 Spring 页面。
-3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，复测 Vue 首页排名、事务报表、失败样本和跨项目调用页面。
+1. 通过两个前缀验证 `/r/h` 的实时与历史心跳、`historyPart` 局部图表和 `/r/state` 的状态汇总、`graph`、`historyGraph`，核对 `vueData` 与 `vueGraphData` 返回的指标。
+2. 核对 `report/page/heartbeat`、`report/page/state`、旧 JSP 和 `wizard.xml` 的引用。保留 `HeartbeatSvgGraph`、`HeartbeatDisplayPolicyManager`、`StateBuilder`、`StateDisplay`、报表服务和 Spring 页面。
+3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，复测 Vue 首页排名、事务报表、失败样本、心跳和状态页面。

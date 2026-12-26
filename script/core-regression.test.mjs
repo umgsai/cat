@@ -53,6 +53,16 @@ function checkout(time) {
     ]);
 }
 
+function rpc(time, host, index, duration, status) {
+    const start = timestamp(time);
+    return message(time, 'storefront', host, index, [
+        `t${start}\tPigeonCall\tInventory.reserve\t`,
+        `E${start}\tPigeonCall.server\t10.0.0.8:8080\t0\t\t`,
+        `E${start}\tPigeonCall.app\tinventory\t0\t\t`,
+        `T${timestamp(time + duration)}\tPigeonCall\tInventory.reserve\t${status}\t${duration * 1000}us\t\t`
+    ]);
+}
+
 async function send(port, first, ...rest) {
     const socket = createConnection({ host: ip, port });
     socket.setTimeout(5000, () => socket.destroy(new Error('TCP upload timed out')));
@@ -71,7 +81,11 @@ test('CAT ingestion, real-time reports and Logview', async t => {
     const success = order(time, domain, 1, 1, 10);
     const failure = order(time, domain, 1, 2, 30, true);
     const cart = checkout(time);
-    await send(tcp, success, failure, order(time, domain, 2, 3, 50), order(time, 'billing', 1, 4, 90), cart);
+    // Dependency reports default to the last completed minute, including at the hour boundary.
+    const rpcTime = time - 60000;
+    const rpcDate = timestamp(rpcTime).slice(0, 13).replace(/[- ]/g, '');
+    await send(tcp, success, failure, order(time, domain, 2, 3, 50), order(time, 'billing', 1, 4, 90), cart,
+        rpc(rpcTime, 1, 6, 10, '0'), rpc(rpcTime, 1, 7, 30, 'ERROR'), rpc(rpcTime, 2, 8, 50, '0'));
 
     async function row(report, type, id, expectedCount, filter = {}) {
         return eventually(async () => {
@@ -438,12 +452,14 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         return row;
     }
 
-    function cacheLink(page, label) {
+    function reportLink(page, report, label) {
         const link = [...page.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)]
-            .find(([, href, text]) => href.startsWith('/cat/mvc/r/cache?') && text === label);
-        assert.ok(link, `Missing cache link for ${label}`);
+            .find(([, href, text]) => href.startsWith(`/cat/mvc/r/${report}?`) && text === label);
+        assert.ok(link, `Missing ${report} link for ${label}`);
         return Object.fromEntries(new URLSearchParams(link[1].split('?')[1].replaceAll('&amp;', '&')));
     }
+
+    const cacheLink = (page, label) => reportLink(page, 'cache', label);
 
     await t.test('Both Cache routes combine Redis transactions with misses and filter the detail rows', async () => {
         for (const prefix of prefixes) {
@@ -489,6 +505,79 @@ test('CAT ingestion, real-time reports and Logview', async t => {
                 const empty = await text(path, { domain: 'empty-check', date });
                 assert.ok(empty.includes('domain=empty-check'), path);
                 assert.doesNotMatch(empty, /Cache\.Redis|\/checkout\/confirm/);
+            }
+        }
+    });
+
+    const crossParams = { domain: 'storefront', date: rpcDate, ip };
+
+    await t.test('Both Cross routes drill down from project to host and method within the selected period', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/cross';
+            const page = await text(path, crossParams);
+            assert.match(reportRow(page, 'PigeonCall inventory '), / 2 1 50\.0000% 20\.00 /);
+            const host = reportLink(page, 'cross', 'inventory');
+            assert.deepEqual(host, { ...crossParams, op: 'host', project: 'inventory', reportType: 'day' });
+            const remote = '10.0.0.8:8080';
+            const method = reportLink(await text(path, host), 'cross', remote);
+            assert.deepEqual(method, { ...host, op: 'method', remote });
+            const detail = await text(path, method);
+            assert.match(reportRow(detail, `PigeonCall ${remote} Inventory.reserve `), / 2 1 50\.0000% 20\.00 /);
+            assert.doesNotMatch(await text(path, { ...method, queryName: 'absent' }), /Inventory\.reserve/);
+            for (const op of ['history', 'historyHost', 'historyMethod']) {
+                const history = await text(path, { ...method, op, date: '20250201', startDate: '20250201', endDate: '20250203' });
+                assert.ok(history.includes('2025-02-01 00:00:00 to 2025-02-02 23:59:59'), op);
+                assert.doesNotMatch(history, /Inventory\.reserve/);
+            }
+        }
+    });
+
+    await t.test('Cross method searches in HTML and Vue respect the selected caller host', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/cross';
+            const vue = async params => JSON.parse(await text(path, { ...crossParams, op: 'vueData', ...params }));
+            const project = (await vue({})).callProjects.find(item => item.projectName === 'inventory');
+            assert.deepEqual([project.totalCount, project.failureCount, project.avg], [2, 1, 20]);
+            const service = await vue({ domain: 'inventory', ip: 'All' });
+            assert.equal(service.callerProjects.storefront.totalCount, 3);
+            const search = { vueAction: 'query', method: 'reserve' };
+            for (const [host, total, failures, avg] of [[ip, 2, 1, 20], ['127.0.0.2', 1, 0, 50], ['All', 3, 1, 30]]) {
+                const { queryItems } = await vue({ ...search, ip: host });
+                assert.equal(queryItems.length, 1);
+                const item = queryItems[0];
+                assert.deepEqual([item.domain, item.ip, item.method], ['inventory', '10.0.0.8', 'Inventory.reserve']);
+                assert.deepEqual([item.totalCount, item.failureCount, item.avg], [total, failures, avg], host);
+            }
+            assert.deepEqual((await vue({ ...search, method: 'absent' })).queryItems, []);
+            const result = await text(path, { ...crossParams, op: 'query', method: search.method });
+            assert.equal(reportRow(result, 'Pigeon.Server '), 'Pigeon.Server inventory 10.0.0.8 Inventory.reserve 2 1 50.0000% 20.00');
+            assert.equal(reportLink(result, 'cross', 'All').method, search.method);
+        }
+    });
+
+    await t.test('Both Dependency routes show caller and service series and render empty topology views', async () => {
+        const minute = Math.floor(rpcTime / 60000) % 60;
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/dependency';
+            for (const [source, target, type] of [['storefront', 'inventory', 'PigeonCall'], ['inventory', 'storefront', 'PigeonService']]) {
+                const page = await text(path, { domain: source, date: rpcDate, minute });
+                assert.equal(reportRow(page, type), type);
+                const metrics = {};
+                for (const [, data] of page.matchAll(/graphLineChart\(document\.getElementById\('[^']+'\), (\{.*?\})\);/g)) {
+                    const chart = JSON.parse(data);
+                    const index = chart.subTitles.indexOf(target);
+                    if (index >= 0) metrics[chart.title] = chart.valueObjects[index][minute];
+                }
+                assert.deepEqual(metrics, { TotalCount: 3, ErrorCount: 1, Avg: 30 }, source);
+            }
+            const empty = { domain: 'empty-check', date: '2025020112', minute: 15 };
+            assert.doesNotMatch(await text(path, empty), /PigeonCall|PigeonService/);
+            for (const op of ['dependencyGraph', 'dashboard']) {
+                const page = await text(path, { ...empty, op });
+                assert.ok(page.includes(`op=${op}&domain=empty-check&date=${empty.date}&minute=15&`));
+                const graph = JSON.parse(page.match(/var data\s*=\s*(\{.*?\})\s*;/s)[1]);
+                if (op === 'dependencyGraph') assert.deepEqual(graph, { id: empty.domain, type: 'project', status: 1 });
+                else assert.deepEqual(graph, { productLines: {}, edges: [] });
             }
         }
     });

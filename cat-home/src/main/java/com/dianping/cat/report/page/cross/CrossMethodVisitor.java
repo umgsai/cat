@@ -20,6 +20,8 @@ package com.dianping.cat.report.page.cross;
 
 import org.apache.commons.lang3.StringUtils;
 
+import com.dianping.cat.Constants;
+import com.dianping.cat.consumer.cross.model.entity.Local;
 import com.dianping.cat.consumer.cross.model.entity.Name;
 import com.dianping.cat.consumer.cross.model.entity.Remote;
 import com.dianping.cat.consumer.cross.model.transform.BaseVisitor;
@@ -33,22 +35,32 @@ public class CrossMethodVisitor extends BaseVisitor {
 
 	private String m_remoteIp;
 
-	private String m_method;
+	private final String m_method;
+
+	private final String m_clientIp;
 
 	private String m_app;
 
 	private MethodQueryInfo m_info = new MethodQueryInfo();
 
 	public CrossMethodVisitor(String method) {
-		if (method == null) {
-			m_method = "";
-		} else {
-			m_method = method;
-		}
+		this(method, Constants.ALL);
+	}
+
+	public CrossMethodVisitor(String method, String clientIp) {
+		m_method = method == null ? "" : method;
+		m_clientIp = clientIp;
 	}
 
 	public MethodQueryInfo getInfo() {
 		return m_info;
+	}
+
+	@Override
+	public void visitLocal(Local local) {
+		if (Constants.ALL.equals(m_clientIp) || m_clientIp.equals(local.getId())) {
+			super.visitLocal(local);
+		}
 	}
 
 	@Override
