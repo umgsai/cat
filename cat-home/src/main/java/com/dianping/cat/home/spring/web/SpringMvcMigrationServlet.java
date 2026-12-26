@@ -140,6 +140,12 @@ public class SpringMvcMigrationServlet extends HttpServlet {
 		register(routes, "GET", "/", (request, response) -> writeJson(response, springMvcHealthController.health()));
 		register(routes, "GET", "/health",
 				(request, response) -> writeJson(response, springMvcHealthController.health()));
+		register(routes, "GET", "/r", springMvcTopController::top);
+		register(routes, "GET", "/r/", springMvcTopController::top);
+		register(routes, "GET", "/s", springMvcConfigController::config);
+		register(routes, "GET", "/s/", springMvcConfigController::config);
+		register(routes, "POST", "/s", springMvcConfigController::config);
+		register(routes, "POST", "/s/", springMvcConfigController::config);
 		register(routes, "GET", "/r/home", springMvcHomeController::home);
 		register(routes, "GET", "/s/login", springMvcLoginController::login);
 		register(routes, "GET", "/s/business", springMvcBusinessController::business);

@@ -239,6 +239,13 @@ public class PermissionFilter implements Filter {
 	}
 
 	private String legacyPath(String path) {
+		// Module roots must also enforce the permissions of their default pages.
+		if ("/s".equals(path) || "/s/".equals(path) || "/mvc/s".equals(path) || "/mvc/s/".equals(path)) {
+			return "/s/config";
+		}
+		if ("/r".equals(path) || "/r/".equals(path)) {
+			return "/r/top";
+		}
 		if (path.startsWith("/mvc/vue/s/")) {
 			return "/s/" + path.substring("/mvc/vue/s/".length());
 		}

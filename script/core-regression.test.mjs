@@ -49,7 +49,7 @@ async function send(port, first, ...rest) {
 }
 
 test('CAT ingestion, real-time reports and Logview', async t => {
-    const { tcp, get, request } = await startCat(t);
+    const { tcp, get, request, login } = await startCat(t);
     const time = Date.now();
     const date = timestamp(time).slice(0, 13).replace(/[- ]/g, '');
     const query = { op: 'vueData', domain, date, ip };
@@ -176,15 +176,79 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
+    await t.test('Both report routes serve Vue data and set the domain cookie', async () => {
+        for (const prefix of prefixes) {
+            const params = { ...query, type: 'URL' };
+            const response = await request(prefix + 'r/t', params, 'GET', { headers: { Cookie: 'theme=default' } });
+            assert.equal(response.status, 200, response.url);
+            assert.match(response.headers.get('content-type') || '', /^application\/json/i);
+            const cookie = response.headers.getSetCookie().find(value => value.startsWith('CAT_DOMAINS='));
+            assert.match(cookie || '', /^CAT_DOMAINS=orders;/);
+            assert.match(cookie, /; Path=\/cat(?:;|$)/i);
+            const { rows } = await response.json();
+            const row = rows.find(item => item.id === '/orders/{num}');
+            assert.equal(row?.totalCount, 2, response.url);
+            assert.equal(row.messageUrl, failure.id);
+        }
+    });
+
+    async function expectLogin(path, params = {}, method = 'GET') {
+        const response = await request(path, params, method);
+        assert.equal(response.status, 302, response.url);
+        const location = new URL(response.headers.get('location'), response.url);
+        const original = new URL(response.url);
+        assert.equal(location.pathname, '/cat/mvc/vue/s/login');
+        assert.equal(location.searchParams.get('rtnUrl'), original.pathname + original.search);
+        return location.searchParams.get('rtnUrl');
+    }
+
+    await t.test('Both system routes require login before business changes and render permission errors', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 's/business';
+            await expectLogin(path, { op: 'addSubmit', domain }, 'POST');
+            const data = await request(path, { op: 'vueData' });
+            assert.equal(data.status, 401, data.url);
+            const { loginUrl } = await data.json();
+            assert.equal(new URL(loginUrl, data.url).searchParams.get('rtnUrl'), `/cat/${path}?op=vueData`);
+            const error = await text(prefix + 's/permission', { op: 'error' });
+            assert.match(error, /没有权限查看此页面/);
+        }
+    });
+
+    await t.test('Login returns to the original business list with a working session', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 's/business';
+            const params = { op: 'list' };
+            const target = await expectLogin(path, params);
+            const signedIn = await login(prefix + 's/login', target);
+            assert.equal(signedIn.status, 302, signedIn.url);
+            assert.equal(signedIn.headers.get('location'), target);
+            const token = signedIn.headers.getSetCookie().find(value => value.startsWith('ct='));
+            assert.ok(token, 'Missing session cookie');
+            const headers = { Cookie: token.split(';')[0] };
+            const page = await request(path, params, 'GET', { headers });
+            assert.equal(page.status, 200, page.url);
+            assert.ok((await page.text()).includes('/cat/mvc/s/business?op=list'));
+        }
+    });
+
+    await t.test('Module roots resolve the Top report and enforce configuration permissions', async () => {
+        await expectLogin('r');
+        assert.ok((await text('r/')).includes('/cat/mvc/r/top?op=history'));
+        for (const prefix of prefixes) {
+            for (const path of ['s', 's/']) {
+                await expectLogin(prefix + path);
+                await expectLogin(prefix + path, { op: 'projects' }, 'POST');
+            }
+        }
+    });
+
     await t.test('Both configuration endpoints send anonymous GET and POST requests back through login', async () => {
         const params = { op: 'projects', domain: '订单 + & /', page: '2' };
         for (const prefix of prefixes) {
+            await expectLogin(prefix + 's/config', { op: 'projects' });
             for (const method of ['GET', 'POST']) {
-                const response = await request(prefix + 's/config', params, method);
-                assert.equal(response.status, 302, response.url);
-                const login = new URL(response.headers.get('location'), response.url);
-                assert.equal(login.pathname, '/cat/mvc/vue/s/login');
-                assert.equal(login.searchParams.get('rtnUrl'), `/cat/${prefix}s/config?${new URLSearchParams(params)}`);
+                await expectLogin(prefix + 's/config', params, method);
             }
         }
     });

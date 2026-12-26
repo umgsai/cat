@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 10 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 14 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -53,12 +53,16 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息分别通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 5 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 9 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
 | `r/model/transaction` | 返回 gzip XML。IP、类型和名称过滤后只返回目标主机的 URL 明细，共 2 次、失败 1 次。指定范围之外的分钟明细被过滤。 |
 | `r/t`、`r/m/{messageId}` 和 `r/model/logview` | 报表包含归一化 URL 和失败 ID。按路径或 `messageId` 参数查到同一条调用链，包含中文异常和 SQL。 |
+| `r/t?op=vueData` | 携带已有 Cookie 请求 `orders` 的 URL 明细。两条路径都返回 JSON，计数为 2，失败 ID 指向第 2 条，并写入路径为 `/cat` 的 `CAT_DOMAINS=orders`。 |
+| `s/business` 和 `s/permission?op=error` | 匿名提交 `addSubmit` 跳转登录，`vueData` 返回 401 和带原始地址的登录链接。权限错误页显示中文提示。 |
+| `s/business?op=list` 和 `s/login` | 匿名访问业务列表得到登录地址。使用临时密码提交登录表单，核对 302 的回跳地址，携带会话 Cookie 访问原地址，确认业务列表正常渲染。 |
+| 模块默认入口 | 默认权限配置下，`/cat/r` 跳转登录，`/cat/r/` 打开 Top。两个前缀的 `s` 和 `s/` 均检查配置页权限，匿名 GET、POST 跳转登录并保留原地址。 |
 | `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口及包含中文、空格、加号、`&` 和斜杠的查询参数。 |
 | `s/launch` | 按 `lib/java` 的请求参数获取 XML，核对服务器地址和本次实例的 TCP、HTTP 端口。`/cat/mvc` 根路径仍返回健康状态。 |
 | `s/router` | `api` 返回本次实例的上报地址，`properties` 和 `json` 返回客户端使用的 `{key=value, ...}` 配置，核对路由、采样、阻断和事务类型。 |
@@ -69,7 +73,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 `SpringMvcMigrationServletTest`、`SpringMvcModelControllerTest` 和 `SpringMvcLogviewControllerTest` 分别覆盖 Servlet 路径拆分、报表域名与周期、HTML 和 Vue 消息 ID。`SpringMvcLoginControllerTest` 使用模拟登录服务，验证自定义上下文中的回跳目标和登录循环处理。
 
-先用默认打包配置运行上述 10 个场景。再在隔离目录复制 `cat-home/target/cat-home`，仅将副本 `WEB-INF/web.xml` 中 `/r/*`、`/s/*` 的 `servlet-name` 改为 `spring-mvc-migration-servlet`。在独立 PowerShell 会话中将 `JDK_JAVA_OPTIONS` 设为 `-Dcat.home.webapp=副本绝对路径`，再跑 `node --test script/core-regression.test.mjs`。核对 `EmbeddedCatServer` 的启动日志指向该副本。两轮应返回相同的报表计数、调用链、路由地址和登录回跳目标。
+直接使用 `cat-boot` JAR 内的 `cat-home.war` 运行上述场景。核对 `WEB-INF/web.xml` 中 `/r/*`、`/s/*`、`/mvc/*` 均由 `spring-mvc-migration-servlet` 处理，`/s/launch` 走 `/s/*`。若 `r/t?op=vueData` 返回 HTML，检查实际加载的 Web 应用目录及 `cat.home.webapp` 是否覆盖了打包配置。
 
 ## 按重构范围追加的用例
 

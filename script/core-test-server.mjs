@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { closeSync, mkdtempSync, openSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -39,10 +40,10 @@ export async function eventually(check, timeout = 15000) {
     }
 }
 
-async function launch(children, cwd, file, args, logName) {
+async function launch(children, cwd, file, args, logName, env = process.env) {
     const log = openSync(join(cwd, logName), 'w');
     try {
-        const child = spawn(file, args, { cwd, windowsHide: true, stdio: ['ignore', log, log] });
+        const child = spawn(file, args, { cwd, env, windowsHide: true, stdio: ['ignore', log, log] });
         await once(child, 'spawn');
         children.push(child);
     } finally {
@@ -114,21 +115,25 @@ export async function startCat(t) {
         .replace('2280', String(tcp)).replace('8080', String(http));
     writeFileSync(join(home, 'datasources.xml'), datasource);
     writeFileSync(join(home, 'client.xml'), client);
+    const password = randomUUID();
     await launch(children, home, java, [
         '-Dcat.home=' + home, '-Duser.home=' + home, '-Dcat.boot.baseDir=' + join(home, 'tomcat'),
         '-Duser.timezone=Asia/Shanghai', '-Dserver.port=' + http, '-Dcat.tcp.port=' + tcp, '-jar', jar
-    ], 'boot.log');
+    ], 'boot.log', { ...process.env, CAT_AUTH_TYPE: 'ADMIN_PWD', CAT_ADMIN_PWD: password });
 
-    const request = async (path, params = {}, method = 'GET') => {
+    const request = async (path, params = {}, method = 'GET', options = {}) => {
         const url = new URL(`http://${host}:${http}/cat/${path}`);
         url.search = new URLSearchParams(params);
-        return fetch(url, { method, signal: AbortSignal.timeout(15000), redirect: 'manual' });
+        return fetch(url, { ...options, method, signal: AbortSignal.timeout(15000), redirect: 'manual' });
     };
+    const login = (path, rtnUrl) => request(path, {}, 'POST', {
+        body: new URLSearchParams({ account: 'admin', password, rtnUrl })
+    });
     const get = async (path, params) => {
         const response = await request('mvc/' + path, params);
         assert.equal(response.status, 200, response.url);
         return response.json();
     };
     await eventually(async () => assert.equal((await get('health')).status, 'UP'), 90000);
-    return { tcp, get, request };
+    return { tcp, get, request, login };
 }

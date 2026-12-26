@@ -6,7 +6,7 @@
 
 更新时间：2026-12-26
 
-当前结论：暂不具备完全移除 Unidal Web 依赖的条件。`/mvc/*` 新链路已经覆盖已注册旧页面，但工程中仍保留旧 `/r/*`、`/s/*` 入口、旧 Unidal MVC runtime、旧页面层类、旧 JSP taglib 和 Maven 依赖。
+`/r/*`、`/s/*` 和 `/mvc/*` 已统一由 `SpringMvcMigrationServlet` 分发。`cat-home` 仍保留旧 Unidal MVC 桥接源码、页面层类、JSP taglib 和 Maven 依赖。
 
 `cat-core` 已移除 `web-framework`，Maven Enforcer 会检查直接依赖和传递依赖。旧页面模型和 `PayloadNormalizer` 已移入 `cat-home`，两个 Model 入口通过 `ApiPayloadBinder` 解析 HTTP 参数。回归验证见 [新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
@@ -55,28 +55,18 @@ rg -n "<groupId>org\\.unidal\\.framework</groupId>|<groupId>org\\.unidal\\.webre
 
 结果必须为空，或只剩文档说明。
 
-- [ ] 旧 `/r/*`、`/s/*` Unidal MVC 入口下线
+- [x] 旧 `/r/*`、`/s/*` Unidal MVC 入口下线
 
-当前仍存在：
+当前映射
 
 ```text
 cat-home/src/main/webapp/WEB-INF/web.xml
-  /r/* -> mvc-servlet -> com.dianping.cat.mvc.SpringMvcServlet
-  /s/* -> mvc-servlet -> com.dianping.cat.mvc.SpringMvcServlet
-  /s/launch -> spring-mvc-migration-servlet -> SpringMvcRouterController.launch
+  /r/*   -> spring-mvc-migration-servlet
+  /s/*   -> spring-mvc-migration-servlet
+  /mvc/* -> spring-mvc-migration-servlet
 ```
 
-移除条件：
-
-1. `/r/*`、`/s/*` 已切到 Spring Controller，或明确跳转到 `/mvc/*`。
-2. `SpringMvcServlet` 不再作为生产入口使用。
-3. `SpringMvcRuntime` 不再参与任何请求链路。
-
-验证命令：
-
-```bash
-rg -n "SpringMvcServlet|SpringMvcRuntime|<url-pattern>/r/\\*|<url-pattern>/s/\\*" cat-home/src/main/java cat-home/src/main/webapp/WEB-INF/web.xml
-```
+已移除 `SpringMvcServlet` 的启动注册及 `/s/launch` 单独映射。客户端启动请求通过 `/s/*` 到达 `SpringMvcRouterController.launch`。验证方法见[主路径切换验证](CORE_REGRESSION_TESTS.md#主路径切换验证)。
 
 - [ ] `SpringMvcRuntime` 桥接层删除
 
@@ -198,8 +188,8 @@ rg -n "org\\.unidal\\.cat\\.message\\.storage" cat-home/src/main/java cat-core/s
 
 ### 0.4 推荐执行顺序
 
-1. 主路径切换：决定 `/r/*`、`/s/*` 是直接由 Spring Controller 承接，还是 301/302 到 `/mvc/*`。
-2. 删除旧 runtime：移除 `SpringMvcServlet`、`SpringMvcRuntime`、`ReportModule`、`SystemModule` 的生产入口。
+1. 已完成主路径切换。`/r/*` 和 `/s/*` 直接调用 Spring Controller。
+2. 删除 `SpringMvcServlet`、`SpringMvcRuntime` 源码，再处理 `ReportPage`、`SystemPage` 对 `ReportModule`、`SystemModule` 注解的读取。
 3. 清理旧页面层：删除或解耦不再被 Spring Controller 使用的旧 `Action/Payload/Model/Handler/JspViewer`。
 4. 清理 JSP：删除旧 `jsp/report/**`、`jsp/system/**` 中不再访问的页面，或把仍需要的页面迁到 `jsp/spring/**` 并替换 taglib。
 5. 清理 TLD 和 WebRes 初始化：删除 `webres.tld`、`web-core.tld`、`app.tld` 中依赖 Unidal 的函数和 tag。
@@ -240,28 +230,19 @@ mvn -pl cat-home test
 
 ## 1. 当前结论
 
-当前系统已经存在两套 Web 入口：
-
-1. `/mvc/*`
-   - 由 `SpringMvcMigrationServlet` 处理。
-   - 通过手工白名单路由调用 `SpringMvc*Controller`。
-   - 已迁移页面不进入旧 `ReportModule`、旧 `SystemModule`、旧 `PageHandler`、旧 `SpringMvcRuntime`。
-
-2. `/r/*` 和 `/s/*`
-   - `/s/launch` 精确映射到 `SpringMvcMigrationServlet`，其余路径由 `SpringMvcServlet` 处理。
-   - 虽然 servlet 名称是 Spring MVC，但内部 `SpringMvcRuntime` 仍复用了 `org.unidal.web.mvc.*` 的 Module、PageHandler、Payload、ViewModel、JspViewer 模型。
-   - 这是当前不能删除 `org.unidal.framework:web-framework` 的核心原因。
+主路径和 `/mvc/*` 兼容入口共用 `SpringMvcMigrationServlet` 的路由表。旧 `SpringMvcRuntime` 已退出请求处理流程。旧页面类仍引用 `org.unidal.web.mvc.*`，编译 `cat-home` 还需要 `web-framework`。
 
 已确认示例 URL：
 
 ```text
+/cat/r/t?domain=cat&ip=All&date=2026062600&reportType=day&op=view
 /cat/mvc/r/t?domain=cat&ip=All&date=2026062600&reportType=day&op=view
 ```
 
 执行链路为：
 
 ```text
-web.xml /mvc/* -> SpringMvcMigrationServlet -> SpringMvcTransactionController -> jsp/spring/report/transaction/transaction.jsp
+web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionController -> jsp/spring/report/transaction/transaction.jsp
 ```
 
 该请求主链路不依赖 Unidal MVC，且 `transaction.jsp` 及其 include 的 `navbar.jsp`、`reportSidebar.jsp` 只使用 JSTL，没有使用 Unidal JSP taglib。
@@ -322,11 +303,11 @@ web.xml /mvc/* -> SpringMvcMigrationServlet -> SpringMvcTransactionController ->
 无
 ```
 
-已注册旧页面目前均已具备 `/mvc` 新链路。后续可以进入主路径切换和旧 Unidal MVC runtime 清理阶段。
+已注册旧页面均已具备 `/mvc` 兼容入口，主路径切换已完成。
 
 ### 3.2.1 2026-06-28 复扫基线
 
-本次复扫基于当前工作区状态，结论如下：
+以下记录保留 2026-06-28 的扫描结果。
 
 1. 已注册旧页面均已有 `/mvc` 替代入口，当前没有新的“缺少 `/mvc` 对应路由”的注册页面。
 2. 生产代码中仍有 147 个文件命中 Web 相关 Unidal 引用。
@@ -338,13 +319,13 @@ web.xml /mvc/* -> SpringMvcMigrationServlet -> SpringMvcTransactionController ->
 6. `SpringMvcLogviewController` 已不直接 import Unidal Web，保留旧 logview HTML 内容替换逻辑，不作为 Web MVC 依赖阻塞项。
 7. `cat-home/pom.xml` 仍直接依赖 `org.unidal.framework:web-framework` 和 `org.unidal.webres:WebResServer`，根 `pom.xml` 仍保留对应 dependency management。
 
-当前核心阻塞不再是页面缺口，而是：
+当时的主路径经过以下旧分发链路。
 
 ```text
 /r/*、/s/* -> SpringMvcServlet -> SpringMvcRuntime -> org.unidal.web.mvc
 ```
 
-以及旧 JSP/taglib/WebRes 文件仍在工程中。
+旧 JSP、taglib 和 WebRes 文件仍在工程中。
 
 ### 3.2.2 路由迁移详情
 
@@ -815,30 +796,11 @@ web.xml /mvc/* -> SpringMvcMigrationServlet -> SpringMvcTransactionController ->
 2. 所有已注册旧页面都有 `/mvc` 新链路。
 3. 关键 `op` 参数有 smoke test 或 controller unit test。
 
-### 阶段 2：切换主路径 `/r/*` 和 `/s/*`
+### 阶段 2 已完成主路径 `/r/*` 和 `/s/*` 切换
 
-目标：让外部主路径不再进入 `SpringMvcRuntime`。
+`web.xml` 中的 3 个过滤器及 11 条过滤器映射沿用原顺序。`/r/t` 和 `/mvc/r/t` 共用 `SpringMvcTransactionController`，支持 HTML 报表及 `op=vueData` JSON。`/r`、`/r/` 默认进入 Top，默认权限配置要求 `/r` 先登录。
 
-可选方案：
-
-1. 推荐方案：将 `/r/*`、`/s/*` 直接映射到新的 Spring 路由分发 Servlet。
-   - 可以复用并改造 `SpringMvcMigrationServlet`，让它同时支持 `/mvc/*`、`/r/*`、`/s/*`。
-   - 先保持 `/mvc/*` 兼容。
-
-2. 过渡方案：`/r/*`、`/s/*` 做 302 或内部 forward 到 `/mvc/r/*`、`/mvc/s/*`。
-   - 风险较低，但 URL 语义会继续保留迁移前缀。
-
-执行要求：
-
-1. 修改 `web.xml` 时，确保 Filter 顺序和行为不回退。
-2. `/r/*`、`/s/*` 主路径切换后，`SpringMvcServlet` 不应再处理线上请求。
-3. 保留 `/mvc/*` 一段时间作为回滚入口。
-
-完成标准：
-
-1. `/r/t?...op=view` 和 `/mvc/r/t?...op=view` 都走同一套 Spring Controller。
-2. 访问日志中不再出现 `SpringMvcRuntime` 处理业务页面。
-3. 权限、登录、错误页、域名过滤行为保持一致。
+`/s` 和 `/s/` 默认进入配置页，并复用 `/s/config` 的权限规则。匿名访问这两个入口或业务列表时，响应从直接显示登录页改为 302 跳转到 Vue 登录页，`rtnUrl` 保留原始地址。业务配置读写都要求有效会话，匿名请求 `op=vueData` 返回 401 JSON。
 
 ### 阶段 3：清理 JSP 与 taglib 依赖
 
@@ -970,16 +932,8 @@ web.xml /mvc/* -> SpringMvcMigrationServlet -> SpringMvcTransactionController ->
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一步按以下顺序推进：
+下一批清理旧 Unidal MVC 代码。
 
-1. 切换主路径 `/r/*`、`/s/*`。
-   - 在源码 `web.xml` 中把两个映射的 `servlet-name` 改为 `spring-mvc-migration-servlet`，核对过滤器顺序。
-   - 保留 `/mvc/*` 作为兼容入口。
-
-2. 运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)并验证以下主路径。
-   - `/cat/r/t?...op=view`
-   - `/cat/s/config?op=projects`
-   - `/cat/s/business?op=list`
-   - `/cat/s/permission?op=error`
-
-3. 主路径切换稳定后，进入旧 Unidal MVC 代码删除批次。
+1. 删除已经退出启动流程的 `SpringMvcServlet` 和 `SpringMvcRuntime`，确认生产代码和打包配置中没有剩余调用。
+2. 核对 `ReportPage`、`SystemPage` 读取模块名的调用方，解除对 `@ModuleMeta` 的依赖后移除 `ReportModule` 和 `SystemModule`。
+3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，覆盖主路径与 `/mvc/*` 兼容入口。后续按页面清理旧 Handler、JSP 和 taglib。

@@ -67,8 +67,16 @@ public class SpringMvcBusinessController {
 		String action = action(request);
 		Session session = signinService.validate(new SigninContext(request, response));
 
-		if (session == null && "vueData".equals(action)) {
-			writeJson(response, HttpServletResponse.SC_UNAUTHORIZED, JSON.toJSONString(vueUnauthorized(request)));
+		if (session == null) {
+			String loginUrl = request.getContextPath() + "/mvc/vue/s/login?rtnUrl="
+					+ URLEncoder.encode(requestUrl(request), StandardCharsets.UTF_8);
+
+			if ("vueData".equals(action)) {
+				writeJson(response, HttpServletResponse.SC_UNAUTHORIZED,
+						JSON.toJSONString(Map.of("loginUrl", loginUrl, "message", "请先登录后查看业务监控配置。")));
+			} else {
+				response.sendRedirect(loginUrl);
+			}
 			return;
 		}
 
@@ -183,17 +191,6 @@ public class SpringMvcBusinessController {
 		json.put("configs", businessItems(configs, tags));
 		json.put("customConfigs", customItems(customConfigs, tags));
 		json.put("opState", model.get("opState") == null ? request.getParameter("opState") : model.get("opState"));
-		return json;
-	}
-
-	private Map<String, Object> vueUnauthorized(HttpServletRequest request) {
-		Map<String, Object> json = new LinkedHashMap<String, Object>();
-		String rtnUrl = requestUrl(request);
-		String loginUrl = request.getContextPath() + "/mvc/vue/s/login?rtnUrl="
-				+ URLEncoder.encode(rtnUrl, StandardCharsets.UTF_8);
-
-		json.put("loginUrl", loginUrl);
-		json.put("message", "请先登录后查看业务监控配置。");
 		return json;
 	}
 
