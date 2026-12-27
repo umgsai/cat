@@ -30,8 +30,6 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import io.netty.buffer.ByteBuf;
-import io.netty.buffer.Unpooled;
 import org.unidal.cat.message.storage.FileType;
 import org.unidal.cat.message.storage.Index;
 import org.unidal.cat.message.storage.PathBuilder;
@@ -59,14 +57,14 @@ public class LocalIndex implements Index {
 	private IndexHelper m_index = new IndexHelper();
 
 	@Override
-	public void close() {
+	public synchronized void close() {
 		if (m_index.isOpen()) {
 			m_index.close();
 		}
 	}
 
 	@Override
-	public MessageId find(MessageId id) throws IOException {
+	public synchronized MessageId find(MessageId id) throws IOException {
 		long value = m_index.read(id);
 
 		if (value != 0) {
@@ -104,12 +102,17 @@ public class LocalIndex implements Index {
 		Date startTime = new Date(timestamp);
 		File indexPath = new File(m_bulider.getPath(domain, startTime, ip, FileType.MAPPING));
 
-		m_index.init(indexPath);
-		m_mapping = m_manager.getTokenMapping(hour, ip);
+		try {
+			m_index.init(indexPath);
+			m_mapping = m_manager.getTokenMapping(hour, ip);
+		} catch (IOException | RuntimeException e) {
+			close();
+			throw e;
+		}
 	}
 
 	@Override
-	public void map(MessageId from, MessageId to) throws IOException {
+	public synchronized void map(MessageId from, MessageId to) throws IOException {
 		byte[] data = m_codec.encode(to, from.getHour());
 
 		m_index.write(from, getLong(data));
@@ -154,14 +157,11 @@ public class LocalIndex implements Index {
 		private Map<String, SegmentCache> m_caches = new LinkedHashMap<String, SegmentCache>();
 
 		private void close() {
-			try {
-				m_header.m_segment.close();
-
-				for (SegmentCache cache : m_caches.values()) {
-					cache.close();
-				}
-			} catch (IOException e) {
-				Cat.logError(e);
+			if (m_header.m_segment != null) {
+				m_header.m_segment.flushAndClose();
+			}
+			for (SegmentCache cache : m_caches.values()) {
+				cache.close();
 			}
 
 			try {
@@ -295,7 +295,7 @@ public class LocalIndex implements Index {
 					if (m_nextSegment % (ENTRY_PER_SEGMENT) == 0) {
 						// last segment is full, create new one
 						m_segment.close();
-						m_segment = new Segment(m_indexChannel, m_nextSegment * SEGMENT_SIZE);
+						m_segment = new Segment(m_indexChannel, (long) m_nextSegment * SEGMENT_SIZE);
 
 						m_nextSegment++; // skip self head data
 						m_segment.writeLong(0, -1);
@@ -312,7 +312,7 @@ public class LocalIndex implements Index {
 				Integer segmentId = findSegment(ip, segmentIndex, createIfNotExists);
 
 				if (segmentId != null) {
-					long offset = segmentId.intValue() * SEGMENT_SIZE + segmentOffset;
+					long offset = segmentId.longValue() * SEGMENT_SIZE + segmentOffset;
 
 					return offset;
 				} else {
@@ -321,12 +321,17 @@ public class LocalIndex implements Index {
 			}
 
 			private void load(int headBlockIndex) throws IOException {
-				Segment segment = new Segment(m_indexChannel, headBlockIndex * ENTRY_PER_SEGMENT * SEGMENT_SIZE);
+				// Earlier headers have already been decoded into m_table. Only the last one is writable.
+				if (m_segment != null) {
+					m_segment.recycle();
+				}
+				Segment segment = new Segment(m_indexChannel, (long) headBlockIndex * ENTRY_PER_SEGMENT * SEGMENT_SIZE);
 				long magicCode = segment.readLong();
 
 				if (magicCode == 0) {
 					segment.writeLong(0, -1);
 				} else if (magicCode != -1) {
+					segment.recycle();
 					throw new IOException("Invalid index file: " + m_path);
 				}
 
@@ -378,19 +383,41 @@ public class LocalIndex implements Index {
 				m_address = address;
 
 				m_buf = m_bufCache.get();
-				// m_buf = ByteBuffer.allocate(SEGMENT_SIZE);
-				m_buf.mark();
-				m_segmentChannel.read(m_buf, address);
-				m_buf.reset();
+				try {
+					m_segmentChannel.read(m_buf, address);
+					m_buf.rewind();
+				} catch (IOException e) {
+					recycle();
+					throw e;
+				}
 			}
 
 			private void close() throws IOException {
-				int pos = m_buf.position();
+				if (m_buf != null) {
+					try {
+						m_buf.rewind();
+						while (m_buf.hasRemaining()) {
+							if (m_segmentChannel.write(m_buf, m_address + m_buf.position()) == 0) {
+								throw new IOException("Unable to flush index segment: " + m_path);
+							}
+						}
+					} finally {
+						recycle();
+					}
+				}
+			}
 
-				m_buf.position(0);
-				m_segmentChannel.write(m_buf, m_address);
-				m_buf.position(pos);
+			private void flushAndClose() {
+				try {
+					close();
+				} catch (IOException e) {
+					Cat.logError(e);
+				}
+			}
+
+			private void recycle() {
 				m_bufCache.put(m_buf);
+				m_buf = null;
 			}
 
 			private int readInt() throws IOException {
@@ -422,9 +449,9 @@ public class LocalIndex implements Index {
 
 			private Map<Long, Segment> m_latestSegments = new LinkedHashMap<Long, Segment>();
 
-			public void close() throws IOException {
+			public void close() {
 				for (Segment segment : m_latestSegments.values()) {
-					segment.close();
+					segment.flushAndClose();
 				}
 				m_latestSegments.clear();
 			}
@@ -495,15 +522,9 @@ public class LocalIndex implements Index {
 			int ipIndex = m_mapping.map(id.getIpAddressInHex());
 			int hour = id.getHour() - currentHour;
 			int seq = id.getIndex();
-			ByteBuf buf = Unpooled.buffer(8);
 			int value = (domainIndex << 17) + (ipIndex << 2) + (hour);
 
-			buf.writeInt(value);
-			buf.writeInt(seq);
-
-			byte[] data = buf.array();
-
-			return data;
+			return ByteBuffer.allocate(8).putInt(value).putInt(seq).array();
 		}
 	}
 

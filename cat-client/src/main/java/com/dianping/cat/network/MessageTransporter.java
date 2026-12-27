@@ -1,5 +1,6 @@
 package com.dianping.cat.network;
 
+import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
@@ -26,8 +27,6 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 	private ByteBufQueue m_queue;
 
 	private List<Channel> m_channels = new CopyOnWriteArrayList<>();
-
-	private ByteBuf m_buf;
 
 	private AtomicBoolean m_enabled = new AtomicBoolean(true);
 
@@ -74,49 +73,30 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 		m_queue = ctx.lookup(ByteBufQueue.class);
 	}
 
-	private ByteBuf next() throws InterruptedException {
-		if (m_buf == null) {
-			m_buf = m_queue.poll();
-		}
-
-		return m_buf;
-	}
-
 	@Override
 	public void run() {
+		ByteBuf pending = null;
 		try {
-			while (m_enabled.get()) {
-				ByteBuf buf = next();
-
-				if (buf != null) {
-					boolean success = write(buf);
-
-					if (success) {
-						m_buf = null;
-						continue;
-					}
+			while (true) {
+				boolean draining = !m_enabled.get();
+				if (pending == null) {
+					pending = m_queue.poll();
 				}
-
-				TimeUnit.MILLISECONDS.sleep(5);
-			}
-
-			// if shutdown in progress
-			if (!m_enabled.get()) {
-				ByteBuf buf = next();
-
-				while (buf != null) {
-					boolean success = write(buf);
-
-					if (success) {
-						buf = next();
-					} else {
-						break;
-					}
+				if (pending != null && write(pending)) {
+					// Netty owns this frame, including during the final drain.
+					pending = null;
+				} else if (draining) {
+					break;
+				} else {
+					TimeUnit.MILLISECONDS.sleep(5);
 				}
 			}
 		} catch (InterruptedException e) {
-			// ignore it
+			Thread.currentThread().interrupt();
 		} finally {
+			if (pending != null) {
+				pending.release();
+			}
 			m_latch.countDown();
 		}
 	}
@@ -133,9 +113,9 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 	}
 
 	private boolean write(ByteBuf tree) {
-		if (!m_channels.isEmpty()) {
-			Channel channel = m_channels.get(0);
-
+		Iterator<Channel> channels = m_channels.iterator();
+		if (channels.hasNext()) {
+			Channel channel = channels.next();
 			if (channel.isActive() && channel.isWritable()) {
 				channel.writeAndFlush(tree);
 				return true;

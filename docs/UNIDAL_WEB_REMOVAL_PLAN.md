@@ -195,9 +195,9 @@ rg -n 'org\.unidal\.webres|ResourceRuntime|ResourceTagConfigurator|ResourceTagLi
 
 ### 0.3 可分阶段处理的非阻塞项
 
-- [ ] `org.unidal.cat.message.storage.*` 单独评估
+- [x] 评估 `org.unidal.cat.message.storage.*` 的本地存储兼容性
 
-`cat-hadoop/src/main/java/org/unidal/cat/message/storage/` 提供仓库内的消息存储实现。`cat-home` 和 `cat-consumer` 引用这些类处理消息落盘和 Logview 回读。评估包名迁移时需要单独验证历史消息和索引兼容性。
+`cat-hadoop` 提供仓库内的消息存储实现。本轮保留包名，避免影响依赖这些公开类型的调用方。详见[消息存储兼容性](#8-消息存储兼容性)。
 
 验证命令：
 
@@ -797,8 +797,20 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一步评估消息存储模块的历史兼容性。
+## 8. 消息存储兼容性
 
-1. 盘点 `cat-hadoop` 存储实现及 `cat-consumer`、`cat-home` 调用方，检查反射类名、序列化格式和历史索引读写。
-2. 复现 `IndexTest.testMapAndLookupManyIps` 中的 Netty `ByteBuf` 释放告警，核对索引扩容和关闭时的缓冲区所有权。
-3. 用历史数据验证落盘、重启后按消息 ID 回读和 Logview 展示，再决定是否需要迁移包名。
+`org.unidal.cat.message.storage` 由仓库内的 `cat-hadoop` 编译提供。生产源码中涉及此包的文件分布在 `cat-hadoop`（64 个）、`cat-consumer`（3 个）和 `cat-home`（36 个）。仓库扫描未发现依赖该包全名的反射配置或 Java 对象序列化。本地文件按字段保存数据。保留现有包名可以维持公开类型的二进制兼容性。
+
+- `DumpAnalyzer` 将消息交给 Spring 管理的存储组件，`SpringBackedBlockWriter` 调用 `LocalBucket.puts`。`dump/yyyyMMdd/HH/` 下的 `.dat` 保存长度和压缩块，`.idx` 的 8 字节地址包含文件偏移和低 24 位的块内偏移。`LocalMessageService` 先查内存，再按消息 ID 从本地桶读取。
+- `LocalIndex` 使用 32 KiB 的 `.map` 索引段，每条映射 8 字节。`.token` 以长度和 UTF-8 字节存储词典。`IndexTest` 检查表头、映射原始字节、关闭重开及多 IP 查询。索引加载新表头时归还上一段的 NIO 缓冲区。
+- `IndexTest.testMapAndLookupManyIps` 查询已淘汰的段时会触发 `Cat.logEvent`。`MessageSerializer` 分配的 Netty 帧在队满时由 `MessageConveyer` 释放。成功入队后由队列持有，取出后由发送线程持有，交给 Netty 后由通道释放。关闭时队列和发送线程各自清理尚未交出的帧。
+
+[核心回归测试](CORE_REGRESSION_TESTS.md#真实服务验收)在临时实例结束前执行 checkpoint，复用同一存储目录和数据库重启，再按原 ID 检查两条消息。该验证覆盖本地磁盘路径。HDFS、HarFS 及生产备份恢复需要有对应的历史样本和服务。
+
+本轮跨版本验收使用 `9737902bf0` 构建的 JAR 写入 `orders` 成功和失败样本，完成 checkpoint 后切换到本轮构建的 JAR。两个 Logview 路由和 Vue 页面均能按原消息 ID 读取历史样本。Edge 直接访问及刷新 `/cat/mvc/vue/r/t` 时，页面和报表接口均返回 HTTP 200。
+
+下一步验证小时报表结算的幂等性。
+
+1. 用独立测试库完成 `orders` 样本的小时结算，核对交易次数、失败数和平均耗时。
+2. 重启后再执行同一小时的结算任务，检查报表计数和数据库记录是否重复。
+3. 从历史报表的错误样本下钻到 Logview，核对消息 ID、异常文本和 SQL。

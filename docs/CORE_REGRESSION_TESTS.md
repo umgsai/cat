@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 55 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 56 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -25,6 +25,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | 测试入口 | 输入与检查点 |
 | --- | --- |
 | `MessagePipelineTest` | Java 客户端序列化带中文的 Cache 事件，验证 4 字节帧长和 NT1 逐字节内容。 |
+| `MessagePipelineTest`、`ClientTransportManagerTest` | 填满单槽队列并检查第二帧的引用计数归零、第一帧仍可读取。断连关闭时分别检查待发帧和队列中剩余帧的释放。 |
+| `IndexTest` | 固定 `.map` 表头、跨段位置和 8 字节映射，关闭并重建索引及词典管理器，按原消息 ID 验证目标 ID。 |
 | `CodecCompatibilityTest` | 用固定 PT1、NT1 报文还原失败的 `/orders/101`。验证父子及根 ID、GMT+8 时间、URL 归一化、30123 微秒耗时、异常和转义数据。 |
 | `CodecCompatibilityTest` | NM1 同包解出两项指标，SUM 为 2 次共 12.5，DURATION 为 3 次共 350。有效截断标记把根耗时补到 120 ms，子 SQL 保留 3123 微秒。无效标记保留原耗时。 |
 | `RealtimeConsumerTest` | 两个相邻小时在整点交接。整点前 1 ms 属于上一小时，整点及以后属于新小时。给定 3 分钟宽限期，提前开启和延迟关闭各触发一次。 |
@@ -32,7 +34,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ## 真实服务验收
 
-`script/core-test-server.mjs` 在系统临时目录初始化独立 MariaDB，核对 `@@datadir` 后导入 `script/CatApplication.sql`，为数据库、HTTP 和 TCP 分配临时端口。测试单独设置 `cat.home` 和 Tomcat 目录。成功后清理临时目录，失败时输出目录路径，检查 `mariadb.log`、`boot.log` 和 `logs/`。`/cat/mvc/health` 返回 `UP` 只表示可以开始发包。
+`script/core-test-server.mjs` 在系统临时目录初始化独立 MariaDB，核对 `@@datadir` 后导入 `script/CatApplication.sql`，为数据库、HTTP 和 TCP 分配临时端口。测试单独设置 `cat.home` 和 Tomcat 目录。成功后清理临时目录，失败时输出目录路径，检查 `mariadb.log`、`boot.log`、`restart.log` 和 `logs/`。`/cat/mvc/health` 返回 `UP` 只表示可以开始发包。
 
 `script/core-regression.test.mjs` 在同一 TCP 连接上发送下列 PT1 数据。首帧长度分两次写入，随后合并发送剩余内容、空帧、未知协议 `XYZ` 及其余正常帧。前四条请求都带成功的 `SQL/findOrder`（3 ms）和 `Cache/lookup`。第五条包含两次 `Cache.Redis/cart:get`（1 ms 和 3 ms）、一次 `Cache.Redis/cart:missed` 事件和一次 `SQL/readCart`（6 ms）。第六至八条用上一分钟的时间戳上报 `PigeonCall`，通过 `PigeonCall.app` 和 `PigeonCall.server` 指明目标为 `inventory` 的 `10.0.0.8:8080`。
 
@@ -67,6 +69,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 3. **子事务和 Event** 第一台主机 SQL 2 次、平均 3 ms，`e` 中 Cache 2 次，均成功。`OrderException` 1 次、失败 1 次，链接指向第 2 条。
 4. **Problem** `p` 中 `URL` 和 `error` 各有 1 次，状态分别是 `/orders/{num}` 和 `OrderException`，两个明细都包含第 2 条消息 ID。
 5. **Logview** `m/{messageId}` 能分别读回成功和失败请求，均包含 SQL。失败链带中文异常标记和 `request-2`，成功链带 `request-1` 且没有失败链内容。
+6. **重启回读** 最后一个用例请求临时服务的 `/cat/mvc/r/home?op=checkpoint`，等待 TCP 接收关闭并完成落盘。停止该 Java 进程后复用数据库和存储目录启动新进程。健康检查通过后，按原 ID 复查成功和失败两条消息，验证 `/cat/r/m/` 和 `/cat/mvc/r/m/` 中的 SQL、中文异常及请求隔离。
 
 ### Vue 页面直达
 
@@ -166,4 +169,4 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | P0 配置与权限 | 匿名、只读、管理员分别修改同一测试项目的配置，查询接口和数据库后重启。 | 前两种身份写入被拒绝且数据一致，管理员更新一次，重启后读到新值。 |
 | P1 资源与过载 | 分别模拟发送队列满、连接断开、写入抛错和正常发送。捕获传入缓冲区，等待异步任务结束。 | 各路径的缓冲区引用计数最终归零，丢弃计数与输入相符，恢复后可继续处理正常消息。 |
 
-本次基线中 `MessageContextTest.testAsyncContext` 带 `@Ignore`。`cat-hadoop` 的 `IndexTest` 报告了 Netty `ByteBuf` 泄漏，分配栈经过 `LocalIndex`、`Cat.logEvent` 和 `MessageSerializer`。排查时可从 `cat-hadoop/target/surefire-reports/TEST-org.unidal.cat.message.storage.IndexTest.xml` 查看堆栈。上述存储自动化覆盖消息块重开，完整的进程重启与小时结算按 P0 场景验收。
+`MessageContextTest.testAsyncContext` 带 `@Ignore`。原 `IndexTest` 告警的分配栈经过 `LocalIndex`、`Cat.logEvent` 和 `MessageSerializer`。排查时检查 `cat-hadoop/target/surefire-reports/` 下的测试报告和构建日志，并核对队满、断连测试中的引用计数。小时结算与重复执行按上表单独验收。

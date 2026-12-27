@@ -29,10 +29,17 @@ public class MessageConveyer extends MessageHandlerAdaptor implements Initializa
 		if (msg instanceof ByteBuf) {
 			ByteBuf buf = (ByteBuf) msg;
 
-			m_statistics.onBytes(buf.readableBytes());
-
-			if (!m_queue.offer(buf)) {
-				m_statistics.onOverflowed();
+			boolean accepted = false;
+			try {
+				m_statistics.onBytes(buf.readableBytes());
+				accepted = m_queue.offer(buf);
+				if (!accepted) {
+					m_statistics.onOverflowed();
+				}
+			} finally {
+				if (!accepted) {
+					buf.release();
+				}
 			}
 		} else {
 			ctx.fireMessage(msg);

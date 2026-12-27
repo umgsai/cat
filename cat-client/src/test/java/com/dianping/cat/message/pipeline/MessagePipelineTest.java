@@ -4,15 +4,51 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import com.dianping.cat.CatClientTestSupport;
+import com.dianping.cat.configuration.ConfigureManager;
+import com.dianping.cat.configuration.ConfigureProperty;
+import com.dianping.cat.configuration.DefaultConfigureManager;
+import com.dianping.cat.message.internal.ByteBufQueue;
 import com.dianping.cat.message.internal.DefaultEvent;
 import com.dianping.cat.message.internal.DefaultMessageTree;
+import com.dianping.cat.message.pipeline.handler.MessageConveyer;
 import com.dianping.cat.message.pipeline.handler.MessageSerializer;
+import com.dianping.cat.status.MessageStatistics;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufUtil;
+import io.netty.buffer.Unpooled;
 
 public class MessagePipelineTest extends CatClientTestSupport {
 	private int m_count;
+
+	@Test
+	public void conveyerReleasesOnlyRejectedFrames() {
+		componentContext().registerComponent(ConfigureManager.class, new DefaultConfigureManager() {
+			@Override
+			public int getIntProperty(String name, int defaultValue) {
+				return ConfigureProperty.SENDER_MESSAGE_QUEUE_SIZE.equals(name) ? 1 : super.getIntProperty(name, defaultValue);
+			}
+		});
+		ByteBufQueue queue = componentContext().lookup(ByteBufQueue.class);
+		MessageConveyer conveyer = new MessageConveyer();
+		conveyer.initialize(componentContext());
+		ByteBuf first = Unpooled.buffer(1).writeByte(1);
+		ByteBuf second = Unpooled.buffer(1).writeByte(2);
+
+		try {
+			conveyer.handleMessage(null, first);
+			conveyer.handleMessage(null, second);
+			Assert.assertSame(first, queue.poll());
+			Assert.assertEquals(1, first.refCnt());
+			Assert.assertEquals(1, componentContext().lookup(MessageStatistics.class).getOverflowed());
+			Assert.assertEquals(0, second.refCnt());
+		} finally {
+			first.release();
+			if (second.refCnt() > 0) {
+				second.release();
+			}
+		}
+	}
 
 	@Test
 	public void serializerFramesNativeEventWithUtf8ByteLength() {

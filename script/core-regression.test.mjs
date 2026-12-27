@@ -94,7 +94,7 @@ async function send(port, first, ...rest) {
 }
 
 test('CAT ingestion, real-time reports and Logview', async t => {
-    const { tcp, get, request, login, sql } = await startCat(t);
+    const { tcp, get, request, login, sql, restart } = await startCat(t);
     const time = Date.now();
     const date = timestamp(time).slice(0, 13).replace(/[- ]/g, '');
     const query = { op: 'vueData', domain, date, ip };
@@ -166,7 +166,7 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
-    await t.test('Logview retrieves the correct nested messages for each ID', async () => {
+    async function checkLogview() {
         const log = id => eventually(async () => {
             const result = await get('r/m/' + id, query);
             assert.equal(result.messageId, id);
@@ -180,7 +180,9 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         const passed = await log(success.id);
         assert.match(passed, /request-1/);
         assert.doesNotMatch(passed, /OrderException|request-2/);
-    });
+    }
+
+    await t.test('Logview retrieves the correct nested messages for each ID', checkLogview);
 
     const prefixes = ['', 'mvc/'];
 
@@ -1412,6 +1414,17 @@ test('CAT ingestion, real-time reports and Logview', async t => {
                 const vue = JSON.parse(await text(path, { ...graph, op: 'vueGraphData', vueAction: op }));
                 assert.deepEqual(JSON.parse(vue.errorsTrend), trend);
             }
+        }
+    });
+
+    await t.test('Logview retrieves both message IDs from disk after checkpoint and restart', async () => {
+        await restart();
+        await checkLogview();
+        for (const prefix of prefixes) {
+            const page = await text(prefix + 'r/m/' + failure.id, { domain, ip });
+            assert.match(page, /findOrder/);
+            assert.match(page, /failed-order-订单-2/);
+            assert.doesNotMatch(page, /request-1/);
         }
     });
 });

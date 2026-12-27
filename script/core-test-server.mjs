@@ -84,6 +84,14 @@ async function initDatabase(children, home, bin, port, http, tcp) {
     return sql;
 }
 
+async function stop(child) {
+    if (child.exitCode === null && child.signalCode === null) {
+        const stopped = once(child, 'exit');
+        child.kill();
+        await stopped;
+    }
+}
+
 export async function startCat(t) {
     const jar = bootJar();
     const bin = resolve(process.env.CAT_TEST_MYSQL_BIN || 'C:/xampp/mysql/bin');
@@ -98,11 +106,7 @@ export async function startCat(t) {
     });
     t.after(async () => {
         for (const child of children.reverse()) {
-            if (child.exitCode === null && child.signalCode === null) {
-                const stopped = once(child, 'exit');
-                child.kill();
-                await stopped;
-            }
+            await stop(child);
         }
         if (failed || !t.passed) {
             t.diagnostic('Test logs and data: ' + home);
@@ -121,10 +125,23 @@ export async function startCat(t) {
     writeFileSync(join(home, 'datasources.xml'), datasource);
     writeFileSync(join(home, 'client.xml'), client);
     const password = randomUUID();
-    await launch(children, home, java, [
-        '-Dcat.home=' + home, '-Duser.home=' + home, '-Dcat.boot.baseDir=' + join(home, 'tomcat'),
-        '-Duser.timezone=Asia/Shanghai', '-Dserver.port=' + http, '-Dcat.tcp.port=' + tcp, '-jar', jar
-    ], 'boot.log', { ...process.env, CAT_AUTH_TYPE: 'ADMIN_PWD', CAT_ADMIN_PWD: password });
+    async function launchCat(logName) {
+        await launch(children, home, java, [
+            '-Dcat.home=' + home, '-Duser.home=' + home, '-Dcat.boot.baseDir=' + join(home, 'tomcat'),
+            '-Duser.timezone=Asia/Shanghai', '-Dserver.port=' + http, '-Dcat.tcp.port=' + tcp, '-jar', jar
+        ], logName, { ...process.env, CAT_AUTH_TYPE: 'ADMIN_PWD', CAT_ADMIN_PWD: password });
+        await eventually(async () => assert.equal((await get('health')).status, 'UP'), 90000);
+    }
+
+    async function restart() {
+        const checkpoint = await request('mvc/r/home', { op: 'checkpoint' }, 'GET', {
+            signal: AbortSignal.timeout(90000)
+        });
+        assert.equal(checkpoint.status, 200, checkpoint.url);
+        await checkpoint.text();
+        await stop(children.at(-1));
+        await launchCat('restart.log');
+    }
 
     const request = async (path, params = {}, method = 'GET', options = {}) => {
         const url = new URL(`http://${host}:${http}/cat/${path}`);
@@ -139,6 +156,6 @@ export async function startCat(t) {
         assert.equal(response.status, 200, response.url);
         return response.json();
     };
-    await eventually(async () => assert.equal((await get('health')).status, 'UP'), 90000);
-    return { tcp, get, request, login, sql };
+    await launchCat('boot.log');
+    return { tcp, get, request, login, sql, restart };
 }

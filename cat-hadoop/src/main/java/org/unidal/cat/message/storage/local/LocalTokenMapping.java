@@ -63,7 +63,10 @@ public class LocalTokenMapping implements TokenMapping {
 	private boolean m_dirty;
 
 	@Override
-	public void close() {
+	public synchronized void close() {
+		if (m_data == null) {
+			return;
+		}
 		try {
 			flush();
 		} catch (IOException e) {
@@ -76,6 +79,8 @@ public class LocalTokenMapping implements TokenMapping {
 			Cat.logError(e);
 		}
 
+		m_data.release();
+		m_data = null;
 		m_tokens.clear();
 		m_map.clear();
 	}
@@ -171,6 +176,16 @@ public class LocalTokenMapping implements TokenMapping {
 		m_file = new RandomAccessFile(m_path, "rwd"); // read-write without meta sync
 		m_data = Unpooled.buffer(BLOCK_SIZE);
 		m_block = 0;
+		m_dirty = false;
+		try {
+			loadBlocks();
+		} catch (IOException | RuntimeException e) {
+			close();
+			throw e;
+		}
+	}
+
+	private void loadBlocks() throws IOException {
 
 		while (true) {
 			m_file.seek(1L * m_block * BLOCK_SIZE);

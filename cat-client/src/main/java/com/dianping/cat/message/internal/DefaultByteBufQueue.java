@@ -5,6 +5,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
 
 import com.dianping.cat.component.ComponentContext;
+import com.dianping.cat.component.lifecycle.Disposable;
 import com.dianping.cat.component.lifecycle.Initializable;
 import com.dianping.cat.configuration.ConfigureManager;
 import com.dianping.cat.configuration.ConfigureProperty;
@@ -12,12 +13,23 @@ import com.dianping.cat.configuration.ConfigureProperty;
 import io.netty.buffer.ByteBuf;
 
 // Component
-public class DefaultByteBufQueue implements ByteBufQueue, Initializable {
+public class DefaultByteBufQueue implements ByteBufQueue, Initializable, Disposable {
 	private BlockingQueue<ByteBuf> m_queue;
 
+	private boolean m_closed;
+
 	@Override
-	public boolean offer(ByteBuf buf) {
-		return m_queue.offer(buf);
+	public synchronized void dispose() {
+		m_closed = true;
+		ByteBuf buf;
+		while ((buf = m_queue.poll()) != null) {
+			buf.release();
+		}
+	}
+
+	@Override
+	public synchronized boolean offer(ByteBuf buf) {
+		return !m_closed && m_queue.offer(buf);
 	}
 
 	@Override

@@ -76,6 +76,10 @@ public class LocalStorageTestSupport {
 		return mapping;
 	}
 
+	PathBuilder getPathBuilder() {
+		return m_pathBuilder;
+	}
+
 	public IndexManager getIndexManager() {
 		return m_indexManager;
 	}

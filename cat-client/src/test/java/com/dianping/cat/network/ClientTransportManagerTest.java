@@ -16,8 +16,12 @@ import com.dianping.cat.CatClientTestSupport;
 import com.dianping.cat.configuration.ConfigureManager;
 import com.dianping.cat.configuration.ConfigureProperty;
 import com.dianping.cat.configuration.DefaultConfigureManager;
+import com.dianping.cat.message.internal.ByteBufQueue;
+import com.dianping.cat.message.internal.DefaultByteBufQueue;
 
 import io.netty.bootstrap.ServerBootstrap;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelInitializer;
 import io.netty.channel.ChannelOption;
@@ -27,6 +31,28 @@ import io.netty.channel.socket.nio.NioServerSocketChannel;
 
 public class ClientTransportManagerTest extends CatClientTestSupport {
 	private List<Integer> m_ports = new ArrayList<>();
+
+	@Test(timeout = 5000)
+	public void shutdownReleasesDisconnectedFrames() throws Exception {
+		DefaultByteBufQueue queue = new DefaultByteBufQueue();
+		queue.initialize(componentContext());
+		componentContext().registerComponent(ByteBufQueue.class, queue);
+		MessageTransporter transporter = new MessageTransporter();
+		transporter.initialize(componentContext());
+		ByteBuf pending = Unpooled.buffer(1).writeByte(1);
+		ByteBuf queued = Unpooled.buffer(1).writeByte(2);
+		Assert.assertTrue(queue.offer(pending));
+		Assert.assertTrue(queue.offer(queued));
+
+		Thread worker = new Thread(transporter::run);
+		worker.start();
+		transporter.shutdown();
+		worker.join();
+		Assert.assertEquals(0, pending.refCnt());
+		queue.dispose();
+		Assert.assertEquals(0, queued.refCnt());
+		Assert.assertFalse(queue.offer(Unpooled.EMPTY_BUFFER));
+	}
 
 	@Before
 	public void before() {

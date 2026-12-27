@@ -18,20 +18,23 @@
  */
 package org.unidal.cat.message.storage;
 
-import java.io.File;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Comparator;
+import java.io.RandomAccessFile;
+import java.util.Date;
 
+import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.message.tree.MessageId;
 
 public class IndexTest {
+
+	@Rule
+	public TemporaryFolder directory = new TemporaryFolder();
 
 	private String m_ip;
 
@@ -39,21 +42,40 @@ public class IndexTest {
 
 	@Before
 	public void before() throws Exception {
-		File baseDir = new File("target");
-
-		deleteDirectory(new File(baseDir, "dump").toPath());
-		m_storage = new LocalStorageTestSupport(baseDir);
+		m_storage = new LocalStorageTestSupport(directory.getRoot());
 		m_ip = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
 	}
 
-	private void deleteDirectory(Path path) throws IOException {
-		if (!Files.exists(path)) {
-			return;
+	@After
+	public void closeStorage() {
+		m_storage.getIndexManager().close(Integer.MAX_VALUE);
+		m_storage.getTokenMappingManager().close(Integer.MAX_VALUE);
+	}
+
+	@Test
+	public void reopensLegacyMappingAndTokenFiles() throws Exception {
+		int hour = 403899;
+		MessageId from = MessageId.parse("from-0a260014-403899-4097");
+		MessageId to = MessageId.parse("to-0a260015-403899-7");
+		Index index = m_storage.getIndexManager().getIndex("from", m_ip, hour, true);
+		index.map(from, to);
+		closeStorage();
+
+		// Legacy entries store the sequence first, followed by the packed token IDs, both little-endian.
+		String path = m_storage.getPathBuilder().getPath("from", new Date(hour * 3600000L), m_ip, FileType.MAPPING);
+		try (RandomAccessFile file = new RandomAccessFile(path, "r")) {
+			Assert.assertEquals(-1L, file.readLong());
+			Assert.assertEquals(0x0a260014, file.readInt());
+			Assert.assertEquals(1, file.readInt());
+			file.seek(32768 + 8);
+			byte[] entry = new byte[8];
+			file.readFully(entry);
+			Assert.assertArrayEquals(new byte[] { 7, 0, 0, 0, 8, 0, 2, 0 }, entry);
 		}
 
-		try (java.util.stream.Stream<Path> stream = Files.walk(path)) {
-			stream.sorted(Comparator.reverseOrder()).map(Path::toFile).forEach(File::delete);
-		}
+		m_storage = new LocalStorageTestSupport(directory.getRoot());
+		Index reopened = m_storage.getIndexManager().getIndex("from", m_ip, hour, false);
+		Assert.assertEquals(to, reopened.find(from));
 	}
 
 	@Test
