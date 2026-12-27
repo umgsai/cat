@@ -1,0 +1,5 @@
+<config mode="client">
+    <servers>
+        <server ip="127.0.0.1" port="1" http-port="1"/>
+    </servers>
+</config>

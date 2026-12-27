@@ -30,14 +30,13 @@ import com.dianping.cat.util.StringUtils;
 import com.dianping.cat.util.Threads;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.*;
-import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.nio.NioIoHandler;
 import io.netty.channel.socket.nio.NioSocketChannel;
 
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -67,16 +66,8 @@ public class ChannelManager implements Threads.Task {
             }
         }
 
-        EventLoopGroup group = new NioEventLoopGroup(1, new ThreadFactory() {
-
-            @Override
-            public Thread newThread(Runnable r) {
-                Thread t = new Thread(r);
-
-                t.setDaemon(true);
-                return t;
-            }
-        });
+        EventLoopGroup group = new MultiThreadIoEventLoopGroup(1,
+                Thread.ofPlatform().daemon().factory(), NioIoHandler.newFactory());
 
         Bootstrap bootstrap = new Bootstrap();
         bootstrap.group(group).channel(NioSocketChannel.class);

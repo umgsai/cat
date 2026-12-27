@@ -2,9 +2,10 @@ package com.dianping.cat;
 
 import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+
+import static org.junit.Assert.*;
 
 public class CatTest {
     @Before
@@ -17,24 +18,26 @@ public class CatTest {
         Transaction transaction = Cat.newTransaction("test", "test");
         transaction.setStatus(Message.SUCCESS);
         transaction.complete();
+        assertTrue(transaction.isCompleted());
+        assertNull(Cat.getManager().getThreadLocalMessageTree().getMessage());
     }
 
     @Test
     public void event() {
-        Cat.logEvent("test", "test");
+        Transaction parent = Cat.newTransaction("URL", "/orders");
+        try {
+            Cat.logEvent("Cache", "lookup");
+            assertEquals(1, parent.getChildren().size());
+            Message event = parent.getChildren().getFirst();
+            assertEquals("lookup", event.getName());
+            assertEquals(Message.SUCCESS, event.getStatus());
+        } finally {
+            parent.complete();
+        }
     }
 
     @Test
     public void metric() {
         Cat.logMetricForCount("myKey", 1);
     }
-
-    @After
-    public void waitForSend() {
-        try {
-            Thread.sleep(5000);
-        } catch (InterruptedException ignored) {
-        }
-    }
-
 }

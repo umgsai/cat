@@ -2,23 +2,35 @@
 
 [中文文档](./README.zh-CN.md)
 
-The java cat client supports JDK 1.6+
+The CAT Java client requires JDK 21 or later. Web applications use Jakarta Servlet 6.1. Spring Boot applications use 4.x. The optional logging adapters use the application's reload4j, Log4j 2, or Logback installation.
+
+## Build and verify
+
+Run this command from the repository root to build the standalone client in `lib/java`.
+
+```shell
+mvn -f lib/java/pom.xml clean verify
+```
+
+`verify` runs the unit tests, then builds a separate Maven application against the packaged client to check runtime dependencies, TCP reporting, logging adapters, and the Spring Boot 4 filter. The TCP test uses an ephemeral loopback port.
 
 ## Installation
 
-### via maven central repository
+### Maven
+
+Run `mvn -f lib/java/pom.xml install` to install this build in your local Maven repository, then add the dependency to your application.
 
 ```xml
 <dependency>
     <groupId>com.dianping.cat</groupId>
     <artifactId>cat-client</artifactId>
-    <version>${cat.version}</version>
+    <version>4.0.0</version>
 </dependency>
 ```
 
-### via jar
+### JAR
 
-If you don't use maven to manage dependencies, you can directly copy jar/cat-client-3.0.0.jar to the WEB_INF/lib path of your project.
+Add `lib/java/target/cat-client-4.0.0.jar` to your application's classpath. The JAR bundles the Netty classes required for TCP reporting under a private package, so the application can choose its own Netty version.
 
 ## Initialization
 
@@ -30,7 +42,7 @@ app.name={appkey}
 ```
 > Only English characters (a-z, A-Z), numbers (0-9), underscore (\_) and dash (-) are allowed in appkey.
 
-#### Configure /data/appdatas/cat/client.xml ($CAT_HOME/client.xml)
+#### Configure `$CAT_HOME/client.xml` (default `~/.cat/client.xml`)
 
 - This file is used to configure the address of the server.
 - client_cache.xml is the route cache file，if route error occurs，delete client_cache.xml and restart the server
@@ -211,7 +223,7 @@ In the case of `duration`, we use `averaged` value instead of `summarized` value
 ### URL monitoring integration
 
 * [URL monitoring integration with web.xml](../../integration/URL/README.md)
-* [URL monitoring integration with springboot](../../integration/spring-boot/README.md)
+* [Register CatFilter with Spring Boot 4](../../integration/spring-boot/CatFilterConfigure.java)
 
 ### Other integration solutions
 

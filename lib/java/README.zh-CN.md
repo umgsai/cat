@@ -1,22 +1,34 @@
 # Cat Client for Java
 
-Cat Java 客户端支持 JDK 1.6 及以上版本
+CAT Java 客户端要求 JDK 21 或更高版本。Web 应用使用 Jakarta Servlet 6.1，Spring Boot 应用使用 4.x。日志适配器按需使用应用提供的 reload4j、Log4j 2 或 Logback。
+
+## 构建与验证
+
+在仓库根目录执行以下命令，独立构建 `lib/java` 客户端。
+
+```shell
+mvn -f lib/java/pom.xml clean verify
+```
+
+`verify` 会运行单元测试，再用独立的 Maven 项目加载打包后的客户端，检查运行时依赖、TCP 上报、日志适配器和 Spring Boot 4 过滤器。TCP 测试使用本机临时端口。
 
 ## 安装
 
 ### 通过 Maven 添加依赖
 
+执行 `mvn -f lib/java/pom.xml install` 将当前构建安装到本地 Maven 仓库，然后在应用中添加依赖。
+
 ```xml
 <dependency>
     <groupId>com.dianping.cat</groupId>
     <artifactId>cat-client</artifactId>
-    <version>${cat.version}</version>
+    <version>4.0.0</version>
 </dependency>
 ```
 
-### 直接引入jar包
+### 直接引入 JAR
 
-如果没有使用maven管理依赖，可以直接复制 jar/cat-client-3.0.0.jar 到项目 WEB_INF/lib 路径下。
+将 `lib/java/target/cat-client-4.0.0.jar` 加入应用的类路径。该 JAR 将 TCP 上报所需的 Netty 类打包到客户端私有包名下，应用可独立选择自己的 Netty 版本。
 
 ## 初始化
 
@@ -28,7 +40,7 @@ app.name={appkey}
 ```
 > `appkey 只能包含英文字母 (a-z, A-Z)、数字 (0-9)、下划线 (\_) 和中划线 (-`)
 
-#### 配置/data/appdatas/cat/client.xml ($CAT_HOME/client.xml)
+#### 配置 `$CAT_HOME/client.xml`（默认 `~/.cat/client.xml`）
 
 - 此文件用于配置cat-client连接服务端的地址，以10.1.1.1，10.1.1.2，10.1.1.3三台CAT服务器为例
 - client_cache.xml是路由缓存文件，若路由出现错误，可以删除client_cache.xml，再重启服务
@@ -208,7 +220,7 @@ Cat.logMetricForDuration("metric.key", 5);
 ### URL监控集成
 
 - [URL monitoring integration with web.xml](./../../integration/URL/README.md)
-- [URL monitoring integration with springboot](./../../integration/spring-boot/README.md)
+- [Spring Boot 4 注册 CatFilter](../../integration/spring-boot/CatFilterConfigure.java)
 
 ### 更多集成方案
 
