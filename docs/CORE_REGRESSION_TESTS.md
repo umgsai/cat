@@ -14,10 +14,10 @@ if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 
 Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 58 个端到端子用例全部通过。
 
-开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
+开发过程中只改客户端路由、协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
 ```powershell
-mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,RealtimeConsumerTest,MessageBlockTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
+mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,ClientTransportManagerTest,ClientRouteDeliveryTest,CodecCompatibilityTest,RealtimeConsumerTest,MessageBlockTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
 ```
 
 ## 已自动化的行为
@@ -26,6 +26,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | --- | --- |
 | `MessagePipelineTest` | Java 客户端序列化带中文的 Cache 事件，验证 4 字节帧长和 NT1 逐字节内容。 |
 | `MessagePipelineTest`、`ClientTransportManagerTest` | 填满单槽队列并检查第二帧的引用计数归零、第一帧仍可读取。断连关闭时分别检查待发帧和队列中剩余帧的释放。 |
+| `ClientTransportManagerTest` | 主节点不可达时连接备用节点，恢复后切回。替换整组路由时，验证客户端从旧备用节点切换到新节点。 |
+| `ClientRouteDeliveryTest` | 从本机 HTTP 接口刷新路由。旧端只收到基准消息，新端按顺序收到 10 个不同 ID，连接失败和队列溢出均为 0。另模拟断线，确认重连失败后入队的消息在新端只收到一次，记录失败次数并检查队列溢出为 0。 |
 | `IndexTest` | 固定 `.map` 表头、跨段位置和 8 字节映射，关闭并重建索引及词典管理器，按原消息 ID 验证目标 ID。 |
 | `CodecCompatibilityTest` | 用固定 PT1、NT1 报文还原失败的 `/orders/101`。验证父子及根 ID、GMT+8 时间、URL 归一化、30123 微秒耗时、异常和转义数据。 |
 | `CodecCompatibilityTest` | NM1 同包解出两项指标，SUM 为 2 次共 12.5，DURATION 为 3 次共 350。有效截断标记把根耗时补到 120 ms，子 SQL 保留 3123 微秒。无效标记保留原耗时。 |
@@ -164,7 +166,6 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 | 优先级与模块 | 操作 | 验收条件 |
 | --- | --- | --- |
-| P0 客户端与路由 | 启动两个可记录消息 ID 的接收端，切换路由并停掉旧端。等待配置生效，发送带新 ID 的 10 条消息。 | 新端收到 10 个不同 ID，旧端没有新 ID。记录切换窗口的丢弃和重试数量。 |
 | P0 异步链路 | 连续两次在同一个线程池工作线程中恢复不同请求的上下文，各发一个子调用并结束。 | 子调用继承各自的根和父 ID，第二次请求没有第一次的标记，线程归还时上下文已清空。 |
 | P0 告警 | 配置连续 3 个窗口失败率大于 5% 触发，接入测试发送器。依次送入 5%、6%、6%、6%，再送正常窗口并重新触发。 | 前 3 个窗口无通知，第 4 个窗口触发一次。按配置检查恢复和再次触发，收件人及应用匹配。 |
 | P0 配置与权限 | 匿名、只读、管理员分别修改同一测试项目的配置，查询接口和数据库后重启。 | 前两种身份写入被拒绝且数据一致，管理员更新一次，重启后读到新值。 |

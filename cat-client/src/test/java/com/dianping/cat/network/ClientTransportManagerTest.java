@@ -1,6 +1,7 @@
 package com.dianping.cat.network;
 
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.util.ArrayList;
@@ -30,7 +31,7 @@ import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 
 public class ClientTransportManagerTest extends CatClientTestSupport {
-	private List<Integer> m_ports = new ArrayList<>();
+	private volatile List<Integer> m_ports = List.of();
 
 	@Test(timeout = 5000)
 	public void shutdownReleasesDisconnectedFrames() throws Exception {
@@ -60,6 +61,30 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 	}
 
 	@Test
+	public void replacesFallbackWhenItsUnreachablePrimaryIsRemoved() throws Exception {
+		ClientTransportManager manager = componentContext().lookup(ClientTransportManager.class);
+		int[] ports = allocatePorts(3);
+		Server fallback = new Server(ports[1]);
+		Server replacement = new Server(ports[2]);
+
+		try {
+			fallback.start();
+			replacement.start();
+			m_ports = List.of(ports[0], ports[1]); // The primary has no listener.
+			manager.start();
+			fallback.matches(manager);
+
+			Assert.assertTrue(manager.getFailedConnectCount() > 0);
+			m_ports = List.of(ports[2]);
+			replacement.matches(manager);
+		} finally {
+			manager.stop();
+			fallback.stop();
+			replacement.stop();
+		}
+	}
+
+	@Test
 	public void testReconfigure() throws Exception {
 		ClientTransportManager manager = componentContext().lookup(ClientTransportManager.class);
 		int[] ports = allocatePorts(3);
@@ -67,35 +92,31 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 		Server s2 = new Server(ports[1]);
 		Server s3 = new Server(ports[2]);
 
-		s1.start();
-		s2.start();
-		s3.start();
-		manager.start();
+		try {
+			s1.start();
+			s2.start();
+			s3.start();
+			m_ports = List.of(ports[0]);
+			manager.start();
+			s1.matches(manager);
 
-		// lowest port is in and it wins
-		s1.on();
-		s1.matches(manager);
+			m_ports = List.of(ports[0], ports[1], ports[2]);
+			s1.matches(manager);
+			s1.stop();
+			s2.matches(manager);
+			s1.start();
+			s1.matches(manager);
 
-		// the lowest is the first, then it wins
-		s2.on();
-		s3.on();
-		s1.matches(manager);
-
-		// lowest is stopped, so the second wins
-		s1.stop();
-		s2.matches(manager);
-
-		// lowest is started and back, so it wins
-		s1.start();
-		s1.matches(manager);
-		
-		// lowest is removed, then the second is the first and it wins
-		s1.off();
-		s2.matches(manager);
-
-		// second is removed, then the third is the first and it wins
-		s2.off();
-		s3.matches(manager);
+			m_ports = List.of(ports[1], ports[2]);
+			s2.matches(manager);
+			m_ports = List.of(ports[2]);
+			s3.matches(manager);
+		} finally {
+			manager.stop();
+			s1.stop();
+			s2.stop();
+			s3.stop();
+		}
 	}
 
 	private int[] allocatePorts(int count) throws IOException {
@@ -104,7 +125,7 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 
 		try {
 			for (int i = 0; i < count; i++) {
-				ServerSocket socket = new ServerSocket(0);
+				ServerSocket socket = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
 
 				sockets.add(socket);
 				ports.add(socket.getLocalPort());
@@ -178,14 +199,10 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 			do {
 				TimeUnit.MILLISECONDS.sleep(5);
 
-				List<Channel> channels = manager.getActiveChannels();
-
-				if (!channels.isEmpty()) {
-					Channel first = channels.get(0);
-
-					remote = (InetSocketAddress) first.remoteAddress();
-				} else {
-					remote = null;
+				remote = null;
+				for (Channel channel : manager.getActiveChannels()) {
+					remote = (InetSocketAddress) channel.remoteAddress();
+					break;
 				}
 			} while (times-- > 0 && (remote == null || m_port != remote.getPort()));
 
@@ -198,26 +215,16 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 			}
 		}
 
-		// Refresh is left to the manager's own timer (RECONNECT_INTERVAL=5ms).
-		// Calling manager.refresh() from the test thread races with the timer thread
-		// and may open duplicate connections.
-		public void off() {
-			m_ports.remove((Integer) m_port);
-		}
-
-		public void on() {
-			m_ports.add(m_port);
-			Collections.sort(m_ports);
-		}
-
 		public void start() throws InterruptedException {
 			m_bootstrap = makeBootstrap();
-			m_bootstrap.bind(m_port).sync();
+			m_bootstrap.bind("127.0.0.1", m_port).sync();
 		}
 
 		public void stop() {
-			m_bootstrap.config().group().shutdownGracefully();
-			m_bootstrap.config().childGroup().shutdownGracefully();
+			if (m_bootstrap != null) {
+				m_bootstrap.config().group().shutdownGracefully(0, 2, TimeUnit.SECONDS).syncUninterruptibly();
+				m_bootstrap = null;
+			}
 		}
 	}
 }

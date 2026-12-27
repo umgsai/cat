@@ -9,6 +9,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.dianping.cat.component.ComponentContext;
+import com.dianping.cat.component.lifecycle.Disposable;
 import com.dianping.cat.component.lifecycle.Initializable;
 import com.dianping.cat.component.lifecycle.LogEnabled;
 import com.dianping.cat.component.lifecycle.Logger;
@@ -33,7 +34,7 @@ import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
 
 // Component
-public class ClientTransportManager implements Initializable, LogEnabled {
+public class ClientTransportManager implements Initializable, LogEnabled, Disposable {
 	// Inject
 	private ConfigureManager m_configureManager;
 
@@ -110,26 +111,35 @@ public class ClientTransportManager implements Initializable, LogEnabled {
 		return bootstrap;
 	}
 
-	// for test only
-	void refresh() {
-		m_channelManager.refresh();
+	int getFailedConnectCount() {
+		return m_channelManager.m_failedConnects;
 	}
 
-	public void start() {
-		m_channelManager = new ChannelManager();
-
-		Threads.forGroup("Cat").start(m_channelManager);
-		Threads.forGroup("Cat").start(m_transporter);
+	public synchronized void start() {
+		if (m_channelManager == null) {
+			m_channelManager = new ChannelManager();
+			Threads.forGroup("Cat").start(m_channelManager);
+			Threads.forGroup("Cat").start(m_transporter);
+		}
 	}
 
-	public void stop() {
+	public synchronized void stop() {
+		if (m_channelManager != null) {
+			m_channelManager.shutdown();
+			m_transporter.shutdown();
+		}
 		m_bootstrap.config().group().shutdownGracefully();
 	}
 
-	private class ChannelManager implements Task {
-		private List<InetSocketAddress> m_endpoints = new ArrayList<>();
+	@Override
+	public void dispose() {
+		stop();
+	}
 
-		private List<InetSocketAddress> m_unreachable = new ArrayList<>();
+	private class ChannelManager implements Task {
+		private Channel m_current;
+
+		private volatile int m_failedConnects;
 
 		private LogLimiter m_limiter = new LogLimiter(1);
 
@@ -137,23 +147,20 @@ public class ClientTransportManager implements Initializable, LogEnabled {
 
 		private CountDownLatch m_latch = new CountDownLatch(1);
 
-		private void connectOne(List<InetSocketAddress> endpoints, List<InetSocketAddress> unreachable) {
-			for (InetSocketAddress endpoint : endpoints) {
-				ChannelFuture future = m_bootstrap.connect(endpoint);
-
-				future.awaitUninterruptibly(100, TimeUnit.MILLISECONDS); // wait 100 ms
-
-				if (future.isSuccess()) {
-					m_limiter.reset();
-					break;
-				} else {
-					if (m_limiter.isEligible()) {
-						m_logger.warn("Unable to connect to CAT server %s, times: %s", endpoint, m_limiter.getCurrent());
-					}
-
-					unreachable.add(endpoint);
-				}
+		private Channel connect(InetSocketAddress endpoint) {
+			ChannelFuture future = m_bootstrap.connect(endpoint);
+			if (future.awaitUninterruptibly(100, TimeUnit.MILLISECONDS) && future.isSuccess()) {
+				m_limiter.reset();
+				return future.channel();
 			}
+
+			// A late connection must not join the transport after another endpoint won.
+			future.channel().close();
+			m_failedConnects++;
+			if (m_limiter.isEligible()) {
+				m_logger.warn("Unable to connect to CAT server %s, times: %s", endpoint, m_limiter.getCurrent());
+			}
+			return null;
 		}
 
 		private List<InetSocketAddress> getEndpoints() {
@@ -189,50 +196,34 @@ public class ClientTransportManager implements Initializable, LogEnabled {
 		}
 
 		private void refresh() {
-			List<Channel> channels = m_transporter.getActiveChannels();
 			List<InetSocketAddress> endpoints = getEndpoints();
+			if (endpoints.isEmpty()) {
+				// Keep a working connection when the router temporarily returns no addresses.
+				return;
+			}
 
-			if (channels.isEmpty()) { // no connection yet
-				m_unreachable.clear();
-				connectOne(endpoints, m_unreachable);
-				m_endpoints = endpoints;
-			} else { // has connection
-				if (!m_endpoints.equals(endpoints)) { // configure changed
-					if (m_unreachable.isEmpty()) { // first one is active
-						if (m_endpoints.size() > 0 && endpoints.size() > 0) {
-							if (!m_endpoints.get(0).equals(endpoints.get(0))) { // first one is changed
-								m_unreachable.clear();
-								connectOne(endpoints, m_unreachable);
-								channels.get(0).close(); // disconnect the first one
-							}
-						}
-					}
-					m_endpoints = endpoints;
-				} else if (!m_unreachable.isEmpty()) { // first one was unavailable
-					int index = 0;
-					boolean reached = false;
-
-					for (InetSocketAddress endpoint : m_unreachable) {
-						ChannelFuture future = m_bootstrap.connect(endpoint);
-
-						future.awaitUninterruptibly(100, TimeUnit.MILLISECONDS); // wait 100 ms
-
-						if (future.isSuccess()) {
-							reached = true;
-							break;
-						} else {
-							index++;
-						}
-					}
-
-					if (reached) {
-						for (int i = m_unreachable.size() - 1; i >= index; i--) {
-							m_unreachable.remove(i);
-						}
-
-						channels.get(0).close(); // disconnect it
-					}
+			// Retry higher-priority addresses first, then reuse the live connection.
+			for (InetSocketAddress endpoint : endpoints) {
+				if (!m_enabled.get()) {
+					return;
 				}
+				if (m_current != null && m_current.isActive() && endpoint.equals(m_current.remoteAddress())) {
+					return;
+				}
+
+				Channel next = connect(endpoint);
+				if (next != null) {
+					if (m_current != null) {
+						m_current.close();
+					}
+					m_current = next;
+					return;
+				}
+			}
+
+			if (m_current != null) {
+				m_current.close();
+				m_current = null;
 			}
 		}
 

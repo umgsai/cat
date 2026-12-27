@@ -29,6 +29,7 @@ import com.dianping.cat.message.CodecCompatibilityTest;
 import com.dianping.cat.message.DefaultMessagePathBuilderTest;
 import com.dianping.cat.mybatis.MapperCrudSqlTest;
 import com.dianping.cat.mybatis.MapperQuerySqlTest;
+import com.dianping.cat.network.ClientRouteDeliveryTest;
 import com.dianping.cat.server.ServerConfigVisitorTest;
 import com.dianping.cat.service.DefaultReportManagerTest;
 import com.dianping.cat.service.ModelPeriodTest;
@@ -65,6 +66,8 @@ import com.dianping.cat.task.TaskManagerTest;
 						RealtimeConsumerTest.class,
 
 						CodecCompatibilityTest.class,
+
+						ClientRouteDeliveryTest.class,
 
 						DefaultMessagePathBuilderTest.class,
 
