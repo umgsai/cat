@@ -12,8 +12,6 @@ import com.alibaba.dubbo.rpc.Invocation;
 import com.alibaba.dubbo.rpc.Invoker;
 import com.alibaba.dubbo.rpc.RpcInvocation;
 import com.alibaba.dubbo.rpc.RpcResult;
-import com.dianping.cat.Cat;
-import com.dianping.cat.CatConstants;
 import com.dianping.cat.message.Transaction;
 import com.qbao.cat.plugin.CatPluginConstants;
 import com.qbao.cat.plugin.remote.ServerPluginTemplate;
@@ -57,12 +55,12 @@ public abstract class DubboServerPluginTemplate extends ServerPluginTemplate<Inv
 	}
 	
 	protected void logClientTrace(Invocation request){
-		logClientTrace(request.getAttachment(Cat.Context.CHILD),request.getAttachment(Cat.Context.PARENT),request.getAttachment(Cat.Context.ROOT));
+		logClientTrace(request::getAttachment);
 	}
 
 	@Override
 	protected void endLog(Transaction transaction, Object retVal, Object... params) {
-		((RpcResult)retVal).setAttachment(CatPluginConstants.D_CALL_SERVER_DOMAIN, Cat.getManager().getDomain());
-		((RpcResult)retVal).setAttachment(CatPluginConstants.D_CALL_SERVER_ADDR, Cat.getManager().getThreadLocalMessageTree().getIpAddress());
+		((RpcResult)retVal).setAttachment(CatPluginConstants.D_CALL_SERVER_DOMAIN, clientConfig().getDomain());
+		((RpcResult)retVal).setAttachment(CatPluginConstants.D_CALL_SERVER_ADDR, clientConfig().getHost().getIp());
 	}
 }

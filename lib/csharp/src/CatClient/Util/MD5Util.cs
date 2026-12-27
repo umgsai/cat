@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace Org.Unidal.Cat.Util
+namespace Com.Dianping.Cat.Util
 {
     class MD5Util
     {

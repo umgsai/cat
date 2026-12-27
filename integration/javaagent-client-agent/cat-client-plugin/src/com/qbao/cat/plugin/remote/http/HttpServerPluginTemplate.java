@@ -11,8 +11,6 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 
-import com.dianping.cat.Cat;
-import com.dianping.cat.CatConstants;
 import com.dianping.cat.message.Transaction;
 import com.qbao.cat.plugin.CatPluginConstants;
 import com.qbao.cat.plugin.remote.ServerPluginTemplate;
@@ -49,8 +47,8 @@ public abstract class HttpServerPluginTemplate extends ServerPluginTemplate<Http
 	}
 	
 	protected void notifyServerInfo(HttpServletResponse response){
-		response.setHeader(CatPluginConstants.D_CALL_SERVER_DOMAIN, Cat.getManager().getDomain());
-		response.setHeader(CatPluginConstants.D_CALL_SERVER_ADDR, Cat.getManager().getThreadLocalMessageTree().getIpAddress());
+		response.setHeader(CatPluginConstants.D_CALL_SERVER_DOMAIN, clientConfig().getDomain());
+		response.setHeader(CatPluginConstants.D_CALL_SERVER_ADDR, clientConfig().getHost().getIp());
 	}
 
 	@Override
@@ -59,7 +57,7 @@ public abstract class HttpServerPluginTemplate extends ServerPluginTemplate<Http
 	}
 	
 	protected void logClientTrace(HttpServletRequest request){
-		logClientTrace(request.getHeader(Cat.Context.CHILD),request.getHeader(Cat.Context.PARENT),request.getHeader(Cat.Context.ROOT));
+		logClientTrace(request::getHeader);
 	}
 
 	@Override

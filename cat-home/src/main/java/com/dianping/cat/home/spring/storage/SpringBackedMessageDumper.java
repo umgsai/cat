@@ -7,11 +7,11 @@ import java.util.concurrent.BlockingQueue;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.unidal.cat.message.storage.BlockDumperManager;
-import org.unidal.cat.message.storage.BucketManager;
-import org.unidal.cat.message.storage.MessageDumper;
-import org.unidal.cat.message.storage.MessageFinderManager;
-import org.unidal.cat.message.storage.MessageProcessor;
+import com.dianping.cat.message.storage.BlockDumperManager;
+import com.dianping.cat.message.storage.BucketManager;
+import com.dianping.cat.message.storage.MessageDumper;
+import com.dianping.cat.message.storage.MessageFinderManager;
+import com.dianping.cat.message.storage.MessageProcessor;
 
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.spi.BufReleaseHelper;

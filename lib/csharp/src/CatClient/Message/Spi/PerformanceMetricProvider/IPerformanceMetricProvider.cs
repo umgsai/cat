@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace Org.Unidal.Cat.Message.Spi.Internals
+namespace Com.Dianping.Cat.Message.Spi.Internals
 {
     // Provide the metric for the last minute.
     // Each method should return the metric value accmulated within just one minte.

@@ -1,4 +1,4 @@
-﻿namespace Org.Unidal.Cat.Message.Spi
+﻿namespace Com.Dianping.Cat.Message.Spi
 {
     public interface IMessageStatistics
     {

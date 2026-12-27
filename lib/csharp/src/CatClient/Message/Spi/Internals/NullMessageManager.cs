@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Org.Unidal.Cat.Message.Spi;
-using Org.Unidal.Cat.Configuration;
+using Com.Dianping.Cat.Message.Spi;
+using Com.Dianping.Cat.Configuration;
 using System.Threading;
 
-namespace Org.Unidal.Cat.Message.Internals
+namespace Com.Dianping.Cat.Message.Internals
 {
     class NullMessageManager : IMessageManager
     {

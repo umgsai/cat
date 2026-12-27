@@ -97,13 +97,16 @@ async function send(port, first, ...rest) {
 
 test('CAT ingestion, real-time reports and Logview', async t => {
     const { tcp, get, request, login, sql, restart } = await startCat(t);
+    // A fresh server has no previous-hour period for the completed-minute RPC samples.
+    const elapsed = Date.now() % hour;
+    if (elapsed < 60000) await delay(60000 - elapsed);
     const time = Date.now();
     const date = timestamp(time).slice(0, 13).replace(/[- ]/g, '');
     const query = { op: 'vueData', domain, date, ip };
     const success = order(time, domain, 1, 1, 10);
     const failure = order(time, domain, 1, 2, 30, true);
     const cart = checkout(time);
-    // Dependency reports default to the last completed minute, including at the hour boundary.
+    // Dependency reports default to the last completed minute.
     const rpcTime = time - 60000;
     const rpcDate = timestamp(rpcTime).slice(0, 13).replace(/[- ]/g, '');
     await send(tcp, success, failure, order(time, domain, 2, 3, 50), order(time, 'billing', 1, 4, 90), cart,

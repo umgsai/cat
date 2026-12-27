@@ -4,9 +4,9 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.BucketFactory;
-import org.unidal.cat.message.storage.PathBuilder;
-import org.unidal.cat.message.storage.local.LocalBucketManager;
+import com.dianping.cat.message.storage.BucketFactory;
+import com.dianping.cat.message.storage.PathBuilder;
+import com.dianping.cat.message.storage.local.LocalBucketManager;
 
 @Component("local")
 public class SpringLocalBucketManager extends LocalBucketManager {

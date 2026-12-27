@@ -3,7 +3,6 @@
  */
 package com.qbao.cat.plugin.remote;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
 
@@ -11,7 +10,6 @@ import com.qbao.cat.plugin.constants.MyCatConstants;
 import org.aspectj.lang.ProceedingJoinPoint;
 
 import com.dianping.cat.Cat;
-import com.dianping.cat.CatConstants;
 import com.dianping.cat.message.Transaction;
 import com.qbao.cat.plugin.CatPluginConstants;
 import com.qbao.cat.plugin.DefaultPluginTemplate;
@@ -23,11 +21,6 @@ import com.qbao.cat.plugin.DefaultPluginTemplate;
 public abstract class ClientPluginTemplate<T> extends DefaultPluginTemplate {
 	
 
-	protected RemoteContext getClientTrace() {
-		RemoteContext context = new RemoteContext();
-		Cat.logRemoteCallClient(context);
-		return context;
-	}
 	@Override
 	protected Transaction beginLog(ProceedingJoinPoint pjp) {
 		Transaction transaction = null;
@@ -40,7 +33,7 @@ public abstract class ClientPluginTemplate<T> extends DefaultPluginTemplate {
 			sendClientDomain(requestContext,getClientDomainDataKey(),getClientDomainData());
 			
 			specialHandling(requestContext);
-			//记录本地Message传输到服务器
+			//璁板綍鏈湴Message浼犺緭鍒版湇鍔″櫒
 			logRemoteTrace(requestContext);
 		}
 		return transaction;
@@ -79,7 +72,7 @@ public abstract class ClientPluginTemplate<T> extends DefaultPluginTemplate {
 	}
 	
 	protected String getClientAddrData(){
-		return Cat.getManager().getThreadLocalMessageTree().getIpAddress();
+		return clientConfig().getHost().getIp();
 	}
 	
 	protected String getClientDomainDataKey(){
@@ -88,7 +81,7 @@ public abstract class ClientPluginTemplate<T> extends DefaultPluginTemplate {
 	
 	
 	protected String getClientDomainData(){
-		return Cat.getManager().getThreadLocalMessageTree().getDomain();
+		return clientConfig().getDomain();
 	}
 	
 	protected String getDomainKey(){
@@ -105,30 +98,12 @@ public abstract class ClientPluginTemplate<T> extends DefaultPluginTemplate {
 	
 	protected void logRemoteTrace(T handler) {
 		if (enableTrace(handler)) {
-			for (Entry<String, String> entry : this.getClientTrace().getAllData().entrySet()) {
-				logTrace(handler, entry);
-			}
+			Cat.PropertyContext context = new Cat.PropertyContext(getTransactionType());
+			Cat.logRemoteCallClient(context);
+			context.forEach((key, value) -> {
+				logTrace(handler, Map.entry(key, value));
+				logTrace(handler, Map.entry(MyCatConstants.LEGACY_KEYS.get(key), value));
+			});
 		}
 	}
-	
-	public static class RemoteContext implements Cat.Context {
-
-		private Map<String, String> traceData = new HashMap<String, String>();
-
-		@Override
-		public void addProperty(String key, String value) {
-			traceData.put(key, value);
-		}
-
-		@Override
-		public String getProperty(String key) {
-			return traceData.get(key);
-		}
-
-		public Map<String, String> getAllData() {
-			return traceData;
-		}
-
-	}
-
 }

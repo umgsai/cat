@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Org.Unidal.Cat.Message.Internals
+namespace Com.Dianping.Cat.Message.Internals
 {
     public class DefaultHeartbeat : AbstractMessage, IHeartbeat
     {

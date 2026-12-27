@@ -9,7 +9,7 @@ import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.clean.LogviewProcessor;
+import com.dianping.cat.message.storage.clean.LogviewProcessor;
 
 import com.dianping.cat.analysis.MessageConsumer;
 import com.dianping.cat.analysis.TcpSocketReceiver;

@@ -1,4 +1,7 @@
 本客户端改进自 <a href="https://github.com/ctripcorp/cat.net">ctripcorp/cat.net</a>
+
+客户端命名空间已从 `Org.Unidal.Cat` 迁至 `Com.Dianping.Cat`。升级时请同步更新 `using`、代码中的全限定类型名以及 `App.config` 或 `Web.config` 的 `CatConfiguration` 节声明，然后重新编译引用方。配置节类型为 `Com.Dianping.Cat.Configuration.CatConfigurationSection,Cat`。
+
 ### 改动点：
 1. 支持异步调用: 使用AsyncLocal替换原先的 ThreadLocal(线程上下文，不支持async/await)
 2. 支持异步并发调用;需要显示调用 Cat.NewForkedTransaction("remote", "<<Service Name>>")开启新的调用上下文。
@@ -46,7 +49,7 @@ Sample:
 ```
 public virtual async Task UpdateAsync(TEntity entity)
 {
-    await Org.Unidal.Cat.DBUtil.WrapWithCatTransactionAsync(async () =>
+    await Com.Dianping.Cat.DBUtil.WrapWithCatTransactionAsync(async () =>
     {
  
         ValidUpdateEntity(entity);
@@ -73,7 +76,7 @@ public virtual async Task UpdateAsync(TEntity entity)
 请在App.config里添加CatConfiguration section
 ```
 <configSections>
-    <section name="CatConfiguration" type="Org.Unidal.Cat.Configuration.CatConfigurationSection,Cat"/>
+    <section name="CatConfiguration" type="Com.Dianping.Cat.Configuration.CatConfigurationSection,Cat"/>
   </configSections>
 
   <CatConfiguration>

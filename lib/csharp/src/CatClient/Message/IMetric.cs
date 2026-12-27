@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace Org.Unidal.Cat.Message
+namespace Com.Dianping.Cat.Message
 {
     public interface IMetric : IMessage
     {

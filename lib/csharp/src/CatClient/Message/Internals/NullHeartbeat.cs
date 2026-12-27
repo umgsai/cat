@@ -1,4 +1,4 @@
-﻿namespace Org.Unidal.Cat.Message.Internals
+﻿namespace Com.Dianping.Cat.Message.Internals
 {
     public class NullHeartbeat : AbstractMessage, IHeartbeat
     {

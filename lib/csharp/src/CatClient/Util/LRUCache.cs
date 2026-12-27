@@ -7,7 +7,7 @@ using System.Runtime.CompilerServices;
  * There is no C# equivallent to Java LinkedHashMap.
  * Therefore, I borrowed this LRUCache implementation from http://stackoverflow.com/questions/754233/is-it-there-any-lru-implementation-of-idictionary/3719378#3719378
  */
-namespace Org.Unidal.Cat.Util
+namespace Com.Dianping.Cat.Util
 {
     internal class LRUCacheItem<K, V>
     {

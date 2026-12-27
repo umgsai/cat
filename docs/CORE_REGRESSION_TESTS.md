@@ -14,6 +14,10 @@ if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 
 Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、跳过项为 0，并确认 60 个端到端子用例全部通过。
 
+跨版本验收时，在 `clean` 前将旧版 JAR 放到构建目录之外，运行测试前将 `CAT_TEST_BASELINE_JAR` 设为该文件的绝对路径。首次启动用旧版写入样本，两次重启均用当前构建，沿用同一临时数据库和数据目录。常规回归前执行 `Remove-Item Env:CAT_TEST_BASELINE_JAR -ErrorAction SilentlyContinue` 清除该变量。
+
+若服务在每小时的第一分钟启动，测试会等到该分钟结束再发送样本。这样上一分钟的 RPC 数据落在当前实例已打开的小时窗口内。
+
 开发时可以按改动范围选择快速测试。第一条命令覆盖客户端路由、异步链路、协议、时间窗口和消息块。第二条命令使用本地记录发送器验证告警，各用例也会随模块的 `AllTests` 执行。
 
 ```powershell

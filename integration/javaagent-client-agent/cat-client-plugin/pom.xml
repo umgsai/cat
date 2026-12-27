@@ -5,7 +5,8 @@
 	<artifactId>cat-client-plugin</artifactId>
 	<version>0.0.2-SNAPSHOT</version>
 	<properties>
-		<aspectj.version>1.8.10</aspectj.version>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<aspectj.version>1.9.27</aspectj.version>
 	</properties>
 	<dependencies>
 		<!-- AspectJ -->
@@ -24,7 +25,7 @@
 		<dependency>
 			<groupId>com.dianping.cat</groupId>
 			<artifactId>cat-client</artifactId>
-			<version>2.0.0</version>
+			<version>4.2.0</version>
 		</dependency>
 		<!-- Redis -->
 		<dependency>
@@ -54,6 +55,13 @@
 			<version>2.5.3</version>
 			<scope>provided</scope>
 		</dependency>
+		<!-- Feign -->
+		<dependency>
+			<groupId>io.github.openfeign</groupId>
+			<artifactId>feign-core</artifactId>
+			<version>13.6</version>
+			<scope>provided</scope>
+		</dependency>
 		<!-- HttpClient -->
 		<dependency>
 			<groupId>org.apache.httpcomponents</groupId>
@@ -73,10 +81,9 @@
 		<plugins>
 			<plugin>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.3</version>
+				<version>3.16.0</version>
 				<configuration>
-					<source>1.7</source>
-					<target>1.7</target>
+					<release>21</release>
 				</configuration>
 			</plugin>
 		</plugins>

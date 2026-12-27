@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Runtime.InteropServices;
 
-namespace Org.Unidal.Cat.Util
+namespace Com.Dianping.Cat.Util
 {
     ///<summary>
     ///  This timer provides milli-second precise system time.

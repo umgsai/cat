@@ -4,7 +4,7 @@ using System.Collections.Concurrent;
 using System.Threading;
 using System.Web;
 
-namespace Org.Unidal.Cat.Util
+namespace Com.Dianping.Cat.Util
 {
     public class CatThreadLocal<T>  
     {

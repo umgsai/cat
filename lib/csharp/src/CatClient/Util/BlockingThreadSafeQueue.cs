@@ -5,9 +5,9 @@ using System.Text;
 using System.Collections.Concurrent;
 using System.Collections;
 using System.Threading;
-using Org.Unidal.Cat.Message;
+using Com.Dianping.Cat.Message;
 
-namespace Org.Unidal.Cat.Util
+namespace Com.Dianping.Cat.Util
 {
     public class BlockingThreadSafeQueue<T>
     {

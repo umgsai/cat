@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Org.Unidal.Cat
+namespace Com.Dianping.Cat
 {
     public class TransactionUtil
     {
@@ -13,11 +13,11 @@ namespace Org.Unidal.Cat
             if (!Cat.Enabled)
                 return await func.Invoke().ConfigureAwait(false);
 
-            var forkedTran = Org.Unidal.Cat.Cat.NewForkedTransaction("remote", funcName);
+            var forkedTran = Com.Dianping.Cat.Cat.NewForkedTransaction("remote", funcName);
             try
             {
                 var result = await func.Invoke().ConfigureAwait(false);
-                forkedTran.Status = Org.Unidal.Cat.CatConstants.SUCCESS;
+                forkedTran.Status = Com.Dianping.Cat.CatConstants.SUCCESS;
 
                 return result;
             }
@@ -40,11 +40,11 @@ namespace Org.Unidal.Cat
                 return;
             }
 
-            var forkedTran = Org.Unidal.Cat.Cat.NewForkedTransaction("remote", funcName);
+            var forkedTran = Com.Dianping.Cat.Cat.NewForkedTransaction("remote", funcName);
             try
             {
                 await func.Invoke().ConfigureAwait(false);
-                forkedTran.Status = Org.Unidal.Cat.CatConstants.SUCCESS;
+                forkedTran.Status = Com.Dianping.Cat.CatConstants.SUCCESS;
             }
             catch (Exception ex)
             {

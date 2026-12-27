@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Org.Unidal.Cat.Message.Internals;
+using Com.Dianping.Cat.Message.Internals;
 
-namespace Org.Unidal.Cat.Message.Spi.Internals
+namespace Com.Dianping.Cat.Message.Spi.Internals
 {
     class NullMessageProducer : IMessageProducer
     {

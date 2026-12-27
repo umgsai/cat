@@ -4,7 +4,7 @@ using System.Security;
 using System.Security.Permissions;
 using System.Xml;
 
-namespace Org.Unidal.Cat.Util
+namespace Com.Dianping.Cat.Util
 {
     /// <summary>
     ///   简单记录Cat客户端的启动日志

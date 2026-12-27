@@ -4,8 +4,8 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.TokenMappingFactory;
-import org.unidal.cat.message.storage.local.LocalTokenMappingManager;
+import com.dianping.cat.message.storage.TokenMappingFactory;
+import com.dianping.cat.message.storage.local.LocalTokenMappingManager;
 
 @Component("localTokenMappingManager")
 public class SpringLocalTokenMappingManager extends LocalTokenMappingManager {

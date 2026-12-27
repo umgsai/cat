@@ -5,10 +5,10 @@ import java.io.IOException;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.PathBuilder;
-import org.unidal.cat.message.storage.TokenMapping;
-import org.unidal.cat.message.storage.TokenMappingFactory;
-import org.unidal.cat.message.storage.local.LocalTokenMapping;
+import com.dianping.cat.message.storage.PathBuilder;
+import com.dianping.cat.message.storage.TokenMapping;
+import com.dianping.cat.message.storage.TokenMappingFactory;
+import com.dianping.cat.message.storage.local.LocalTokenMapping;
 
 @Component("localTokenMappingFactory")
 public class LocalTokenMappingFactory implements TokenMappingFactory {

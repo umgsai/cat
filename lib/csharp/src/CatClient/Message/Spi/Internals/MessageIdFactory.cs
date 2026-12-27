@@ -1,4 +1,4 @@
-﻿using Org.Unidal.Cat.Util;
+﻿using Com.Dianping.Cat.Util;
 using System;
 using System.Text;
 using System.IO;
@@ -11,7 +11,7 @@ using System.Diagnostics;
 using System.Collections.Generic;
 using System.Collections.Concurrent;
 
-namespace Org.Unidal.Cat.Message.Spi.Internals
+namespace Com.Dianping.Cat.Message.Spi.Internals
 {
     /// <summary>
     ///   根据域名（配置指定的），系统IP（自动解析的，16进制字符串），时间戳（1970年到当前的小时数）和自增编号组成

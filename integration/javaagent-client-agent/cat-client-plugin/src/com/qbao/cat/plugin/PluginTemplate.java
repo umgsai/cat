@@ -39,7 +39,7 @@ public interface PluginTemplate {
 	void doThrowing(JoinPoint joinPoint, Throwable ex);
 	
 	/**
-	 * ±êÊ¶·½·¨£¬±£³Ö¿Õ·½·¨Ìå¼´¿É£¬aspectj»áÔÚÔËĞĞÊ±¶¯Ì¬Éú³ÉÀïÃæÄÚÈİ
+	 * æ ‡è¯†æ–¹æ³•ï¼Œä¿æŒç©ºæ–¹æ³•ä½“å³å¯ï¼Œaspectjä¼šåœ¨è¿è¡Œæ—¶åŠ¨æ€ç”Ÿæˆé‡Œé¢å†…å®¹
 	 */
 	void scope();
 	

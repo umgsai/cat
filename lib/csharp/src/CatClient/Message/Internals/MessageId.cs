@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 
-namespace Org.Unidal.Cat.Message.Internals
+namespace Com.Dianping.Cat.Message.Internals
 {
     [Obsolete]
     public class MessageId

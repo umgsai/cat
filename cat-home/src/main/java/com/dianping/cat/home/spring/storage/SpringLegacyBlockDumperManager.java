@@ -4,8 +4,8 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.BlockDumperFactory;
-import org.unidal.cat.message.storage.internals.DefaultBlockDumperManager;
+import com.dianping.cat.message.storage.BlockDumperFactory;
+import com.dianping.cat.message.storage.internals.DefaultBlockDumperManager;
 
 @Component("legacyBlockDumperManager")
 public class SpringLegacyBlockDumperManager extends DefaultBlockDumperManager {

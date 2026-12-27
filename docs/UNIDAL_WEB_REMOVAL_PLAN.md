@@ -10,6 +10,8 @@
 
 父 POM 通过 Maven Enforcer 检查各模块的直接依赖和传递依赖。两个 Model 入口通过 `ApiPayloadBinder` 解析 HTTP 参数。回归验证见 [新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
+已清除源码目录中残留的 `CookieFilter.class` 补丁文件。Alibaba Dubbo、Apache Dubbo、Elasticsearch Jetty 和 Java Agent 插件示例均使用 `cat-client:4.2.0`，编译目标为 Java 21。示例接收端优先读取 `x-cat-id`、`x-cat-parent-id` 和 `x-cat-root-id`，缺失时读取对应的旧版 `_cat*MessageId` 字段。Dubbo 和 Java Agent 发送端同时写入两套字段。
+
 ### 0.1 2026-06-29 扫描基线
 
 本次基线扫描范围：
@@ -197,7 +199,7 @@ rg -n 'org\.unidal\.webres|ResourceRuntime|ResourceTagConfigurator|ResourceTagLi
 
 - [x] 评估 `org.unidal.cat.message.storage.*` 的本地存储兼容性
 
-`cat-hadoop` 提供仓库内的消息存储实现。本轮保留包名，避免影响依赖这些公开类型的调用方。详见[消息存储兼容性](#8-消息存储兼容性)。
+`cat-hadoop` 的存储实现和仓库内调用方已迁至 `com.dianping.cat.message.storage`。升级步骤和验证范围见[消息存储兼容性](#8-消息存储兼容性)。
 
 验证命令：
 
@@ -799,7 +801,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 ## 8. 消息存储兼容性
 
-`org.unidal.cat.message.storage` 由仓库内的 `cat-hadoop` 编译提供。生产源码中涉及此包的文件分布在 `cat-hadoop`（64 个）、`cat-consumer`（3 个）和 `cat-home`（36 个）。仓库扫描未发现依赖该包全名的反射配置或 Java 对象序列化。本地文件按字段保存数据。保留现有包名可以维持公开类型的二进制兼容性。
+`cat-hadoop` 的消息存储包已从 `org.unidal.cat.message.storage` 迁至 `com.dianping.cat.message.storage`。直接使用这些公开类型的外部模块须更新导入和全限定类名，重新编译后再部署。本地文件按字段存储，可直接读取旧版数据。
 
 - `DumpAnalyzer` 将消息交给 Spring 管理的存储组件，`SpringBackedBlockWriter` 调用 `LocalBucket.puts`。`dump/yyyyMMdd/HH/` 下的 `.dat` 保存长度和压缩块，`.idx` 的 8 字节地址包含文件偏移和低 24 位的块内偏移。`LocalMessageService` 先查内存，再按消息 ID 从本地桶读取。
 - `LocalIndex` 使用 32 KiB 的 `.map` 索引段，每条映射 8 字节。`.token` 以长度和 UTF-8 字节存储词典。`IndexTest` 检查表头、映射原始字节、关闭重开及多 IP 查询。索引加载新表头时归还上一段的 NIO 缓冲区。
@@ -807,7 +809,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 [核心回归测试](CORE_REGRESSION_TESTS.md#真实服务验收)在临时实例结束前执行 checkpoint，复用同一存储目录和数据库重启，再按原 ID 检查两条消息。该验证覆盖本地磁盘路径。HDFS、HarFS 及生产备份恢复需要有对应的历史样本和服务。
 
-本轮跨版本验收使用 `9737902bf0` 构建的 JAR 写入 `orders` 成功和失败样本，完成 checkpoint 后切换到本轮构建的 JAR。两个 Logview 路由和 Vue 页面均能按原消息 ID 读取历史样本。Edge 直接访问及刷新 `/cat/mvc/vue/r/t` 时，页面和报表接口均返回 HTTP 200。
+跨版本验收使用 `be3b5608b7` 构建的 JAR 写入 `orders` 成功和失败样本，完成 checkpoint 后切换到迁移后的 JAR。两个 Logview 路由及 Vue 均可按原 ID 查回消息，第二次重启后历史报表与 SQL 调用链仍可访问。另用旧版 `LocalIndex` 写入 `.map` 和 `.token`，在独立进程中用新版按相同的源 ID 查回目标 ID。
 
 ## 9. 小时报表重载与历史下钻
 

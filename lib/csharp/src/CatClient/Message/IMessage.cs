@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Org.Unidal.Cat.Message
+namespace Com.Dianping.Cat.Message
 {
     /**
 	 * <p>

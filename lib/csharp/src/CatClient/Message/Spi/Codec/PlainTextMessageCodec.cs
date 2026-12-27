@@ -1,11 +1,11 @@
-﻿    using Org.Unidal.Cat.Message.Internals;
-using Org.Unidal.Cat.Util;
+﻿    using Com.Dianping.Cat.Message.Internals;
+using Com.Dianping.Cat.Util;
 using System;
 using System.Text;
 using System.Globalization;
 using System.Collections.Generic;
 
-namespace Org.Unidal.Cat.Message.Spi.Codec
+namespace Com.Dianping.Cat.Message.Spi.Codec
 {
     public class PlainTextMessageCodec : IMessageCodec
     {

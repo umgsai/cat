@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Org.Unidal.Cat
+namespace Com.Dianping.Cat
 {
     public class CatConstants
     {

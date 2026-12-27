@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using System.Security.Cryptography;
 using System.Linq;
 
-namespace Org.Unidal.Cat.Configuration
+namespace Com.Dianping.Cat.Configuration
 {
     public abstract class AbstractClientConfig
     {

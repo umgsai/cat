@@ -1,9 +1,9 @@
 ﻿﻿using System;
 using System.IO;
-using Org.Unidal.Cat;
+using Com.Dianping.Cat;
 using System.Threading;
 using System.Collections.Generic;
-using Org.Unidal.Cat.Message;
+using Com.Dianping.Cat.Message;
 using System.Threading.Tasks;
 using System.Linq;
 

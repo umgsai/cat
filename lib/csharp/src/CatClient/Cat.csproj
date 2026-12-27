@@ -7,7 +7,7 @@
     <SchemaVersion>2.0</SchemaVersion>
     <ProjectGuid>{7B5F7994-F1D1-494D-85B9-935A478591AD}</ProjectGuid>
     <OutputType>Library</OutputType>
-    <RootNamespace>Org.Unidal.Cat</RootNamespace>
+    <RootNamespace>Com.Dianping.Cat</RootNamespace>
     <AssemblyName>Cat</AssemblyName>
     <ReleaseVersion>0.1.1</ReleaseVersion>
     <SynchReleaseVersion>false</SynchReleaseVersion>

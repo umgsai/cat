@@ -1,4 +1,4 @@
-﻿namespace Org.Unidal.Cat.Message
+﻿namespace Com.Dianping.Cat.Message
 {
     ///<summary>
     ///  <p>

@@ -1,4 +1,4 @@
-﻿namespace Org.Unidal.Cat.Message.Spi.Codec
+﻿namespace Com.Dianping.Cat.Message.Spi.Codec
 {
     public interface IMessageCodec
     {

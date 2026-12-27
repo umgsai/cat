@@ -60,7 +60,7 @@ public abstract class DubboClientPluginTemplate extends ClientPluginTemplate<Rpc
 	
 	@Override
 	protected RpcInvocation getRequestContext(ProceedingJoinPoint pjp) {
-		//³õÊ¼»¯invoker
+		//åˆå§‹åŒ–invoker
 		RpcInvocation rpcInvocation =  (RpcInvocation)pjp.getArgs()[0];
 		if(isNull(rpcInvocation.getInvoker())){
 			rpcInvocation.setInvoker((Invoker<?>)pjp.getThis());

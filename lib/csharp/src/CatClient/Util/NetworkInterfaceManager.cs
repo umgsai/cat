@@ -3,7 +3,7 @@ using System.Net.Sockets;
 using System.Net;
 using System.Web;
 
-namespace Org.Unidal.Cat.Util
+namespace Com.Dianping.Cat.Util
 {
     public class NetworkInterfaceManager
     {

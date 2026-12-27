@@ -1,14 +1,15 @@
 package net.dubboclub.catmonitor;
 
 import com.dianping.cat.Cat;
-import com.dianping.cat.log.CatLogger;
+import com.dianping.cat.configuration.ConfigureManager;
+import org.slf4j.LoggerFactory;
 
 /**
  * Created by bieber on 2015/11/16.
  */
 public class DubboCat {
 
-    private static boolean isEnable=true;
+    private static volatile boolean isEnable = true;
 
     /**
      * 禁用dubbo cat
@@ -29,12 +30,17 @@ public class DubboCat {
      * @return
      */
     public static boolean isEnable(){
-        boolean isCatEnabled = false;
-        try {
-            isCatEnabled = Cat.getManager().isCatEnabled();
-        } catch (Throwable e) {
-            CatLogger.getInstance().error("[DUBBO] Cat init error.", e);
+        if (!isEnable) {
+            return false;
         }
-        return isCatEnabled && isEnable;
+        try {
+            if (!Cat.getBootstrap().isInitialized()) {
+                Cat.getBootstrap().initialize();
+            }
+            return Cat.getBootstrap().getComponentContext().lookup(ConfigureManager.class).isEnabled();
+        } catch (Throwable e) {
+            LoggerFactory.getLogger(DubboCat.class).error("[DUBBO] Cat init error.", e);
+            return false;
+        }
     }
 }

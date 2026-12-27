@@ -20,8 +20,8 @@ package com.dianping.cat.consumer.dump;
 
 import org.junit.Assert;
 import org.junit.Test;
-import org.unidal.cat.message.storage.MessageDumper;
-import org.unidal.cat.message.storage.MessageDumperManager;
+import com.dianping.cat.message.storage.MessageDumper;
+import com.dianping.cat.message.storage.MessageDumperManager;
 
 import com.dianping.cat.message.spi.DefaultMessageTree;
 import com.dianping.cat.statistic.ServerStatisticManager;

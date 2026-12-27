@@ -5,11 +5,11 @@ import java.util.concurrent.BlockingQueue;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.BlockDumperManager;
-import org.unidal.cat.message.storage.MessageFinderManager;
-import org.unidal.cat.message.storage.MessageProcessor;
-import org.unidal.cat.message.storage.MessageProcessorFactory;
-import org.unidal.cat.message.storage.internals.DefaultMessageProcessor;
+import com.dianping.cat.message.storage.BlockDumperManager;
+import com.dianping.cat.message.storage.MessageFinderManager;
+import com.dianping.cat.message.storage.MessageProcessor;
+import com.dianping.cat.message.storage.MessageProcessorFactory;
+import com.dianping.cat.message.storage.internals.DefaultMessageProcessor;
 
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.spi.MessageTree;

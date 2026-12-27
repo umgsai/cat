@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Org.Unidal.Cat.Message.Spi.Internals;
+using Com.Dianping.Cat.Message.Spi.Internals;
 
 namespace CatClientTest
 {

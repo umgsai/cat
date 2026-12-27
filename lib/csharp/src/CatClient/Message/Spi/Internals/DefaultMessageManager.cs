@@ -1,14 +1,14 @@
 ﻿using System.Globalization;
-using Org.Unidal.Cat.Message.Internals;
-using Org.Unidal.Cat.Message.Spi.IO;
-using Org.Unidal.Cat.Util;
-using Org.Unidal.Cat.Configuration;
+using Com.Dianping.Cat.Message.Internals;
+using Com.Dianping.Cat.Message.Spi.IO;
+using Com.Dianping.Cat.Util;
+using Com.Dianping.Cat.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Linq;
 
-namespace Org.Unidal.Cat.Message.Spi.Internals
+namespace Com.Dianping.Cat.Message.Spi.Internals
 {
     public class DefaultMessageManager : IMessageManager
     {

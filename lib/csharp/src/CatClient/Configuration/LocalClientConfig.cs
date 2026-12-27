@@ -1,14 +1,14 @@
-﻿using Org.Unidal.Cat.Configuration;
-using Org.Unidal.Cat.Message.Spi;
+﻿using Com.Dianping.Cat.Configuration;
+using Com.Dianping.Cat.Message.Spi;
 using System;
 using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml;
-using Org.Unidal.Cat.Message.Spi.Internals;
-using Org.Unidal.Cat.Util;
+using Com.Dianping.Cat.Message.Spi.Internals;
+using Com.Dianping.Cat.Util;
 
-namespace Org.Unidal.Cat.Configuration
+namespace Com.Dianping.Cat.Configuration
 {
     // CAT clienet config, which is loaded from a local XML file.
     class LocalClientConfig : AbstractClientConfig

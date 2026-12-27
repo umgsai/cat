@@ -1,10 +1,10 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
-using Org.Unidal.Cat.Configuration;
-using Org.Unidal.Cat.Message.Spi;
+using Com.Dianping.Cat.Configuration;
+using Com.Dianping.Cat.Message.Spi;
 
-namespace Org.Unidal.Cat.Message.Internals
+namespace Com.Dianping.Cat.Message.Internals
 {
     public class DefaultForkedTransaction : DefaultTransaction, IForkedTransaction
     {

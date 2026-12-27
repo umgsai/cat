@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Org.Unidal.Cat.Message.Internals;
+using Com.Dianping.Cat.Message.Internals;
 
-namespace Org.Unidal.Cat.Configuration
+namespace Com.Dianping.Cat.Configuration
 {
     class NullClientConfig : AbstractClientConfig
     {

@@ -3,12 +3,9 @@
  */
 package com.qbao.cat.plugin.remote;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.function.Function;
 
 import com.dianping.cat.Cat;
-import com.dianping.cat.CatConstants;
-import com.qbao.cat.plugin.CatPluginConstants;
 import com.qbao.cat.plugin.DefaultPluginTemplate;
 import com.qbao.cat.plugin.constants.MyCatConstants;
 
@@ -20,11 +17,12 @@ public abstract class ServerPluginTemplate<T> extends DefaultPluginTemplate{
 
 	public abstract boolean isEnableTrace(T request);
 
-	protected void logClientTrace(String messsageId, String parentId, String rootId) {
-		RemoteContext context = new RemoteContext();
-		context.addProperty(Cat.Context.CHILD, messsageId);
-		context.addProperty(Cat.Context.PARENT, parentId);
-		context.addProperty(Cat.Context.ROOT, rootId);
+	protected void logClientTrace(Function<String, String> readHeader) {
+		Cat.PropertyContext context = new Cat.PropertyContext("Server");
+		MyCatConstants.LEGACY_KEYS.forEach((key, legacyKey) -> {
+			String value = readHeader.apply(key);
+			context.addProperty(key, value != null ? value : readHeader.apply(legacyKey));
+		});
 		Cat.logRemoteCallServer(context);
 	}
 
@@ -32,25 +30,4 @@ public abstract class ServerPluginTemplate<T> extends DefaultPluginTemplate{
 		Cat.logEvent(MyCatConstants.E_CLIENT_ADDR,clientAddr);
 		Cat.logEvent(MyCatConstants.E_CALL_APP,clientDomain);
 	}
-
-	public static class RemoteContext implements Cat.Context {
-
-		private Map<String, String> traceData = new HashMap<String, String>();
-
-		@Override
-		public void addProperty(String key, String value) {
-			traceData.put(key, value);
-		}
-
-		@Override
-		public String getProperty(String key) {
-			return traceData.get(key);
-		}
-
-		public Map<String, String> getAllData() {
-			return traceData;
-		}
-
-	}
-
 }

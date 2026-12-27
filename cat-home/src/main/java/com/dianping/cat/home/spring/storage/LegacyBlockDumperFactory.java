@@ -3,10 +3,10 @@ package com.dianping.cat.home.spring.storage;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.BlockDumper;
-import org.unidal.cat.message.storage.BlockDumperFactory;
-import org.unidal.cat.message.storage.BlockWriterFactory;
-import org.unidal.cat.message.storage.internals.DefaultBlockDumper;
+import com.dianping.cat.message.storage.BlockDumper;
+import com.dianping.cat.message.storage.BlockDumperFactory;
+import com.dianping.cat.message.storage.BlockWriterFactory;
+import com.dianping.cat.message.storage.internals.DefaultBlockDumper;
 
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.statistic.ServerStatisticManager;

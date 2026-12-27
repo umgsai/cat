@@ -1,18 +1,18 @@
-﻿using Org.Unidal.Cat.Configuration;
-using Org.Unidal.Cat.Message.Spi;
+﻿using Com.Dianping.Cat.Configuration;
+using Com.Dianping.Cat.Message.Spi;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml;
-using Org.Unidal.Cat.Message.Spi.Internals;
-using Org.Unidal.Cat.Message.Internals;
-using Org.Unidal.Cat.Util;
-using Org.Unidal.Cat.Message;
+using Com.Dianping.Cat.Message.Spi.Internals;
+using Com.Dianping.Cat.Message.Internals;
+using Com.Dianping.Cat.Util;
+using Com.Dianping.Cat.Message;
 using System;
 using System.Text;
 using System.Threading;
 using System.Globalization;
 
-namespace Org.Unidal.Cat
+namespace Com.Dianping.Cat
 {
     public class Cat
     {

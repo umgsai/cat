@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace Org.Unidal.Cat.Message
+namespace Com.Dianping.Cat.Message
 {
     public interface ITaggedTransaction : ITransaction
     {

@@ -1,15 +1,15 @@
 ﻿using System;
-using Org.Unidal.Cat.Configuration;
-using Org.Unidal.Cat.Message.Spi.Codec;
-using Org.Unidal.Cat.Util;
+using Com.Dianping.Cat.Configuration;
+using Com.Dianping.Cat.Message.Spi.Codec;
+using Com.Dianping.Cat.Util;
 using System.Collections.Generic;
 using System.Net.Sockets;
 using System.Threading;
 using System.Collections.Concurrent;
-using Org.Unidal.Cat.Message.Spi.Internals;
-using Org.Unidal.Cat.Message.Internals;
+using Com.Dianping.Cat.Message.Spi.Internals;
+using Com.Dianping.Cat.Message.Internals;
 
-namespace Org.Unidal.Cat.Message.Spi.IO
+namespace Com.Dianping.Cat.Message.Spi.IO
 {
     public class TcpMessageSender : IMessageSender
     {

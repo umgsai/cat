@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Org.Unidal.Cat.Message
+namespace Com.Dianping.Cat.Message
 {
     /**
 	 * <p>

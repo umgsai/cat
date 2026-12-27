@@ -1,0 +1,145 @@
+/*
+ * Copyright (c) 2011-2018, Meituan Dianping. All Rights Reserved.
+ *
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements. See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License. You may obtain a copy of the License at
+ *
+ *    http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package com.dianping.cat.message.storage.hdfs;
+
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
+
+import io.netty.buffer.ByteBuf;
+
+import com.dianping.cat.Cat;
+import com.dianping.cat.config.server.ServerConfigManager;
+import com.dianping.cat.message.CodecHandler;
+import com.dianping.cat.message.Message;
+import com.dianping.cat.message.Transaction;
+import com.dianping.cat.message.spi.MessageTree;
+import com.dianping.cat.message.tree.MessageId;
+
+public class HdfsBucketManager {
+
+	private ServerConfigManager m_configManager;
+
+	private HdfsSystemManager m_fileSystemManager;
+
+	private MessageConsumerFinder m_consumerFinder;
+
+	private com.dianping.cat.message.storage.BucketFactory m_bucketFactory;
+
+	private Map<String, HdfsBucket> m_buckets = new LinkedHashMap<String, HdfsBucket>() {
+
+		private static final long serialVersionUID = 1L;
+
+		@Override
+		protected boolean removeEldestEntry(Entry<String, HdfsBucket> eldest) {
+			return size() > 1000;
+		}
+	};
+
+	public void initialize() {
+	}
+
+	public MessageTree loadMessage(MessageId id) {
+		if (m_configManager.isHdfsOn()) {
+			Transaction t = Cat.newTransaction("Hdfs", getClass().getSimpleName());
+			t.setStatus(Message.SUCCESS);
+
+			try {
+				Set<String> ips = m_consumerFinder.findConsumerIps(id.getDomain(), id.getHour());
+
+				t.addData(ips.toString());
+
+				return readMessage(id, ips);
+			} catch (RuntimeException e) {
+				t.setStatus(e);
+				Cat.logError(e);
+				throw e;
+			} catch (Exception e) {
+				t.setStatus(e);
+				Cat.logError(e);
+			} finally {
+				t.complete();
+			}
+		}
+		return null;
+	}
+
+	private MessageTree readMessage(MessageId id, Set<String> ips) {
+		for (String ip : ips) {
+			String domain = id.getDomain();
+			int hour = id.getHour();
+			String key = domain + '-' + ip + '-' + hour;
+
+			try {
+				HdfsBucket bucket = m_buckets.get(key);
+
+				if (bucket == null) {
+					synchronized (m_buckets) {
+						bucket = m_buckets.get(key);
+
+						if (bucket == null) {
+							bucket = createBucket(domain, ip, hour);
+							m_buckets.put(key, bucket);
+						}
+					}
+				}
+
+				if (bucket != null) {
+					ByteBuf data = bucket.get(id);
+
+					if (data != null) {
+						MessageTree tree = CodecHandler.decode(data);
+
+						if (tree.getMessageId().equals(id.toString())) {
+							return tree;
+						}
+					}
+				}
+			} catch (Exception e) {
+				Cat.logError(e);
+			}
+		}
+		return null;
+	}
+
+	private HdfsBucket createBucket(String domain, String ip, int hour) throws Exception {
+		if (m_bucketFactory == null) {
+			throw new IllegalStateException("BucketFactory is required for HDFS message storage.");
+		}
+		return (HdfsBucket) m_bucketFactory.createBucket(domain, ip, hour, false);
+	}
+
+	public void setBucketFactory(com.dianping.cat.message.storage.BucketFactory bucketFactory) {
+		m_bucketFactory = bucketFactory;
+	}
+
+	public void setConfigManager(ServerConfigManager configManager) {
+		m_configManager = configManager;
+	}
+
+	public void setConsumerFinder(MessageConsumerFinder consumerFinder) {
+		m_consumerFinder = consumerFinder;
+	}
+
+	public void setFileSystemManager(HdfsSystemManager fileSystemManager) {
+		m_fileSystemManager = fileSystemManager;
+	}
+
+}

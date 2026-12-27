@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
-using Org.Unidal.Cat;
-using Org.Unidal.Cat.Configuration;
-using Org.Unidal.Cat.Message;
+using Com.Dianping.Cat;
+using Com.Dianping.Cat.Configuration;
+using Com.Dianping.Cat.Message;
 using System;
 
 namespace CatStandardClientTest

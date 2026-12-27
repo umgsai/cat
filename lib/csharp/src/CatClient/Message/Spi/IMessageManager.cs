@@ -1,6 +1,6 @@
-﻿using Org.Unidal.Cat.Configuration;
+﻿using Com.Dianping.Cat.Configuration;
 
-namespace Org.Unidal.Cat.Message.Spi
+namespace Com.Dianping.Cat.Message.Spi
 {
     ///<summary>
     ///  Message manager to help build CAT message. <p>Notes: This method is reserved for internal usage only. Application developer

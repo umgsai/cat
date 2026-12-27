@@ -27,9 +27,9 @@ import com.mongodb.DBCollection;
 import com.qbao.cat.plugin.DefaultPluginTemplate;
 
 /**
- * ¸ù¾İ <a href="https://stackoverflow.com/questions/29364787/mongocollection-versus-dbcollection-java">
- * https://stackoverflow.com/questions/29364787/mongocollection-versus-dbcollection-java</a>½éÉÜ£»
- * 3.0ÒÔºóµÄ¿Í»§¶Ë°æ±¾Ò»°ãÓÃMongoCollection, ¶ø²»ÔÙÓÃDbCollection
+ * æ ¹æ® <a href="https://stackoverflow.com/questions/29364787/mongocollection-versus-dbcollection-java">
+ * https://stackoverflow.com/questions/29364787/mongocollection-versus-dbcollection-java</a>ä»‹ç»ï¼›
+ * 3.0ä»¥åçš„å®¢æˆ·ç«¯ç‰ˆæœ¬ä¸€èˆ¬ç”¨MongoCollection, è€Œä¸å†ç”¨DbCollection
  * @author andersen
  *
  */

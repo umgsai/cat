@@ -5,11 +5,11 @@ import java.io.IOException;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.Bucket;
-import org.unidal.cat.message.storage.BucketFactory;
-import org.unidal.cat.message.storage.PathBuilder;
-import org.unidal.cat.message.storage.hdfs.HdfsBucket;
-import org.unidal.cat.message.storage.hdfs.HdfsSystemManager;
+import com.dianping.cat.message.storage.Bucket;
+import com.dianping.cat.message.storage.BucketFactory;
+import com.dianping.cat.message.storage.PathBuilder;
+import com.dianping.cat.message.storage.hdfs.HdfsBucket;
+import com.dianping.cat.message.storage.hdfs.HdfsSystemManager;
 
 import com.dianping.cat.config.server.ServerConfigManager;
 

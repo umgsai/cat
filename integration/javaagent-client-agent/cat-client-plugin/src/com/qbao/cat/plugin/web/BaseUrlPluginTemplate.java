@@ -12,7 +12,7 @@ import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Pointcut;
 
 import com.dianping.cat.Cat;
-import com.dianping.cat.CatConstants;
+import com.dianping.cat.CatClientConstants;
 import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 import com.qbao.cat.plugin.CatPluginConstants;
@@ -30,7 +30,7 @@ public abstract class BaseUrlPluginTemplate extends DefaultPluginTemplate{
 	@Override
 	protected Transaction beginLog(ProceedingJoinPoint pjp) {
 		HttpServletRequest request = getHttpRequest(pjp);
-		Transaction transaction = newTransaction(CatConstants.TYPE_URL,getConcreteUri(request.getRequestURI()));
+		Transaction transaction = newTransaction(CatClientConstants.TYPE_URL,getConcreteUri(request.getRequestURI()));
 		if(isNotNull(transaction)){
 			logRequestClientInfo(request);
 		}
@@ -42,19 +42,19 @@ public abstract class BaseUrlPluginTemplate extends DefaultPluginTemplate{
 	protected abstract HttpServletResponse getHttpResponse(ProceedingJoinPoint pjp);
 	
 	protected void logResponseInfo(HttpServletResponse response){
-		Cat.logEvent(CatConstants.TYPE_URL, CatPluginConstants.TYPE_URL_SERVER_RESOPONSE_CODE, Message.SUCCESS, String.valueOf(response.getStatus()));
+		Cat.logEvent(CatClientConstants.TYPE_URL, CatPluginConstants.TYPE_URL_SERVER_RESOPONSE_CODE, Message.SUCCESS, String.valueOf(response.getStatus()));
 	}
 	protected void logRequestClientInfo(HttpServletRequest req) {
-		Cat.logEvent(CatConstants.TYPE_URL, CatPluginConstants.TYPE_URL_SERVER, Message.SUCCESS, getRequestServerInfo(req));
+		Cat.logEvent(CatClientConstants.TYPE_URL, CatPluginConstants.TYPE_URL_SERVER, Message.SUCCESS, getRequestServerInfo(req));
 		String referer = req.getHeader("referer");
 		if(isNotNull(referer)){
-			Cat.logEvent(CatConstants.TYPE_URL, CatPluginConstants.TYPE_URL_SERVER_REFERER, Message.SUCCESS,referer);
+			Cat.logEvent(CatClientConstants.TYPE_URL, CatPluginConstants.TYPE_URL_SERVER_REFERER, Message.SUCCESS,referer);
 		}
 		String userAgent = req.getHeader("user-agent");
 		if(isNotNull(userAgent)){
-			Cat.logEvent(CatConstants.TYPE_URL, CatPluginConstants.TYPE_URL_SERVER_AGENT, Message.SUCCESS,userAgent);
+			Cat.logEvent(CatClientConstants.TYPE_URL, CatPluginConstants.TYPE_URL_SERVER_AGENT, Message.SUCCESS,userAgent);
 		}
-		Cat.logEvent(CatConstants.TYPE_URL,CatPluginConstants.TYPE_URL_METHOD, Message.SUCCESS, getRequestMethodInfo(req));
+		Cat.logEvent(CatClientConstants.TYPE_URL,CatPluginConstants.TYPE_URL_METHOD, Message.SUCCESS, getRequestMethodInfo(req));
 	}
 	
 	

@@ -8,14 +8,13 @@ import org.apache.dubbo.remoting.TimeoutException;
 import org.apache.dubbo.rpc.*;
 import org.apache.dubbo.rpc.support.RpcUtils;
 import com.dianping.cat.Cat;
-import com.dianping.cat.log.CatLogger;
 import com.dianping.cat.message.Event;
 import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 import net.dubboclub.catmonitor.constants.CatConstants;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.LoggerFactory;
 
-import java.util.HashMap;
 import java.util.Map;
 
 /**
@@ -31,7 +30,11 @@ public class CatTransaction implements Filter {
     private final static String DUBBO_REMOTING_ERROR="DUBBO_REMOTING_ERROR";
 
 
-    private static final ThreadLocal<Cat.Context> CAT_CONTEXT = new ThreadLocal<Cat.Context>();
+    // Older peers use the _cat* attachment names.
+    private static final Map<String, String> LEGACY_KEYS = Map.of(
+            Cat.PropertyContext.CHILD_ID, "_catChildMessageId",
+            Cat.PropertyContext.PARENT_ID, "_catParentMessageId",
+            Cat.PropertyContext.ROOT_ID, "_catRootMessageId");
 
     @Override
     public Result invoke(Invoker<?> invoker, Invocation invocation) throws RpcException {
@@ -52,18 +55,25 @@ public class CatTransaction implements Filter {
 
         try{
             transaction = Cat.newTransaction(type, loggerName);
-            Cat.Context context = getContext();
+            Cat.PropertyContext context = new Cat.PropertyContext(loggerName);
             if(CommonConstants.CONSUMER_SIDE.equals(sideKey)){
                 createConsumerCross(url,transaction);
                 Cat.logRemoteCallClient(context);
+                context.forEach((key, value) -> {
+                    RpcContext.getContext().setAttachment(key, value);
+                    RpcContext.getContext().setAttachment(LEGACY_KEYS.get(key), value);
+                });
             }else{
                 createProviderCross(url,transaction);
+                LEGACY_KEYS.forEach((key, legacyKey) -> {
+                    String value = invocation.getAttachment(key);
+                    context.addProperty(key, value != null ? value : invocation.getAttachment(legacyKey));
+                });
                 Cat.logRemoteCallServer(context);
             }
-            setAttachment(context);
             init = true;
         } catch (Exception e) {
-            CatLogger.getInstance().error("[DUBBO] DubboCat init error.", e);
+            LoggerFactory.getLogger(CatTransaction.class).error("[DUBBO] DubboCat init error.", e);
         }
 
         Result result=null;
@@ -134,22 +144,6 @@ public class CatTransaction implements Filter {
             if (transaction != null) {
                 transaction.complete();
             }
-            CAT_CONTEXT.remove();
-        }
-    }
-
-    static class DubboCatContext implements Cat.Context{
-
-        private Map<String,String> properties = new HashMap<String, String>();
-
-        @Override
-        public void addProperty(String key, String value) {
-            properties.put(key,value);
-        }
-
-        @Override
-        public String getProperty(String key) {
-            return properties.get(key);
         }
     }
 
@@ -160,34 +154,6 @@ public class CatTransaction implements Filter {
             appName = interfaceName.substring(0,interfaceName.lastIndexOf('.'));
         }
         return appName;
-    }
-
-    private void setAttachment(Cat.Context context){
-        RpcContext.getContext().setAttachment(Cat.Context.ROOT,context.getProperty(Cat.Context.ROOT));
-        RpcContext.getContext().setAttachment(Cat.Context.CHILD,context.getProperty(Cat.Context.CHILD));
-        RpcContext.getContext().setAttachment(Cat.Context.PARENT,context.getProperty(Cat.Context.PARENT));
-    }
-
-    private Cat.Context getContext(){
-        Cat.Context context = CAT_CONTEXT.get();
-        if(context==null){
-            context = initContext();
-            CAT_CONTEXT.set(context);
-        }
-        return context;
-    }
-
-    private Cat.Context initContext(){
-        Cat.Context context = new DubboCatContext();
-        Map<String,String> attachments = RpcContext.getContext().getAttachments();
-        if(attachments!=null&&attachments.size()>0){
-            for(Map.Entry<String,String> entry:attachments.entrySet()){
-                if(Cat.Context.CHILD.equals(entry.getKey())||Cat.Context.ROOT.equals(entry.getKey())||Cat.Context.PARENT.equals(entry.getKey())){
-                    context.addProperty(entry.getKey(),entry.getValue());
-                }
-            }
-        }
-        return context;
     }
 
     private void createConsumerCross(URL url,Transaction transaction){

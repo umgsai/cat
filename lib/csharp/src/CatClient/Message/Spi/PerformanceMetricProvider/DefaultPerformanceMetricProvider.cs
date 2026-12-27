@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Diagnostics;
-using Org.Unidal.Cat.Util;
+using Com.Dianping.Cat.Util;
 
-namespace Org.Unidal.Cat.Message.Spi.Internals
+namespace Com.Dianping.Cat.Message.Spi.Internals
 {
 #if NETFULL
     public class DefaultPerformanceMetricProvider : IPerformanceMetricProvider

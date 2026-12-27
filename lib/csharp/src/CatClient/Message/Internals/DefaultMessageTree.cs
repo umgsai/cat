@@ -1,8 +1,8 @@
-﻿using Org.Unidal.Cat.Message.Spi.Codec;
+﻿using Com.Dianping.Cat.Message.Spi.Codec;
 using System;
-using Org.Unidal.Cat.Util;
+using Com.Dianping.Cat.Util;
 
-namespace Org.Unidal.Cat.Message.Internals
+namespace Com.Dianping.Cat.Message.Internals
 {
     public class DefaultMessageTree : IMessageTree
     {

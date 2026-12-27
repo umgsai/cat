@@ -1,4 +1,4 @@
-﻿namespace Org.Unidal.Cat.Message.Spi.Internals
+﻿namespace Com.Dianping.Cat.Message.Spi.Internals
 {
     public class DefaultMessageStatistics : IMessageStatistics
     {

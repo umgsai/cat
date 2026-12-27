@@ -19,10 +19,10 @@
 package com.dianping.cat.consumer.performance;
 
 import org.junit.Test;
-import org.unidal.cat.message.storage.MessageDumper;
-import org.unidal.cat.message.storage.MessageDumperManager;
-import org.unidal.cat.message.storage.MessageFinder;
-import org.unidal.cat.message.storage.MessageFinderManager;
+import com.dianping.cat.message.storage.MessageDumper;
+import com.dianping.cat.message.storage.MessageDumperManager;
+import com.dianping.cat.message.storage.MessageFinder;
+import com.dianping.cat.message.storage.MessageFinderManager;
 
 import com.dianping.cat.consumer.dump.DumpAnalyzer;
 import com.dianping.cat.message.Message;

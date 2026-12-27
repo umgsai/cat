@@ -7,10 +7,10 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import org.unidal.cat.message.storage.Block;
-import org.unidal.cat.message.storage.BlockWriter;
-import org.unidal.cat.message.storage.Bucket;
-import org.unidal.cat.message.storage.BucketManager;
+import com.dianping.cat.message.storage.Block;
+import com.dianping.cat.message.storage.BlockWriter;
+import com.dianping.cat.message.storage.Bucket;
+import com.dianping.cat.message.storage.BucketManager;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.configuration.NetworkInterfaceManager;

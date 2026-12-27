@@ -1,10 +1,10 @@
-﻿using Org.Unidal.Cat.Util;
+﻿using Com.Dianping.Cat.Util;
 using System;
 using System.Collections.Generic;
-using Org.Unidal.Cat.Message.Spi;
-using Org.Unidal.Cat.Message.Spi.Internals;
+using Com.Dianping.Cat.Message.Spi;
+using Com.Dianping.Cat.Message.Spi.Internals;
 
-namespace Org.Unidal.Cat.Message.Internals
+namespace Com.Dianping.Cat.Message.Internals
 {
     public class DefaultTransaction : AbstractMessage, ITransaction
     {

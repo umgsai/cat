@@ -1,4 +1,4 @@
-﻿namespace Org.Unidal.Cat.Configuration
+﻿namespace Com.Dianping.Cat.Configuration
 {
     /// <summary>
     ///   描述当前系统的情况

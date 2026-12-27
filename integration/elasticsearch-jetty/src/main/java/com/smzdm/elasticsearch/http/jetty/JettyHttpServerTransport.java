@@ -171,14 +171,14 @@ public class JettyHttpServerTransport extends AbstractLifecycleComponent<HttpSer
         Connector[] connectors = server.getConnectors();
         if (connectors != null) {
             for (Connector connector : connectors) {
-                Object connection = connector.getConnection();
+                Object connection = connector.getTransport();
                 if (connection instanceof ServerSocketChannel) {
-                    SocketAddress address = ((ServerSocketChannel) connector.getConnection()).socket().getLocalSocketAddress();
+                    SocketAddress address = ((ServerSocketChannel) connection).socket().getLocalSocketAddress();
                     if (address instanceof InetSocketAddress) {
                         return (InetSocketAddress) address;
                     }
                 } else if (connection instanceof ServerSocket) {
-                    SocketAddress address = ((ServerSocket) connector.getConnection()).getLocalSocketAddress();
+                    SocketAddress address = ((ServerSocket) connection).getLocalSocketAddress();
                     if (address instanceof InetSocketAddress) {
                         return (InetSocketAddress) address;
                     }

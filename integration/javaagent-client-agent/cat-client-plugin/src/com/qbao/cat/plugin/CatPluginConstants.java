@@ -10,92 +10,92 @@ package com.qbao.cat.plugin;
  */
 public interface CatPluginConstants {
 	/**
-	 * µ÷ÓÃÕßµØÖ·²ÎÊıÃû
+	 * è°ƒç”¨è€…åœ°å€å‚æ•°å
 	 */
 	public static final String D_CLIENT_ADDR ="X-CAT-CLIENT-ADDR";
 	/**
-	 * µ÷ÓÃÕßdomain²ÎÊıÃû
+	 * è°ƒç”¨è€…domainå‚æ•°å
 	 */
 	public static final String D_CLIENT_DOMAIN ="X-CAT-CLIENT-DOMAIN";
 	/**
-	 * ·şÎñÕßµØÖ·²ÎÊıÃû
+	 * æœåŠ¡è€…åœ°å€å‚æ•°å
 	 */
 	public static final String D_CALL_SERVER_ADDR ="X-CAT-SERVER-ADDR";
 	/**
-	 * ·şÎñÕßdomain²ÎÊıÃû
+	 * æœåŠ¡è€…domainå‚æ•°å
 	 */
 	public static final String D_CALL_SERVER_DOMAIN ="X-CAT-SERVER-DOMAIN";
 	
 	/**
-	 *  Ô¶³Ì·şÎñÕßDomain
+	 *  è¿œç¨‹æœåŠ¡è€…Domain
 	 */
 	public static final String E_CALLEE_APP="Callee.app";
 	/**
-	 * ·¢Æğµ÷ÓÃÕßDomain
+	 * å‘èµ·è°ƒç”¨è€…Domain
 	 */
 	public static final String E_CALL_APP="Call.app";
 	/**
-	 * Ô¶³Ì·şÎñÕßÖ÷»úAddr
+	 * è¿œç¨‹æœåŠ¡è€…ä¸»æœºAddr
 	 */
 	public static final String E_CALLEE_ADDR="Callee.Addr";
 	
 	/**
-	 * Ô¶³Ìµ÷ÓÃ±ê¼Ç²ÎÊıÃû
+	 * è¿œç¨‹è°ƒç”¨æ ‡è®°å‚æ•°å
 	 */
 	public static final String D_CALL_TRACE_MODE = "X-CAT-TRACE-MODE";
 	
 	/**
-	 * dubbo·şÎñ¶Ëtransaction-type
+	 * dubboæœåŠ¡ç«¯transaction-type
 	 */
 	public static final String TYPE_DUBBO_SERVER = "Call.Dubbo.Server";
 	
 	/**
-	 * dubbo¿Í»§¶Ëtransaction-type
+	 * dubboå®¢æˆ·ç«¯transaction-type
 	 */
 	public static final String TYPE_DUBBO_CLIENT = "Call.Dubbo.Client";
 	
 	/**
-	 * http·şÎñ¶Ëtransaction-type
+	 * httpæœåŠ¡ç«¯transaction-type
 	 */
 	public static final String TYPE_HTTP_SERVER = "Call.Http.Server";
 	
 	/**
-	 * htt¿Í»§¶Ëtransaction-type
+	 * httå®¢æˆ·ç«¯transaction-type
 	 */
 	public static final String TYPE_HTTP_CLIENT = "Call.Http.Client";
 	
 	/**
-	 * http·şÎñ¶Ë·µ»ØÂë
+	 * httpæœåŠ¡ç«¯è¿”å›ç 
 	 */
 	public static final String TYPE_URL_SERVER_RESOPONSE_CODE = "URL.Server.Response.Code"; 
 	
 	/**
-	 * http¿Í»§¶Ë´úÀíĞÅÏ¢£¬È¡×Ôx-forwarded-for
+	 * httpå®¢æˆ·ç«¯ä»£ç†ä¿¡æ¯ï¼Œå–è‡ªx-forwarded-for
 	 */
 	public static final String TYPE_URL_SERVER = "URL.Server";
 	
 	/**
-	 * http¿Í»§¶ËreferĞÅÏ¢
+	 * httpå®¢æˆ·ç«¯referä¿¡æ¯
 	 */
 	public static final String TYPE_URL_SERVER_REFERER = "URL.Server.Referer";
 	
 	/**
-	 * http¿Í»§¶Ëuser-agentĞÅÏ¢
+	 * httpå®¢æˆ·ç«¯user-agentä¿¡æ¯
 	 */
 	public static final String TYPE_URL_SERVER_AGENT = "URL.Server.Agent";
 	
 	/**
-	 * http¿Í»§¶ËÇëÇó·½Ê½
+	 * httpå®¢æˆ·ç«¯è¯·æ±‚æ–¹å¼
 	 */
 	public static final String TYPE_URL_METHOD = "URL.Method";
 
 	/**
-	 * Êı¾İ¿âÁ¬½Ó´®
+	 * æ•°æ®åº“è¿æ¥ä¸²
 	 */
 	public static final String TYPE_SQL_DATABASE = "SQL.Database";
 
 	/**
-	 * µ÷ÓÃ·½µØÖ·
+	 * è°ƒç”¨æ–¹åœ°å€
 	 */
 	public static final String E_CLIENT_ADDR = "Client.addr";
 }

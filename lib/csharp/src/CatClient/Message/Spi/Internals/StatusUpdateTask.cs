@@ -6,14 +6,14 @@ using System.Management;
 #endif
 using System.Threading;
 using System.Text;
-using Org.Unidal.Cat.Util;
+using Com.Dianping.Cat.Util;
 using System.Xml;
 using System.IO;
 using System.Reflection;
 using System.Collections.Generic;
-using Org.Unidal.Cat.Configuration;
+using Com.Dianping.Cat.Configuration;
 
-namespace Org.Unidal.Cat.Message.Spi.Internals
+namespace Com.Dianping.Cat.Message.Spi.Internals
 {
     public class StatusUpdateTask
     {

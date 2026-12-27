@@ -33,9 +33,9 @@ import jakarta.annotation.Resource;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.MessageDumper;
-import org.unidal.cat.message.storage.MessageDumperManager;
-import org.unidal.cat.message.storage.MessageFinderManager;
+import com.dianping.cat.message.storage.MessageDumper;
+import com.dianping.cat.message.storage.MessageDumperManager;
+import com.dianping.cat.message.storage.MessageFinderManager;
 
 import java.util.concurrent.TimeUnit;
 

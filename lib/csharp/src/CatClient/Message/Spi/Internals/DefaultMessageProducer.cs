@@ -1,11 +1,11 @@
-﻿using Org.Unidal.Cat.Message.Internals;
+﻿using Com.Dianping.Cat.Message.Internals;
 using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Text;
-using Org.Unidal.Cat.Util;
+using Com.Dianping.Cat.Util;
 
-namespace Org.Unidal.Cat.Message.Spi.Internals
+namespace Com.Dianping.Cat.Message.Spi.Internals
 {
     public class DefaultMessageProducer : IMessageProducer
     {

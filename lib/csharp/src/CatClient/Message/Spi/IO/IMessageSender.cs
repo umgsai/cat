@@ -1,4 +1,4 @@
-﻿namespace Org.Unidal.Cat.Message.Spi.IO
+﻿namespace Com.Dianping.Cat.Message.Spi.IO
 {
     public interface IMessageSender
     {

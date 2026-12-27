@@ -4,8 +4,8 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.clean.HdfsUploader;
-import org.unidal.cat.message.storage.clean.LogviewProcessor;
+import com.dianping.cat.message.storage.clean.HdfsUploader;
+import com.dianping.cat.message.storage.clean.LogviewProcessor;
 
 import com.dianping.cat.config.server.ServerConfigManager;
 

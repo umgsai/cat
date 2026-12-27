@@ -5,11 +5,11 @@ import java.io.IOException;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.PathBuilder;
-import org.unidal.cat.message.storage.TokenMapping;
-import org.unidal.cat.message.storage.TokenMappingFactory;
-import org.unidal.cat.message.storage.hdfs.HdfsSystemManager;
-import org.unidal.cat.message.storage.hdfs.HdfsTokenMapping;
+import com.dianping.cat.message.storage.PathBuilder;
+import com.dianping.cat.message.storage.TokenMapping;
+import com.dianping.cat.message.storage.TokenMappingFactory;
+import com.dianping.cat.message.storage.hdfs.HdfsSystemManager;
+import com.dianping.cat.message.storage.hdfs.HdfsTokenMapping;
 
 @Component("hdfsTokenMappingFactory")
 public class HdfsTokenMappingFactory implements TokenMappingFactory {

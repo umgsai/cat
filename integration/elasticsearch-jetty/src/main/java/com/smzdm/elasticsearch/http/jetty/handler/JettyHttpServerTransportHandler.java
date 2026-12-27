@@ -1,7 +1,7 @@
 package com.smzdm.elasticsearch.http.jetty.handler;
 
 import com.dianping.cat.Cat;
-import com.dianping.cat.configuration.NetworkInterfaceManager;
+import com.dianping.cat.configuration.ConfigureManager;
 import com.dianping.cat.message.Transaction;
 import com.smzdm.elasticsearch.http.jetty.HttpServerRestChannel;
 import com.smzdm.elasticsearch.http.jetty.HttpServerRestRequest;
@@ -19,8 +19,6 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 
 /**
  * @author zhengwen.zhu
@@ -54,8 +52,7 @@ public class JettyHttpServerTransportHandler extends AbstractHandler {
 
     public void handle(String target, Request baseRequest, HttpServletRequest request, HttpServletResponse response) throws IOException, ServletException {
 
-        Context context = new Context(request, response);
-        Transaction t = logCatTransaction(context);
+        Transaction t = logCatTransaction(request, response);
 
         HttpServerAdapter adapter = getTransport().httpServerAdapter();
         HttpServerRestRequest restRequest = new HttpServerRestRequest(request);
@@ -93,23 +90,19 @@ public class JettyHttpServerTransportHandler extends AbstractHandler {
         return Classes.getPackageName(clazz);
     }
 
-    private Transaction logCatTransaction(Context ctx) {
-        Transaction t = null;
-        String uri = ctx.getProperty(Context.ORIGIN_URL);
+    private Transaction logCatTransaction(HttpServletRequest request, HttpServletResponse response) {
+        Transaction t;
+        String uri = StringUtils.defaultIfBlank(request.getRequestURI(), "/");
+        String callerDomain = request.getHeader("_catCallerDomain");
+        String callerMethod = request.getHeader("_catCallerMethod");
+        if (StringUtils.isNotBlank(callerDomain) && StringUtils.isNotBlank(callerMethod)) {
+            t = Cat.newTransaction("Service", callerMethod);
+            Cat.logEvent("Service.client", request.getRemoteAddr());
+            Cat.logEvent("Service.app", callerDomain);
 
-        if (StringUtils.isBlank(uri)) {
-            uri = "/";
-            ctx.addProperty(Context.ORIGIN_URL, uri);
-        }
-        if (StringUtils.isNotBlank(ctx.getProperty(Context.CALLER_DOMAIN))
-                && StringUtils.isNotBlank(ctx.getProperty(Context.CALLER_METHOD))) {
-            t = Cat.newTransaction("Service", ctx.getProperty(Context.CALLER_METHOD));
-            Cat.logEvent("Service.client", ctx.getProperty(Context.REMOTE_IP));
-            Cat.logEvent("Service.app", ctx.getProperty(Context.CALLER_DOMAIN));
-
-            ctx.getResponse().setHeader(Context.CAT_SERVER_DOMAIN, Cat.getManager().getDomain());
-            ctx.getResponse().setHeader(Context.CAT_SERVER, NetworkInterfaceManager.INSTANCE.getLocalHostAddress());
-
+            ConfigureManager config = Cat.getBootstrap().getComponentContext().lookup(ConfigureManager.class);
+            response.setHeader("_catServerDomain", config.getDomain());
+            response.setHeader("_catServer", config.getHost().getIp());
         } else if (uri.contains("_search")) {
             String name = simpleUrl(uri);
             t = Cat.newTransaction("URL", name);
@@ -120,8 +113,12 @@ public class JettyHttpServerTransportHandler extends AbstractHandler {
             String name = simpleUrl(uri);
             t = Cat.newTransaction("Index", name);
         }
-        t.addData(uri + (ctx.getRequest().getQueryString() == null ? "" : "?" + ctx.getRequest().getQueryString()));
-        Cat.logRemoteCallServer(ctx);
+        t.addData(uri + (request.getQueryString() == null ? "" : "?" + request.getQueryString()));
+        Cat.PropertyContext context = new Cat.PropertyContext(request);
+        addLegacyHeader(context, request, Cat.PropertyContext.ROOT_ID, "_catRootMessageId");
+        addLegacyHeader(context, request, Cat.PropertyContext.PARENT_ID, "_catParentMessageId");
+        addLegacyHeader(context, request, Cat.PropertyContext.CHILD_ID, "_catChildMessageId");
+        Cat.logRemoteCallServer(context);
 
         return t;
     }
@@ -155,54 +152,9 @@ public class JettyHttpServerTransportHandler extends AbstractHandler {
         return -1;
     }
 
-
-    private static class Context implements Cat.Context {
-        private Map<String, String> map = new HashMap<String, String>();
-
-        private static final String ORIGIN_URL = "ORIGIN_URL";
-        private static final String CALLER_METHOD = "_catCallerMethod";
-        private static final String CALLER_DOMAIN = "_catCallerDomain";
-        private static final String REMOTE_IP = "REMOTE_IP";
-        private static final String CAT_SERVER_DOMAIN = "_catServerDomain";
-        private static final String CAT_SERVER = "_catServer";
-
-
-        private HttpServletRequest request;
-        private HttpServletResponse response;
-
-        public Context(HttpServletRequest request, HttpServletResponse response) {
-            this.request = request;
-            this.response = response;
-
-            addProperty(Cat.Context.ROOT, request.getHeader(Cat.Context.ROOT));
-            addProperty(Cat.Context.PARENT, request.getHeader(Cat.Context.PARENT));
-            addProperty(Cat.Context.CHILD, request.getHeader(Cat.Context.CHILD));
-
-            addProperty(ORIGIN_URL, request.getRequestURI());
-            addProperty(CALLER_DOMAIN, request.getHeader(CALLER_DOMAIN));
-            addProperty(CALLER_METHOD, request.getHeader(CALLER_METHOD));
-
-            String remoteIP = request.getRemoteAddr();
-            addProperty(REMOTE_IP, remoteIP);
-        }
-
-
-        @Override
-        public void addProperty(String key, String value) {
-            map.put(key, value);
-        }
-
-        @Override
-        public String getProperty(String key) {
-            return map.get(key);
-        }
-
-        public HttpServletRequest getRequest() {
-            return request;
-        }
-
-        public HttpServletResponse getResponse() {
-            return response;
+    private static void addLegacyHeader(Cat.PropertyContext context, HttpServletRequest request, String key, String legacyKey) {
+        if (request.getHeader(key) == null) {
+            context.addProperty(key, request.getHeader(legacyKey));
         }
     }
 }

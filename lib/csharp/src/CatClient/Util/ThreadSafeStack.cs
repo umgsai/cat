@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Org.Unidal.Cat.Util
+namespace Com.Dianping.Cat.Util
 {
     internal class ThreadSafeStack<T> : IEnumerable<T>, ICollection, IEnumerable
     {

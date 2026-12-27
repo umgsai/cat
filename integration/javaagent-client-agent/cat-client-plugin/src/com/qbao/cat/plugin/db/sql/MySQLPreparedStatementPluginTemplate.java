@@ -12,15 +12,14 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 
 import com.dianping.cat.Cat;
-import com.dianping.cat.CatConstants;
 import com.dianping.cat.message.Transaction;
 import com.mysql.jdbc.ConnectionImpl;
 import com.mysql.jdbc.PreparedStatement;
 import com.qbao.cat.plugin.DefaultPluginTemplate;
 
 /**
- * ËµÃ÷£º
- * 1. ±¾pluginÖ»Õë¶ÔÓÃPreparedStatementÖ´ĞĞsqlµÄÇé¿ö£¬pointcut±í´ïÊ½ÖĞÈç¹ûÂñµ½ÆäËüÀàÖĞÔòÎŞĞ§
+ * è¯´æ˜ï¼š
+ * 1. æœ¬pluginåªé’ˆå¯¹ç”¨PreparedStatementæ‰§è¡Œsqlçš„æƒ…å†µï¼Œpointcutè¡¨è¾¾å¼ä¸­å¦‚æœåŸ‹åˆ°å…¶å®ƒç±»ä¸­åˆ™æ— æ•ˆ
  * @author andersen
  *
  */
@@ -63,7 +62,7 @@ public abstract class MySQLPreparedStatementPluginTemplate extends DefaultPlugin
 	protected Transaction beginLog(ProceedingJoinPoint pjp) {
 		try {
 			if (effective && pjp.getTarget() instanceof PreparedStatement){
-				Transaction transaction = this.newTransaction(CatConstants.TYPE_SQL, (String)originalSqlField.get(pjp.getTarget()));
+				Transaction transaction = this.newTransaction(MyCatConstants.TYPE_SQL, (String)originalSqlField.get(pjp.getTarget()));
 				PreparedStatement ps = (PreparedStatement)pjp.getTarget();
 				if (ps.getConnection() instanceof ConnectionImpl){
 					Cat.logEvent(MyCatConstants.TYPE_SQL_DATABASE, ((ConnectionImpl)((PreparedStatement)pjp.getTarget()).getConnection()).getURL());

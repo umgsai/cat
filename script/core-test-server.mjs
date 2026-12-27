@@ -94,6 +94,7 @@ async function stop(child) {
 
 export async function startCat(t) {
     const jar = bootJar();
+    const initialJar = process.env.CAT_TEST_BASELINE_JAR ? realpathSync(process.env.CAT_TEST_BASELINE_JAR) : jar;
     const bin = resolve(process.env.CAT_TEST_MYSQL_BIN || 'C:/xampp/mysql/bin');
     const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin/java.exe') : 'java';
     const [db, http, tcp] = await Promise.all([freePort(), freePort(), freePort()]);
@@ -125,12 +126,12 @@ export async function startCat(t) {
     writeFileSync(join(home, 'datasources.xml'), datasource);
     writeFileSync(join(home, 'client.xml'), client);
     const password = randomUUID();
-    async function launchCat(logName, authType = 'ADMIN_PWD') {
+    async function launchCat(logName, authType = 'ADMIN_PWD', serverJar = jar) {
         await launch(children, home, java, [
             '-Dcat.home=' + home, '-Duser.home=' + home, '-Dcat.boot.baseDir=' + join(home, 'tomcat'),
             // CAT uses host.ip to resolve loopback report endpoints.
             '-Duser.timezone=Asia/Shanghai', '-Dhost.ip=' + host, '-Dserver.address=' + host, '-Dserver.port=' + http,
-            '-Dcat.tcp.port=' + tcp, '-jar', jar
+            '-Dcat.tcp.port=' + tcp, '-jar', serverJar
         ], logName, { ...process.env, CAT_AUTH_TYPE: authType, CAT_ADMIN_PWD: password });
         await eventually(async () => assert.equal((await get('health')).status, 'UP'), 90000);
     }
@@ -160,6 +161,6 @@ export async function startCat(t) {
         assert.equal(response.status, 200, response.url);
         return response.json();
     };
-    await launchCat('boot.log');
+    await launchCat('boot.log', 'ADMIN_PWD', initialJar);
     return { tcp, get, request, login, sql, restart };
 }

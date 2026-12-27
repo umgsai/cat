@@ -8,10 +8,10 @@ import java.util.concurrent.BlockingQueue;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.unidal.cat.message.storage.Block;
-import org.unidal.cat.message.storage.BlockDumper;
-import org.unidal.cat.message.storage.BlockWriter;
-import org.unidal.cat.message.storage.BucketManager;
+import com.dianping.cat.message.storage.Block;
+import com.dianping.cat.message.storage.BlockDumper;
+import com.dianping.cat.message.storage.BlockWriter;
+import com.dianping.cat.message.storage.BucketManager;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;

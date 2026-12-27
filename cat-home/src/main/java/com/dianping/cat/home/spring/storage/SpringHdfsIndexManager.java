@@ -4,10 +4,10 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.IndexFactory;
-import org.unidal.cat.message.storage.hdfs.HdfsIndexManager;
-import org.unidal.cat.message.storage.hdfs.HdfsSystemManager;
-import org.unidal.cat.message.storage.hdfs.MessageConsumerFinder;
+import com.dianping.cat.message.storage.IndexFactory;
+import com.dianping.cat.message.storage.hdfs.HdfsIndexManager;
+import com.dianping.cat.message.storage.hdfs.HdfsSystemManager;
+import com.dianping.cat.message.storage.hdfs.MessageConsumerFinder;
 
 import com.dianping.cat.config.server.ServerConfigManager;
 

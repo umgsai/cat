@@ -2,11 +2,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Org.Unidal.Cat.Message;
-using Org.Unidal.Cat;
+using Com.Dianping.Cat.Message;
+using Com.Dianping.Cat;
 using System.Threading;
 using System.Diagnostics;
-using Org.Unidal.Cat.Util;
+using Com.Dianping.Cat.Util;
 
 namespace CatClientTest.PerformanceTest
 {

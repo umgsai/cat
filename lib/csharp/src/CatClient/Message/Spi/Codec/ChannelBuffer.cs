@@ -1,7 +1,7 @@
 ﻿using System.Text;
 using System.IO;
 
-namespace Org.Unidal.Cat.Message.Spi.Codec
+namespace Com.Dianping.Cat.Message.Spi.Codec
 {
     public class ChannelBuffer
     {

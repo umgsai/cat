@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace Org.Unidal.Cat.Message.Internals
+namespace Com.Dianping.Cat.Message.Internals
 {
     public class NullTransaction : AbstractMessage, ITransaction, IForkedTransaction, ITaggedTransaction
     {

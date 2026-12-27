@@ -5,7 +5,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 
-namespace Org.Unidal.Cat.Configuration
+namespace Com.Dianping.Cat.Configuration
 {
     public class CatConfigurationSection
     {

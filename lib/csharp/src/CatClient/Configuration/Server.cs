@@ -1,4 +1,4 @@
-﻿namespace Org.Unidal.Cat.Configuration
+﻿namespace Com.Dianping.Cat.Configuration
 {
     /// <summary>
     ///   描述记录当前系统日志的目标Cat服务器

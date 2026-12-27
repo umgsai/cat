@@ -4,9 +4,9 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.IndexFactory;
-import org.unidal.cat.message.storage.PathBuilder;
-import org.unidal.cat.message.storage.local.LocalIndexManager;
+import com.dianping.cat.message.storage.IndexFactory;
+import com.dianping.cat.message.storage.PathBuilder;
+import com.dianping.cat.message.storage.local.LocalIndexManager;
 
 @Component("localIndexManager")
 public class SpringLocalIndexManager extends LocalIndexManager {

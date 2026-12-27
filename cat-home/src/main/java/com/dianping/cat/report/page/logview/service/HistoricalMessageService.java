@@ -27,7 +27,7 @@ import jakarta.annotation.Resource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.hdfs.HdfsBucketManager;
+import com.dianping.cat.message.storage.hdfs.HdfsBucketManager;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.hadoop.hdfs.HdfsMessageBucketManager;

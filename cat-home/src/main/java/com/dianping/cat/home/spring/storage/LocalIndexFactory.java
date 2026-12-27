@@ -5,12 +5,12 @@ import java.io.IOException;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.Index;
-import org.unidal.cat.message.storage.IndexFactory;
-import org.unidal.cat.message.storage.PathBuilder;
-import org.unidal.cat.message.storage.TokenMappingManager;
-import org.unidal.cat.message.storage.internals.ByteBufCache;
-import org.unidal.cat.message.storage.local.LocalIndex;
+import com.dianping.cat.message.storage.Index;
+import com.dianping.cat.message.storage.IndexFactory;
+import com.dianping.cat.message.storage.PathBuilder;
+import com.dianping.cat.message.storage.TokenMappingManager;
+import com.dianping.cat.message.storage.internals.ByteBufCache;
+import com.dianping.cat.message.storage.local.LocalIndex;
 
 @Component("localIndexFactory")
 public class LocalIndexFactory implements IndexFactory {

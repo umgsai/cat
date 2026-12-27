@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
-using Org.Unidal.Cat;
+using Com.Dianping.Cat;
 using System.Threading;
-using Org.Unidal.Cat.Message;
+using Com.Dianping.Cat.Message;
 
 namespace CatClientTest.PerformanceTest
 {

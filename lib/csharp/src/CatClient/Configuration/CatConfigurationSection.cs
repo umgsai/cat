@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Org.Unidal.Cat.Configuration
+namespace Com.Dianping.Cat.Configuration
 {
     public class CatConfigurationSection : ConfigurationSection
     {

@@ -4,8 +4,8 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.TokenMappingFactory;
-import org.unidal.cat.message.storage.hdfs.HdfsTokenMappingManager;
+import com.dianping.cat.message.storage.TokenMappingFactory;
+import com.dianping.cat.message.storage.hdfs.HdfsTokenMappingManager;
 
 @Component("hdfsTokenMappingManager")
 public class SpringHdfsTokenMappingManager extends HdfsTokenMappingManager {

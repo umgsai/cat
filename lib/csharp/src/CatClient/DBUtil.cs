@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Org.Unidal.Cat
+namespace Com.Dianping.Cat
 {
     public class DBUtil
     {
@@ -17,7 +17,7 @@ namespace Org.Unidal.Cat
         public static TResult WrapWithCatTransaction<TResult>(Func<TResult> sqlFunc, string queryCatetroy, string operationType,
             [CallerFilePath] string callerFilePath = "", [CallerMemberName] string callerMemberName = "", [CallerLineNumber] int callerLineNumber = 0)
         {
-            if (!Org.Unidal.Cat.Cat.Enabled)
+            if (!Com.Dianping.Cat.Cat.Enabled)
             {
                 return sqlFunc();
             }
@@ -57,7 +57,7 @@ namespace Org.Unidal.Cat
         public static async Task<TResult> WrapWithCatTransactionAsync<TResult>(Func<Task<TResult>> sqlFunc, string queryCatetroy, string operationType,
             [CallerFilePath] string callerFilePath = "", [CallerMemberName] string callerMemberName = "", [CallerLineNumber] int callerLineNumber = 0)
         {
-            if (!Org.Unidal.Cat.Cat.Enabled)
+            if (!Com.Dianping.Cat.Cat.Enabled)
             {
                 return await sqlFunc();
             }
@@ -97,7 +97,7 @@ namespace Org.Unidal.Cat
         public static void WrapWithCatTransaction(Action sqlAction, string queryCatetroy, string operationType,
              [CallerFilePath] string callerFilePath = "", [CallerMemberName] string callerMemberName = "", [CallerLineNumber] int callerLineNumber = 0)
         {
-            if (!Org.Unidal.Cat.Cat.Enabled)
+            if (!Com.Dianping.Cat.Cat.Enabled)
             {
                 sqlAction();
                 return;
@@ -130,7 +130,7 @@ namespace Org.Unidal.Cat
         public static async Task WrapWithCatTransactionAsync(Func<Task> sqlAction, string queryCatetroy, string operationType,
         [CallerFilePath] string callerFilePath = "", [CallerMemberName] string callerMemberName = "", [CallerLineNumber] int callerLineNumber = 0)
         {
-            if (!Org.Unidal.Cat.Cat.Enabled)
+            if (!Com.Dianping.Cat.Cat.Enabled)
             {
                 await sqlAction();
                 return;
@@ -163,7 +163,7 @@ namespace Org.Unidal.Cat
 
         public static void LogEventForRowCount(int rowCount)
         {
-            if (!Org.Unidal.Cat.Cat.Enabled)
+            if (!Com.Dianping.Cat.Cat.Enabled)
             {
                 return;
             }

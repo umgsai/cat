@@ -31,6 +31,7 @@ import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.ProceedingJoinPoint;
 
 import com.dianping.cat.Cat;
+import com.dianping.cat.configuration.ConfigureManager;
 import com.dianping.cat.message.Transaction;
 
 /**
@@ -47,15 +48,15 @@ public abstract class DefaultPluginTemplate  implements PluginTemplate{
 		if (isInited.compareAndSet(false, true) && System.getProperty("CATPLUGIN_CONF") != null){
 			String configPath = System.getProperty("CATPLUGIN_CONF");
 			try {
-				// ¶ÁÈ¡ÊôĞÔÎÄ¼şa.properties
+				// è¯»å–å±æ€§æ–‡ä»¶a.properties
 				InputStream in = new BufferedInputStream(new FileInputStream(configPath));
-				config.load(new InputStreamReader(in, "utf-8")); /// ¼ÓÔØÊôĞÔÁĞ±í
+				config.load(new InputStreamReader(in, "utf-8")); /// åŠ è½½å±æ€§åˆ—è¡¨
 				in.close();
 			} catch (Exception e) {
 				System.out.println("Warn: CatPlugin can't resolve properties file : " + configPath);
 			}
 		}else{
-			System.out.println("Warn: CatPlugin miss properties file! You can set it with -DCATPLUGIN_CONF=/opt/.... £¡");
+			System.out.println("Warn: CatPlugin miss properties file! You can set it with -DCATPLUGIN_CONF=/opt/.... ï¼");
 		}
 	}
 
@@ -119,22 +120,26 @@ public abstract class DefaultPluginTemplate  implements PluginTemplate{
 		}
 	}
 	
+	protected ConfigureManager clientConfig() {
+		return Cat.getBootstrap().getComponentContext().lookup(ConfigureManager.class);
+	}
+
 	protected Transaction newTransaction(String type,String name) {
 		return Cat.newTransaction(type,name);
 	}
 	
 	/**
-	 * ·½·¨Ö´ĞĞÇ°¿ªÊ¼Âñµã
-	 * @param pjp ·½·¨Ö´ĞĞÉÏÏÂÎÄ
-	 * @return ÂñµãÉú³ÉµÄtransaction¶ÔÏó   ×¢£º¿ÉÔÚÆäÖĞ¼ÓÈëÈô¸Éevent
+	 * æ–¹æ³•æ‰§è¡Œå‰å¼€å§‹åŸ‹ç‚¹
+	 * @param pjp æ–¹æ³•æ‰§è¡Œä¸Šä¸‹æ–‡
+	 * @return åŸ‹ç‚¹ç”Ÿæˆçš„transactionå¯¹è±¡   æ³¨ï¼šå¯åœ¨å…¶ä¸­åŠ å…¥è‹¥å¹²event
 	 */
 	protected abstract Transaction beginLog(ProceedingJoinPoint pjp);
 	
 	/**
-	 * ·½·¨Ö´ĞĞºó½øĞĞÊÕÎ²¹¤×÷ 
-	 * @param transaction  beginLogÖĞÉú³ÉµÄtransaction¶ÔÏó£¬×¢£º²»ÓÃÊÖ¶¯µ÷ÓÃcomplete½áÊø£¬Ä£°åÒÑµ÷ÓÃ
-	 * @param retVal ·½·¨·µ»Ø½á¹û
-	 * @param params ·½·¨µ÷ÓÃÊ±´«Èë²ÎÊı
+	 * æ–¹æ³•æ‰§è¡Œåè¿›è¡Œæ”¶å°¾å·¥ä½œ
+	 * @param transaction  beginLogä¸­ç”Ÿæˆçš„transactionå¯¹è±¡ï¼Œæ³¨ï¼šä¸ç”¨æ‰‹åŠ¨è°ƒç”¨completeç»“æŸï¼Œæ¨¡æ¿å·²è°ƒç”¨
+	 * @param retVal æ–¹æ³•è¿”å›ç»“æœ
+	 * @param params æ–¹æ³•è°ƒç”¨æ—¶ä¼ å…¥å‚æ•°
 	 */
 	protected abstract void endLog(Transaction transaction, Object retVal, Object... params);
 	

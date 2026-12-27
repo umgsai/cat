@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace Org.Unidal.Cat.Message.Spi
+namespace Com.Dianping.Cat.Message.Spi
 {
     ///<summary>
     ///  <p>Message factory is used to create new transaction,event and/or heartbeat.</p> <p>Normally, application code logs message in following ways, for example:

@@ -4,8 +4,8 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import org.springframework.stereotype.Component;
-import org.unidal.cat.message.storage.StorageConfiguration;
-import org.unidal.cat.message.storage.local.LocalFileBuilder;
+import com.dianping.cat.message.storage.StorageConfiguration;
+import com.dianping.cat.message.storage.local.LocalFileBuilder;
 
 @Component("localMessagePathBuilder")
 public class SpringLocalMessagePathBuilder extends LocalFileBuilder {
