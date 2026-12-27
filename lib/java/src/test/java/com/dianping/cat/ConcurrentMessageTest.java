@@ -3,6 +3,7 @@ package com.dianping.cat;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageManager;
 import com.dianping.cat.message.spi.MessageTree;
+import com.dianping.cat.message.spi.internal.DefaultMessageStatistics;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -32,6 +33,35 @@ public class ConcurrentMessageTest {
         verifyRequests(Executors.newVirtualThreadPerTaskExecutor());
     }
 
+    @Test(timeout = 10000)
+    public void collectingStatisticsWhileSendingPreservesTotals() throws Exception {
+        var stats = new DefaultMessageStatistics();
+        int messages = 100_000;
+        long produced = 0;
+        long overflowed = 0;
+        long bytes = 0;
+        try (var executor = Executors.newSingleThreadExecutor()) {
+            var writer = executor.submit(() -> {
+                for (int i = 0; i < messages; i++) {
+                    stats.onBytes(128);
+                    stats.onOverflowed(null);
+                }
+            });
+            boolean done;
+            do {
+                done = writer.isDone();
+                var window = stats.getStatistics();
+                produced += window.get("cat.status.message.produced");
+                overflowed += window.get("cat.status.message.overflowed");
+                bytes += window.get("cat.status.message.bytes");
+            } while (!done);
+            writer.get();
+        }
+        assertEquals(messages, produced);
+        assertEquals(messages, overflowed);
+        assertEquals(128L * messages, bytes);
+    }
+
     private void verifyRequests(ExecutorService workers) throws Exception {
         try (workers) {
             List<Callable<String>> requests = IntStream.range(0, 256)
@@ -47,6 +77,7 @@ public class ConcurrentMessageTest {
     private String trace(String name) {
         MessageManager manager = Cat.getManager();
         MessageTree tree = manager.getThreadLocalMessageTree();
+        assertEquals(Long.toString(Thread.currentThread().threadId()), tree.getThreadId());
         assertNull(tree.getMessage());
         assertNull(tree.getMessageId());
         assertNull(tree.getParentMessageId());

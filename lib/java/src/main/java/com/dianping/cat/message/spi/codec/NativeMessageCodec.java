@@ -24,11 +24,12 @@ import com.dianping.cat.message.spi.MessageCodec;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.spi.internal.DefaultMessageTree;
 import io.netty.buffer.ByteBuf;
+import io.netty.buffer.ByteBufUtil;
 import io.netty.buffer.PooledByteBufAllocator;
 
-import java.nio.charset.Charset;
-import java.util.List;
-import java.util.Stack;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Deque;
 
 public class NativeMessageCodec implements MessageCodec {
 
@@ -115,21 +116,18 @@ public class NativeMessageCodec implements MessageCodec {
             buf.setInt(0, readableBytes - 4); // reset the message size
 
             return buf;
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | Error e) {
             buf.release();
-
             throw e;
         }
     }
 
     private void encodeMessage(Context ctx, ByteBuf buf, Message msg) {
-        if (msg instanceof Transaction) {
-            Transaction transaction = (Transaction) msg;
-            List<Message> children = transaction.getChildren();
+        if (msg instanceof Transaction transaction) {
 
             Codec.TRANSACTION_START.encode(ctx, buf, msg);
 
-            for (Message child : children) {
+            for (Message child : transaction.getChildren()) {
                 if (child != null) {
                     encodeMessage(ctx, buf, child);
                 }
@@ -386,21 +384,15 @@ public class NativeMessageCodec implements MessageCodec {
     }
 
     private static class Context {
-        private static Charset UTF8 = Charset.forName("UTF-8");
-        ;
-
-        private MessageTree m_tree;
-
-        private Stack<DefaultTransaction> m_parents = new Stack<DefaultTransaction>();
-
-        private byte[] m_data = new byte[256];
+        private final MessageTree m_tree;
+        private Deque<DefaultTransaction> m_parents;
 
         public Context(MessageTree tree) {
             m_tree = tree;
         }
 
         public void addChild(Message msg) {
-            if (!m_parents.isEmpty()) {
+            if (m_parents != null && !m_parents.isEmpty()) {
                 m_parents.peek().addChild(msg);
             } else {
                 m_tree.setMessage(msg);
@@ -412,10 +404,7 @@ public class NativeMessageCodec implements MessageCodec {
         }
 
         public String getVersion(ByteBuf buf) {
-            byte[] data = new byte[3];
-
-            buf.readBytes(data);
-            return new String(data);
+            return buf.readCharSequence(3, StandardCharsets.US_ASCII).toString();
         }
 
         public DefaultTransaction popTransaction() {
@@ -423,7 +412,9 @@ public class NativeMessageCodec implements MessageCodec {
         }
 
         public void pushTransaction(DefaultTransaction t) {
-            if (!m_parents.isEmpty()) {
+            if (m_parents == null) {
+                m_parents = new ArrayDeque<>();
+            } else if (!m_parents.isEmpty()) {
                 m_parents.peek().addChild(t);
             }
 
@@ -441,14 +432,7 @@ public class NativeMessageCodec implements MessageCodec {
         public String readString(ByteBuf buf) {
             int len = (int) readVarint(buf, 32);
 
-            if (len == 0) {
-                return "";
-            } else if (len > m_data.length) {
-                m_data = new byte[len];
-            }
-
-            buf.readBytes(m_data, 0, len);
-            return new String(m_data, 0, len);
+            return len == 0 ? "" : buf.readCharSequence(len, StandardCharsets.UTF_8).toString();
         }
 
         public long readTimestamp(ByteBuf buf) {
@@ -480,14 +464,13 @@ public class NativeMessageCodec implements MessageCodec {
         }
 
         public void writeString(ByteBuf buf, String str) {
-            if (str == null || str.length() == 0) {
-                writeVarint(buf, 0);
-            } else {
-                byte[] data = str.getBytes(UTF8);
-
-                writeVarint(buf, data.length);
-                buf.writeBytes(data);
+            if (str == null || str.isEmpty()) {
+                buf.writeByte(0);
+                return;
             }
+            int length = ByteBufUtil.utf8Bytes(str);
+            writeVarint(buf, length);
+            ByteBufUtil.reserveAndWriteUtf8(buf, str, length);
         }
 
         public void writeTimestamp(ByteBuf buf, long timestamp) {
@@ -507,7 +490,7 @@ public class NativeMessageCodec implements MessageCodec {
         }
 
         public void writeVersion(ByteBuf buf, String version) {
-            buf.writeBytes(version.getBytes());
+            ByteBufUtil.writeAscii(buf, version);
         }
     }
 

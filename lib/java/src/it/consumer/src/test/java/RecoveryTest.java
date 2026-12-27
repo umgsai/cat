@@ -30,6 +30,7 @@ public class RecoveryTest {
                 CatServer.sendAndReceive(peer, "/backup");
                 try (ServerSocket restored = CatServer.listen(port); Socket reconnected = restored.accept()) {
                     CatServer.sendAndReceive(reconnected, "/restored");
+                    assertEquals("backup socket still open after failback", -1, peer.getInputStream().read());
                     CatServer.shutdownClient();
                     assertEquals("client socket still open", -1, reconnected.getInputStream().read());
                 }

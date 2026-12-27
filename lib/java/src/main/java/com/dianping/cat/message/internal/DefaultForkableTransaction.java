@@ -44,7 +44,7 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
         }
 
         if (threadName.length() > 80) {
-            threadName = "ThreadID-" + String.valueOf(Thread.currentThread().getId());
+            threadName = "ThreadID-" + Thread.currentThread().threadId();
         }
 
         return threadName;

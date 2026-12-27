@@ -19,7 +19,6 @@
 package com.dianping.cat.message.internal;
 
 import com.dianping.cat.Cat;
-import com.dianping.cat.configuration.ClientConfigService;
 import com.dianping.cat.configuration.ProblemLongType;
 import com.dianping.cat.message.ForkableTransaction;
 import com.dianping.cat.message.Message;
@@ -27,7 +26,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageManager;
 import com.dianping.cat.message.spi.MessageTree;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -37,22 +38,12 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
     private long durationStart;
     private List<Message> children;
     private MessageManager manager;
-    private static Map<String, Integer> map = new ConcurrentHashMap<String, Integer>();
-    private static ConcurrentMap<Long, ConcurrentHashMap<String, AtomicInteger>> count = new ConcurrentHashMap<Long, ConcurrentHashMap<String, AtomicInteger>>();
+    private static final Map<String, Integer> thresholds = new ConcurrentHashMap<>();
+    private static final ConcurrentMap<Long, ConcurrentMap<String, AtomicInteger>> problems = new ConcurrentHashMap<>();
 
     public static void clearCache() {
-        long time = System.currentTimeMillis() / 1000 / 60 - 3;
-        Set<Long> removeKeys = new HashSet<Long>();
-
-        for (Long l : count.keySet()) {
-            if (l <= time) {
-                removeKeys.add(l);
-            }
-        }
-
-        for (Long l : removeKeys) {
-            count.remove(l);
-        }
+        long cutoff = System.currentTimeMillis() / 60_000 - 3;
+        problems.keySet().removeIf(minute -> minute <= cutoff);
     }
 
     public DefaultTransaction(String type, String name) {
@@ -81,13 +72,7 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
     @Override
     public void complete() {
         try {
-            if (isCompleted()) {
-                // DefaultEvent event = new DefaultEvent("cat", "BadInstrument");
-                //
-                // event.setStatus("TransactionAlreadyCompleted");
-                // event.complete();
-                // addChild(event);
-            } else {
+            if (!isCompleted()) {
                 if (durationInMicro == -1) {
                     durationInMicro = (System.nanoTime() - durationStart) / 1000L;
                 }
@@ -125,7 +110,6 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 
         tree.addForkableTransaction(forkable);
 
-        // manager.getContext().addForkableTransaction(forkable);
         return forkable;
     }
 
@@ -147,10 +131,9 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
             int len = children == null ? 0 : children.size();
 
             if (len > 0) {
-                Message lastChild = children.get(len - 1);
+                Message lastChild = children.getLast();
 
-                if (lastChild instanceof Transaction) {
-                    Transaction trx = (Transaction) lastChild;
+                if (lastChild instanceof Transaction trx) {
 
                     duration = (trx.getTimestamp() - getTimestamp()) * 1000L + trx.getRawDurationInMicros();
                 } else {
@@ -184,40 +167,14 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
         boolean problem;
 
         if (t.isSuccess()) {
-            Integer value = map.get(type);
-
+            Integer value = thresholds.get(type);
             if (value != null) {
                 problem = duration > value;
             } else {
-                int threshold = Integer.MAX_VALUE;
-                ClientConfigService config = manager.getConfigService();
-
                 ProblemLongType longType = ProblemLongType.findByMessageType(type);
-
-                if (longType != null) {
-                    switch (longType) {
-                        case LONG_CACHE:
-                            threshold = config.getLongConfigThreshold(ProblemLongType.LONG_CACHE.getName());
-                            break;
-                        case LONG_CALL:
-                            threshold = config.getLongConfigThreshold(ProblemLongType.LONG_CALL.getName());
-                            break;
-                        case LONG_SERVICE:
-                            threshold = config.getLongConfigThreshold(ProblemLongType.LONG_SERVICE.getName());
-                            break;
-                        case LONG_SQL:
-                            threshold = config.getLongConfigThreshold(ProblemLongType.LONG_SQL.getName());
-                            break;
-                        case LONG_URL:
-                            threshold = config.getLongConfigThreshold(ProblemLongType.LONG_URL.getName());
-                            break;
-                        case LONG_MQ:
-                            threshold = config.getLongConfigThreshold(ProblemLongType.LONG_MQ.getName());
-                            break;
-                    }
-                }
-
-                map.put(type, threshold);
+                int threshold = longType == null ? Integer.MAX_VALUE
+                        : manager.getConfigService().getLongConfigThreshold(longType.getName());
+                thresholds.put(type, threshold);
 
                 problem = duration > threshold && recordProblem(t.getTimestamp(), t.getType() + t.getName());
             }
@@ -230,30 +187,8 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 
     private boolean recordProblem(long time, String id) {
         try {
-            long minute = time / 1000 / 60;
-            ConcurrentHashMap<String, AtomicInteger> count = DefaultTransaction.count.get(minute);
-
-            if (count == null) {
-                count = new ConcurrentHashMap<String, AtomicInteger>();
-
-                ConcurrentHashMap<String, AtomicInteger> oldCount = DefaultTransaction.count.putIfAbsent(minute, count);
-
-                if (oldCount != null) {
-                    count = oldCount;
-                }
-            }
-
-            AtomicInteger value = count.get(id);
-
-            if (value == null) {
-                value = new AtomicInteger(0);
-
-                AtomicInteger oldValue = count.putIfAbsent(id, value);
-
-                if (oldValue != null) {
-                    value = oldValue;
-                }
-            }
+            var counts = problems.computeIfAbsent(time / 60_000, minute -> new ConcurrentHashMap<>());
+            AtomicInteger value = counts.computeIfAbsent(id, key -> new AtomicInteger());
 
             return value.incrementAndGet() <= 60;
         } catch (Exception e) {

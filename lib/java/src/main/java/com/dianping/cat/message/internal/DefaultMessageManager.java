@@ -263,7 +263,7 @@ public class DefaultMessageManager implements MessageManager {
             String groupName = thread.getThreadGroup().getName();
 
             tree.setThreadGroupName(groupName);
-            tree.setThreadId(String.valueOf(thread.getId()));
+            tree.setThreadId(String.valueOf(thread.threadId()));
             tree.setThreadName(thread.getName());
 
             tree.setDomain(domain);

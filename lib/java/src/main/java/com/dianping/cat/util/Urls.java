@@ -21,7 +21,8 @@ package com.dianping.cat.util;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.URL;
+import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URLConnection;
 import java.util.HashMap;
 import java.util.List;
@@ -35,7 +36,7 @@ public class Urls {
     public static class UrlIO {
         private int readTimeout;
         private int connectTimeout;
-        private Map<String, String> headers = new HashMap<String, String>();
+        private final Map<String, String> headers = new HashMap<>();
 
         public UrlIO connectTimeout(int connectTimeout) {
             this.connectTimeout = connectTimeout;
@@ -43,10 +44,6 @@ public class Urls {
         }
 
         public UrlIO header(String name, String value) {
-            if (headers == null) {
-                headers = new HashMap<String, String>();
-            }
-
             headers.put(name, value);
             return this;
         }
@@ -60,7 +57,12 @@ public class Urls {
         }
 
         public InputStream openStream(String url, Map<String, List<String>> responseHeaders) throws IOException {
-            URLConnection conn = new URL(url).openConnection();
+            URLConnection conn;
+            try {
+                conn = URI.create(url.replace(" ", "%20")).toURL().openConnection();
+            } catch (IllegalArgumentException e) {
+                throw new MalformedURLException(e.getMessage());
+            }
 
             if (connectTimeout > 0) {
                 conn.setConnectTimeout(connectTimeout);
@@ -70,11 +72,7 @@ public class Urls {
                 conn.setReadTimeout(readTimeout);
             }
 
-            if (headers != null) {
-                for (Map.Entry<String, String> e : headers.entrySet()) {
-                    conn.setRequestProperty(e.getKey(), e.getValue());
-                }
-            }
+            headers.forEach(conn::setRequestProperty);
 
             if (responseHeaders != null) {
                 responseHeaders.putAll(conn.getHeaderFields());

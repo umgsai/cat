@@ -31,8 +31,8 @@ import com.dianping.cat.configuration.client.transform.DefaultSaxParser;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
-import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Properties;
 
@@ -157,10 +157,7 @@ public class ApplicationEnvironment {
         String path = String.format("http://%s/cat/s/launch", host);
         String hostName = NetworkInterfaceManager.INSTANCE.getLocalHostName();
 
-        try {
-            hostName = URLEncoder.encode(hostName, "utf-8");
-        } catch (UnsupportedEncodingException ignored) {
-        }
+        hostName = URLEncoder.encode(hostName, StandardCharsets.UTF_8);
 
         String url = path + "?ip=" + NetworkInterfaceManager.INSTANCE.getLocalHostAddress() + "&env=" + ENVIRONMENT
                 + "&hostname=" + hostName;

@@ -18,6 +18,27 @@ mvn -f lib/java/pom.xml clean verify
 mvn -pl cat-core -am "-Dtest=CodecCompatibilityTest,JavaClientProtocolIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
 ```
 
+## 本机上报基准
+
+在仓库根目录完成构建后，用完整 JDK 执行以下命令。基准在本机临时端口启动路由和 TCP 接收端，每条 URL 事务包含一个 Cache 事件，最多有 256 条待接收事务。接收端逐帧核对序号。
+
+```shell
+java -Xms128m -Xmx128m -cp lib/java/target/cat-client-4.0.0.jar lib/java/src/benchmark/java/ClientBenchmark.java
+```
+
+第 0 轮预热，随后测量 5 轮，每轮 30,000 条。延迟从提交到有限队列前开始计时，直到接收端读完整帧，包含等待空位的时间。`sender_B/frame` 只统计发送线程的分配量。堆占用在请求 GC 后采样，包含同进程的接收端。Netty 内存池统计包含可复用空间。单独运行泄漏检查时，在 `java` 后添加 `-DcheckLeaks=true`，该模式会影响计时。
+
+Windows x64、JDK 25.0.5.1 下，每版启动 3 个独立 JVM，取 15 轮测量的中位数。数值用于本机对照。
+
+| 客户端 | 帧/秒 | P50 / P95 / P99（毫秒） | 发送线程字节/帧 | 堆（KiB） | Netty 池化直接内存（KiB） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `b5b1574f44` | 55,666 | 4.667 / 5.483 / 6.043 | 1,247 | 8,819 | 4,096 |
+| NT1 直接写入 UTF-8 后 | 55,182 | 4.694 / 5.592 / 5.927 | 463 | 8,849 | 4,096 |
+
+## 构建依赖与日志适配器
+
+Lombok 仅在编译期为 7 个配置实体生成访问方法和对象比较方法。移除前需要保留这些方法的签名和行为。reload4j 支持已有的 `com.dianping.cat.log4j.CatAppender` 配置。三种日志适配器都由应用按需提供对应的日志库。
+
 ## 安装
 
 ### 通过 Maven 添加依赖

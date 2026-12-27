@@ -22,7 +22,6 @@ import com.dianping.cat.analyzer.LocalAggregator;
 import com.dianping.cat.configuration.ClientConfigService;
 import com.dianping.cat.configuration.DefaultClientConfigService;
 import com.dianping.cat.configuration.MessageType;
-import com.dianping.cat.configuration.client.entity.Server;
 import com.dianping.cat.log.CatLogger;
 import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
@@ -44,21 +43,18 @@ import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
-import java.net.InetSocketAddress;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
 public class TcpSocketSender implements Threads.Task, MessageSender {
-    private MessageCodec nativeCodec = new NativeMessageCodec();
-    private MessageStatistics statistics = new DefaultMessageStatistics();
-    private ClientConfigService configService = DefaultClientConfigService.getInstance();
-    private MessageQueue messageQueue = new PriorityMessageQueue(SIZE);
-    private MessageIdFactory factory = MessageIdFactory.getInstance();
-    private AtomicMessageManager atomicQueueManager = new AtomicMessageManager(SIZE);
-    private ChannelManager channelManager = ChannelManager.getInstance();
+    private final MessageCodec nativeCodec = new NativeMessageCodec();
+    private final MessageStatistics statistics = new DefaultMessageStatistics();
+    private final ClientConfigService configService = DefaultClientConfigService.getInstance();
+    private final MessageQueue messageQueue = new PriorityMessageQueue(SIZE);
+    private final MessageIdFactory factory = MessageIdFactory.getInstance();
+    private final AtomicMessageManager atomicQueueManager = new AtomicMessageManager(SIZE);
+    private final ChannelManager channelManager = ChannelManager.getInstance();
 
     private volatile boolean active = true;
     private static final int SIZE = 5000;
@@ -70,34 +66,13 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
         return INSTANCE;
     }
 
-    private TcpSocketSender() {
-        List<Server> servers = configService.getServers();
-        List<InetSocketAddress> addresses = new ArrayList<InetSocketAddress>();
-
-        for (Server server : servers) {
-            if (server.isEnabled()) {
-                addresses.add(new InetSocketAddress(server.getIp(), server.getPort()));
-            }
-        }
-
-        initialize(addresses);
-    }
-
     @Override
     public String getName() {
         return "netty-tcp-data-sender";
     }
 
-    private void initialize(List<InetSocketAddress> addresses) {
+    private TcpSocketSender() {
         Threads.forGroup("cat").start(channelManager);
-
-        Runtime.getRuntime().addShutdownHook(new Thread() {
-            @Override
-            public void run() {
-                LOGGER.info("shut down cat client in runtime shut down hook!");
-                shutdown();
-            }
-        });
 
         StatusExtensionRegister.getInstance().register(new AbstractCollector() {
 
@@ -166,12 +141,6 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
                 if (tree != null) {
                     sendInternal(channel, tree);
                     tree.setMessage(null);
-                } else {
-                    try {
-                        Thread.sleep(5);
-                    } catch (Exception e) {
-                        active = false;
-                    }
                 }
             } catch (Throwable t) {
                 LOGGER.error(PlainTextMessageCodec.encodeTree(tree));
@@ -262,9 +231,7 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
 
         writeFrame(channel.channel(), buf);
 
-        if (statistics != null) {
-            statistics.onBytes(size);
-        }
+        statistics.onBytes(size);
     }
 
     static void writeFrame(Channel channel, ByteBuf buf) {
@@ -285,8 +252,7 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
     }
 
     public class AtomicMessageManager {
-        private MessageQueue smallMessages;
-        private static final long HOUR = 1000 * 60 * 60L;
+        private final MessageQueue smallMessages;
         private static final int MAX_CHILD_NUMBER = 200;
         private static final int MAX_DURATION = 1000 * 30;
 
@@ -353,14 +319,8 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
         }
 
         void processNormalAtomicMessage() {
-            while (true) {
-                if (shouldMerge(smallMessages)) {
-                    MessageTree tree = mergeTree(smallMessages);
-
-                    offer(tree);
-                } else {
-                    break;
-                }
+            while (shouldMerge(smallMessages)) {
+                offer(mergeTree(smallMessages));
             }
         }
 

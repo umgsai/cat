@@ -25,11 +25,11 @@ import org.apache.logging.log4j.core.Layout;
 import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.appender.AppenderLoggingException;
+import org.apache.logging.log4j.core.config.Property;
 import org.apache.logging.log4j.core.config.plugins.Plugin;
 import org.apache.logging.log4j.core.config.plugins.PluginAttribute;
 import org.apache.logging.log4j.core.config.plugins.PluginElement;
 import org.apache.logging.log4j.core.config.plugins.PluginFactory;
-import org.apache.logging.log4j.core.impl.ThrowableProxy;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 import org.apache.logging.log4j.message.Message;
 
@@ -42,7 +42,7 @@ public class Log4j2Appender extends AbstractAppender {
 
     private Log4j2Appender(String name, Filter filter, Layout<? extends Serializable> layout,
                            final boolean ignoreExceptions) {
-        super(name, filter, layout, ignoreExceptions);
+        super(name, filter, layout, ignoreExceptions, Property.EMPTY_ARRAY);
     }
 
     @Override
@@ -73,11 +73,19 @@ public class Log4j2Appender extends AbstractAppender {
         return new Log4j2Appender(name, filter, layout, true);
     }
 
-    private void logError(LogEvent event) {
-        ThrowableProxy info = event.getThrownProxy();
+    // Older Log4j events can carry only a proxy.
+    @SuppressWarnings("deprecation")
+    private static Throwable proxyThrowable(LogEvent event) {
+        var proxy = event.getThrownProxy();
+        return proxy == null ? null : proxy.getThrowable();
+    }
 
-        if (info != null) {
-            Throwable exception = info.getThrowable();
+    private void logError(LogEvent event) {
+        Throwable exception = event.getThrown();
+        if (exception == null) {
+            exception = proxyThrowable(event);
+        }
+        if (exception != null) {
             Message message = event.getMessage();
 
             if (message != null) {

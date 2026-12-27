@@ -28,8 +28,7 @@ import com.dianping.cat.message.spi.internal.DefaultMessageTree;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.UnpooledByteBufAllocator;
 
-import java.io.UnsupportedEncodingException;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -44,7 +43,7 @@ public class PlainTextMessageCodec implements MessageCodec {
     private BufferWriter writer = new EscapingBufferWriter();
     private BufferHelper bufferHelper = new BufferHelper(writer);
     private DateHelper dateHelper = new DateHelper();
-    private ThreadLocal<Context> ctx;
+    private final ThreadLocal<Context> ctx = ThreadLocal.withInitial(Context::new);
 
     public static String encodeTree(MessageTree tree) {
         String result = "";
@@ -55,7 +54,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 
             buf = codec.encode(tree);
             buf.readInt(); // get rid of length
-            result = buf.toString(Charset.forName("utf-8"));
+            result = buf.toString(StandardCharsets.UTF_8);
         } catch (Exception ex) {
             Cat.logError(ex);
         } finally {
@@ -75,14 +74,6 @@ public class PlainTextMessageCodec implements MessageCodec {
     }
 
     private void decode(ByteBuf buf, MessageTree tree) {
-        if (ctx == null) {
-            ctx = new ThreadLocal<Context>() {
-                @Override
-                protected Context initialValue() {
-                    return new Context();
-                }
-            };
-        }
 
         Context ctx = this.ctx.get().setBuffer(buf);
 
@@ -284,18 +275,19 @@ public class PlainTextMessageCodec implements MessageCodec {
     @Override
     public ByteBuf encode(MessageTree tree) {
         ByteBuf buf = UnpooledByteBufAllocator.DEFAULT.buffer(4 * 1024);
-        int count = 0;
-        int index = buf.writerIndex();
-
-        buf.writeInt(0); // place-holder
-        count += encodeHeader(tree, buf);
-
-        if (tree.getMessage() != null) {
-            count += encodeMessage(tree.getMessage(), buf);
+        try {
+            buf.writeInt(0);
+            int count = encodeHeader(tree, buf);
+            Message message = tree.getMessage();
+            if (message != null) {
+                count += encodeMessage(message, buf);
+            }
+            buf.setInt(0, count);
+            return buf;
+        } catch (RuntimeException | Error e) {
+            buf.release();
+            throw e;
         }
-
-        buf.setInt(index, count);
-        return buf;
     }
 
     protected int encodeHeader(MessageTree tree, ByteBuf buf) {
@@ -406,9 +398,7 @@ public class PlainTextMessageCodec implements MessageCodec {
     }
 
     public void reset() {
-        if (ctx != null) {
-            ctx.remove();
-        }
+        ctx.remove();
     }
 
     protected void setBufferWriter(BufferWriter writer) {
@@ -485,11 +475,7 @@ public class PlainTextMessageCodec implements MessageCodec {
                     ba[i] = (byte) (data[i] & 0xFF);
                 }
 
-                try {
-                    return new String(ba, 0, index, "utf-8");
-                } catch (UnsupportedEncodingException e) {
-                    return new String(ba, 0, index);
-                }
+                return new String(ba, StandardCharsets.UTF_8);
             }
         }
 
@@ -503,10 +489,7 @@ public class PlainTextMessageCodec implements MessageCodec {
                 str = "null";
             }
 
-            byte[] data = str.getBytes();
-
-            buf.writeBytes(data);
-            return data.length;
+            return buf.writeCharSequence(str, StandardCharsets.UTF_8);
         }
 
         public int writeRaw(ByteBuf buf, String str) {
@@ -514,15 +497,7 @@ public class PlainTextMessageCodec implements MessageCodec {
                 str = "null";
             }
 
-            byte[] data;
-
-            try {
-                data = str.getBytes("utf-8");
-            } catch (UnsupportedEncodingException e) {
-                data = str.getBytes();
-            }
-
-            return m_writer.writeTo(buf, data);
+            return m_writer.writeTo(buf, str.getBytes(StandardCharsets.UTF_8));
         }
     }
 
@@ -532,7 +507,7 @@ public class PlainTextMessageCodec implements MessageCodec {
         private char[] m_data;
 
         public Context() {
-            m_data = new char[1024 * 1024];
+            m_data = new char[1024];
         }
 
         public ByteBuf getBuffer() {

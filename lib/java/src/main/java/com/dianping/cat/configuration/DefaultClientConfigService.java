@@ -31,9 +31,9 @@ import com.dianping.cat.configuration.property.entity.Property;
 import com.dianping.cat.configuration.property.entity.PropertyConfig;
 import com.dianping.cat.message.spi.MessageTree;
 
-import java.io.UnsupportedEncodingException;
-import java.net.URL;
+import java.net.URI;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
@@ -139,10 +139,7 @@ public class DefaultClientConfigService implements ClientConfigService {
         String hostname = NetworkInterfaceManager.INSTANCE.getLocalHostName();
         String ip = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
 
-        try {
-            hostname = URLEncoder.encode(hostname, "utf-8");
-        } catch (UnsupportedEncodingException ignored) {
-        }
+        hostname = URLEncoder.encode(hostname, StandardCharsets.UTF_8);
 
         return String.format("http://%s:%d/cat/mvc/s/router?domain=%s&ip=%s&op=properties&env=%s&hostname=%s", serverIp.trim(),
                 httpPort, getDomain(), ip, ApplicationEnvironment.ENVIRONMENT, hostname);
@@ -345,8 +342,7 @@ public class DefaultClientConfigService implements ClientConfigService {
 
     private void storeServersByUrl(String url) {
         try {
-            URL u = new URL(url);
-            int httpPort = u.getPort();
+            int httpPort = URI.create(url).getPort();
             ApplicationEnvironment.storeServers(routers, httpPort);
         } catch (Exception e) {
             // ignore

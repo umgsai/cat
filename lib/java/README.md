@@ -20,6 +20,27 @@ After building the client on JDK 21 or 25, use JDK 25 from the repository root t
 mvn -pl cat-core -am "-Dtest=CodecCompatibilityTest,JavaClientProtocolIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
 ```
 
+## Loopback reporting benchmark
+
+After building the JAR, run this command from the repository root with a full JDK. The benchmark starts a router and a TCP receiver on local ephemeral ports. Each URL transaction contains one Cache event. The receiver checks every sequence number with up to 256 outstanding transactions.
+
+```shell
+java -Xms128m -Xmx128m -cp lib/java/target/cat-client-4.0.0.jar lib/java/src/benchmark/java/ClientBenchmark.java
+```
+
+Round 0 warms up the client. Each of the next five rounds measures 30,000 transactions. Latency includes waiting for space in the benchmark window and ends when the receiver reads the complete frame. `sender_B/frame` covers allocations on the sender thread. Heap samples follow a GC request and include the receiver. Netty pool sizes include reusable memory. For a separate leak check, add `-DcheckLeaks=true` after `java`. Leak tracking affects timings.
+
+Local measurements on Windows x64 with JDK 25.0.5.1 show the median of 15 rounds across three fresh JVMs per build.
+
+| Client | Frames/s | P50 / P95 / P99 (ms) | Sender bytes/frame | Heap (KiB) | Netty pooled direct (KiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `b5b1574f44` | 55,666 | 4.667 / 5.483 / 6.043 | 1,247 | 8,819 | 4,096 |
+| Direct NT1 UTF-8 writes | 55,182 | 4.694 / 5.592 / 5.927 | 463 | 8,849 | 4,096 |
+
+## Build dependencies and logging adapters
+
+Lombok generates accessors and equality methods for seven configuration entities at compile time. Removing it requires preserving those signatures and behavior. Existing `com.dianping.cat.log4j.CatAppender` configurations use reload4j. Applications supply the logging library for each adapter they use.
+
 ## Installation
 
 ### Maven

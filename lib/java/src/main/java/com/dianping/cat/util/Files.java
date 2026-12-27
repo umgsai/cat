@@ -145,18 +145,8 @@ public class Files {
         }
 
         public void copy(InputStream is, OutputStream os, AutoClose stream) throws IOException {
-            byte[] content = new byte[4096];
-
             try {
-                while (true) {
-                    int size = is.read(content);
-
-                    if (size == -1) {
-                        break;
-                    } else {
-                        os.write(content, 0, size);
-                    }
-                }
+                is.transferTo(os);
             } finally {
                 stream.close(is);
                 stream.close(os);
@@ -168,49 +158,31 @@ public class Files {
         }
 
         public String readFrom(File file, String charsetName) throws IOException {
-            byte[] content = readFrom(new FileInputStream(file), (int) file.length());
-
-            return new String(content, charsetName);
+            return new String(readFrom(file), charsetName);
         }
 
         public byte[] readFrom(InputStream is) throws IOException {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream(16 * 1024);
-
-            copy(is, baos, AutoClose.INPUT);
-            return baos.toByteArray();
+            try {
+                return is.readAllBytes();
+            } finally {
+                AutoClose.INPUT.close(is);
+            }
         }
 
         public byte[] readFrom(InputStream is, int expectedSize) throws IOException {
             byte[] content = new byte[expectedSize];
 
             try {
-                int count = 0;
-
-                while (count < expectedSize) {
-                    int size = is.read(content, count, expectedSize - count);
-
-                    if (size == -1) {
-                        break;
-                    } else {
-                        count += size;
-                    }
-                }
+                is.readNBytes(content, 0, expectedSize);
             } finally {
-                try {
-                    is.close();
-                } catch (IOException e) {
-                    // ignore it
-                }
+                AutoClose.INPUT.close(is);
             }
 
             return content;
         }
 
         public String readFrom(InputStream is, String charsetName) throws IOException {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream(16 * 1024);
-
-            copy(is, baos, AutoClose.INPUT);
-            return baos.toString(charsetName);
+            return new String(readFrom(is), charsetName);
         }
 
         public void writeTo(File file, byte[] data) throws IOException {

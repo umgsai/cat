@@ -24,7 +24,6 @@ import com.dianping.cat.configuration.DefaultClientConfigService;
 import com.dianping.cat.configuration.client.entity.Server;
 import com.dianping.cat.log.CatLogger;
 import com.dianping.cat.message.internal.MessageIdFactory;
-import com.dianping.cat.util.Pair;
 import com.dianping.cat.util.Splitters;
 import com.dianping.cat.util.StringUtils;
 import com.dianping.cat.util.Threads;
@@ -57,12 +56,16 @@ public class ChannelManager implements Threads.Task {
     }
 
     private ChannelManager() {
-        List<Server> servers = configService.getServers();
-        List<InetSocketAddress> addresses = new ArrayList<InetSocketAddress>();
-
-        for (Server server : servers) {
-            if (server.isEnabled()) {
-                addresses.add(new InetSocketAddress(server.getIp(), server.getPort()));
+        String routerConfig = configService.getRouters();
+        List<InetSocketAddress> addresses;
+        if (StringUtils.isNotEmpty(routerConfig)) {
+            addresses = parseSocketAddress(routerConfig);
+        } else {
+            addresses = new ArrayList<>();
+            for (Server server : configService.getServers()) {
+                if (server.isEnabled()) {
+                    addresses.add(new InetSocketAddress(server.getIp(), server.getPort()));
+                }
             }
         }
 
@@ -78,28 +81,9 @@ public class ChannelManager implements Threads.Task {
             }
         });
         this.bootstrap = bootstrap;
-
-        String routerConfig = configService.getRouters();
-
-        if (StringUtils.isNotEmpty(routerConfig)) {
-            List<InetSocketAddress> configuredAddresses = parseSocketAddress(routerConfig);
-            ChannelHolder holder = initChannel(configuredAddresses, routerConfig);
-
-            if (holder != null) {
-                activeChannelHolder = holder;
-            } else {
-                activeChannelHolder = new ChannelHolder();
-                activeChannelHolder.setServerAddresses(configuredAddresses);
-            }
-        } else {
-            ChannelHolder holder = initChannel(addresses, null);
-
-            if (holder != null) {
-                activeChannelHolder = holder;
-            } else {
-                activeChannelHolder = new ChannelHolder();
-                activeChannelHolder.setServerAddresses(addresses);
-            }
+        activeChannelHolder = initChannel(addresses, routerConfig);
+        if (activeChannelHolder == null) {
+            activeChannelHolder = new ChannelHolder().setServerAddresses(addresses);
         }
     }
 
@@ -131,24 +115,17 @@ public class ChannelManager implements Threads.Task {
     }
 
     private void checkServerChanged() {
-        Pair<Boolean, String> pair = routerConfigChanged();
-
-        if (pair.getKey()) {
-            LOGGER.info("Router config changed: {}.", pair.getValue());
-            String servers = pair.getValue();
-            List<InetSocketAddress> serverAddresses = parseSocketAddress(servers);
-            ChannelHolder newHolder = initChannel(serverAddresses, servers);
-
-            if (newHolder != null) {
-                if (newHolder.isConnectChanged()) {
-                    ChannelHolder last = activeChannelHolder;
-
-                    activeChannelHolder = newHolder;
-                    closeChannelHolder(last);
-                    LOGGER.info("Switch active channel to {}.", activeChannelHolder);
-                } else {
-                    activeChannelHolder = newHolder;
-                }
+        String servers = configService.getRouters();
+        ChannelHolder previous = activeChannelHolder;
+        if (StringUtils.isEmpty(servers) || servers.equals(previous.getActiveServerConfig())) {
+            return;
+        }
+        ChannelHolder next = initChannel(parseSocketAddress(servers), servers);
+        if (next != null) {
+            activeChannelHolder = next;
+            if (next.isConnectChanged()) {
+                closeChannel(previous.getActiveFuture());
+                LOGGER.info("Switch active channel to {}.", next);
             }
         }
     }
@@ -192,15 +169,6 @@ public class ChannelManager implements Threads.Task {
         }
     }
 
-    private void closeChannelHolder(ChannelHolder channelHolder) {
-        try {
-            ChannelFuture channel = channelHolder.getActiveFuture();
-
-            closeChannel(channel);
-        } catch (Exception e) {
-            // ignore
-        }
-    }
 
     private ChannelFuture createChannel(InetSocketAddress address) {
         LOGGER.info("Start connecting to CAT server {}.", address);
@@ -208,9 +176,10 @@ public class ChannelManager implements Threads.Task {
 
         try {
             future = bootstrap.connect(address);
-            future.awaitUninterruptibly(configService.getClientConnectTimeout(), TimeUnit.MILLISECONDS); // 100 ms
-
-            if (!future.isSuccess()) {
+            future.awaitUninterruptibly(configService.getClientConnectTimeout(), TimeUnit.MILLISECONDS);
+            if (!active) {
+                closeChannel(future);
+            } else if (!future.isSuccess()) {
                 LOGGER.error("Unable to connect to CAT server {}.", address);
                 closeChannel(future);
             } else {
@@ -230,8 +199,8 @@ public class ChannelManager implements Threads.Task {
     private void doubleCheckActiveServer(ChannelHolder channelHolder) {
         try {
             if (isChannelStalled(channelHolder)) {
-                closeChannelHolder(activeChannelHolder);
-                channelHolder.setActiveIndex(-1);
+                closeChannel(channelHolder.getActiveFuture());
+                channelHolder.setActiveFuture(null).setActiveIndex(-1);
             }
         } catch (Throwable e) {
             LOGGER.error("Unable to check active CAT server channel.", e);
@@ -247,9 +216,9 @@ public class ChannelManager implements Threads.Task {
         try {
             int len = addresses.size();
 
-            for (int i = 0; i < len; i++) {
+            for (int i = 0; active && i < len; i++) {
                 InetSocketAddress address = addresses.get(i);
-                String hostAddress = address.getAddress().getHostAddress();
+                String hostAddress = address.isUnresolved() ? address.getHostString() : address.getAddress().getHostAddress();
                 ChannelHolder holder = null;
 
                 if (activeChannelHolder != null && activeChannelHolder.getActiveFuture() != null
@@ -328,12 +297,13 @@ public class ChannelManager implements Threads.Task {
             if (reconnectServers == -1) {
                 reconnectServers = serverAddresses.size();
             }
-            for (int i = 0; i < reconnectServers; i++) {
-                ChannelFuture future = createChannel(serverAddresses.get(i));
+            for (int i = 0; active && i < reconnectServers; i++) {
+                InetSocketAddress address = serverAddresses.get(i);
+                ChannelFuture future = createChannel(address);
 
                 if (future != null) {
                     activeChannelHolder.setActiveIndex(i);
-                    activeChannelHolder.setIp(serverAddresses.get(i).getAddress().getHostAddress());
+                    activeChannelHolder.setIp(address.isUnresolved() ? address.getHostString() : address.getAddress().getHostAddress());
                     activeChannelHolder.setActiveFuture(future);
                     closeChannel(activeFuture);
                     break;
@@ -344,22 +314,14 @@ public class ChannelManager implements Threads.Task {
         }
     }
 
-    private Pair<Boolean, String> routerConfigChanged() {
-        String routerConfig = configService.getRouters();
-
-        if (!StringUtils.isEmpty(routerConfig) && !routerConfig.equals(activeChannelHolder.getActiveServerConfig())) {
-            return new Pair<Boolean, String>(true, routerConfig);
-        } else {
-            return new Pair<Boolean, String>(false, routerConfig);
-        }
-    }
 
     @Override
     public void run() {
         try {
             monitorConnections();
         } finally {
-            closeChannelHolder(activeChannelHolder);
+            closeChannel(activeChannelHolder.getActiveFuture());
+            activeChannelHolder.setActiveFuture(null);
             bootstrap.config().group().shutdownGracefully(0, 2, TimeUnit.SECONDS).awaitUninterruptibly();
         }
     }
@@ -375,11 +337,8 @@ public class ChannelManager implements Threads.Task {
                     checkServerChanged();
                 }
 
-                ChannelFuture activeFuture = activeChannelHolder.getActiveFuture();
-                List<InetSocketAddress> serverAddresses = activeChannelHolder.getServerAddresses();
-
                 doubleCheckActiveServer(activeChannelHolder);
-                reconnectDefaultServer(activeFuture, serverAddresses);
+                reconnectDefaultServer(activeChannelHolder.getActiveFuture(), activeChannelHolder.getServerAddresses());
             }
 
             try {
