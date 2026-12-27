@@ -57,7 +57,7 @@ public class LocalAggregator {
     }
 
     public static class DataUploader implements Threads.Task {
-        private boolean active = true;
+        private volatile boolean active = true;
 
         @Override
         public String getName() {

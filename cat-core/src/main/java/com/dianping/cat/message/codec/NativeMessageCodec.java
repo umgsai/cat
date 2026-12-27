@@ -292,13 +292,15 @@ public class NativeMessageCodec implements MessageCodec {
 		METRIC {
 			@Override
 			protected Message decode(Context ctx, ByteBuf buf) {
-				 // TODO 
-				ctx.readTimestamp(buf); // timestamp
-				ctx.readString(buf); // type
-				ctx.readString(buf); // name
-				ctx.readString(buf); // status
-				ctx.readString(buf); // data
-
+				long timestamp = ctx.readTimestamp(buf);
+				ctx.readString(buf); // legacy metric type
+				String name = ctx.readString(buf);
+				String status = ctx.readString(buf);
+				String data = ctx.readString(buf);
+				Metric metric = DecodedMetric.fromTransaction(timestamp, name, status, data);
+				if (metric != null) {
+					ctx.getMessageTree().getMetrics().add(metric);
+				}
 				return null;
 			}
 

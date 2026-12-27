@@ -529,15 +529,15 @@ public class MessageTest extends CatClientTestSupport {
 						Cat.logEvent("type", "name");
 						t.success();
 						t.complete();
-						latch.countDown();
 					} finally {
 						forked.close();
+						latch.countDown();
 					}
 				}
 			}.start();
 		}
 
-		latch.await();
+		Assert.assertTrue(latch.await(10, TimeUnit.SECONDS));
 		Cat.logEvent("type", "name");
 		t.success();
 		t.complete();
@@ -582,15 +582,15 @@ public class MessageTest extends CatClientTestSupport {
 						Cat.logEvent("type", "name");
 						t.success();
 						t.complete();
-						latch.countDown();
 					} finally {
 						forked.close();
+						latch.countDown();
 					}
 				}
 			});
 		}
 
-		latch.await();
+		Assert.assertTrue(latch.await(10, TimeUnit.SECONDS));
 		Cat.logEvent("type", "name");
 		t.success();
 		t.complete();

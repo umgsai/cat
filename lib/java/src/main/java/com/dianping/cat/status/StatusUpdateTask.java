@@ -59,7 +59,7 @@ import java.util.Set;
 
 public class StatusUpdateTask implements Threads.Task {
     private ClientConfigService configService = DefaultClientConfigService.getInstance();
-    private boolean active = true;
+    private volatile boolean active = true;
     private String jars;
     private static CatLogger LOGGER = CatLogger.getInstance();
 
@@ -320,6 +320,9 @@ public class StatusUpdateTask implements Threads.Task {
     @Override
     public void run() {
         await();
+        if (!active) {
+            return;
+        }
 
         String localHostAddress = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
         Cat.logEvent("Reboot", localHostAddress, Message.SUCCESS, null);

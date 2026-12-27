@@ -99,6 +99,7 @@
                 <configuration>
                     <failIfNoTests>true</failIfNoTests>
                     <environmentVariables>
+                        <devMode>true</devMode>
                         <CAT_HOME>${project.build.testOutputDirectory}</CAT_HOME>
                     </environmentVariables>
                 </configuration>

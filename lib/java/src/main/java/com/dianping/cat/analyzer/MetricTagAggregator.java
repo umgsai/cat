@@ -26,16 +26,19 @@ import com.dianping.cat.message.spi.MessageTree;
 
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 public class MetricTagAggregator {
     private static final MetricTagAggregator instance = new MetricTagAggregator();
     public static int MAX_KEY_SIZE = 1000;
     private static final String OTHERS = "others";
     private static final String EMPTY = "empty";
-    private volatile ConcurrentHashMap<String, Map<String, MetricTagItem>> metrics = new ConcurrentHashMap<String, Map<String, MetricTagItem>>();
+    private final ReentrantReadWriteLock window = new ReentrantReadWriteLock();
+    private Map<String, Map<String, MetricTagItem>> metrics = new ConcurrentHashMap<>();
     private ConcurrentHashMap<String, Integer> metricThresholds = new ConcurrentHashMap<String, Integer>();
 
     public static MetricTagAggregator getInstance() {
@@ -43,26 +46,28 @@ public class MetricTagAggregator {
     }
 
     public void addCountMetric(String name, int quantity, Map<String, String> tags) {
-        MetricTagItem metricTagItem = makeSureMetricExist(name, tags, metrics);
-        addCountMetric(quantity, metricTagItem);
-    }
-
-    private void addCountMetric(int quantity, MetricTagItem metricTagItem) {
-        metricTagItem.count.addAndGet(quantity);
+        String tagKey = buildTagKey(tags);
+        window.readLock().lock();
+        try {
+            makeSureMetricExist(name, tagKey).count.addAndGet(quantity);
+        } finally {
+            window.readLock().unlock();
+        }
     }
 
     public void addTimerMetric(String name, long durationInMillis, Map<String, String> tags) {
-        MetricTagItem item = makeSureMetricExist(name, tags, metrics);
-
-        addTimerMetric(durationInMillis, item);
-    }
-
-    private void addTimerMetric(long durationInMillis, MetricTagItem item) {
-        item.count.incrementAndGet();
-        item.sum.addAndGet(durationInMillis);
-
-        if (item.slowThreshold > 0 && durationInMillis > item.slowThreshold) {
-            item.slowCount.incrementAndGet();
+        String tagKey = buildTagKey(tags);
+        window.readLock().lock();
+        try {
+            MetricTagItem item = makeSureMetricExist(name, tagKey);
+            item.timer = true;
+            item.count.incrementAndGet();
+            item.sum.addAndGet(durationInMillis);
+            if (item.slowThreshold > 0 && durationInMillis > item.slowThreshold) {
+                item.slowCount.incrementAndGet();
+            }
+        } finally {
+            window.readLock().unlock();
         }
     }
 
@@ -82,7 +87,7 @@ public class MetricTagAggregator {
                 if (EMPTY.equals(tagKey)) {
                     int slowCount = item.getSlowCount();
 
-                    if (sum > 0) {
+                    if (item.timer) {
                         logMetric(key, "S,C", String.format("%s,%s", count, sum), time);
                     } else if (count > 0) {
                         logMetric(key, "C", String.valueOf(count), time);
@@ -93,7 +98,7 @@ public class MetricTagAggregator {
                     }
                 } else {
                     if (count > 0) {
-                        if (sum > 0) {
+                        if (item.timer) {
                             logMetric(key, "TD", String.format("%s,%s,%s", count, sum, tagKey), time);
                         } else {
                             logMetric(key, "TC", String.format("%s,%s,%s", count, count, tagKey), time);
@@ -130,7 +135,7 @@ public class MetricTagAggregator {
             StringBuilder sb = new StringBuilder();
             boolean first = true;
 
-            for (Entry<String, String> tag : tags.entrySet()) {
+            for (Entry<String, String> tag : new TreeMap<>(tags).entrySet()) {
                 if (!first) {
                     sb.append('&');
                 } else {
@@ -146,28 +151,16 @@ public class MetricTagAggregator {
         metricThresholds.put(key, slow);
     }
 
-    private Map<String, Map<String, MetricTagItem>> getAndResetMetrics() {
-        Map<String, Map<String, MetricTagItem>> cloned = metrics;
-
-        synchronized (this) {
-            metrics = new ConcurrentHashMap<String, Map<String, MetricTagItem>>();
-
-            for (Entry<String, Map<String, MetricTagItem>> entry : cloned.entrySet()) {
-                String key = entry.getKey();
-                Map<String, MetricTagItem> items = entry.getValue();
-                Map<String, MetricTagItem> newItem = new ConcurrentHashMap<String, MetricTagItem>();
-
-                for (Entry<String, MetricTagItem> tagItem : items.entrySet()) {
-                    if (tagItem.getValue().getCount().get() > 0) {
-                        String itemKey = tagItem.getKey();
-                        newItem.put(itemKey, createMetricItem(itemKey));
-                    }
-                }
-                metrics.put(key, newItem);
-            }
+    Map<String, Map<String, MetricTagItem>> getAndResetMetrics() {
+        // Finish in-flight updates before detaching the window. Encode and send outside the lock.
+        window.writeLock().lock();
+        try {
+            Map<String, Map<String, MetricTagItem>> previous = metrics;
+            metrics = new ConcurrentHashMap<>();
+            return previous;
+        } finally {
+            window.writeLock().unlock();
         }
-
-        return cloned;
     }
 
     protected String getDomain() {
@@ -193,44 +186,17 @@ public class MetricTagAggregator {
         }
     }
 
-    private MetricTagItem makeSureMetricExist(String key, Map<String, String> tags, Map<String, Map<String, MetricTagItem>> metrics) {
-        Map<String, MetricTagItem> items = metrics.get(key);
-
-        if (null == items) {
-            synchronized (this) {
-                items = metrics.get(key);
-                if (null == items) {
-                    items = new ConcurrentHashMap<String, MetricTagItem>();
-
-                    metrics.put(key, items);
-                }
-            }
-        }
-
-        String tagKey = buildTagKey(tags);
+    private MetricTagItem makeSureMetricExist(String key, String tagKey) {
+        Map<String, MetricTagItem> items = metrics.computeIfAbsent(key, ignored -> new ConcurrentHashMap<>());
         MetricTagItem item = items.get(tagKey);
-
-        if (null == item) {
-            if (items.size() >= MAX_KEY_SIZE) {
-                Cat.logEvent("cat.TooManyTagValuesForMetric", key);
-                tagKey = OTHERS;
-            }
-
-            item = items.get(tagKey);
-
-            if (null == item) {
-                synchronized (this) {
-                    item = items.get(tagKey);
-
-                    if (null == item) {
-                        item = createMetricItem(tagKey);
-                        items.put(tagKey, item);
-                    }
-                }
-            }
+        if (item != null) {
+            return item;
         }
-
-        return item;
+        if (items.size() >= MAX_KEY_SIZE) {
+            Cat.logEvent("cat.TooManyTagValuesForMetric", key);
+            tagKey = OTHERS;
+        }
+        return items.computeIfAbsent(tagKey, ignored -> createMetricItem(key));
     }
 
     void sendMetricTagData() {
@@ -260,6 +226,7 @@ public class MetricTagAggregator {
         private String key;
 
         private int slowThreshold;
+        private volatile boolean timer;
 
         private AtomicInteger count = new AtomicInteger();
 

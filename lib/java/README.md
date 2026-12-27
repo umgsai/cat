@@ -12,7 +12,13 @@ Run this command from the repository root to build the standalone client in `lib
 mvn -f lib/java/pom.xml clean verify
 ```
 
-`verify` runs the unit tests, then builds a separate Maven application against the packaged client to check runtime dependencies, TCP reporting, logging adapters, and the Spring Boot 4 filter. The TCP test uses an ephemeral loopback port.
+`verify` tests TCP reporting, failover, full queues, logging, metrics, and Spring Boot 4 with embedded Tomcat on loopback ports. Each integration test class uses the packaged client in its own JVM.
+
+After building the client on JDK 21 or 25, use JDK 25 from the repository root to decode the captured TCP frames with the server and check HTTP requests, exception traces, and metrics.
+
+```shell
+mvn -pl cat-core -am "-Dtest=CodecCompatibilityTest,JavaClientProtocolIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
 
 ## Installation
 

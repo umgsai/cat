@@ -51,7 +51,7 @@ public class NativeMetricBagDecoder implements MetricBagDecoder {
 		long sum = ctx.readLong();
 		long duration = ctx.readLong();
 
-		return new MyMetric(timestamp, name, kind, count, Double.longBitsToDouble(sum), duration);
+		return new DecodedMetric(timestamp, name, Metric.Kind.valueOf(kind), count, Double.longBitsToDouble(sum), duration, "");
 	}
 
 	private static class Context {
@@ -118,72 +118,4 @@ public class NativeMetricBagDecoder implements MetricBagDecoder {
 		}
 	}
 
-	private static class MyMetric implements Metric {
-		private long m_timestamp;
-
-		private String m_name;
-
-		private Kind m_kind;
-
-		private int m_count;
-
-		private double m_sum;
-
-		private long m_duration;
-
-		public MyMetric(long timestamp, String name, String kind, int count, double sum, long duration) {
-			m_timestamp = timestamp;
-			m_name = name;
-			m_kind = Kind.valueOf(kind);
-			m_count = count;
-			m_sum = sum;
-			m_duration = duration;
-		}
-
-		@Override
-		public void add(Metric metric) {
-		}
-
-		@Override
-		public void count(int quantity) {
-		}
-
-		@Override
-		public void duration(int count, long durationInMillis) {
-		}
-
-		@Override
-		public int getCount() {
-			return m_count;
-		}
-
-		@Override
-		public long getDuration() {
-			return m_duration;
-		}
-
-		@Override
-		public Kind getKind() {
-			return m_kind;
-		}
-
-		@Override
-		public String getName() {
-			return m_name;
-		}
-
-		@Override
-		public double getSum() {
-			return m_sum;
-		}
-
-		@Override
-		public long getTimestamp() {
-			return m_timestamp;
-		}
-
-		@Override
-		public void sum(int count, double total) {
-		}
-	}
 }

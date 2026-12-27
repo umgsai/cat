@@ -10,7 +10,13 @@ CAT Java 客户端要求 JDK 21 或更高版本。Web 应用使用 Jakarta Servl
 mvn -f lib/java/pom.xml clean verify
 ```
 
-`verify` 会运行单元测试，再用独立的 Maven 项目加载打包后的客户端，检查运行时依赖、TCP 上报、日志适配器和 Spring Boot 4 过滤器。TCP 测试使用本机临时端口。
+`verify` 使用本机临时端口测试 TCP 上报、双节点故障恢复、满队列、日志、指标和 Spring Boot 4 内嵌 Tomcat。每个接入测试类在独立 JVM 中使用打包后的客户端。
+
+在 JDK 21 或 25 上完成客户端构建后，切换到 JDK 25，在仓库根目录执行以下命令。服务端会解码刚刚采集的 TCP 帧，核对 HTTP 请求、异常链路和指标。
+
+```shell
+mvn -pl cat-core -am "-Dtest=CodecCompatibilityTest,JavaClientProtocolIT" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
 
 ## 安装
 

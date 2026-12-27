@@ -307,8 +307,8 @@ public class Threads {
                 ((Task) target).shutdown();
             } else {
                 CatLogger.getInstance().info(String.format("Thread(%s) is shutdown! ", getName()));
-                interrupt();
             }
+            interrupt();
         }
     }
 

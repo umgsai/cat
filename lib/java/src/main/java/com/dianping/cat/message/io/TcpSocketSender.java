@@ -41,6 +41,7 @@ import com.dianping.cat.status.AbstractCollector;
 import com.dianping.cat.status.StatusExtensionRegister;
 import com.dianping.cat.util.Threads;
 import io.netty.buffer.ByteBuf;
+import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 
 import java.net.InetSocketAddress;
@@ -59,7 +60,7 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
     private AtomicMessageManager atomicQueueManager = new AtomicMessageManager(SIZE);
     private ChannelManager channelManager = ChannelManager.getInstance();
 
-    private boolean active;
+    private volatile boolean active = true;
     private static final int SIZE = 5000;
     private static final long HOUR = 1000 * 60 * 60L;
     private static CatLogger LOGGER = CatLogger.getInstance();
@@ -213,35 +214,34 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
 
     @Override
     public void run() {
-        active = true;
-
-        while (active) {
-            processMessage();
-            atomicQueueManager.processAtomicMessage();
-        }
-
-        atomicQueueManager.processAtomicMessage();
-
-        while (true) {
-            MessageTree tree = messageQueue.poll();
-
-            if (tree != null) {
-                ChannelFuture channel = channelManager.channel();
-
-                if (channel != null) {
-                    sendInternal(channel, tree);
-                } else {
-                    offer(tree);
-                }
-            } else {
-                break;
+        try {
+            while (active) {
+                processMessage();
+                atomicQueueManager.processAtomicMessage();
             }
+            Thread.interrupted(); // Clear the shutdown wakeup before polling the remaining messages.
+            atomicQueueManager.drain();
+            // Drain a finite snapshot. Requeueing offline messages here prevents shutdown.
+            for (int remaining = messageQueue.size(); remaining > 0; remaining--) {
+                MessageTree tree = messageQueue.poll();
+                if (tree == null) {
+                    break;
+                }
+                ChannelFuture channel = channelManager.channel();
+                if (channel == null) {
+                    logMessageDiscard(tree);
+                } else {
+                    sendInternal(channel, tree);
+                }
+            }
+        } finally {
+            channelManager.shutdown();
         }
     }
 
     @Override
     public void send(MessageTree tree) {
-        if (!configService.isMessageBlock()) {
+        if (active && !configService.isMessageBlock()) {
             double sampleRatio = configService.getSamplingRate();
 
             if (tree.canDiscard() && sampleRatio < 1.0 && (!tree.isHitSample())) {
@@ -260,17 +260,28 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
         ByteBuf buf = nativeCodec.encode(tree);
         int size = buf.readableBytes();
 
-        channel.channel().writeAndFlush(buf);
+        writeFrame(channel.channel(), buf);
 
         if (statistics != null) {
             statistics.onBytes(size);
         }
     }
 
+    static void writeFrame(Channel channel, ByteBuf buf) {
+        try {
+            channel.writeAndFlush(buf);
+        } catch (RuntimeException | Error failure) {
+            // A synchronous rejection can happen before Netty takes ownership.
+            if (buf.refCnt() > 0) {
+                buf.release();
+            }
+            throw failure;
+        }
+    }
+
     @Override
     public void shutdown() {
         active = false;
-        channelManager.shutdown();
     }
 
     public class AtomicMessageManager {
@@ -350,6 +361,12 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
                 } else {
                     break;
                 }
+            }
+        }
+
+        private void drain() {
+            while (smallMessages.peek() != null) {
+                offer(mergeTree(smallMessages));
             }
         }
 

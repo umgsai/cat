@@ -38,6 +38,21 @@ public class CodecCompatibilityTest {
 	}
 
 	@Test
+	public void malformedNativeMetricDoesNotDiscardFollowingMetrics() {
+		// NT1 header, invalid count, incomplete tagged duration and a valid count.
+		byte[] body = HexFormat.of().parseHex("4e54310473686f70046e6f6465093132372e302e302e31"
+		      + "046d61696e02343206776f726b65721673686f702d37663030303030312d3438323135352d3706706172656e7404726f6f7400"
+		      + "4d01000362616401430178"
+		      + "4d0100036261640254440131"
+		      + "4d0100026f6b01430135");
+		MessageTree tree = decode(body);
+
+		Assert.assertEquals(1, tree.getMetrics().size());
+		Assert.assertEquals("ok", tree.getMetrics().get(0).getName());
+		Assert.assertEquals(5, tree.getMetrics().get(0).getCount());
+	}
+
+	@Test
 	public void nativeMetricBagSeparatesSumAndDuration() {
 		byte[] body = HexFormat.of().parseHex("4e4d310473686f70046e6f6465093132372e302e302e3102"
 		      + "8ed9839ac23206616d6f756e740353554d02808080808080c0944000"

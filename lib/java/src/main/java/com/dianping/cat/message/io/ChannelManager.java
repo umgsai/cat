@@ -43,9 +43,9 @@ import java.util.concurrent.atomic.AtomicInteger;
 public class ChannelManager implements Threads.Task {
     private ClientConfigService configService = DefaultClientConfigService.getInstance();
     private Bootstrap bootstrap;
-    private boolean active = true;
+    private volatile boolean active = true;
     private int channelStalledTimes = 0;
-    private ChannelHolder activeChannelHolder;
+    private volatile ChannelHolder activeChannelHolder;
     private MessageIdFactory idFactory = MessageIdFactory.getInstance();
     private AtomicInteger attempts = new AtomicInteger();
     private int reconnectCount;
@@ -67,7 +67,7 @@ public class ChannelManager implements Threads.Task {
         }
 
         EventLoopGroup group = new MultiThreadIoEventLoopGroup(1,
-                Thread.ofPlatform().daemon().factory(), NioIoHandler.newFactory());
+                Thread.ofPlatform().name("cat-netty-io-", 0).daemon().factory(), NioIoHandler.newFactory());
 
         Bootstrap bootstrap = new Bootstrap();
         bootstrap.group(group).channel(NioSocketChannel.class);
@@ -252,7 +252,9 @@ public class ChannelManager implements Threads.Task {
                 String hostAddress = address.getAddress().getHostAddress();
                 ChannelHolder holder = null;
 
-                if (activeChannelHolder != null && hostAddress.equals(activeChannelHolder.getIp())) {
+                if (activeChannelHolder != null && activeChannelHolder.getActiveFuture() != null
+                        && address.equals(activeChannelHolder.getActiveFuture().channel().remoteAddress())
+                        && checkActive(activeChannelHolder.getActiveFuture())) {
                     holder = new ChannelHolder();
                     holder.setActiveFuture(activeChannelHolder.getActiveFuture()).setConnectChanged(false);
                 } else {
@@ -330,8 +332,9 @@ public class ChannelManager implements Threads.Task {
                 ChannelFuture future = createChannel(serverAddresses.get(i));
 
                 if (future != null) {
-                    activeChannelHolder.setActiveFuture(future);
                     activeChannelHolder.setActiveIndex(i);
+                    activeChannelHolder.setIp(serverAddresses.get(i).getAddress().getHostAddress());
+                    activeChannelHolder.setActiveFuture(future);
                     closeChannel(activeFuture);
                     break;
                 }
@@ -353,6 +356,15 @@ public class ChannelManager implements Threads.Task {
 
     @Override
     public void run() {
+        try {
+            monitorConnections();
+        } finally {
+            closeChannelHolder(activeChannelHolder);
+            bootstrap.config().group().shutdownGracefully(0, 2, TimeUnit.SECONDS).awaitUninterruptibly();
+        }
+    }
+
+    private void monitorConnections() {
         while (active) {
             if (Cat.isEnabled()) {
                 reconnectCount++;
@@ -373,7 +385,7 @@ public class ChannelManager implements Threads.Task {
             try {
                 Thread.sleep(1000L);
             } catch (InterruptedException e) {
-                // ignore
+                return;
             }
         }
     }
@@ -384,7 +396,7 @@ public class ChannelManager implements Threads.Task {
     }
 
     public class ChannelHolder {
-        private ChannelFuture activeFuture;
+        private volatile ChannelFuture activeFuture;
         private int activeIndex = -1;
         private String activeServerConfig;
         private List<InetSocketAddress> serverAddresses;
