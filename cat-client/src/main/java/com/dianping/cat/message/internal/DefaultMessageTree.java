@@ -139,6 +139,7 @@ public class DefaultMessageTree implements MessageTree {
 		m_messageId = null;
 		m_parentMessageId = null;
 		m_rootMessageId = null;
+		m_sessionToken = null;
 	}
 
 	@Override

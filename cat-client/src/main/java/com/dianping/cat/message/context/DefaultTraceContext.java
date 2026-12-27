@@ -48,8 +48,18 @@ public class DefaultTraceContext implements TraceContext {
 	}
 
 	private void deliver(DefaultMessageTree tree) {
-		m_pipeline.headContext(tree).fireMessage(tree);
-		tree.reset();
+		try {
+			m_pipeline.headContext(tree).fireMessage(tree);
+		} finally {
+			resetIfIdle();
+		}
+	}
+
+	private void resetIfIdle() {
+		if (m_stack.isEmpty()) {
+			m_tree.reset();
+			m_exceptions.clear();
+		}
 	}
 
 	@Override
@@ -70,7 +80,8 @@ public class DefaultTraceContext implements TraceContext {
 			tree.setMessage(forked);
 
 			deliver(tree);
-			m_tree.reset();
+		} else {
+			resetIfIdle();
 		}
 	}
 

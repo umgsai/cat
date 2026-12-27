@@ -290,6 +290,11 @@ public class MessageAssert {
 			return this;
 		}
 
+		public HeaderAssert sessionToken(String sessionToken) {
+			Assert.assertEquals("Session token mismatched!", sessionToken, m_tree.getSessionToken());
+			return this;
+		}
+
 		public HeaderAssert withMessageId() {
 			Assert.assertNotNull("Message id is NULL!", m_tree.getMessageId());
 			return this;
