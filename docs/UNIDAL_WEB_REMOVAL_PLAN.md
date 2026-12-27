@@ -6,9 +6,9 @@
 
 更新时间：2026-12-27
 
-`/r/*`、`/s/*` 和 `/mvc/*` 已统一由 `SpringMvcMigrationServlet` 分发。旧 Unidal MVC 桥接层和模块注册类已删除。`cat-home` 仍保留旧页面层类、JSP taglib 和 Maven 依赖。
+`/r/*`、`/s/*` 和 `/mvc/*` 已统一由 `SpringMvcMigrationServlet` 分发。旧 Unidal MVC 桥接层、模块注册类和页面层已删除。`cat-home` 仍保留旧 JSP、标签库和对应的 Maven 依赖。
 
-`cat-core` 已移除 `web-framework`，Maven Enforcer 会检查直接依赖和传递依赖。旧页面模型和 `PayloadNormalizer` 已移入 `cat-home`，两个 Model 入口通过 `ApiPayloadBinder` 解析 HTTP 参数。回归验证见 [新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+`cat-core` 已移除 `web-framework`，Maven Enforcer 会检查直接依赖和传递依赖。两个 Model 入口通过 `ApiPayloadBinder` 解析 HTTP 参数。回归验证见 [新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
 ### 0.1 2026-06-29 扫描基线
 
@@ -70,7 +70,7 @@ cat-home/src/main/webapp/WEB-INF/web.xml
 
 - [x] 删除旧 MVC 桥接层和模块注册类
 
-已删除 `SpringMvcServlet`、`SpringMvcRuntime`、`ReportModule` 和 `SystemModule`。`ReportPage.getModuleName()` 和 `SystemPage.getModuleName()` 直接返回原模块名 `r` 和 `s`。两个枚举仍实现旧页面层使用的 `Page` 接口。
+已删除 `SpringMvcServlet`、`SpringMvcRuntime`、`ReportModule` 和 `SystemModule`。页面枚举随旧页面公共模型一并删除。
 
 用以下命令检查残留引用，预期结果为空。打包后还需核对 `cat-home.war` 和启动 JAR 内嵌 WAR 的 `WEB-INF/classes` 中没有这四个类。
 
@@ -173,40 +173,19 @@ State 的历史图表按数据数组长度返回点数。Vue 展开图表、切�
 
 `op=vueData` 按 `vueAction` 加载相应视图。提交或删除后的回读使用列表查询，保留回跳的 `opState`，XML 查询忽略提交内容。写入操作使用验证过的会话向 `t_config_modification` 记录账号、姓名、操作名、目标参数和结果。记录中省略配置正文和登录凭据，记录失败时保留原有操作结果并输出错误日志。验证范围见[核心回归测试](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
-- [ ] 清理旧页面公共模型、上下文和导航
+- [x] 清理旧页面公共模型、上下文和导航
 
-`cat-home/src/main/java` 中引用 `org.unidal.web.mvc` 的文件从 13 个降到 8 个，涉及 `AbstractReportModel`、`AbstractReportPayload`、`ReportContext`、`SystemContext`、`ReportPage`、`SystemPage`、`NavigationBar` 和 `UriBuilder`。主要目录如下。
+`cat-home/src/main/java` 中引用 `org.unidal.web.mvc` 的文件从 8 个降到 0 个。已删除 `AbstractReportModel`、`AbstractReportPayload`、`PayloadNormalizer`、`ReportContext`、`SystemContext`、`ReportPage`、`SystemPage`、`NavigationBar` 和 `UriBuilder`。`cat-core` 中只为旧模型提供依赖的 `ReportModelDependencyProvider` 和 `ReportModelDependencies` 已删除。
 
-```text
-cat-home/src/main/java/com/dianping/cat/report/**
-cat-home/src/main/java/com/dianping/cat/system/**
-cat-home/src/main/java/com/dianping/cat/mvc/**
-```
-
-重点类型：
-
-```text
-ReportContext / SystemContext
-ReportPage / SystemPage
-Action / Payload / Model / Handler / JspViewer
-BaseJspViewer / ViewModel / PageHandler / ActionPayload / FieldMeta
-```
-
-移除条件：
-
-1. Spring Controller 不再复用旧 `Action/Payload/Model/Handler/JspViewer` 作为请求执行链路。
-2. 纯业务服务类可以保留，但包名在 `report.page`、`system.page` 下时，需要确认没有继续 import `org.unidal.web.mvc.*`。
-3. 旧页面迁移完成后，在 `cat-home` 清理 `AbstractReportPayload`、`AbstractReportModel` 和 `PayloadNormalizer`。`cat-core` 中的 `ApiPayload` 已是普通 Java DTO。
-
-验证命令：
+`base.tag` 已移除 `navBar` 声明，`app.tld` 已移除 `action`、`uri` 和 `uri2` 函数。Spring 事务报表通过 `jsp/spring/report/common/navbar.jsp` 展示导航。两个入口的导航和 Vue 直达验证见[主路径切换验证](CORE_REGRESSION_TESTS.md#主路径切换验证)。
 
 ```bash
-rg -n "org\\.unidal\\.web\\.mvc|BaseJspViewer|PageHandler|ActionPayload|ViewModel|FieldMeta|PayloadMeta|ModelMeta" cat-home/src/main/java cat-core/src/main/java
+rg -n 'org\.unidal\.web\.mvc|ReportModelDependenc|AbstractReport(Model|Payload)|PayloadNormalizer|report\.view\.(NavigationBar|UriBuilder)' cat-home/src/main cat-core/src/main -g '*.java' -g '*.jsp' -g '*.tag' -g '*.tld'
 ```
 
 - [ ] JSP / tag / TLD 中 WebRes 和 web-core 引用清零
 
-当前主要阻塞：
+直接引用 WebRes 或 web-core 的文件有 81 个 JSP（报表 34 个、系统 47 个）、5 个 tag 和 2 个 TLD。`app.tld` 还注册了本地标签和 `getLocation` 函数。
 
 ```text
 cat-home/src/main/webapp/WEB-INF/webres.tld
@@ -229,26 +208,12 @@ cat-home/src/main/webapp/jsp/system/**
 rg -n "http://www\\.unidal\\.org/webres|http://www\\.unidal\\.org/web/core|org\\.unidal\\.webres|org\\.unidal\\.web\\.jsp|org\\.unidal\\.web\\.mvc\\.ViewModel" cat-home/src/main/webapp
 ```
 
-- [ ] WebRes 初始化逻辑删除
+- [x] 删除 WebRes 初始化逻辑
 
-当前阻塞点：
-
-```text
-cat-home/src/main/java/com/dianping/cat/report/ReportContext.java
-```
-
-该类仍初始化：
-
-```text
-ResourceRuntime
-ResourceTagConfigurator
-ResourceTagLibConfigurator
-```
-
-移除条件：
+`ReportContext` 已删除。检查 Java 源码中的 WebRes 引用，预期结果为空。
 
 ```bash
-rg -n "org\\.unidal\\.webres|ResourceRuntime|ResourceTagConfigurator|ResourceTagLibConfigurator" cat-home/src/main/java cat-home/src/main/webapp
+rg -n 'org\.unidal\.webres|ResourceRuntime|ResourceTagConfigurator|ResourceTagLibConfigurator' cat-home/src/main/java cat-core/src/main/java
 ```
 
 ### 0.3 可分阶段处理的非阻塞项
@@ -267,9 +232,9 @@ rg -n "org\\.unidal\\.cat\\.message\\.storage" cat-home/src/main/java cat-core/s
 
 1. 已完成主路径切换。`/r/*` 和 `/s/*` 直接调用 Spring Controller。
 2. 已删除旧分发器和模块注册类，页面枚举已解除 `@ModuleMeta` 依赖。
-3. 清理旧页面层：删除或解耦不再被 Spring Controller 使用的旧 `Action/Payload/Model/Handler/JspViewer`。
+3. 已删除旧页面层、公共模型、上下文、页面枚举和 WebRes 初始化逻辑。
 4. 清理 JSP：删除旧 `jsp/report/**`、`jsp/system/**` 中不再访问的页面，或把仍需要的页面迁到 `jsp/spring/**` 并替换 taglib。
-5. 清理 TLD 和 WebRes 初始化：删除 `webres.tld`、`web-core.tld`、`app.tld` 中依赖 Unidal 的函数和 tag。
+5. 核对本地标签和 `getLocation` 的调用方，清理失去引用的 tag 文件、`webres.tld`、`web-core.tld` 和 `app.tld`。
 6. 从 `cat-home` 和根 `pom.xml` 删除 `web-framework`、`WebResServer` 及旧仓库配置。
 7. 全量验证：执行完整编译打包和核心 URL 回归。
 
@@ -307,7 +272,7 @@ mvn -pl cat-home test
 
 ## 1. 当前结论
 
-主路径和 `/mvc/*` 兼容入口共用 `SpringMvcMigrationServlet` 的路由表。旧页面类仍引用 `org.unidal.web.mvc.*`，编译 `cat-home` 还需要 `web-framework`。
+主路径和 `/mvc/*` 兼容入口共用 `SpringMvcMigrationServlet` 的路由表。`cat-home` 和 `cat-core` 的 Java 源码已清除 Unidal Web 引用。旧 JSP 和标签库仍随 WAR 打包，清理后再移除 `web-framework` 和 `WebResServer`。
 
 已确认示例 URL：
 
@@ -856,8 +821,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批清理旧页面的公共模型和上下文。
+下一批清理旧 JSP 和标签库。
 
-1. 核对 `AbstractReportPayload`、`AbstractReportModel`、`PayloadNormalizer` 及两个 Context 的 Java、JSP 和 TLD 调用方，删除已失去调用方的代码。
-2. 检查 `ReportPage`、`SystemPage`、`NavigationBar` 和 `UriBuilder` 对页面枚举及标签库的依赖，保留 Spring 页面使用的导航和链接。
-3. 全量打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，核对报表、配置登录回跳和 `/cat/mvc/vue/r/t` 直达与刷新。
+1. 从 Spring 转发路径、JSP include 和标签调用反查旧 JSP。`jsp/spring/report/home/home.jsp` 仍加载 `jsp/report/home/` 下的 `index.jsp`、`releasenotes.jsp`、`plugin.jsp` 和 `browser.jsp`，迁移或保留这四个文档片段。
+2. 清理失去调用方的 JSP、tag 和 TLD，复扫 WebRes、web-core 及 `app.tld` 引用，并检查 WAR 和启动 JAR 中的打包结果。
+3. 全量打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，覆盖文档、报表导航、配置登录回跳和 `/cat/mvc/vue/r/t` 直达与刷新。

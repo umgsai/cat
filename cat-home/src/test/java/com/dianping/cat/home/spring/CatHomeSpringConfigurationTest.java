@@ -38,6 +38,8 @@ public class CatHomeSpringConfigurationTest {
 			Assert.assertFalse(context.containsBeanDefinition("systemConfigHandler"));
 			Assert.assertFalse(context.containsBeanDefinition("systemConfigJspViewer"));
 			Assert.assertFalse(context.containsBeanDefinition("globalConfigProcessor"));
+			Assert.assertFalse(context.containsBeanDefinition("payloadNormalizer"));
+			Assert.assertFalse(context.containsBeanDefinition("reportModelDependencies"));
 			Assert.assertFalse(context.containsBeanDefinition("springMvcMigrationConfiguration"));
 			Assert.assertFalse(context.containsBeanDefinition("springStorageComponentConfiguration"));
 		}

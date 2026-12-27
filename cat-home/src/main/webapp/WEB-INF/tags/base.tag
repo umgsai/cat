@@ -3,7 +3,6 @@
 <%@ taglib prefix="res" uri="http://www.unidal.org/webres"%>
 <%@ taglib prefix="a" uri="/WEB-INF/app.tld"%>
 <%@ taglib prefix="w" uri="http://www.unidal.org/web/core"%>
-<jsp:useBean id="navBar" class="com.dianping.cat.report.view.NavigationBar" scope="page" />
 <res:bean id="res" />
 <html lang="en"><head>
 	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">

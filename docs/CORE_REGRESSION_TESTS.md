@@ -141,6 +141,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 浏览器从 `/cat/mvc/vue/s/config?op=projectAdd&domain=orders` 登录回跳，新增项目、更新负责人并刷新。依次提交路由配置和服务器配置原有的 XML，检查成功提示及刷新后的内容。
 
+`script/core-regression.test.mjs` 检查 `/cat/r/t` 和 `/cat/mvc/r/t` 的导航按钮及配置、文档链接。浏览器从两个入口依次点击 Documents、Application、Configs，确认打开项目介绍、事务报表和项目配置页。在配置页搜索刚创建的项目，核对负责人是否与更新后的值一致。
+
 浏览器分别打开 `/cat/r/home` 和 `/cat/mvc/r/home`，从项目首页进入系统报错大盘，切换文档后点击 Application 回到事务页。打开 `/cat/mvc/vue/r/home`，确认 Application 返回 `/cat/mvc/vue/r/t`。
 
 `SpringMvcTransactionControllerTest` 覆盖小时导航、完整日、周六起算的周报和闰月翻页。浏览器直达并刷新 `/cat/mvc/vue/r/t`，在事务和事件页依次选择分组、下钻类型、展开名称图表，检查主机分布。由失败样本打开 Logview，并从首页排名进入 Problem 核对异常。

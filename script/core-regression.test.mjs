@@ -214,6 +214,18 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
+    await t.test('Both transaction routes render links to application, configs and documents', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/t';
+            const page = await text(path, { ...query, op: 'view' });
+            for (const id of ['nav_application', 'nav_config', 'nav_document']) {
+                assert.ok(page.includes(`id="${id}"`), `${path} is missing ${id}`);
+            }
+            assert.ok(page.includes('/cat/mvc/s/config?op=projects'), path);
+            assert.ok(page.includes('/cat/mvc/r/home?op=view&docName=index'), path);
+        }
+    });
+
     await t.test('Both report pages and remote Logview resolve the failed trace', async () => {
         for (const prefix of prefixes) {
             const page = await text(prefix + 'r/t', { ...query, op: 'view', type: 'URL' });
