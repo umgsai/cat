@@ -19,12 +19,12 @@
 package com.dianping.cat.message.io;
 
 import com.dianping.cat.Cat;
+import com.dianping.cat.configuration.ApplicationEnvironment;
 import com.dianping.cat.configuration.ClientConfigService;
 import com.dianping.cat.configuration.DefaultClientConfigService;
 import com.dianping.cat.configuration.client.entity.Server;
 import com.dianping.cat.log.CatLogger;
 import com.dianping.cat.message.internal.MessageIdFactory;
-import com.dianping.cat.util.Splitters;
 import com.dianping.cat.util.StringUtils;
 import com.dianping.cat.util.Threads;
 import io.netty.bootstrap.Bootstrap;
@@ -56,19 +56,6 @@ public class ChannelManager implements Threads.Task {
     }
 
     private ChannelManager() {
-        String routerConfig = configService.getRouters();
-        List<InetSocketAddress> addresses;
-        if (StringUtils.isNotEmpty(routerConfig)) {
-            addresses = parseSocketAddress(routerConfig);
-        } else {
-            addresses = new ArrayList<>();
-            for (Server server : configService.getServers()) {
-                if (server.isEnabled()) {
-                    addresses.add(new InetSocketAddress(server.getIp(), server.getPort()));
-                }
-            }
-        }
-
         EventLoopGroup group = new MultiThreadIoEventLoopGroup(1,
                 Thread.ofPlatform().name("cat-netty-io-", 0).daemon().factory(), NioIoHandler.newFactory());
 
@@ -81,10 +68,7 @@ public class ChannelManager implements Threads.Task {
             }
         });
         this.bootstrap = bootstrap;
-        activeChannelHolder = initChannel(addresses, routerConfig);
-        if (activeChannelHolder == null) {
-            activeChannelHolder = new ChannelHolder().setServerAddresses(addresses);
-        }
+        activeChannelHolder = new ChannelHolder().setServerAddresses(List.of());
     }
 
     public ChannelFuture channel() {
@@ -115,19 +99,42 @@ public class ChannelManager implements Threads.Task {
     }
 
     private void checkServerChanged() {
-        String servers = configService.getRouters();
+        String routers = configService.getRouters();
+        if (StringUtils.isEmpty(routers)) {
+            configService.refreshConfig();
+            routers = configService.getRouters();
+        }
         ChannelHolder previous = activeChannelHolder;
-        if (StringUtils.isEmpty(servers) || servers.equals(previous.getActiveServerConfig())) {
+        if (routers != null && routers.equals(previous.getActiveServerConfig())) {
             return;
         }
-        ChannelHolder next = initChannel(parseSocketAddress(servers), servers);
+        List<InetSocketAddress> addresses = StringUtils.isEmpty(routers)
+                ? configuredAddresses() : parseSocketAddress(routers);
+        if (addresses.isEmpty() || addresses.equals(previous.getServerAddresses())) {
+            return;
+        }
+
+        ChannelHolder next = initChannel(addresses, routers);
         if (next != null) {
             activeChannelHolder = next;
             if (next.isConnectChanged()) {
                 closeChannel(previous.getActiveFuture());
                 LOGGER.info("Switch active channel to {}.", next);
             }
+        } else if (previous.getActiveFuture() == null) {
+            // Keep retrying these endpoints even if TCP was still down at discovery time.
+            activeChannelHolder = new ChannelHolder().setServerAddresses(addresses).setActiveServerConfig(routers);
         }
+    }
+
+    private List<InetSocketAddress> configuredAddresses() {
+        List<InetSocketAddress> addresses = new ArrayList<>();
+        for (Server server : configService.getServers()) {
+            if (server.isEnabled()) {
+                addresses.add(new InetSocketAddress(server.getIp(), server.getPort()));
+            }
+        }
+        return addresses;
     }
 
     private boolean checkWritable(ChannelFuture future) {
@@ -274,20 +281,9 @@ public class ChannelManager implements Threads.Task {
     }
 
     private List<InetSocketAddress> parseSocketAddress(String content) {
-        try {
-            List<String> strs = Splitters.by(";").noEmptyItem().split(content);
-            List<InetSocketAddress> address = new ArrayList<InetSocketAddress>();
-
-            for (String str : strs) {
-                List<String> items = Splitters.by(":").noEmptyItem().split(str);
-
-                address.add(new InetSocketAddress(items.get(0), Integer.parseInt(items.get(1))));
-            }
-            return address;
-        } catch (Exception e) {
-            LOGGER.error("Unable to parse CAT server addresses, content={}.", content, e);
-        }
-        return new ArrayList<InetSocketAddress>();
+        return ApplicationEnvironment.parseRouters(content).stream()
+                .map(uri -> new InetSocketAddress(uri.getHost(), uri.getPort()))
+                .toList();
     }
 
     private void reconnectDefaultServer(ChannelFuture activeFuture, List<InetSocketAddress> serverAddresses) {
@@ -329,12 +325,15 @@ public class ChannelManager implements Threads.Task {
     private void monitorConnections() {
         while (active) {
             if (Cat.isEnabled()) {
-                reconnectCount++;
-
                 if (reconnectCount % 10 == 0) {
-                    // make save message id index async very 10 seconds
+                    try {
+                        checkServerChanged();
+                    } catch (Exception e) {
+                        LOGGER.error("Unable to refresh CAT endpoints", e);
+                    }
+                }
+                if (++reconnectCount % 10 == 0) {
                     idFactory.saveMark();
-                    checkServerChanged();
                 }
 
                 doubleCheckActiveServer(activeChannelHolder);

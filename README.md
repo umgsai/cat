@@ -43,7 +43,7 @@ git clone --depth=1 --branch v4.2.0 https://github.com/umgsai/cat.git
 
     - 多语言客户端：Java、C/C++、Node.js、Python、Go [传送门](https://github.com/dianping/cat/tree/master/lib)
         
-        * [**Java**](https://github.com/dianping/cat/blob/master/lib/java)
+        * [**Java**](lib/java/README.zh-CN.md)
         * [**C**](https://github.com/dianping/cat/blob/master/lib/c)
         * [**C++**](https://github.com/dianping/cat/blob/master/lib/cpp)
         * [**Python**](https://github.com/dianping/cat/blob/master/lib/python)
@@ -70,7 +70,7 @@ git clone --depth=1 --branch v4.2.0 https://github.com/umgsai/cat.git
 - cat-home: 管理端，报表展示、配置管理等
 - cat-boot: 内嵌 Tomcat 的可执行 JAR，打包 cat-home 并启动服务
 
-> 1. 根目录下 cat-client 模块以后不再维护，下个大版本更新计划移除。新版Java客户端参考：lib/java
+> 1. 根目录下 cat-client 模块以后不再维护，下个大版本更新计划移除。外部应用请使用独立发布的 [Java 客户端](lib/java/README.zh-CN.md)。
 > 2. 使用 cat-boot 启动管理端、服务端和告警服务。
 
 #### 其他模块

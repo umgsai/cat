@@ -5,8 +5,21 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>com.dianping.cat</groupId>
     <artifactId>cat-client</artifactId>
-    <version>4.0.0</version>
+    <version>4.2.0</version>
     <packaging>jar</packaging>
+    <name>CAT Java Client</name>
+    <description>Standalone CAT monitoring client for Java 21 and later</description>
+    <url>https://github.com/umgsai/cat/tree/HEAD/lib/java</url>
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+        </license>
+    </licenses>
+    <scm>
+        <connection>scm:git:https://github.com/umgsai/cat.git</connection>
+        <url>https://github.com/umgsai/cat</url>
+    </scm>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
@@ -70,6 +83,12 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -138,6 +157,11 @@
                 <version>3.5.1</version>
                 <configuration>
                     <forceCreation>true</forceCreation>
+                    <archive>
+                        <manifest>
+                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                        </manifest>
+                    </archive>
                 </configuration>
             </plugin>
             <plugin>

@@ -95,6 +95,13 @@
                     <failIfNoTests>true</failIfNoTests>
                     <!-- Each application has its own CAT singleton, sockets and worker threads. -->
                     <reuseForks>false</reuseForks>
+                    <systemPropertyVariables>
+                        <client.version>@project.version@</client.version>
+                        <CAT_HOST>127.0.0.1:1</CAT_HOST>
+                    </systemPropertyVariables>
+                    <excludedEnvironmentVariables>
+                        <excludedEnvironmentVariable>CAT_HOST</excludedEnvironmentVariable>
+                    </excludedEnvironmentVariables>
                     <environmentVariables>
                         <devMode>true</devMode>
                         <CAT_HOME>${project.build.directory}/cat-home</CAT_HOME>

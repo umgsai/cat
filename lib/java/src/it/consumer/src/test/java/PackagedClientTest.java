@@ -1,9 +1,11 @@
 import com.dianping.cat.Cat;
+import com.dianping.cat.configuration.ApplicationEnvironment;
 import com.dianping.cat.log4j.CatAppender;
 import com.dianping.cat.log4j.Log4j2Appender;
 import com.dianping.cat.logback.CatLogbackAppender;
 import com.dianping.cat.servlet.CatFilter;
 import com.dianping.cat.status.http.HttpStats;
+import com.dianping.cat.status.system.StaticInfoCollector;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.logging.log4j.core.config.plugins.util.PluginManager;
 import org.junit.Test;
@@ -15,6 +17,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 import java.util.jar.JarFile;
 
@@ -30,6 +33,24 @@ public class PackagedClientTest {
             assertFalse(client.stream().anyMatch(entry -> entry.getName().startsWith("io/netty/")));
             assertFalse(client.stream().anyMatch(entry -> entry.getName().startsWith("META-INF/native/")));
         }
+    }
+
+    @Test
+    public void publishedVersionMatchesManifestAndHeartbeat() throws Exception {
+        String version = System.getProperty("client.version");
+        assertNotNull(version);
+        assertEquals(version, Cat.class.getPackage().getImplementationVersion());
+        assertEquals(version, ApplicationEnvironment.VERSION);
+        assertEquals(version, new StaticInfoCollector().getProperties().get("java.cat.version"));
+
+        Properties coordinates = new Properties();
+        try (var input = Cat.class.getResourceAsStream("/META-INF/maven/com.dianping.cat/cat-client/pom.properties")) {
+            assertNotNull(input);
+            coordinates.load(input);
+        }
+        assertEquals("com.dianping.cat", coordinates.getProperty("groupId"));
+        assertEquals("cat-client", coordinates.getProperty("artifactId"));
+        assertEquals(version, coordinates.getProperty("version"));
     }
 
     @Test

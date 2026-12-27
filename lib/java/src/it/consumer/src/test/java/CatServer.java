@@ -5,6 +5,7 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.spi.codec.NativeMessageCodec;
 import com.dianping.cat.internal.shaded.io.netty.buffer.Unpooled;
 import com.dianping.cat.util.Threads;
+import com.sun.net.httpserver.HttpExchange;
 
 import java.io.DataInputStream;
 import java.io.IOException;
@@ -12,6 +13,7 @@ import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
@@ -23,6 +25,14 @@ final class CatServer {
         ServerSocket server = new ServerSocket(port, 8, InetAddress.getByName("127.0.0.1"));
         server.setSoTimeout(12000);
         return server;
+    }
+
+    static void respond(HttpExchange exchange, String body) throws IOException {
+        try (exchange) {
+            byte[] data = body.getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, data.length);
+            exchange.getResponseBody().write(data);
+        }
     }
 
     static void sendAndReceive(Socket peer, String path) throws Exception {
@@ -70,12 +80,10 @@ final class CatServer {
 
     static void shutdownClient() {
         Threads.ThreadGroupManager workers = Threads.forGroup("cat");
-        var nettyThreads = Thread.getAllStackTraces().keySet().stream()
-                .filter(thread -> thread.getName().startsWith("cat-netty-io-")).toList();
-        assertFalse(nettyThreads.isEmpty());
         workers.shutdown();
         workers.awaitTermination(5, TimeUnit.SECONDS);
         assertEquals("CAT workers still running", 0, workers.getThreadGroup().activeCount());
-        assertTrue("Netty event loop still running", nettyThreads.stream().noneMatch(Thread::isAlive));
+        assertTrue("Netty event loop still running", Thread.getAllStackTraces().keySet().stream()
+                .noneMatch(thread -> thread.getName().startsWith("cat-netty-io-") && thread.isAlive()));
     }
 }

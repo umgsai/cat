@@ -27,12 +27,16 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.configuration.client.entity.ClientConfig;
 import com.dianping.cat.configuration.client.entity.Server;
 import com.dianping.cat.configuration.client.transform.DefaultSaxParser;
+import org.xml.sax.SAXException;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
 
@@ -43,7 +47,24 @@ public class ApplicationEnvironment {
     private static final String CLIENT_FILE = "client.xml";
     public static final String ENVIRONMENT;
     public static final String CELL;
-    public static final String VERSION = "4.0.0";
+    public static final String VERSION = loadClientVersion();
+
+    private static String loadClientVersion() {
+        // A repackaged application can replace the JAR manifest with its own version.
+        try (InputStream input = ApplicationEnvironment.class.getResourceAsStream("client-version.properties")) {
+            if (input != null) {
+                Properties properties = new Properties();
+                properties.load(input);
+                String version = properties.getProperty("version");
+                if (version != null && !version.isBlank() && !version.startsWith("@")) {
+                    return version;
+                }
+            }
+        } catch (IOException ignored) {
+            // IDE classpaths may lack the filtered resource.
+        }
+        return Cat.UNKNOWN;
+    }
 
     static {
         String env;
@@ -117,39 +138,48 @@ public class ApplicationEnvironment {
         return defaultDomain;
     }
 
+    public static ClientConfig loadStartupConfig(String domain) {
+        ClientConfig local = loadLocalConfig(new File(Cat.getCatHome()), !isDevMode());
+        return local == null ? new ClientConfig(domain) : local.setDomain(domain);
+    }
+
     public static ClientConfig loadClientConfig(String domain) {
-        String xml = null;
-
-        try {
-            File cacheFile = new File(Cat.getCatHome(), CACHE_FILE);
-            File configFile = new File(Cat.getCatHome(), CLIENT_FILE);
-
-            if (cacheFile.exists() && !isDevMode()) {
-                xml = Files.forIO().readFrom(cacheFile, "utf-8");
-            } else if (configFile.exists()) {
-                xml = Files.forIO().readFrom(configFile, "utf-8");
-            } else {
-                xml = ApplicationEnvironment.loadRemoteClientConfig();
+        ClientConfig config = loadStartupConfig(domain);
+        if (config.getServers().isEmpty()) {
+            try {
+                return parseClientConfig(loadRemoteClientConfig()).setDomain(domain);
+            } catch (Exception e) {
+                CatLogger.getInstance().warn("CAT configuration unavailable, starting offline", e);
             }
-
-            ClientConfig config = DefaultSaxParser.parse(xml);
-
-            config.setDomain(domain);
-
-            return config;
-        } catch (Exception e) {
-            CatLogger.getInstance().info("load client config error: " + xml, e);
-
-            File cacheFile = new File(Cat.getCatHome(), CACHE_FILE);
-
-            if (cacheFile.exists()) {
-                cacheFile.delete();
-
-                return loadClientConfig(domain);
-            }
-
-            throw new RuntimeException("Error when get cat router service, please contact cat support team for help!", e);
         }
+        return config;
+    }
+
+    static ClientConfig loadLocalConfig(File home, boolean useCache) {
+        ClientConfig cached = useCache ? readConfig(new File(home, CACHE_FILE)) : null;
+        return cached != null ? cached : readConfig(new File(home, CLIENT_FILE));
+    }
+
+    private static ClientConfig readConfig(File file) {
+        try {
+            if (file.isFile()) {
+                ClientConfig config = parseClientConfig(Files.forIO().readFrom(file, "utf-8"));
+                if (!config.getServers().isEmpty()) {
+                    return config;
+                }
+                CatLogger.getInstance().warn("No usable CAT servers in {}", file);
+            }
+        } catch (Exception e) {
+            CatLogger.getInstance().warn("Cannot load CAT configuration from " + file, e);
+        }
+        return null;
+    }
+
+    static ClientConfig parseClientConfig(String xml) throws IOException, SAXException {
+        ClientConfig config = DefaultSaxParser.parse(xml);
+        config.getServers().removeIf(server -> server.getIp() == null || server.getIp().isBlank()
+                || server.getPort() <= 0 || server.getPort() > 65535);
+        return config;
     }
 
     public static String loadRemoteClientConfig() throws Exception {
@@ -165,22 +195,34 @@ public class ApplicationEnvironment {
         return NetworkHelper.readFromUrlWithRetry(url);
     }
 
+    public static List<URI> parseRouters(String routers) {
+        List<URI> addresses = new ArrayList<>();
+        for (String entry : Splitters.by(';').trim().noEmptyItem().split(routers)) {
+            try {
+                URI uri = URI.create("tcp://" + entry);
+                if (entry.equals(uri.getRawAuthority()) && uri.getHost() != null && uri.getUserInfo() == null
+                        && uri.getPort() > 0 && uri.getPort() <= 65535) {
+                    addresses.add(uri);
+                }
+            } catch (IllegalArgumentException ignored) {
+                // A malformed entry must not hide the other servers in the same response.
+            }
+        }
+        return addresses;
+    }
+
     public static void storeServers(String servers, int httpPort) {
         try {
             ClientConfig config = new ClientConfig();
-            List<String> strs = Splitters.by(";").noEmptyItem().split(servers);
-
-            for (String str : strs) {
-                List<String> items = Splitters.by(":").noEmptyItem().split(str);
-
-                config.addServer(new Server().setIp(items.get(0)).setHttpPort(httpPort).setPort(Integer.parseInt(items.get(1))));
+            for (URI router : parseRouters(servers)) {
+                config.addServer(new Server(router.getHost()).setHttpPort(httpPort).setPort(router.getPort()));
             }
-
-            config.setDomain(null);
-
-            Files.forIO().writeTo(new File(Cat.getCatHome(), CACHE_FILE), config.toString());
+            if (!config.getServers().isEmpty()) {
+                config.setDomain(null);
+                Files.forIO().writeTo(new File(Cat.getCatHome(), CACHE_FILE), config.toString());
+            }
         } catch (Exception e) {
-            // ignore
+            CatLogger.getInstance().warn("Cannot cache CAT routers", e);
         }
     }
 

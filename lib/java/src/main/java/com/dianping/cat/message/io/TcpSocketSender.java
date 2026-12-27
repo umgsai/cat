@@ -19,7 +19,6 @@
 package com.dianping.cat.message.io;
 
 import com.dianping.cat.analyzer.LocalAggregator;
-import com.dianping.cat.configuration.ClientConfigService;
 import com.dianping.cat.configuration.DefaultClientConfigService;
 import com.dianping.cat.configuration.MessageType;
 import com.dianping.cat.log.CatLogger;
@@ -50,10 +49,9 @@ import java.util.Map.Entry;
 public class TcpSocketSender implements Threads.Task, MessageSender {
     private final MessageCodec nativeCodec = new NativeMessageCodec();
     private final MessageStatistics statistics = new DefaultMessageStatistics();
-    private final ClientConfigService configService = DefaultClientConfigService.getInstance();
-    private final MessageQueue messageQueue = new PriorityMessageQueue(SIZE);
+    private final DefaultClientConfigService configService = DefaultClientConfigService.getInstance();
+    private volatile PendingMessages pending = new PendingMessages();
     private final MessageIdFactory factory = MessageIdFactory.getInstance();
-    private final AtomicMessageManager atomicQueueManager = new AtomicMessageManager(SIZE);
     private final ChannelManager channelManager = ChannelManager.getInstance();
 
     private volatile boolean active = true;
@@ -72,6 +70,7 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
     }
 
     private TcpSocketSender() {
+        configService.onMessageBlock(this::discardPendingMessages);
         Threads.forGroup("cat").start(channelManager);
 
         StatusExtensionRegister.getInstance().register(new AbstractCollector() {
@@ -86,8 +85,9 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
                 Map<String, String> map = new LinkedHashMap<String, String>();
 
                 map.put("cat.status.send.sample.ratio", String.valueOf(configService.getSamplingRate() * 100));
-                map.put("cat.status.send.queue.size", String.valueOf(messageQueue.size()));
-                map.put("cat.status.send.atomic.queue.size", String.valueOf(atomicQueueManager.getQueueSize()));
+                PendingMessages current = pending;
+                map.put("cat.status.send.queue.size", String.valueOf(current.messages.size()));
+                map.put("cat.status.send.atomic.queue.size", String.valueOf(current.atomic.getQueueSize()));
 
                 Map<String, Long> values = statistics.getStatistics();
 
@@ -100,20 +100,30 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
         });
     }
 
+    private final class PendingMessages {
+        final MessageQueue messages = new PriorityMessageQueue(SIZE);
+        final AtomicMessageManager atomic = new AtomicMessageManager(SIZE, this);
+    }
+
+    private synchronized void discardPendingMessages() {
+        // Producers and the encoder can finish on the old queues without replaying them after unblock.
+        pending = new PendingMessages();
+    }
+
     private void logMessageDiscard(MessageTree tree) {
         statistics.onOverflowed(tree);
     }
 
-    private void offer(MessageTree tree) {
+    private void offer(PendingMessages current, MessageTree tree) {
         MessageType type = configService.parseMessageType(tree);
         boolean result = true;
 
         switch (type) {
             case NORMAL_MESSAGE:
-                result = messageQueue.offer(tree);
+                result = current.messages.offer(tree);
                 break;
             case SMALL_TRANSACTION:
-                result = atomicQueueManager.offerToQueue(tree);
+                result = current.atomic.offerToQueue(tree);
                 break;
             case STAND_ALONE_EVENT:
                 processTreeInClient(tree);
@@ -129,7 +139,8 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
         }
     }
 
-    private void processMessage() {
+    private void processMessage(PendingMessages queues) {
+        MessageQueue messageQueue = queues.messages;
         ChannelFuture channel = channelManager.channel();
 
         if (channel != null) {
@@ -139,7 +150,7 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
                 tree = messageQueue.poll();
 
                 if (tree != null) {
-                    sendInternal(channel, tree);
+                    sendInternal(queues, channel, tree);
                     tree.setMessage(null);
                 }
             } catch (Throwable t) {
@@ -185,11 +196,14 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
     public void run() {
         try {
             while (active) {
-                processMessage();
-                atomicQueueManager.processAtomicMessage();
+                PendingMessages current = pending;
+                processMessage(current);
+                current.atomic.processAtomicMessage();
             }
             Thread.interrupted(); // Clear the shutdown wakeup before polling the remaining messages.
-            atomicQueueManager.drain();
+            PendingMessages current = pending;
+            current.atomic.drain();
+            MessageQueue messageQueue = current.messages;
             // Drain a finite snapshot. Requeueing offline messages here prevents shutdown.
             for (int remaining = messageQueue.size(); remaining > 0; remaining--) {
                 MessageTree tree = messageQueue.poll();
@@ -200,7 +214,7 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
                 if (channel == null) {
                     logMessageDiscard(tree);
                 } else {
-                    sendInternal(channel, tree);
+                    sendInternal(current, channel, tree);
                 }
             }
         } finally {
@@ -210,18 +224,19 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
 
     @Override
     public void send(MessageTree tree) {
+        PendingMessages current = pending;
         if (active && !configService.isMessageBlock()) {
             double sampleRatio = configService.getSamplingRate();
 
             if (tree.canDiscard() && sampleRatio < 1.0 && (!tree.isHitSample())) {
                 processTreeInClient(tree);
             } else {
-                offer(tree);
+                offer(current, tree);
             }
         }
     }
 
-    private void sendInternal(ChannelFuture channel, MessageTree tree) {
+    private void sendInternal(PendingMessages current, ChannelFuture channel, MessageTree tree) {
         if (tree.getMessageId() == null) {
             tree.setMessageId(factory.getNextId());
         }
@@ -229,7 +244,13 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
         ByteBuf buf = nativeCodec.encode(tree);
         int size = buf.readableBytes();
 
-        writeFrame(channel.channel(), buf);
+        synchronized (this) {
+            if (current != pending || configService.isMessageBlock()) {
+                buf.release();
+                return;
+            }
+            writeFrame(channel.channel(), buf);
+        }
 
         statistics.onBytes(size);
     }
@@ -253,10 +274,16 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
 
     public class AtomicMessageManager {
         private final MessageQueue smallMessages;
+        private final PendingMessages target;
         private static final int MAX_CHILD_NUMBER = 200;
         private static final int MAX_DURATION = 1000 * 30;
 
         public AtomicMessageManager(int size) {
+            this(size, pending);
+        }
+
+        private AtomicMessageManager(int size, PendingMessages target) {
+            this.target = target;
             smallMessages = new DefaultMessageQueue(size);
         }
 
@@ -320,13 +347,13 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
 
         void processNormalAtomicMessage() {
             while (shouldMerge(smallMessages)) {
-                offer(mergeTree(smallMessages));
+                offer(target, mergeTree(smallMessages));
             }
         }
 
         private void drain() {
             while (smallMessages.peek() != null) {
-                offer(mergeTree(smallMessages));
+                offer(target, mergeTree(smallMessages));
             }
         }
 

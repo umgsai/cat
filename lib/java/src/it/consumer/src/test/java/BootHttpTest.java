@@ -85,7 +85,7 @@ public class BootHttpTest {
         }
     }
 
-    private HttpResponse<String> get(HttpClient client, String url) throws Exception {
+    static HttpResponse<String> get(HttpClient client, String url) throws Exception {
         HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(8))
                 .header("X-CAT-TRACE-MODE", "true").GET().build();
         return client.send(request, HttpResponse.BodyHandlers.ofString());

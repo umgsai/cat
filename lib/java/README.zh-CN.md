@@ -23,7 +23,7 @@ mvn -pl cat-core -am "-Dtest=CodecCompatibilityTest,JavaClientProtocolIT" "-Dsur
 在仓库根目录完成构建后，用完整 JDK 执行以下命令。基准在本机临时端口启动路由和 TCP 接收端，每条 URL 事务包含一个 Cache 事件，最多有 256 条待接收事务。接收端逐帧核对序号。
 
 ```shell
-java -Xms128m -Xmx128m -cp lib/java/target/cat-client-4.0.0.jar lib/java/src/benchmark/java/ClientBenchmark.java
+java -Xms128m -Xmx128m -cp lib/java/target/cat-client-4.2.0.jar lib/java/src/benchmark/java/ClientBenchmark.java
 ```
 
 第 0 轮预热，随后测量 5 轮，每轮 30,000 条。延迟从提交到有限队列前开始计时，直到接收端读完整帧，包含等待空位的时间。`sender_B/frame` 只统计发送线程的分配量。堆占用在请求 GC 后采样，包含同进程的接收端。Netty 内存池统计包含可复用空间。单独运行泄漏检查时，在 `java` 后添加 `-DcheckLeaks=true`，该模式会影响计时。
@@ -39,23 +39,44 @@ Windows x64、JDK 25.0.5.1 下，每版启动 3 个独立 JVM，取 15 轮测量
 
 Lombok 仅在编译期为 7 个配置实体生成访问方法和对象比较方法。移除前需要保留这些方法的签名和行为。reload4j 支持已有的 `com.dianping.cat.log4j.CatAppender` 配置。三种日志适配器都由应用按需提供对应的日志库。
 
+## 独立版本与发布
+
+当前 Java 客户端版本为 `4.2.0`。`lib/java/pom.xml` 中的项目版本决定 JAR 文件名、清单、Maven 元数据和心跳属性 `java.cat.version`。
+
+1. 在仓库根目录运行上面的构建和协议测试，再用 PowerShell 7 执行 `pwsh -File lib/java/release.ps1`。脚本检查发布 POM，在 `lib/java/target/SHA256SUMS` 中记录主包、源码包、Javadoc 和精简 POM 的摘要。
+2. 准备正式版时，将客户端 POM 的项目版本改成 `X.Y.Z`，更新两份接入文档中的版本示例，再次构建并执行 `pwsh -File lib/java/release.ps1 -Tag java-client-vX.Y.Z`。用实际版本替换 `X.Y.Z`。
+3. 在通过验证的提交上创建并推送同名标签，例如 `java-client-v4.2.0`。Maven Build CI 在 JDK 21、25 上验证客户端，并用服务端解码各自的 TCP 帧。两组通过后，发布任务复核 JDK 21 制品摘要，用工作流的 `GITHUB_TOKEN` 发布到该仓库的 GitHub Packages。手动运行工作流可下载验证后的制品。
+
 ## 安装
 
 ### 通过 Maven 添加依赖
 
-执行 `mvn -f lib/java/pom.xml install` 将当前构建安装到本地 Maven 仓库，然后在应用中添加依赖。
+执行 `mvn -f lib/java/pom.xml install` 将客户端安装到本地 Maven 仓库，然后在应用中添加以下依赖。
+
+根工程的旧模块与独立客户端使用相同的 Maven 坐标 `com.dianping.cat:cat-client:4.2.0`。如果需要同时安装两者，请在安装独立客户端和构建接入应用时使用同一个专用本地仓库，例如在两条 Maven 命令中都添加 `"-Dmaven.repo.local=D:/maven-repos/cat-java"`。
 
 ```xml
 <dependency>
     <groupId>com.dianping.cat</groupId>
     <artifactId>cat-client</artifactId>
-    <version>4.0.0</version>
+    <version>4.2.0</version>
 </dependency>
+```
+
+使用已发布的正式版时，将依赖版本替换为对应标签中的版本号，在应用 POM 中加入以下仓库，并在 Maven `settings.xml` 中为 `github` 配置有包读取权限的凭据。
+
+```xml
+<repositories>
+    <repository>
+        <id>github</id>
+        <url>https://maven.pkg.github.com/umgsai/cat</url>
+    </repository>
+</repositories>
 ```
 
 ### 直接引入 JAR
 
-将 `lib/java/target/cat-client-4.0.0.jar` 加入应用的类路径。该 JAR 将 TCP 上报所需的 Netty 类打包到客户端私有包名下，应用可独立选择自己的 Netty 版本。
+将 `lib/java/target/cat-client-4.2.0.jar` 加入应用的类路径。该 JAR 将 TCP 上报所需的 Netty 类打包到客户端私有包名下，应用可独立选择自己的 Netty 版本。
 
 ## 初始化
 

@@ -254,7 +254,7 @@ public class Cat {
         if (isEnabled() && !init) {
             try {
                 String domainName = ApplicationEnvironment.loadAppName(domain);
-                ClientConfig config = ApplicationEnvironment.loadClientConfig(domainName);
+                ClientConfig config = ApplicationEnvironment.loadStartupConfig(domainName);
 
                 initializeInternal(config);
             } catch (Exception e) {
@@ -298,7 +298,7 @@ public class Cat {
     public static void initializeByDomainForce(String domain) {
         if (isEnabled() && !init) {
             try {
-                ClientConfig config = ApplicationEnvironment.loadClientConfig(domain);
+                ClientConfig config = ApplicationEnvironment.loadStartupConfig(domain);
 
                 initializeInternal(config);
             } catch (Exception e) {

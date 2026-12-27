@@ -328,17 +328,7 @@ public class DefaultMessageManager implements MessageManager {
 
                     flush(tree, true);
                 } else {
-                    length = 1;
-
-                    if (knownExceptions != null) {
-                        knownExceptions.clear();
-                    }
-
-                    List<ForkableTransaction> transactions = tree.getForkableTransactions();
-
-                    if (transactions != null) {
-                        transactions.clear();
-                    }
+                    reset();
                 }
             }
         }

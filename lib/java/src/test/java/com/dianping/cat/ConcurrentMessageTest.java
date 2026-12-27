@@ -33,6 +33,37 @@ public class ConcurrentMessageTest {
         verifyRequests(Executors.newVirtualThreadPerTaskExecutor());
     }
 
+    @Test(timeout = 15000)
+    public void completedForkIsEmbeddedAndWorkerCanBeReused() throws Exception {
+        Transaction parent = Cat.newTransaction("URL", "fork-embedded");
+        var fork = parent.forFork();
+        String parentId = Cat.getCurrentMessageId();
+        try (var worker = Executors.newSingleThreadExecutor()) {
+            var child = worker.submit(() -> {
+                try (var task = fork.doFork()) {
+                    MessageTree tree = Cat.getManager().getThreadLocalMessageTree();
+                    assertEquals(parentId, tree.getParentMessageId());
+                    assertEquals(parentId, tree.getRootMessageId());
+                    tree.setSessionToken("worker-session");
+                    Cat.getManager().setTraceMode(true);
+                    Cat.logEvent("Cache", "worker-lookup");
+                    return task;
+                }
+            }).get(5, TimeUnit.SECONDS);
+            parent.setStatus(Transaction.SUCCESS);
+            parent.complete();
+            assertTrue(fork.isCompleted());
+            assertSame(child, fork.getChildren().getFirst());
+            assertSame(child, child.join());
+            assertEquals("Sync.Embedded.ChildThread", child.getName());
+            assertEquals("worker-lookup", child.getChildren().getFirst().getName());
+            String nextId = worker.submit(() -> trace("after-fork")).get(5, TimeUnit.SECONDS);
+            assertNotEquals(parentId, nextId);
+        } finally {
+            parent.complete();
+        }
+    }
+
     @Test(timeout = 10000)
     public void collectingStatisticsWhileSendingPreservesTotals() throws Exception {
         var stats = new DefaultMessageStatistics();

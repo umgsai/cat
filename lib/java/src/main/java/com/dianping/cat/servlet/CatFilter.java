@@ -113,7 +113,7 @@ public class CatFilter implements Filter {
 
     private String getCatServer() {
         try {
-            if (servers == null) {
+            if (servers == null || servers.isEmpty()) {
                 DefaultMessageManager manager = (DefaultMessageManager) Cat.getManager();
                 List<Server> servers = manager.getConfigService().getServers();
 

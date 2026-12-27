@@ -38,12 +38,14 @@ import java.util.LinkedHashMap;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class DefaultClientConfigService implements ClientConfigService {
-    private ClientConfig config;
-    private String routers;
+    private volatile ClientConfig config;
+    private volatile String routers;
     private volatile double samplingRate = 1d;
     private volatile boolean block = false;
+    private volatile Runnable discardPendingMessages = () -> { };
     private volatile int timeout = 1000;
     private MessageTreeTypeParser treeParser = new MessageTreeTypeParser();
     private Map<String, List<Integer>> longConfigs = new LinkedHashMap<String, List<Integer>>();
@@ -59,7 +61,7 @@ public class DefaultClientConfigService implements ClientConfigService {
 
         if (StringUtils.isNotEmpty(config)) {
             try {
-                this.config = com.dianping.cat.configuration.client.transform.DefaultSaxParser.parse(config);
+                this.config = ApplicationEnvironment.parseClientConfig(config);
                 LOGGER.info("Setup CAT with config: " + config);
             } catch (Exception e) {
                 LOGGER.error("Invalid CAT client config: " + config, e);
@@ -68,10 +70,7 @@ public class DefaultClientConfigService implements ClientConfigService {
 
         if (this.config == null) {
             String appName = ApplicationEnvironment.loadAppName(Cat.UNKNOWN);
-            ClientConfig defaultConfig = ApplicationEnvironment.loadClientConfig(appName);
-
-            defaultConfig.setDomain(appName);
-            this.config = defaultConfig;
+            this.config = ApplicationEnvironment.loadStartupConfig(appName);
             LOGGER.info("Setup CAT with default configuration: " + this.config);
         }
     }
@@ -119,9 +118,6 @@ public class DefaultClientConfigService implements ClientConfigService {
 
     @Override
     public String getRouters() {
-        if (routers == null) {
-            refreshConfig();
-        }
         return routers;
     }
 
@@ -156,6 +152,10 @@ public class DefaultClientConfigService implements ClientConfigService {
         return "true".equals(devMode);
     }
 
+    public void onMessageBlock(Runnable discardPendingMessages) {
+        this.discardPendingMessages = discardPendingMessages;
+    }
+
     public boolean isMessageBlock() {
         return block;
     }
@@ -169,36 +169,37 @@ public class DefaultClientConfigService implements ClientConfigService {
         }
     }
 
-    public void refreshConfig() {
-        int retry = 0;
-        int start = (int) (Math.random() * 10);
-        int maxRetryCount = 3;
-        boolean refreshStatus = false;
-
-        while (retry < maxRetryCount) {
-            String url = getServerConfigUrl(config, start + retry);
-
-            try {
-                refreshConfig(url);
-                refreshStatus = true;
-                LOGGER.info("Connected to CAT server config url, retry={}, url={}.", retry, url);
-                break;
-            } catch (Exception e) {
-                retry++;
-                LOGGER.error("Unable to connect to CAT server config url, retry={}, url={}.", retry, url, e);
+    public synchronized void refreshConfig() {
+        boolean recovering = config.getServers().isEmpty();
+        if (recovering) {
+            config = ApplicationEnvironment.loadClientConfig(getDomain());
+            if (config.getServers().isEmpty()) {
+                return;
             }
         }
 
-        if ((!refreshStatus) && (!isDevMode())) {
+        int start = (int) (Math.random() * 10);
+        int attempts = Math.min(3, config.getServers().size());
+        for (int retry = 0; retry < attempts; retry++) {
+            if (Thread.currentThread().isInterrupted()) {
+                return;
+            }
+            String url = getServerConfigUrl(config, start + retry);
             try {
-                String xml = ApplicationEnvironment.loadRemoteClientConfig();
-                ClientConfig config = com.dianping.cat.configuration.client.transform.DefaultSaxParser.parse(xml);
-
-                config.setDomain(getDomain());
-
-                String url = getServerConfigUrl(config, start);
-
                 refreshConfig(url);
+                LOGGER.info("Connected to CAT server config url, retry={}, url={}.", retry, url);
+                return;
+            } catch (Exception e) {
+                LOGGER.error("Unable to connect to CAT server config url, retry={}, url={}.", retry + 1, url, e);
+            }
+        }
+
+        if (!recovering && !isDevMode() && !Thread.currentThread().isInterrupted()) {
+            try {
+                ClientConfig remote = ApplicationEnvironment.parseClientConfig(ApplicationEnvironment.loadRemoteClientConfig());
+                if (!remote.getServers().isEmpty()) {
+                    refreshConfig(getServerConfigUrl(remote, start));
+                }
             } catch (Exception e) {
                 LOGGER.error("Unable to connect to CAT server config url from remote config.", e);
             }
@@ -206,8 +207,8 @@ public class DefaultClientConfigService implements ClientConfigService {
     }
 
     @Override
-    public void refreshConfig(PropertyConfig routerConfig) {
-        refreshRouters(routerConfig);
+    public synchronized void refreshConfig(PropertyConfig routerConfig) {
+        refreshRouting(routerConfig);
         refreshInnerConfig(routerConfig);
     }
 
@@ -215,12 +216,9 @@ public class DefaultClientConfigService implements ClientConfigService {
         String content = NetworkHelper.readFromUrlWithRetry(url);
         PropertyConfig routerConfig = parseConfig(content.trim());
 
-        //判断客户端routers是否有更新
-        if (refreshRouters(routerConfig)) {
-            //缓存到client_cache.xml
+        if (refreshRouting(routerConfig)) {
             storeServersByUrl(url);
         }
-        //更新采样率等指标
         refreshInnerConfig(routerConfig);
     }
 
@@ -249,23 +247,30 @@ public class DefaultClientConfigService implements ClientConfigService {
         return config;
     }
 
-    private void refreshInnerConfig(PropertyConfig routerConfig) {
+    private boolean refreshRouting(PropertyConfig routerConfig) {
+        // Apply a stop order before publishing or caching the endpoints from the same response.
+        Property blocks = routerConfig.findProperty("block");
+        if (blocks != null) {
+            boolean wasBlocked = block;
+            block = Boolean.parseBoolean(blocks.getValue());
+            if (block) {
+                Cat.disable();
+                if (!wasBlocked) {
+                    discardPendingMessages.run();
+                }
+            } else {
+                Cat.enable();
+            }
+        }
+        return refreshRouters(routerConfig);
+    }
 
+    private void refreshInnerConfig(PropertyConfig routerConfig) {
         Property sample = routerConfig.findProperty("sample");
         if (null != sample) {
             samplingRate = Double.parseDouble(sample.getValue());
             if (samplingRate <= 0) {
                 samplingRate = 0;
-            }
-        }
-
-        Property blocks = routerConfig.findProperty("block");
-        if (null != blocks) {
-            block = Boolean.parseBoolean(blocks.getValue());
-            if (block) {
-                Cat.disable();
-            } else {
-                Cat.enable();
             }
         }
 
@@ -328,12 +333,23 @@ public class DefaultClientConfigService implements ClientConfigService {
     }
 
     private boolean refreshRouters(PropertyConfig routerConfig) {
-        String newRouters = routerConfig.findProperty("routers").getValue();
-        if ((routers == null) || (!routers.equals(newRouters))) {
-            routers = newRouters;
-            return true;
+        Property property = routerConfig.findProperty("routers");
+        if (property == null || StringUtils.isEmpty(property.getValue())) {
+            return false;
         }
-        return false;
+        String value = property.getValue();
+        List<URI> addresses = ApplicationEnvironment.parseRouters(value);
+        if (addresses.isEmpty()) {
+            LOGGER.warn("Ignoring CAT router update without valid endpoints");
+            return false;
+        }
+        String valid = addresses.stream().map(URI::getRawAuthority).collect(Collectors.joining(";"));
+        String newRouters = value.endsWith(";") ? valid + ";" : valid;
+        if (newRouters.equals(routers)) {
+            return false;
+        }
+        routers = newRouters;
+        return true;
     }
 
     public void setSample(double sample) {

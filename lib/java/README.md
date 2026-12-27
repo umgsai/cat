@@ -25,7 +25,7 @@ mvn -pl cat-core -am "-Dtest=CodecCompatibilityTest,JavaClientProtocolIT" "-Dsur
 After building the JAR, run this command from the repository root with a full JDK. The benchmark starts a router and a TCP receiver on local ephemeral ports. Each URL transaction contains one Cache event. The receiver checks every sequence number with up to 256 outstanding transactions.
 
 ```shell
-java -Xms128m -Xmx128m -cp lib/java/target/cat-client-4.0.0.jar lib/java/src/benchmark/java/ClientBenchmark.java
+java -Xms128m -Xmx128m -cp lib/java/target/cat-client-4.2.0.jar lib/java/src/benchmark/java/ClientBenchmark.java
 ```
 
 Round 0 warms up the client. Each of the next five rounds measures 30,000 transactions. Latency includes waiting for space in the benchmark window and ends when the receiver reads the complete frame. `sender_B/frame` covers allocations on the sender thread. Heap samples follow a GC request and include the receiver. Netty pool sizes include reusable memory. For a separate leak check, add `-DcheckLeaks=true` after `java`. Leak tracking affects timings.
@@ -41,23 +41,44 @@ Local measurements on Windows x64 with JDK 25.0.5.1 show the median of 15 rounds
 
 Lombok generates accessors and equality methods for seven configuration entities at compile time. Removing it requires preserving those signatures and behavior. Existing `com.dianping.cat.log4j.CatAppender` configurations use reload4j. Applications supply the logging library for each adapter they use.
 
+## Independent versioning and releases
+
+The current Java client version is `4.2.0`. The project version in `lib/java/pom.xml` determines the JAR name, manifest, Maven metadata and `java.cat.version` heartbeat field.
+
+1. From the repository root, run the build and protocol tests above, then run `pwsh -File lib/java/release.ps1` with PowerShell 7. It checks the packaged POM and writes SHA-256 digests for the main JAR, sources, Javadoc and reduced POM to `lib/java/target/SHA256SUMS`.
+2. For a release, set the client project version to `X.Y.Z`, update the version examples in both client READMEs, rebuild and run `pwsh -File lib/java/release.ps1 -Tag java-client-vX.Y.Z`. Substitute the release version for `X.Y.Z`.
+3. Create and push the matching tag on the verified commit, for example `java-client-v4.2.0`. Maven Build CI verifies the client on JDK 21 and 25 and runs the server decoder against both sets of TCP captures. After both jobs pass, the publish job validates the JDK 21 checksums and publishes those artifacts to the repository's GitHub Packages with `GITHUB_TOKEN`. Manual runs provide a downloadable build.
+
 ## Installation
 
 ### Maven
 
-Run `mvn -f lib/java/pom.xml install` to install this build in your local Maven repository, then add the dependency to your application.
+Run `mvn -f lib/java/pom.xml install` to install the client locally, then add the dependency below to your application.
+
+The legacy root module and the standalone client share the Maven coordinates `com.dianping.cat:cat-client:4.2.0`. To install both, use a separate local repository for the standalone client and its consumers. For example, add `"-Dmaven.repo.local=D:/maven-repos/cat-java"` to both the client installation and application build commands.
 
 ```xml
 <dependency>
     <groupId>com.dianping.cat</groupId>
     <artifactId>cat-client</artifactId>
-    <version>4.0.0</version>
+    <version>4.2.0</version>
 </dependency>
+```
+
+For a published release, use the version from its tag. Add this repository to the application POM and configure credentials with package read access for server ID `github` in Maven `settings.xml`.
+
+```xml
+<repositories>
+    <repository>
+        <id>github</id>
+        <url>https://maven.pkg.github.com/umgsai/cat</url>
+    </repository>
+</repositories>
 ```
 
 ### JAR
 
-Add `lib/java/target/cat-client-4.0.0.jar` to your application's classpath. The JAR bundles the Netty classes required for TCP reporting under a private package, so the application can choose its own Netty version.
+Add `lib/java/target/cat-client-4.2.0.jar` to your application's classpath. The JAR bundles the Netty classes required for TCP reporting under a private package, so the application can choose its own Netty version.
 
 ## Initialization
 

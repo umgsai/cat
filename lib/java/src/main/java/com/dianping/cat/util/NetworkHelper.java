@@ -32,6 +32,9 @@ public class NetworkHelper {
 
             return Files.forIO().readFrom(input, "utf-8");
         } catch (Exception e) {
+            if (Thread.currentThread().isInterrupted()) {
+                throw e;
+            }
             try {
                 InputStream in = Urls.forIO().connectTimeout(TIMEOUT).readTimeout(TIMEOUT).openStream(url);
 
