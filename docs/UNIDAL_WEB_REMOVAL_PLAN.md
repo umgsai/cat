@@ -862,8 +862,20 @@ JDK 25 下 `clean verify` 通过 504 项测试，跳过 0 项。`DefaultDataChec
 
 内嵌 Tomcat 支持用 `-Dserver.address` 指定监听地址。测试同时将该属性和 `host.ip` 指向 `127.0.0.1`，让 `BaseCompositeModelService` 查询报表时使用临时 HTTP 服务的监听地址。JDK 25 下 `clean verify` 通过 504 项，跳过 0 项。打包服务通过全部 60 个端到端子用例，覆盖 Vue 直达、两次重启和小时报表重载。
 
-下一步验证客户端过载和发送失败后的资源释放。
+## 14. 客户端过载与写入失败
 
-1. 复用 `MessagePipelineTest` 和 `ClientTransportManagerTest` 的队满、断连场景，核对接收帧、拒绝帧和待发送帧的引用计数。
-2. 在 `MessageTransporter` 发送路径模拟写入抛错和正常发送，等异步操作完成后验证缓冲区只释放一次，丢弃计数符合实际结果。
-3. 恢复连接后发送带独立消息 ID 的样本，核对接收次数、发送线程状态和资源泄漏日志。
+在 `877896dc05` 上模拟 `writeAndFlush` 同步拒写，发送线程因 `IllegalStateException` 退出。新连接就绪后再发送一帧，测试等待 2 秒超时。
+
+`MessageTransporter` 在通道接收前遇到同步异常时释放该帧并继续处理队列。通道返回 `ChannelFuture` 后由 Netty 负责释放，监听器只记录写入失败。失败帧直接丢弃，等待可写连接期间的待发帧继续保留。写入失败次数由 `getFailedWriteCount()` 统计，队列拒收次数由 `getOverflowed()` 统计。
+
+`MessageTransporterTest` 检查同步异常和异步失败两种时序。异步用例等到新连接成功接收一帧后才让旧连接报告失败，保留一份测试引用检查重复释放。两例均检查发送线程存活、关闭后退出、写入失败 1 次、队列溢出 0 次以及最终引用计数归零。连续执行 20 轮共 40 项通过。
+
+`ClientRouteDeliveryTest` 通过本机 TCP 核对断线时入队的消息和恢复后新发的消息在新端各到达 1 次，关闭连接后读到 EOF。两项路由测试连续执行 5 轮共 10 项通过。JDK 25 下开启 Netty `paranoid` 泄漏检测执行 `clean verify`，506 项测试通过，跳过 0 项。构建日志和测试报告中未发现 `LEAK:` 或 `IllegalReferenceCountException`。
+
+打包服务通过全部 60 个端到端子用例，覆盖 `/cat/mvc/vue/r/t` 直达、项目配置权限、两次重启后的数据读取和历史问题下钻。
+
+下一步验证多线程同时投递时的客户端统计。当前 `DefaultMessageStatistics` 使用普通 `long` 累加，共享实例上的并发写入可能丢失增量。
+
+1. 使用多个生产线程通过 `MessageConveyer` 向固定容量的队列投递已知长度的帧，分别覆盖容量充足和队满两种情况。
+2. 等待所有生产线程结束，核对生产量等于入队量加拒收量，累计字节数等于输入总长度，并检查每个缓冲区最终释放。
+3. 如复现漏计，修复累加逻辑并核对 `StatusInfoCollector` 上报的 `Produced`、`Overflowed` 和 `Bytes`。

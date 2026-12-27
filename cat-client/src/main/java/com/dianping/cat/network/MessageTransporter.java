@@ -6,6 +6,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 
 import com.dianping.cat.component.ComponentContext;
 import com.dianping.cat.component.lifecycle.Initializable;
@@ -16,6 +17,8 @@ import com.dianping.cat.support.Threads.Task;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelFuture;
+import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandler.Sharable;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
@@ -31,6 +34,14 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 	private AtomicBoolean m_enabled = new AtomicBoolean(true);
 
 	private CountDownLatch m_latch = new CountDownLatch(1);
+
+	private final AtomicLong m_failedWrites = new AtomicLong();
+
+	private final ChannelFutureListener m_writeListener = future -> {
+		if (!future.isSuccess()) {
+			recordWriteFailure(future.cause());
+		}
+	};
 
 	private Logger m_logger;
 
@@ -63,6 +74,10 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 		return m_channels;
 	}
 
+	long getFailedWriteCount() {
+		return m_failedWrites.get();
+	}
+
 	@Override
 	public String getName() {
 		return getClass().getSimpleName();
@@ -83,7 +98,7 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 					pending = m_queue.poll();
 				}
 				if (pending != null && write(pending)) {
-					// Netty owns this frame, including during the final drain.
+					// Only keep a frame pending while waiting for a writable channel.
 					pending = null;
 				} else if (draining) {
 					break;
@@ -112,16 +127,34 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 		}
 	}
 
-	private boolean write(ByteBuf tree) {
+	private void recordWriteFailure(Throwable cause) {
+		long count = m_failedWrites.incrementAndGet();
+		if (Long.bitCount(count) == 1) {
+			m_logger.warn(cause, "Failed to write a CAT message, total failed writes: %d", count);
+		}
+	}
+
+	private boolean write(ByteBuf frame) {
 		Iterator<Channel> channels = m_channels.iterator();
-		if (channels.hasNext()) {
-			Channel channel = channels.next();
-			if (channel.isActive() && channel.isWritable()) {
-				channel.writeAndFlush(tree);
-				return true;
-			}
+		if (!channels.hasNext()) {
+			return false;
+		}
+		Channel channel = channels.next();
+		if (!channel.isActive() || !channel.isWritable()) {
+			return false;
 		}
 
-		return false;
+		ChannelFuture write;
+		try {
+			write = channel.writeAndFlush(frame);
+		} catch (RuntimeException e) {
+			// The write was rejected before the channel took ownership.
+			frame.release();
+			recordWriteFailure(e);
+			return true;
+		}
+		// Netty releases accepted frames even when the write fails later.
+		write.addListener(m_writeListener);
+		return true;
 	}
 }

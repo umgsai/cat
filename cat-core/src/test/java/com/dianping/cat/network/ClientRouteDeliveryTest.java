@@ -113,10 +113,13 @@ public class ClientRouteDeliveryTest {
 			try (Socket current = second.accept()) {
 				DataInputStream input = stream(current);
 				Assert.assertEquals(messageId(1), readId(input));
+				send(2);
+				Assert.assertEquals(messageId(2), readId(input));
 				manager.stop();
 				Assert.assertEquals(-1, input.read());
 			}
-			Assert.assertEquals(2, statistics.getProduced());
+			Assert.assertEquals(3, statistics.getProduced());
+			Assert.assertEquals(0, context.lookup(MessageTransporter.class).getFailedWriteCount());
 			System.out.printf("Route recovery: failed connects=%d, overflowed=%d%n",
 			      manager.getFailedConnectCount(), statistics.getOverflowed());
 			Assert.assertEquals(0, statistics.getOverflowed());

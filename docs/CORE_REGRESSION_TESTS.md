@@ -17,7 +17,7 @@ Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `ca
 开发时可以按改动范围选择快速测试。第一条命令覆盖客户端路由、异步链路、协议、时间窗口和消息块。第二条命令使用本地记录发送器验证告警，各用例也会随模块的 `AllTests` 执行。
 
 ```powershell
-mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,MessageContextTest,ClientTransportManagerTest,ClientRouteDeliveryTest,CodecCompatibilityTest,RealtimeConsumerTest,MessageBlockTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
+mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,MessageContextTest,ClientTransportManagerTest,MessageTransporterTest,ClientRouteDeliveryTest,CodecCompatibilityTest,RealtimeConsumerTest,MessageBlockTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
 mvn -B -ntp -pl cat-alarm -am '-Dtest=DefaultDataCheckerTest,AlertManagerTest,RuleTypeTest,SenderManagerTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
 ```
 
@@ -28,8 +28,9 @@ mvn -B -ntp -pl cat-alarm -am '-Dtest=DefaultDataCheckerTest,AlertManagerTest,Ru
 | `MessagePipelineTest` | Java 客户端序列化带中文的 Cache 事件，验证 4 字节帧长和 NT1 逐字节内容。 |
 | `MessageContextTest` | 同一工作线程依次恢复两个 RPC 请求，核对根、父、子 ID 与会话标记。分别验证嵌入式和独立异步任务、跨请求的异常去重，以及投递抛错后的清理。嵌套任务结束时保留外层事务状态。 |
 | `MessagePipelineTest`、`ClientTransportManagerTest` | 填满单槽队列并检查第二帧的引用计数归零、第一帧仍可读取。断连关闭时分别检查待发帧和队列中剩余帧的释放。 |
+| `MessageTransporterTest` | 分别模拟通道同步拒写和旧连接延迟报告失败。验证失败帧只释放一次，发送线程可在新连接投递下一帧，关闭时正常退出。每例产生 2 帧，写入失败 1 次，队列溢出 0 次，新连接收到 1 帧。 |
 | `ClientTransportManagerTest` | 主节点不可达时连接备用节点，恢复后切回。替换整组路由时，验证客户端从旧备用节点切换到新节点。 |
-| `ClientRouteDeliveryTest` | 从本机 HTTP 接口刷新路由。旧端只收到基准消息，新端按顺序收到 10 个不同 ID，连接失败和队列溢出均为 0。另模拟断线，确认重连失败后入队的消息在新端只收到一次，记录失败次数并检查队列溢出为 0。 |
+| `ClientRouteDeliveryTest` | 从本机 HTTP 接口刷新路由。旧端只收到基准消息，新端按顺序收到 10 个不同 ID，连接失败和队列溢出均为 0。另模拟断线，核对断线时入队的消息和恢复后新发的消息在新端各收到 1 次，连接失败至少 1 次，写入失败和队列溢出均为 0。 |
 | `IndexTest` | 固定 `.map` 表头、跨段位置和 8 字节映射，关闭并重建索引及词典管理器，按原消息 ID 验证目标 ID。 |
 | `CodecCompatibilityTest` | 用固定 PT1、NT1 报文还原失败的 `/orders/101`。验证父子及根 ID、GMT+8 时间、URL 归一化、30123 微秒耗时、异常和转义数据。 |
 | `CodecCompatibilityTest` | NM1 同包解出两项指标，SUM 为 2 次共 12.5，DURATION 为 3 次共 350。有效截断标记把根耗时补到 120 ms，子 SQL 保留 3123 微秒。无效标记保留原耗时。 |
@@ -167,12 +168,8 @@ mvn -B -ntp -pl cat-alarm -am '-Dtest=DefaultDataCheckerTest,AlertManagerTest,Ru
 
 直接使用 `cat-boot` JAR 内的 `cat-home.war` 运行上述场景。核对 `WEB-INF/web.xml` 中 `/r/*`、`/s/*`、`/mvc/*` 均由 `spring-mvc-migration-servlet` 处理，`/s/launch` 走 `/s/*`。若 `r/t?op=vueData` 返回 HTML，检查实际加载的 Web 应用目录及 `cat.home.webapp` 是否覆盖了打包配置。
 
-## 按重构范围追加的用例
+## 发布前复核
 
-以下场景需要在对应模块开始重构前建立基线。P0 在改动该模块前补齐，P1 在发布前验证。
+资源释放检查可在 Maven 命令中加入 `-Dio.netty.leakDetection.level=paranoid`。检查构建日志和 `cat-hadoop/target/surefire-reports/` 中的 `LEAK:` 和 `IllegalReferenceCountException`。原 `IndexTest` 告警的分配栈经过 `LocalIndex`、`Cat.logEvent` 和 `MessageSerializer`。若复现，按队列、发送线程和通道持有帧的顺序核对引用计数。
 
-| 优先级与模块 | 操作 | 验收条件 |
-| --- | --- | --- |
-| P1 资源与过载 | 分别模拟发送队列满、连接断开、写入抛错和正常发送。捕获传入缓冲区，等待异步任务结束。 | 各路径的缓冲区引用计数最终归零，丢弃计数与输入相符，恢复后可继续处理正常消息。 |
-
-原 `IndexTest` 告警的分配栈经过 `LocalIndex`、`Cat.logEvent` 和 `MessageSerializer`。排查时检查 `cat-hadoop/target/surefire-reports/` 下的测试报告和构建日志，并核对队满、断连测试中的引用计数。自然整点验收可单独发送第 1、2、3 条样本，等待整点和 3 分钟宽限期结束后重启并重载该小时，核对汇总为 3 次、1 次失败、平均 30 ms。
+自然整点验收可单独发送第 1、2、3 条样本，等待整点和 3 分钟宽限期结束后重启并重载该小时，核对汇总为 3 次、1 次失败、平均 30 ms。

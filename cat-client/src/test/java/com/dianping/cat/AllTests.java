@@ -37,6 +37,7 @@ import com.dianping.cat.message.internal.MockMessageBuilderTest;
 import com.dianping.cat.message.pipeline.MessagePipelineTest;
 import com.dianping.cat.message.pipeline.MetricAggregatorTest;
 import com.dianping.cat.network.ClientTransportManagerTest;
+import com.dianping.cat.network.MessageTransporterTest;
 import com.dianping.cat.status.StatusModelTest;
 import com.dianping.cat.support.SplittersTest;
 import com.dianping.cat.support.servlet.CatFilterTest;
@@ -86,6 +87,8 @@ import com.dianping.cat.support.servlet.CatFilterTest;
 
       /* .network */
       ClientTransportManagerTest.class,
+
+      MessageTransporterTest.class,
 
       /* .tool */
       SplittersTest.class,
