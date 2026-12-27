@@ -854,8 +854,16 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 JDK 25 下 `clean verify` 通过 504 项测试，跳过 0 项。`DefaultDataCheckerTest` 和 `AlertManagerTest` 连续运行 20 轮，260 次检查通过。独立 MariaDB 和打包后的 CAT 服务通过全部 58 个端到端子用例，包含 `/cat/mvc/vue/r/t` 直达、两次应用重启后的调用链读取和小时报表恢复。
 
-下一步验证项目配置的写入权限和重启后的持久化。
+## 13. 项目配置权限和重启持久化
 
-1. 在独立 MariaDB 中准备同一个项目，记录项目 ID、负责人和初始修改记录数。
-2. 分别以匿名、只读、管理员身份提交 `s/config` 的 `updateSubmit`，核对响应、Vue 查询结果、`t_project` 和 `t_config_modification`。前两次写入应被拒绝，管理员更新一次。
-3. 重启 CAT，按原项目 ID 查询数据库和配置接口，确认负责人为更新后的值，刷新页面不会重复写入。
+`script/core-regression.test.mjs` 在独立 MariaDB 中创建 `permission-orders`，记录项目 ID、负责人和审计记录数。第一次重启时，测试进程使用 `NOP` 登录 `reader` 和 `admin`。临时配置为 `reader` 指定角色 2，项目列表和 Vue 查询要求角色 2，`updateSubmit` 要求角色 3。
+
+匿名和只读用户从 `/cat/s/config` 和 `/cat/mvc/s/config` 提交同一更新，分别跳转登录页和权限错误页。每次拒绝后通过两个入口的 Vue 查询和 `t_project` 核对原负责人 `platform`，`t_config_modification` 增量为 0。管理员通过 MVC 入口更新负责人为“订单团队”，只读会话可立即读到新值。新增的唯一审计记录包含管理员账号、操作名、成功状态、项目 ID 和域名。第二次重启使用 `ADMIN_PWD` 重新登录，按原 ID 核对负责人和审计记录数。
+
+内嵌 Tomcat 支持用 `-Dserver.address` 指定监听地址。测试同时将该属性和 `host.ip` 指向 `127.0.0.1`，让 `BaseCompositeModelService` 查询报表时使用临时 HTTP 服务的监听地址。JDK 25 下 `clean verify` 通过 504 项，跳过 0 项。打包服务通过全部 60 个端到端子用例，覆盖 Vue 直达、两次重启和小时报表重载。
+
+下一步验证客户端过载和发送失败后的资源释放。
+
+1. 复用 `MessagePipelineTest` 和 `ClientTransportManagerTest` 的队满、断连场景，核对接收帧、拒绝帧和待发送帧的引用计数。
+2. 在 `MessageTransporter` 发送路径模拟写入抛错和正常发送，等异步操作完成后验证缓冲区只释放一次，丢弃计数符合实际结果。
+3. 恢复连接后发送带独立消息 ID 的样本，核对接收次数、发送线程状态和资源泄漏日志。

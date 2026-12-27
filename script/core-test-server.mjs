@@ -125,16 +125,18 @@ export async function startCat(t) {
     writeFileSync(join(home, 'datasources.xml'), datasource);
     writeFileSync(join(home, 'client.xml'), client);
     const password = randomUUID();
-    async function launchCat(logName) {
+    async function launchCat(logName, authType = 'ADMIN_PWD') {
         await launch(children, home, java, [
             '-Dcat.home=' + home, '-Duser.home=' + home, '-Dcat.boot.baseDir=' + join(home, 'tomcat'),
-            '-Duser.timezone=Asia/Shanghai', '-Dserver.port=' + http, '-Dcat.tcp.port=' + tcp, '-jar', jar
-        ], logName, { ...process.env, CAT_AUTH_TYPE: 'ADMIN_PWD', CAT_ADMIN_PWD: password });
+            // CAT uses host.ip to resolve loopback report endpoints.
+            '-Duser.timezone=Asia/Shanghai', '-Dhost.ip=' + host, '-Dserver.address=' + host, '-Dserver.port=' + http,
+            '-Dcat.tcp.port=' + tcp, '-jar', jar
+        ], logName, { ...process.env, CAT_AUTH_TYPE: authType, CAT_ADMIN_PWD: password });
         await eventually(async () => assert.equal((await get('health')).status, 'UP'), 90000);
     }
 
     let restartCount = 0;
-    async function restart(afterStop) {
+    async function restart(afterStop, authType) {
         const checkpoint = await request('mvc/r/home', { op: 'checkpoint' }, 'GET', {
             signal: AbortSignal.timeout(90000)
         });
@@ -142,7 +144,7 @@ export async function startCat(t) {
         await checkpoint.text();
         await stop(children.at(-1));
         await afterStop?.(home);
-        await launchCat(`restart-${++restartCount}.log`);
+        await launchCat(`restart-${++restartCount}.log`, authType);
     }
 
     const request = async (path, params = {}, method = 'GET', options = {}) => {
@@ -150,8 +152,8 @@ export async function startCat(t) {
         url.search = new URLSearchParams(params);
         return fetch(url, { signal: AbortSignal.timeout(15000), ...options, method, redirect: 'manual' });
     };
-    const login = (path, rtnUrl) => request(path, {}, 'POST', {
-        body: new URLSearchParams({ account: 'admin', password, rtnUrl })
+    const login = (path, rtnUrl, account = 'admin') => request(path, {}, 'POST', {
+        body: new URLSearchParams({ account, password, rtnUrl })
     });
     const get = async (path, params) => {
         const response = await request('mvc/' + path, params);

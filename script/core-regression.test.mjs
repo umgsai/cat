@@ -272,8 +272,8 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
-    async function expectLogin(path, params = {}, method = 'GET') {
-        const response = await request(path, params, method);
+    async function expectLogin(path, params = {}, method = 'GET', options = {}) {
+        const response = await request(path, params, method, options);
         assert.equal(response.status, 302, response.url);
         const location = new URL(response.headers.get('location'), response.url);
         const original = new URL(response.url);
@@ -295,8 +295,12 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
-    async function adminHeaders(prefix, target) {
-        const signedIn = await login(prefix + 's/login', target);
+    function adminHeaders(prefix, target) {
+        return loginHeaders(prefix, target, 'admin');
+    }
+
+    async function loginHeaders(prefix, target, account) {
+        const signedIn = await login(prefix + 's/login', target, account);
         assert.equal(signedIn.status, 302, signedIn.url);
         assert.equal(signedIn.headers.get('location'), target);
         const token = signedIn.headers.getSetCookie().find(value => value.startsWith('ct='));
@@ -1458,8 +1462,27 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         assert.deepEqual([all.failCount, all.avg], [3, 44]);
     }
 
+    const roleDomain = 'permission-orders';
+    const originalOwner = 'platform';
+    const newOwner = '订单团队';
+    function prepareProjectPermissions() {
+        sql(`INSERT INTO cat.t_project(domain, owner, email, phone) VALUES ('${roleDomain}', '${originalOwner}', '', '');
+            UPDATE cat.t_config SET content = '<user-config><user id="reader" role="2"/></user-config>'
+                WHERE name = 'user-config';
+            UPDATE cat.t_config SET content = '<resource-config>
+                <resource path="/s/config" op="projects" role="2"/>
+                <resource path="/s/config" op="vueData" role="2"/>
+                <resource path="/s/config" op="updateSubmit" role="3"/>
+                <resource path="/s/config" op="*" role="3"/>
+            </resource-config>' WHERE name = 'resource-config';`);
+    }
+
     await t.test('Logview retrieves both message IDs from disk after checkpoint and restart', async () => {
-        await restart(prepareReload);
+        // This boot also exercises distinct accounts on the loopback-only test server.
+        await restart(home => {
+            prepareReload(home);
+            prepareProjectPermissions();
+        }, 'NOP');
         await checkLogview();
         for (const prefix of prefixes) {
             const page = await text(prefix + 'r/m/' + failure.id, { domain, ip });
@@ -1467,6 +1490,55 @@ test('CAT ingestion, real-time reports and Logview', async t => {
             assert.match(page, /failed-order-订单-2/);
             assert.doesNotMatch(page, /request-1/);
         }
+    });
+
+    const roleProjectId = Number(sql(`SELECT id FROM cat.t_project WHERE domain = '${roleDomain}'`).trim());
+    const auditCount = () => Number(sql('SELECT COUNT(*) FROM cat.t_config_modification').trim());
+    const previousCount = auditCount();
+
+    async function checkRoleProject(headers, owner, writes) {
+        for (const prefix of prefixes) {
+            const data = await configData(prefix + 's/config', headers, 'projects', { domain: roleDomain });
+            assert.equal(data.project.id, roleProjectId);
+            assert.equal(data.project.domain, roleDomain);
+            assert.equal(data.project.owner, owner);
+        }
+        const saved = sql(`SELECT domain, owner FROM cat.t_project WHERE id = ${roleProjectId}`).trim();
+        assert.equal(saved, `${roleDomain}\t${owner}`);
+        assert.equal(auditCount(), previousCount + writes);
+    }
+
+    await t.test('Anonymous and read-only project changes are denied, then admin updates once', async () => {
+        assert.ok(roleProjectId > 0);
+        const reader = await loginHeaders('mvc/', '/cat/mvc/s/config?op=projects', 'reader');
+        const fields = { 'project.id': roleProjectId, 'project.domain': roleDomain, 'project.owner': newOwner };
+        const params = { op: 'updateSubmit', vue: true };
+        await checkRoleProject(reader, originalOwner, 0);
+
+        for (const prefix of prefixes) {
+            const path = prefix + 's/config';
+            await expectLogin(path, params, 'POST', { body: new URLSearchParams(fields) });
+            await checkRoleProject(reader, originalOwner, 0);
+
+            const denied = await request(path, params, 'POST', { headers: reader, body: new URLSearchParams(fields) });
+            assert.equal(denied.status, 302, path);
+            const error = new URL(denied.headers.get('location'), denied.url);
+            assert.equal(error.pathname + error.search, '/cat/mvc/vue/s/permission?op=error');
+            await checkRoleProject(reader, originalOwner, 0);
+        }
+
+        const admin = await adminHeaders('mvc/', '/cat/mvc/s/config?op=projects');
+        assert.equal(await submitConfig('mvc/s/config', admin, 'updateSubmit', fields), roleDomain);
+        const reload = await configData('mvc/s/config', admin, 'updateSubmit', { domain: roleDomain, opState: true });
+        assert.equal(reload.project.owner, newOwner);
+        await checkRoleProject(reader, newOwner, 1);
+        const audit = sql(`SELECT account_name, user_name, action_name, argument
+            FROM cat.t_config_modification ORDER BY id DESC LIMIT 1`).trim().split('\t');
+        assert.deepEqual(audit.slice(0, 3), ['admin', 'admin', 'updateSubmit']);
+        const args = JSON.parse(audit[3]);
+        assert.equal(args.opState, true);
+        assert.equal(args['project.domain'], roleDomain);
+        assert.equal(args['project.id'], String(roleProjectId));
     });
 
     await t.test('Hourly reload preserves counts and restores missing content under the same IDs', async () => {
@@ -1480,6 +1552,11 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         const after = await hourlyRecords();
         assert.deepEqual(after, before);
         await checkHistoricalOrders();
+    });
+
+    await t.test('Project ID, owner and a single admin update survive restart and Vue reloads', async () => {
+        const admin = await adminHeaders('', '/cat/s/config?op=projects');
+        await checkRoleProject(admin, newOwner, 1);
     });
 
     await t.test('Historical Problem links open the original failed SQL trace on both routes', async () => {

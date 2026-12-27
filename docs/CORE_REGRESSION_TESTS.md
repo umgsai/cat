@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、跳过项为 0，并确认 58 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、跳过项为 0，并确认 60 个端到端子用例全部通过。
 
 开发时可以按改动范围选择快速测试。第一条命令覆盖客户端路由、异步链路、协议、时间窗口和消息块。第二条命令使用本地记录发送器验证告警，各用例也会随模块的 `AllTests` 执行。
 
@@ -40,7 +40,9 @@ mvn -B -ntp -pl cat-alarm -am '-Dtest=DefaultDataCheckerTest,AlertManagerTest,Ru
 
 ## 真实服务验收
 
-`script/core-test-server.mjs` 在系统临时目录初始化独立 MariaDB，核对 `@@datadir` 后导入 `script/CatApplication.sql`，为数据库、HTTP 和 TCP 分配临时端口。测试单独设置 `cat.home` 和 Tomcat 目录。成功后清理临时目录，失败时输出目录路径，检查 `mariadb.log`、`boot.log`、`restart.log` 和 `logs/`。`/cat/mvc/health` 返回 `UP` 只表示可以开始发包。
+`script/core-test-server.mjs` 在系统临时目录初始化独立 MariaDB，核对 `@@datadir` 后导入 `script/CatApplication.sql`，为数据库、HTTP 和 TCP 分配临时端口。测试单独设置 `cat.home` 和 Tomcat 目录。成功后清理临时目录，失败时输出目录路径，检查 `mariadb.log`、`boot.log`、`restart-1.log`、`restart-2.log` 和 `logs/`。`/cat/mvc/health` 返回 `UP` 只表示可以开始发包。
+
+测试进程通过 `-Dserver.address=127.0.0.1` 限定内嵌 Tomcat 的 HTTP 监听地址，并通过 `-Dhost.ip=127.0.0.1` 让 CAT 的报表查询指向同一地址。首次启动和第二次重启使用 `ADMIN_PWD`。第一次重启使用 `NOP` 登录测试账号，由临时库中的 `user-config` 和 `resource-config` 控制项目读写权限。
 
 `script/core-regression.test.mjs` 在同一 TCP 连接上发送下列 PT1 数据。首帧长度分两次写入，随后合并发送剩余内容、空帧、未知协议 `XYZ` 及其余正常帧。前四条请求都带成功的 `SQL/findOrder`（3 ms）和 `Cache/lookup`。第五条包含两次 `Cache.Redis/cart:get`（1 ms 和 3 ms）、一次 `Cache.Redis/cart:missed` 事件和一次 `SQL/readCart`（6 ms）。第六至八条用上一分钟的时间戳上报 `PigeonCall`，通过 `PigeonCall.app` 和 `PigeonCall.server` 指明目标为 `inventory` 的 `10.0.0.8:8080`。
 
@@ -132,6 +134,7 @@ mvn -B -ntp -pl cat-alarm -am '-Dtest=DefaultDataCheckerTest,AlertManagerTest,Ru
 | `s/config?op=projects` | 匿名 GET 和 POST 返回 302，`rtnUrl` 保留中文、空格、加号、`&` 和斜杠。匿名提交项目时数据库保持为空，`/cat/mvc/s/config?op=vueData` 在未登录时返回 401 和登录地址。 |
 | `s/config` 配置页面 | 以管理员访问两个前缀的 32 个列表和编辑页，检查 HTML、`vueData` 操作名和上下文。未知 `op` 返回 405，查询后修改记录表为空。 |
 | `s/config` 项目增改删 | 从 `/cat/s/config` 新建项目，换 `/cat/mvc/s/config` 修改负责人，核对回跳状态、中文姓名及数据库主键。用 `vueData` 回读 `updateSubmit` 和 `projectDelete`，检查项目仍在。正式删除后核对项目列表和 3 条管理员操作记录。 |
+| `s/config` 项目权限与持久化 | 在两个入口对 `permission-orders` 提交 `updateSubmit`。匿名请求跳转登录，`reader` 能读取项目，提交时跳转权限错误页。每次拒绝后核对 Vue、项目行和审计记录数。管理员提交一次，负责人由 `platform` 更新为 `订单团队`，只增加一条带项目 ID、域名和成功状态的管理员记录。刷新并重启 CAT 后，核对原 ID、负责人和记录数。 |
 | `routerConfigUpdate` | 修改临时路由的服务组标题，从另一前缀恢复原 XML。核对 HTML、Vue、`t_config` 和修改记录，错误 XML 返回失败，原配置仍可读取。 |
 | `serverConfigUpdate` | 添加测试属性并恢复原值，按两个前缀核对成功和失败的写入。`vueData` 携带另一份 XML 时只读取当前内容，修改记录省略 XML 正文。 |
 | `s/plugin` 和 `s/plugin/chrome` | 默认配置下匿名可打开插件页。核对新旧下载链接、CRX 文件头、源码 ZIP 中的文件名和生产、测试服务器映射。`op=doc` 请求缺失的 PDF 返回 404，非 PDF 文件名返回 400。 |
@@ -170,7 +173,6 @@ mvn -B -ntp -pl cat-alarm -am '-Dtest=DefaultDataCheckerTest,AlertManagerTest,Ru
 
 | 优先级与模块 | 操作 | 验收条件 |
 | --- | --- | --- |
-| P0 配置与权限 | 匿名、只读、管理员分别修改同一测试项目的配置，查询接口和数据库后重启。 | 前两种身份写入被拒绝且数据一致，管理员更新一次，重启后读到新值。 |
 | P1 资源与过载 | 分别模拟发送队列满、连接断开、写入抛错和正常发送。捕获传入缓冲区，等待异步任务结束。 | 各路径的缓冲区引用计数最终归零，丢弃计数与输入相符，恢复后可继续处理正常消息。 |
 
 原 `IndexTest` 告警的分配栈经过 `LocalIndex`、`Cat.logEvent` 和 `MessageSerializer`。排查时检查 `cat-hadoop/target/surefire-reports/` 下的测试报告和构建日志，并核对队满、断连测试中的引用计数。自然整点验收可单独发送第 1、2、3 条样本，等待整点和 3 分钟宽限期结束后重启并重载该小时，核对汇总为 3 次、1 次失败、平均 30 ms。

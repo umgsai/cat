@@ -29,6 +29,10 @@ public class EmbeddedCatServer {
 		tomcat.setBaseDir(baseDir.toString());
 		tomcat.setPort(port);
 		tomcat.getConnector().setURIEncoding("UTF-8");
+		String address = System.getProperty("server.address");
+		if (address != null && !address.isBlank() && !tomcat.getConnector().setProperty("address", address)) {
+			throw new IllegalArgumentException("Unable to bind CAT HTTP connector to " + address);
+		}
 		tomcat.getHost().setAppBase(appBase.toString());
 
 		LOGGER.info("Starting CAT web application, contextPath={}, webapp={}.", CONTEXT_PATH, webapp);
