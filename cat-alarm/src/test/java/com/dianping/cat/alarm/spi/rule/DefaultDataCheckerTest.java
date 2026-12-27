@@ -113,6 +113,45 @@ public class DefaultDataCheckerTest {
 	}
 
 	@Test
+	public void testOnlyCompleteWindowsCanTrigger() {
+		Condition one = buildCondition(1, "warning", "MaxVal", "0.05");
+		Condition three = buildCondition(3, "error", "MaxVal", "0.05");
+		List<Condition> conditions = List.of(three, one);
+
+		assertTrue(m_checker.checkData(new double[0], conditions).isEmpty());
+		assertTrue(m_checker.checkData(new double[] { 0.06 }, List.of(buildCondition(0, "error", "MaxVal", "0.05")))
+		      .isEmpty());
+		for (double[] values : List.of(new double[] { 0.06 }, new double[] { 0.06, 0.06 })) {
+			List<DataCheckEntity> results = m_checker.checkData(values, conditions);
+
+			assertEquals(1, results.size());
+			assertEquals("warning", results.get(0).getAlertLevel());
+		}
+		assertEquals(2, m_checker.checkData(new double[] { 0.05, 0.05, 0.05 }, conditions).size());
+	}
+
+	@Test
+	public void testLegacyBaselineRulesUseAvailablePairs() {
+		List<Condition> conditions = List.of(buildCondition(3, "error", "DescVal", "10"));
+		double[] baseline = { 100, 100 };
+
+		assertEquals(1, m_checker.checkData(new double[] { 5, 5 }, baseline, conditions).size());
+		assertTrue(m_checker.checkData(new double[] { 95, 5 }, baseline, conditions).isEmpty());
+	}
+
+	@Test
+	public void testStrictFailureRatioBoundary() {
+		// MaxVal includes equality. Its smallest double above 5% implements a strict threshold.
+		double above = Math.nextUp(0.05);
+		List<Condition> conditions = List.of(buildCondition(3, "error", "MaxVal", Double.toString(above)));
+
+		assertTrue(m_checker.checkData(new double[] { 0.05, 0.06, 0.06 }, conditions).isEmpty());
+		assertTrue(m_checker.checkData(new double[] { 0.06, Double.NaN, 0.06 }, conditions).isEmpty());
+		assertTrue(m_checker.checkData(new double[] { 0.06, Double.POSITIVE_INFINITY, 0.06 }, conditions).isEmpty());
+		assertEquals(1, m_checker.checkData(new double[] { above, above, above }, conditions).size());
+	}
+
+	@Test
 	public void testInvalidRuleTypeDoesNotAlert() {
 		Condition unknownRule = buildCondition(1, "error", "NoSuchRule", "10");
 		Condition invalidNumber = buildCondition(1, "error", "MaxVal", "not-a-number");

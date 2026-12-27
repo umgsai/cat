@@ -23,6 +23,7 @@ import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
 import com.dianping.cat.alarm.spi.AlertEntityTest;
+import com.dianping.cat.alarm.spi.AlertManagerTest;
 import com.dianping.cat.alarm.spi.config.AlarmConfigManagersTest;
 import com.dianping.cat.alarm.spi.decorator.DecoratorManagerTest;
 import com.dianping.cat.alarm.spi.receiver.ContactorTest;
@@ -36,6 +37,8 @@ import com.dianping.cat.alarm.transform.AlarmXmlTransformTest;
 @SuiteClasses({
 
 						AlertEntityTest.class,
+
+						AlertManagerTest.class,
 
 						RuleTypeTest.class,
 

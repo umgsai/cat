@@ -14,10 +14,11 @@ if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 
 Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、跳过项为 0，并确认 58 个端到端子用例全部通过。
 
-开发过程中只改客户端路由、异步链路、协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
+开发时可以按改动范围选择快速测试。第一条命令覆盖客户端路由、异步链路、协议、时间窗口和消息块。第二条命令使用本地记录发送器验证告警，各用例也会随模块的 `AllTests` 执行。
 
 ```powershell
 mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,MessageContextTest,ClientTransportManagerTest,ClientRouteDeliveryTest,CodecCompatibilityTest,RealtimeConsumerTest,MessageBlockTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
+mvn -B -ntp -pl cat-alarm -am '-Dtest=DefaultDataCheckerTest,AlertManagerTest,RuleTypeTest,SenderManagerTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
 ```
 
 ## 已自动化的行为
@@ -34,6 +35,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,MessageContextTest,Clie
 | `CodecCompatibilityTest` | NM1 同包解出两项指标，SUM 为 2 次共 12.5，DURATION 为 3 次共 350。有效截断标记把根耗时补到 120 ms，子 SQL 保留 3123 微秒。无效标记保留原耗时。 |
 | `RealtimeConsumerTest` | 两个相邻小时在整点交接。整点前 1 ms 属于上一小时，整点及以后属于新小时。给定 3 分钟宽限期，提前开启和延迟关闭各触发一次。 |
 | `MessageBlockTest` | 向已有 GZIP 数据和索引追加 Snappy 块。关闭后重新打开，按 3、1、2、0 的顺序读取，逐字节核对中文、多行内容和索引偏移。 |
+| `DefaultDataCheckerTest` | 分别检查 1 分钟和 3 分钟规则。无基线的交易和事件规则只检查完整窗口，带基线的旧规则继续使用已有的成对样本。`MaxVal` 包含等号，测试用 `Math.nextUp(0.05)` 表达严格大于 5%，并检查等值、非数值和无穷值。 |
+| `AlertManagerTest` | 对 `orders` 的失败率依次输入 5%、6%、6%、6%、6%、1%、1%、6%、6%、6%。配置 5 分钟告警间隔和 2 分钟恢复等待。第 4、10 分钟各告警一次，第 7 分钟恢复一次。逐条核对应用、类型、去重后的邮件收件人，并检查发送恢复通知期间到达的新告警仍能独立恢复。 |
 
 ## 真实服务验收
 
@@ -167,7 +170,6 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,MessageContextTest,Clie
 
 | 优先级与模块 | 操作 | 验收条件 |
 | --- | --- | --- |
-| P0 告警 | 配置连续 3 个窗口失败率大于 5% 触发，接入测试发送器。依次送入 5%、6%、6%、6%，再送正常窗口并重新触发。 | 前 3 个窗口无通知，第 4 个窗口触发一次。按配置检查恢复和再次触发，收件人及应用匹配。 |
 | P0 配置与权限 | 匿名、只读、管理员分别修改同一测试项目的配置，查询接口和数据库后重启。 | 前两种身份写入被拒绝且数据一致，管理员更新一次，重启后读到新值。 |
 | P1 资源与过载 | 分别模拟发送队列满、连接断开、写入抛错和正常发送。捕获传入缓冲区，等待异步任务结束。 | 各路径的缓冲区引用计数最终归零，丢弃计数与输入相符，恢复后可继续处理正常消息。 |
 

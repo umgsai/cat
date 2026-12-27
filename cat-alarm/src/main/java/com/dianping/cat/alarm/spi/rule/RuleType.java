@@ -245,10 +245,12 @@ public enum RuleType {
 		@Override
 		public Pair<Boolean, String> executeRule(double[] values, double[] baselines, String rawValue) {
 			double ruleValue = parseStringToDouble(rawValue);
-			int length = values.length;
+			if (values.length == 0 || !Double.isFinite(ruleValue)) {
+				return Pair.of(false, "");
+			}
 
-			for (int i = 0; i < length; i++) {
-				if (values[i] < ruleValue) {
+			for (double value : values) {
+				if (!Double.isFinite(value) || value < ruleValue) {
 					return Pair.of(false, "");
 				}
 			}

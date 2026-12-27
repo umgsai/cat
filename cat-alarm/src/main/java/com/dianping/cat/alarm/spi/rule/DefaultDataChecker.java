@@ -68,20 +68,21 @@ public class DefaultDataChecker implements DataChecker {
 	}
 
 	public List<DataCheckEntity> checkData(double[] value, List<Condition> conditions) {
-		List<DataCheckEntity> alertResults = new ArrayList<DataCheckEntity>();
+		List<DataCheckEntity> alertResults = new ArrayList<>();
 
 		for (Condition condition : conditions) {
-			int conditionMinute = condition.getMinute();
-			double[] valueValid = buildLastMinutesDoubleArray(value, conditionMinute);
-			Pair<Boolean, String> condResult = checkDataByCondition(valueValid, valueValid, condition);
+			int minutes = condition.getMinute();
+			if (minutes <= 0 || value.length < minutes) {
+				continue;
+			}
 
-			if (condResult.getKey()) {
-				String alertType = condition.getAlertType();
+			double[] values = buildLastMinutesDoubleArray(value, minutes);
+			Pair<Boolean, String> result = checkDataByCondition(values, values, condition);
 
-				alertResults.add(new DataCheckEntity(condResult.getKey(), condResult.getValue(), alertType));
+			if (result.getKey()) {
+				alertResults.add(new DataCheckEntity(true, result.getValue(), condition.getAlertType()));
 			}
 		}
-
 		return alertResults;
 	}
 

@@ -39,7 +39,6 @@ import com.dianping.cat.support.Threads.Task;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.Map.Entry;
@@ -80,7 +79,7 @@ public class AlertManager {
 
 	private BlockingQueue<AlertEntity> alerts = new LinkedBlockingDeque<AlertEntity>(10000);
 
-	private Map<String, AlertEntity> unrecoveredAlerts = new ConcurrentHashMap<String, AlertEntity>(1000);
+	private final ConcurrentHashMap<String, AlertEntity> unrecoveredAlerts = new ConcurrentHashMap<>(1000);
 
 	private Map<String, AlertEntity> sentAlerts = new ConcurrentHashMap<String, AlertEntity>(1000);
 
@@ -128,10 +127,14 @@ public class AlertManager {
 	}
 
 	public boolean isSuspend(String alertKey, int suspendMinute) {
+		return isSuspend(alertKey, suspendMinute, System.currentTimeMillis());
+	}
+
+	private boolean isSuspend(String alertKey, int suspendMinute, long current) {
 		AlertEntity sentAlert = sentAlerts.get(alertKey);
 
 		if (sentAlert != null) {
-			long duration = System.currentTimeMillis() - sentAlert.getDate().getTime();
+			long duration = current - sentAlert.getDate().getTime();
 
 			if (duration / MILLIS1MINUTE < suspendMinute) {
 				LOGGER.info("Alert is suspended, key={}, suspendMinute={}, elapsedMinute={}.", alertKey, suspendMinute,
@@ -194,7 +197,7 @@ public class AlertManager {
 		list.addAll(set);
 	}
 
-	private boolean send(AlertEntity alert) {
+	boolean send(AlertEntity alert, long current) {
 		boolean result = false;
 		String type = alert.getType().getName();
 		String group = alert.getGroup();
@@ -209,7 +212,7 @@ public class AlertManager {
 		String title = pair.getKey();
 
 		if (suspendMinute > 0) {
-			if (isSuspend(alertKey, suspendMinute)) {
+			if (isSuspend(alertKey, suspendMinute, current)) {
 				return true;
 			} else {
 				sentAlerts.put(alertKey, alert);
@@ -292,51 +295,40 @@ public class AlertManager {
 		return false;
 	}
 
+	void announceRecoveries(long current) {
+		String currentMinute = new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date(current));
+
+		for (Entry<String, AlertEntity> entry : unrecoveredAlerts.entrySet()) {
+			String key = entry.getKey();
+			AlertEntity alert = entry.getValue();
+			try {
+				int recoverMinute = alertPolicyManager.queryRecoverMinute(alert.getType().getName(), alert.getGroup(),
+				      alert.getLevel().getLevel());
+				long elapsed = current - alert.getDate().getTime();
+
+				if (elapsed >= TimeUnit.MINUTES.toMillis(recoverMinute) && unrecoveredAlerts.get(key) == alert) {
+					sendRecoveryMessage(alert, currentMinute);
+					// AlertEntity.equals only compares group and metric. A newer alert can arrive during delivery.
+					unrecoveredAlerts.computeIfPresent(key, (k, latest) -> latest == alert ? null : latest);
+				}
+			} catch (Exception e) {
+				LOGGER.error("Unable to announce alert recovery, key={}.", key, e);
+				Cat.logError(e);
+			}
+		}
+	}
+
 	private class RecoveryAnnouncer implements Task {
-
-		private DateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
-
 		@Override
 		public String getName() {
 			return getClass().getSimpleName();
-		}
-
-		private int queryRecoverMinute(AlertEntity alert) {
-			String type = alert.getType().getName();
-			String group = alert.getGroup();
-			String level = alert.getLevel().getLevel();
-
-			return alertPolicyManager.queryRecoverMinute(type, group, level);
 		}
 
 		@Override
 		public void run() {
 			while (true) {
 				long current = System.currentTimeMillis();
-				String currentStr = sdf.format(new Date(current));
-				List<String> recoveredItems = new ArrayList<String>();
-
-				for (Entry<String, AlertEntity> entry : unrecoveredAlerts.entrySet()) {
-					try {
-						String key = entry.getKey();
-						AlertEntity alert = entry.getValue();
-						int recoverMinute = queryRecoverMinute(alert);
-						long alertTime = alert.getDate().getTime();
-						int alreadyMinutes = (int) ((current - alertTime) / MILLIS1MINUTE);
-
-						if (alreadyMinutes >= recoverMinute) {
-							recoveredItems.add(key);
-							sendRecoveryMessage(alert, currentStr);
-						}
-					} catch (Exception e) {
-						LOGGER.error("Unable to announce alert recovery, key={}.", entry.getKey(), e);
-						Cat.logError(e);
-					}
-				}
-
-				for (String key : recoveredItems) {
-					unrecoveredAlerts.remove(key);
-				}
+				announceRecoveries(current);
 
 				long duration = System.currentTimeMillis() - current;
 				if (duration < MILLIS1MINUTE) {
@@ -372,7 +364,7 @@ public class AlertManager {
 					AlertEntity alert = alerts.poll(5, TimeUnit.MILLISECONDS);
 
 					if (alert != null) {
-						send(alert);
+						send(alert, System.currentTimeMillis());
 					}
 				} catch (Exception e) {
 					LOGGER.error("Unable to process alert from queue.", e);
