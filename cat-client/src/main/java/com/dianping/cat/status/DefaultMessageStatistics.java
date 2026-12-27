@@ -18,37 +18,39 @@
  */
 package com.dianping.cat.status;
 
+import java.util.concurrent.atomic.LongAdder;
+
 // Component
 public class DefaultMessageStatistics implements MessageStatistics {
-	private long m_produced;
+	private final LongAdder m_produced = new LongAdder();
 
-	private long m_overflowed;
+	private final LongAdder m_overflowed = new LongAdder();
 
-	private long m_bytes;
+	private final LongAdder m_bytes = new LongAdder();
 
 	@Override
 	public long getBytes() {
-		return m_bytes;
+		return m_bytes.sum();
 	}
 
 	@Override
 	public long getOverflowed() {
-		return m_overflowed;
+		return m_overflowed.sum();
 	}
 
 	@Override
 	public long getProduced() {
-		return m_produced;
+		return m_produced.sum();
 	}
 
 	@Override
 	public void onBytes(int bytes) {
-		m_bytes += bytes;
-		m_produced++;
+		m_bytes.add(bytes);
+		m_produced.increment();
 	}
 
 	@Override
 	public void onOverflowed() {
-		m_overflowed++;
+		m_overflowed.increment();
 	}
 }

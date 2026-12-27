@@ -28,6 +28,7 @@ mvn -B -ntp -pl cat-alarm -am '-Dtest=DefaultDataCheckerTest,AlertManagerTest,Ru
 | `MessagePipelineTest` | Java 客户端序列化带中文的 Cache 事件，验证 4 字节帧长和 NT1 逐字节内容。 |
 | `MessageContextTest` | 同一工作线程依次恢复两个 RPC 请求，核对根、父、子 ID 与会话标记。分别验证嵌入式和独立异步任务、跨请求的异常去重，以及投递抛错后的清理。嵌套任务结束时保留外层事务状态。 |
 | `MessagePipelineTest`、`ClientTransportManagerTest` | 填满单槽队列并检查第二帧的引用计数归零、第一帧仍可读取。断连关闭时分别检查待发帧和队列中剩余帧的释放。 |
+| `MessagePipelineTest` | 8 个线程共投递 16,384 帧，分别使用 16,384 和 64 个队列位置。检查入队量加拒收量等于生产量、累计字节数为 139,264、每个缓冲区最终释放，并解析心跳 XML 核对 `CatUsage` 中的三项累计值。 |
 | `MessageTransporterTest` | 分别模拟通道同步拒写和旧连接延迟报告失败。验证失败帧只释放一次，发送线程可在新连接投递下一帧，关闭时正常退出。每例产生 2 帧，写入失败 1 次，队列溢出 0 次，新连接收到 1 帧。 |
 | `ClientTransportManagerTest` | 主节点不可达时连接备用节点，恢复后切回。替换整组路由时，验证客户端从旧备用节点切换到新节点。 |
 | `ClientRouteDeliveryTest` | 从本机 HTTP 接口刷新路由。旧端只收到基准消息，新端按顺序收到 10 个不同 ID，连接失败和队列溢出均为 0。另模拟断线，核对断线时入队的消息和恢复后新发的消息在新端各收到 1 次，连接失败至少 1 次，写入失败和队列溢出均为 0。 |
