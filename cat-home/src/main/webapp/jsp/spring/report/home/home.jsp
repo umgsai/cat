@@ -102,16 +102,16 @@
 				<div class="tab-content">
 					<c:choose>
 						<c:when test="${docName eq 'release'}">
-							<jsp:include page="../../../report/home/releasenotes.jsp" />
+							<jsp:include page="releasenotes.jsp" />
 						</c:when>
 						<c:when test="${docName eq 'plugin'}">
-							<jsp:include page="../../../report/home/plugin.jsp" />
+							<jsp:include page="plugin.jsp" />
 						</c:when>
 						<c:when test="${docName eq 'browserMonitor'}">
-							<jsp:include page="../../../report/home/browser.jsp" />
+							<jsp:include page="browser.jsp" />
 						</c:when>
 						<c:otherwise>
-							<jsp:include page="../../../report/home/index.jsp" />
+							<jsp:include page="index.jsp" />
 						</c:otherwise>
 					</c:choose>
 				</div>

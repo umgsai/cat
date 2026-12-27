@@ -456,6 +456,10 @@ test('CAT ingestion, real-time reports and Logview', async t => {
                 assert.ok(page.includes(marker), path + ' ' + docName);
                 assert.ok(page.includes(`id="${docName}Button" class="active"`), docName);
                 if (docName === 'plugin') assert.ok(page.includes('href="/cat/mvc/s/plugin/chrome"'));
+                if (docName === 'browserMonitor') {
+                    assert.ok(page.includes('Browser使用说明'), path);
+                    assert.ok(page.includes('用户端监控文档'), path);
+                }
             }
         }
         for (const asset of ['images/cat-chrome.png', 'images/userMonitor/userMonitor02.png', 'images/alert/frontendException.png']) {

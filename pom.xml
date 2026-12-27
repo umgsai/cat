@@ -73,23 +73,6 @@
 				<type>war</type>
 			</dependency>
 			<dependency>
-				<groupId>org.unidal.framework</groupId>
-				<artifactId>web-framework</artifactId>
-				<version>4.1.1</version>
-				<exclusions>
-					<!-- Only Unidal's default MVC lifecycle uses this unpublished snapshot. -->
-					<exclusion>
-						<groupId>org.unidal.cat</groupId>
-						<artifactId>cat</artifactId>
-					</exclusion>
-				</exclusions>
-			</dependency>
-			<dependency>
-				<groupId>org.unidal.webres</groupId>
-				<artifactId>WebResServer</artifactId>
-				<version>1.2.1</version>
-			</dependency>
-			<dependency>
 				<groupId>junit</groupId>
 				<artifactId>junit</artifactId>
 				<version>4.13.2</version>
@@ -566,6 +549,11 @@ org.eclipse.jdt.core.compiler.compliance=25
 								<requireMavenVersion>
 									<version>[3.9.0,)</version>
 								</requireMavenVersion>
+								<bannedDependencies>
+									<excludes>
+										<exclude>org.unidal.*:*</exclude>
+									</excludes>
+								</bannedDependencies>
 							</rules>
 						</configuration>
 					</execution>
@@ -592,19 +580,11 @@ org.eclipse.jdt.core.compiler.compliance=25
 			<layout>default</layout>
 			<url>https://repo1.maven.org/maven2</url>
 		</repository>
-		<repository>
-			<id>unidal.releases</id>
-			<url>http://unidal.org/nexus/content/repositories/releases/</url>
-		</repository>
 	</repositories>
 	<pluginRepositories>
 		<pluginRepository>
 			<id>central</id>
 			<url>https://repo1.maven.org/maven2</url>
-		</pluginRepository>
-		<pluginRepository>
-			<id>unidal.releases</id>
-			<url>http://unidal.org/nexus/content/repositories/releases/</url>
 		</pluginRepository>
 	</pluginRepositories>
 	<properties>

@@ -6,9 +6,9 @@
 
 更新时间：2026-12-27
 
-`/r/*`、`/s/*` 和 `/mvc/*` 已统一由 `SpringMvcMigrationServlet` 分发。旧 Unidal MVC 桥接层、模块注册类和页面层已删除。`cat-home` 仍保留旧 JSP、标签库和对应的 Maven 依赖。
+`/r/*`、`/s/*` 和 `/mvc/*` 已统一由 `SpringMvcMigrationServlet` 分发。旧 Unidal MVC 桥接层、页面层、标签库及对应的 Maven 依赖已删除。Vue 事务页入口为 `/cat/mvc/vue/r/t`。
 
-`cat-core` 已移除 `web-framework`，Maven Enforcer 会检查直接依赖和传递依赖。两个 Model 入口通过 `ApiPayloadBinder` 解析 HTTP 参数。回归验证见 [新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+父 POM 通过 Maven Enforcer 检查各模块的直接依赖和传递依赖。两个 Model 入口通过 `ApiPayloadBinder` 解析 HTTP 参数。回归验证见 [新旧 HTTP 接口兼容性](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
 ### 0.1 2026-06-29 扫描基线
 
@@ -37,23 +37,15 @@ Web 相关 Unidal 总命中文件: 344
 
 ### 0.2 必须清零的阻塞项
 
-- [ ] Maven 直接依赖清零
+- [x] 清除外部 Unidal Web 依赖和仓库配置
 
-当前仍存在：
+`cat-home` 和父 POM 已删除 `org.unidal.framework:web-framework`、`org.unidal.webres:WebResServer` 及关联的依赖管理、排除项。依赖仓库和插件仓库均已移除 `unidal.releases`。原 `cat-core` 的 `org.unidal.*:*` 禁用规则已移到父 POM，所有模块在 `validate` 阶段检查。
 
-```text
-cat-home/pom.xml -> org.unidal.webres:WebResServer
-cat-home/pom.xml -> org.unidal.framework:web-framework
-pom.xml          -> dependencyManagement 中仍声明 web-framework、WebResServer
-```
-
-移除条件：
+在根目录执行以下命令。依赖树中应当没有 `org.unidal.*` 坐标。
 
 ```bash
-rg -n "<groupId>org\\.unidal\\.framework</groupId>|<groupId>org\\.unidal\\.webres</groupId>|web-framework|WebResServer" pom.xml */pom.xml
+mvn -B -ntp dependency:tree '-Dincludes=org.unidal.*:*'
 ```
-
-结果必须为空，或只剩文档说明。
 
 - [x] 旧 `/r/*`、`/s/*` Unidal MVC 入口下线
 
@@ -183,29 +175,14 @@ State 的历史图表按数据数组长度返回点数。Vue 展开图表、切�
 rg -n 'org\.unidal\.web\.mvc|ReportModelDependenc|AbstractReport(Model|Payload)|PayloadNormalizer|report\.view\.(NavigationBar|UriBuilder)' cat-home/src/main cat-core/src/main -g '*.java' -g '*.jsp' -g '*.tag' -g '*.tld'
 ```
 
-- [ ] JSP / tag / TLD 中 WebRes 和 web-core 引用清零
+- [x] 清理旧 JSP、tag 和 TLD
 
-直接引用 WebRes 或 web-core 的文件有 81 个 JSP（报表 34 个、系统 47 个）、5 个 tag 和 2 个 TLD。`app.tld` 还注册了本地标签和 `getLocation` 函数。
+从 Spring 转发路径和静态、动态 include 反查文档依赖。项目首页、版本说明、插件扩展、浏览器监控入口及其 3 个子文档共 7 个 JSP 已迁至 `jsp/spring/report/home/`。`home.jsp` 使用相对路径加载它们。两个前缀的[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)核对三个标签页的内容、图片与导航。
 
-```text
-cat-home/src/main/webapp/WEB-INF/webres.tld
-cat-home/src/main/webapp/WEB-INF/web-core.tld
-cat-home/src/main/webapp/WEB-INF/app.tld
-cat-home/src/main/webapp/WEB-INF/tags/*.tag
-cat-home/src/main/webapp/jsp/report/**
-cat-home/src/main/webapp/jsp/system/**
-```
-
-移除条件：
-
-1. `/mvc` 使用的 JSP 只使用 JSTL、Spring 允许的普通 taglib 和静态资源。
-2. 旧 JSP 如果不再被生产路由访问，可以删除或隔离出不参与打包的目录。
-3. `webres.tld`、`web-core.tld`、`app.tld` 不再被 JSP 引用后删除。
-
-验证命令：
+删除 108 个旧报表 JSP、54 个旧系统 JSP、10 个 tag 和 `app.tld`、`web-core.tld`、`webres.tld`，移除 `web.xml` 中的 `app.tld` 注册。检查独立 WAR 和启动 JAR 内嵌 WAR，确认 7 个文档片段齐全，旧目录、标签库和两个 Unidal Web JAR 均已移除。
 
 ```bash
-rg -n "http://www\\.unidal\\.org/webres|http://www\\.unidal\\.org/web/core|org\\.unidal\\.webres|org\\.unidal\\.web\\.jsp|org\\.unidal\\.web\\.mvc\\.ViewModel" cat-home/src/main/webapp
+rg -n 'org\.unidal\.web|www\.unidal\.org/web|/WEB-INF/(app\.tld|tags/|web-core\.tld|webres\.tld)' cat-home/src/main/webapp
 ```
 
 - [x] 删除 WebRes 初始化逻辑
@@ -220,12 +197,12 @@ rg -n 'org\.unidal\.webres|ResourceRuntime|ResourceTagConfigurator|ResourceTagLi
 
 - [ ] `org.unidal.cat.message.storage.*` 单独评估
 
-这些引用主要在消息存储、logview、dump 链路中，不是 `web-framework`/`WebResServer` 的直接阻塞项。本阶段只要求删除 Web MVC/WebRes 依赖；如果后续目标扩大为移除所有 `org.unidal.*` 包名，再单独制定存储链路替换计划。
+`cat-hadoop/src/main/java/org/unidal/cat/message/storage/` 提供仓库内的消息存储实现。`cat-home` 和 `cat-consumer` 引用这些类处理消息落盘和 Logview 回读。评估包名迁移时需要单独验证历史消息和索引兼容性。
 
 验证命令：
 
 ```bash
-rg -n "org\\.unidal\\.cat\\.message\\.storage" cat-home/src/main/java cat-core/src/main/java cat-consumer/src/main/java cat-alarm/src/main/java
+rg -n 'org\.unidal\.cat\.message\.storage' cat-hadoop/src/main/java cat-home/src/main/java cat-consumer/src/main/java
 ```
 
 ### 0.4 推荐执行顺序
@@ -233,27 +210,26 @@ rg -n "org\\.unidal\\.cat\\.message\\.storage" cat-home/src/main/java cat-core/s
 1. 已完成主路径切换。`/r/*` 和 `/s/*` 直接调用 Spring Controller。
 2. 已删除旧分发器和模块注册类，页面枚举已解除 `@ModuleMeta` 依赖。
 3. 已删除旧页面层、公共模型、上下文、页面枚举和 WebRes 初始化逻辑。
-4. 清理 JSP：删除旧 `jsp/report/**`、`jsp/system/**` 中不再访问的页面，或把仍需要的页面迁到 `jsp/spring/**` 并替换 taglib。
-5. 核对本地标签和 `getLocation` 的调用方，清理失去引用的 tag 文件、`webres.tld`、`web-core.tld` 和 `app.tld`。
-6. 从 `cat-home` 和根 `pom.xml` 删除 `web-framework`、`WebResServer` 及旧仓库配置。
-7. 全量验证：执行完整编译打包和核心 URL 回归。
+4. 已将首页文档迁入 Spring 目录，删除旧 JSP 和标签库。
+5. 已移除两个外部 Web 依赖及旧仓库配置。
+6. 已完成全量打包、依赖树检查和核心 URL 回归。
 
 ### 0.5 最终验收标准
 
-移除完成必须同时满足：
+扫描生产源码和 Maven 配置，预期结果为空。
 
 ```bash
-rg -n "org\\.unidal\\.web\\.mvc|org\\.unidal\\.web\\.lifecycle|org\\.unidal\\.webres|org\\.unidal\\.web\\.jsp|http://www\\.unidal\\.org/webres|http://www\\.unidal\\.org/web/core|BaseJspViewer|PageHandler|WebResServer|web-framework" pom.xml */pom.xml cat-home/src/main/java cat-home/src/main/webapp cat-core/src/main/java
+rg -n 'org\.unidal\.web|www\.unidal\.org/web|BaseJspViewer|PageHandler|WebResServer|web-framework|unidal\.releases|/WEB-INF/app\.tld' -g 'pom.xml' -g '**/src/main/**'
 ```
 
-结果为空，或只剩本文档中的历史说明。
-
-必须通过：
+按[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)准备前端与临时数据库，执行全量验证。
 
 ```bash
-mvn clean package -DskipTests
-mvn -pl cat-home test
+mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
+node --test script/core-regression.test.mjs
 ```
+
+本次验收覆盖 8 个 Maven 模块，Java 测试通过 487 项、跳过 1 项，端到端测试通过 55 个子用例。两份 WAR 中均包含 105 个 JSP 和 63 个依赖 JAR。Edge 在临时端口验证了两个首页入口、浏览器监控标签切换、配置登录回跳和 `/cat/mvc/vue/r/t` 的直达与刷新。
 
 核心 URL 至少回归：
 
@@ -272,7 +248,7 @@ mvn -pl cat-home test
 
 ## 1. 当前结论
 
-主路径和 `/mvc/*` 兼容入口共用 `SpringMvcMigrationServlet` 的路由表。`cat-home` 和 `cat-core` 的 Java 源码已清除 Unidal Web 引用。旧 JSP 和标签库仍随 WAR 打包，清理后再移除 `web-framework` 和 `WebResServer`。
+主路径和 `/mvc/*` 兼容入口共用 `SpringMvcMigrationServlet` 的路由表。Spring 页面使用 JSTL 及静态资源。`web-framework` 和 `WebResServer` 已从应用依赖中移除。
 
 已确认示例 URL：
 
@@ -731,7 +707,7 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 任务：
 
-1. 旧分发器和模块注册类已删除。待旧页面清理完成后，删除 `ReportContext` 和 `SystemContext`。
+1. 已删除旧分发器、模块注册类、`ReportContext` 和 `SystemContext`。
 
 2. 删除旧页面组件：
    - `report/page/*/Handler.java`
@@ -821,8 +797,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批清理旧 JSP 和标签库。
+下一步评估消息存储模块的历史兼容性。
 
-1. 从 Spring 转发路径、JSP include 和标签调用反查旧 JSP。`jsp/spring/report/home/home.jsp` 仍加载 `jsp/report/home/` 下的 `index.jsp`、`releasenotes.jsp`、`plugin.jsp` 和 `browser.jsp`，迁移或保留这四个文档片段。
-2. 清理失去调用方的 JSP、tag 和 TLD，复扫 WebRes、web-core 及 `app.tld` 引用，并检查 WAR 和启动 JAR 中的打包结果。
-3. 全量打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，覆盖文档、报表导航、配置登录回跳和 `/cat/mvc/vue/r/t` 直达与刷新。
+1. 盘点 `cat-hadoop` 存储实现及 `cat-consumer`、`cat-home` 调用方，检查反射类名、序列化格式和历史索引读写。
+2. 复现 `IndexTest.testMapAndLookupManyIps` 中的 Netty `ByteBuf` 释放告警，核对索引扩容和关闭时的缓冲区所有权。
+3. 用历史数据验证落盘、重启后按消息 ID 回读和 Logview 展示，再决定是否需要迁移包名。

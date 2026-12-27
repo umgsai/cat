@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 54 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 55 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -94,7 +94,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `s/login` 和 `s/login?op=logout` | GET 返回打包的 Vue 入口。表单缺少账号和密码时跳转到 Vue 登录页，保留完整 `rtnUrl`，返回 `biz.login` 错误且不签发 `ct`。登录后退出，核对重定向至 Vue 项目列表和 `ct` 的 `Max-Age=0`、`Path=/`。 |
 | `s/permission` | 登录后读取 `user`、`resource` 表单并核对提交地址，`vueData` 返回对应的 XML 根元素、操作名和上下文路径。POST `op=error` 显示中文权限提示。 |
 | 模块默认入口 | `/cat/mvc`、`/cat/mvc/` 和 `/cat/mvc/health` 都返回 `UP`。默认权限配置下，`/cat/r` 跳转登录，登录后回到原地址显示 Top。`/cat/r/`、`/cat/mvc/r` 和 `/cat/mvc/r/` 直接打开 Top。两个前缀的 `s` 和 `s/` 均检查配置页权限，匿名 GET、POST 跳转登录并保留原地址。 |
-| `r/home` 文档导航 | 通过项目首页、版本说明、插件扩展和浏览器监控链接切换文档。核对选中项、含空格和 `&` 的项目名、主机、日期、报表类型、Top 与插件链接及文档图片。 |
+| `r/home` 文档导航 | 通过项目首页、版本说明、插件扩展和浏览器监控链接切换文档。检查浏览器使用说明、接口文档和前端 JS 告警三个子文档。核对选中项、含空格和 `&` 的项目名、主机、日期、报表类型、Top 与插件链接及文档图片。 |
 | `r/home` 诊断操作 | 默认显示项目首页。指定未知文档时回到首页，`op=threadDump` 显示线程列表，返回事务页使用 `op=view`。`SpringMvcHomeControllerTest` 用模拟方法验证 `checkpoint`，避免中断测试实例的 TCP 接收。 |
 | `r/top` | 以失败订单所在分钟查询，`api` 和 `vueData` 均显示 `orders` 的 1 次 `OrderException`，HTML 含异常和对应的 Problem 链接。`health` 中第一台主机 URL 总数 2、失败 1、总耗时 40 ms、平均 20 ms，异常数为 1。 |
 | `r/cache` | `Cache.Redis` 汇总和 `cart` 明细均显示读取 2 次、未命中 1 次、命中率 50%、均值 2 ms。沿汇总页链接进入明细，核对排序和切换主机时的项目、日期及类型，按不存在的名称筛选得到空表。 |
@@ -143,7 +143,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 `script/core-regression.test.mjs` 检查 `/cat/r/t` 和 `/cat/mvc/r/t` 的导航按钮及配置、文档链接。浏览器从两个入口依次点击 Documents、Application、Configs，确认打开项目介绍、事务报表和项目配置页。在配置页搜索刚创建的项目，核对负责人是否与更新后的值一致。
 
-浏览器分别打开 `/cat/r/home` 和 `/cat/mvc/r/home`，从项目首页进入系统报错大盘，切换文档后点击 Application 回到事务页。打开 `/cat/mvc/vue/r/home`，确认 Application 返回 `/cat/mvc/vue/r/t`。
+浏览器分别打开 `/cat/r/home` 和 `/cat/mvc/r/home`，从项目首页进入系统报错大盘，切换版本说明、插件扩展和浏览器监控，在浏览器监控页逐一切换 web 访问、接口文档和 JS 告警配置。点击 Application 回到事务页。打开 `/cat/mvc/vue/r/home`，确认 Application 返回 `/cat/mvc/vue/r/t`。
 
 `SpringMvcTransactionControllerTest` 覆盖小时导航、完整日、周六起算的周报和闰月翻页。浏览器直达并刷新 `/cat/mvc/vue/r/t`，在事务和事件页依次选择分组、下钻类型、展开名称图表，检查主机分布。由失败样本打开 Logview，并从首页排名进入 Problem 核对异常。
 
