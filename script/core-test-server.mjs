@@ -133,20 +133,22 @@ export async function startCat(t) {
         await eventually(async () => assert.equal((await get('health')).status, 'UP'), 90000);
     }
 
-    async function restart() {
+    let restartCount = 0;
+    async function restart(afterStop) {
         const checkpoint = await request('mvc/r/home', { op: 'checkpoint' }, 'GET', {
             signal: AbortSignal.timeout(90000)
         });
         assert.equal(checkpoint.status, 200, checkpoint.url);
         await checkpoint.text();
         await stop(children.at(-1));
-        await launchCat('restart.log');
+        await afterStop?.(home);
+        await launchCat(`restart-${++restartCount}.log`);
     }
 
     const request = async (path, params = {}, method = 'GET', options = {}) => {
         const url = new URL(`http://${host}:${http}/cat/${path}`);
         url.search = new URLSearchParams(params);
-        return fetch(url, { ...options, method, signal: AbortSignal.timeout(15000), redirect: 'manual' });
+        return fetch(url, { signal: AbortSignal.timeout(15000), ...options, method, redirect: 'manual' });
     };
     const login = (path, rtnUrl) => request(path, {}, 'POST', {
         body: new URLSearchParams({ account: 'admin', password, rtnUrl })

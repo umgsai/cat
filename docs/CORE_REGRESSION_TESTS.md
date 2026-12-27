@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 56 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 58 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -69,7 +69,9 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 3. **子事务和 Event** 第一台主机 SQL 2 次、平均 3 ms，`e` 中 Cache 2 次，均成功。`OrderException` 1 次、失败 1 次，链接指向第 2 条。
 4. **Problem** `p` 中 `URL` 和 `error` 各有 1 次，状态分别是 `/orders/{num}` 和 `OrderException`，两个明细都包含第 2 条消息 ID。
 5. **Logview** `m/{messageId}` 能分别读回成功和失败请求，均包含 SQL。失败链带中文异常标记和 `request-2`，成功链带 `request-1` 且没有失败链内容。
-6. **重启回读** 最后一个用例请求临时服务的 `/cat/mvc/r/home?op=checkpoint`，等待 TCP 接收关闭并完成落盘。停止该 Java 进程后复用数据库和存储目录启动新进程。健康检查通过后，按原 ID 复查成功和失败两条消息，验证 `/cat/r/m/` 和 `/cat/mvc/r/m/` 中的 SQL、中文异常及请求隔离。
+6. **重启回读** 脚本请求临时服务的 `/cat/mvc/r/home?op=checkpoint`，等待 TCP 接收关闭并完成落盘。停止该 Java 进程后复用数据库和存储目录启动新进程。健康检查通过后，按原 ID 复查成功和失败两条消息，验证 `/cat/r/m/` 和 `/cat/mvc/r/m/` 中的 SQL、中文异常及请求隔离。
+7. **小时重载** 将临时实例的 checkpoint 报表目录复制到三小时前的目录，保留原消息 ID。通过 `report-reload-config` 配置该小时的 transaction 和 problem，重启后等待首个分钟边界执行重载。核对报表 ID、正文和交易汇总。在临时库移除问题报表正文，第二次重启后核对两条记录的 ID 和全部正文字节。每次等待重载的超时为 90 秒。
+8. **历史下钻** 第 14、15 条样本加入后，`orders` 汇总为 5 次、3 次失败、平均 44 ms，第一台主机仍为 2 次、1 次失败、平均 20 ms。通过两个路径前缀查询第一台主机的历史 Problem，从 `OrderException` 唯一链接进入 Logview，核对第 2 条 ID、`findOrder` 和 `failed-order-订单-2`。
 
 ### Vue 页面直达
 
@@ -162,11 +164,10 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 | 优先级与模块 | 操作 | 验收条件 |
 | --- | --- | --- |
-| P0 存储与历史报表 | 用上表数据完成小时结算，关闭实例，复用同一测试库和存储目录启动新实例，再重复执行一次结算任务。 | `orders` 历史报表仍为 3 次、1 次失败、均值 30 ms。按第 2 条 ID 查回异常，重复任务不增加总数。 |
 | P0 客户端与路由 | 启动两个可记录消息 ID 的接收端，切换路由并停掉旧端。等待配置生效，发送带新 ID 的 10 条消息。 | 新端收到 10 个不同 ID，旧端没有新 ID。记录切换窗口的丢弃和重试数量。 |
 | P0 异步链路 | 连续两次在同一个线程池工作线程中恢复不同请求的上下文，各发一个子调用并结束。 | 子调用继承各自的根和父 ID，第二次请求没有第一次的标记，线程归还时上下文已清空。 |
 | P0 告警 | 配置连续 3 个窗口失败率大于 5% 触发，接入测试发送器。依次送入 5%、6%、6%、6%，再送正常窗口并重新触发。 | 前 3 个窗口无通知，第 4 个窗口触发一次。按配置检查恢复和再次触发，收件人及应用匹配。 |
 | P0 配置与权限 | 匿名、只读、管理员分别修改同一测试项目的配置，查询接口和数据库后重启。 | 前两种身份写入被拒绝且数据一致，管理员更新一次，重启后读到新值。 |
 | P1 资源与过载 | 分别模拟发送队列满、连接断开、写入抛错和正常发送。捕获传入缓冲区，等待异步任务结束。 | 各路径的缓冲区引用计数最终归零，丢弃计数与输入相符，恢复后可继续处理正常消息。 |
 
-`MessageContextTest.testAsyncContext` 带 `@Ignore`。原 `IndexTest` 告警的分配栈经过 `LocalIndex`、`Cat.logEvent` 和 `MessageSerializer`。排查时检查 `cat-hadoop/target/surefire-reports/` 下的测试报告和构建日志，并核对队满、断连测试中的引用计数。小时结算与重复执行按上表单独验收。
+`MessageContextTest.testAsyncContext` 带 `@Ignore`。原 `IndexTest` 告警的分配栈经过 `LocalIndex`、`Cat.logEvent` 和 `MessageSerializer`。排查时检查 `cat-hadoop/target/surefire-reports/` 下的测试报告和构建日志，并核对队满、断连测试中的引用计数。自然整点验收可单独发送第 1、2、3 条样本，等待整点和 3 分钟宽限期结束后重启并重载该小时，核对汇总为 3 次、1 次失败、平均 30 ms。

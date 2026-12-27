@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { cpSync } from 'node:fs';
 import { createConnection } from 'node:net';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 import { eventually, startCat } from './core-test-server.mjs';
@@ -1417,14 +1419,82 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
+    // Query a closed hour through the database while keeping the original Logview IDs.
+    const historyHour = timestamp(time - 3 * hour).slice(0, 13).replace(/[- ]/g, '');
+    function prepareReload(home) {
+        const reports = key => join(home, 'bucket', 'report', key.slice(0, 8), key.slice(8));
+        cpSync(reports(date), reports(historyHour), { recursive: true });
+        const config = ['transaction', 'problem'].map(name =>
+            `<report-type id="${name}"><report-period id="${historyHour}"/></report-type>`).join('');
+        sql(`UPDATE cat.t_config SET content = '<report-reload-config>${config}</report-reload-config>'
+            WHERE name = 'report-reload-config'`);
+    }
+
+    async function hourlyRecords() {
+        // ReportReloadTask runs at the first minute boundary after startup.
+        return eventually(async () => {
+            await delay(1000);
+            const result = sql(`SELECT r.name, r.id, HEX(c.content)
+                FROM cat.t_hourly_report r LEFT JOIN cat.t_hourly_report_content c
+                    ON c.report_id = r.id AND c.period = r.period
+                WHERE r.domain = 'orders' AND r.name IN ('transaction', 'problem')
+                    AND r.period = STR_TO_DATE('${historyHour}', '%Y%m%d%H')
+                ORDER BY r.name, r.id`);
+            const records = result.trim().split(/\r?\n/).map(line => line.split('\t'));
+            assert.deepEqual(records.map(record => record[0]), ['problem', 'transaction']);
+            for (const [name, id, content] of records) {
+                assert.match(id, /^\d+$/);
+                assert.match(content, /^[0-9A-F]+$/, name);
+            }
+            return records;
+        }, 90000);
+    }
+
+    async function checkHistoricalOrders() {
+        const url = await row('t', 'URL', '/orders/{num}', 2, { date: historyHour });
+        assert.deepEqual([url.failCount, url.avg, url.messageUrl], [1, 20, failure.id]);
+        // The Problem group scenarios added two more failed orders on the second host.
+        const all = await row('t', 'URL', '/orders/{num}', 5, { date: historyHour, ip: 'All' });
+        assert.deepEqual([all.failCount, all.avg], [3, 44]);
+    }
+
     await t.test('Logview retrieves both message IDs from disk after checkpoint and restart', async () => {
-        await restart();
+        await restart(prepareReload);
         await checkLogview();
         for (const prefix of prefixes) {
             const page = await text(prefix + 'r/m/' + failure.id, { domain, ip });
             assert.match(page, /findOrder/);
             assert.match(page, /failed-order-订单-2/);
             assert.doesNotMatch(page, /request-1/);
+        }
+    });
+
+    await t.test('Hourly reload preserves counts and restores missing content under the same IDs', async () => {
+        const before = await hourlyRecords();
+        await checkHistoricalOrders();
+        const problemId = before[0][1];
+        await restart(() => {
+            const deleted = sql(`DELETE FROM cat.t_hourly_report_content WHERE report_id = ${problemId}; SELECT ROW_COUNT()`);
+            assert.equal(deleted.trim(), '1');
+        });
+        const after = await hourlyRecords();
+        assert.deepEqual(after, before);
+        await checkHistoricalOrders();
+    });
+
+    await t.test('Historical Problem links open the original failed SQL trace on both routes', async () => {
+        const params = { ...query, date: historyHour };
+        for (const prefix of prefixes) {
+            const problem = JSON.parse(await text(prefix + 'r/p', params));
+            const error = problem.rows.find(item => item.type === 'error');
+            const exception = error.statuses.find(item => item.status === 'OrderException');
+            assert.equal(exception.count, 1);
+            assert.deepEqual(exception.links, [failure.id]);
+            const trace = JSON.parse(await text(prefix + 'r/m/' + exception.links[0], params));
+            assert.equal(trace.messageId, failure.id);
+            assert.match(trace.logView, /findOrder/);
+            assert.match(trace.logView, /failed-order-订单-2/);
+            assert.doesNotMatch(trace.logView, /request-1/);
         }
     });
 });

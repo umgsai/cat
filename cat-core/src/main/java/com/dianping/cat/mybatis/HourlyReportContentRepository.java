@@ -75,6 +75,10 @@ public class HourlyReportContentRepository {
 		}
 	}
 
+	public boolean exists(long reportId) {
+		return springMapper().exists(reportId);
+	}
+
 	public int updateByPK(HourlyReportContentDO proto) {
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 

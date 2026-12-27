@@ -13,6 +13,8 @@ public interface HourlyReportContentMapper {
 
 	int insert(HourlyReportContentDO record);
 
+	boolean exists(@Param("reportId") Long reportId);
+
 	List<HourlyReportContentDO> queryAll();
 
 	int updateByPrimaryKey(HourlyReportContentDO record);

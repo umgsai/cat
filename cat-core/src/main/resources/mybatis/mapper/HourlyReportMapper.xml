@@ -79,4 +79,11 @@
         and name = #{record.name}
     </select>
 
+    <select id="lockSourceIds" resultType="long">
+        select id from t_hourly_report
+        where domain = #{domain} and binary(domain) = binary(#{domain})
+          and name = #{name} and period = #{period} and ip = #{ip} and type = #{type}
+        order by id for update
+    </select>
+
 </mapper>

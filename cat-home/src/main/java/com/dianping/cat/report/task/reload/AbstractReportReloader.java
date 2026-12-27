@@ -24,6 +24,7 @@ import jakarta.annotation.Resource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
@@ -44,22 +45,16 @@ public abstract class AbstractReportReloader implements ReportReloader {
 	@Resource
 	protected ServerConfigManager serverConfigManager;
 
+	@Resource
+	private TransactionTemplate transactionTemplate;
+
 	protected int getAnalyzerCount() {
 		return serverConfigManager.getThreadsOfRealtimeAnalyzer(getId());
 	}
 
 	public boolean insertHourlyReport(ReportReloadEntity entity) {
 		try {
-			HourlyReportDO report = entity.getReport();
-			hourlyReportRepository.insert(report);
-
-			long id = report.getId();
-			HourlyReportContentDO proto = hourlyReportContentRepository.createLocal();
-
-			proto.setReportId(id);
-			proto.setContent(entity.getReportContent());
-			proto.setPeriod(report.getPeriod());
-			hourlyReportContentRepository.insert(proto);
+			transactionTemplate.executeWithoutResult(status -> restore(entity));
 			return true;
 		} catch (RuntimeException e) {
 			HourlyReportDO report = entity == null ? null : entity.getReport();
@@ -71,6 +66,32 @@ public abstract class AbstractReportReloader implements ReportReloader {
 		}
 	}
 
+	private void restore(ReportReloadEntity entity) {
+		HourlyReportDO report = entity.getReport();
+		List<Long> ids = hourlyReportRepository.lockSourceIds(report);
+
+		// A normal checkpoint can store separate analyzer shards. A reload holds their merged snapshot.
+		if (ids.size() > 1) {
+			throw new IllegalStateException("Multiple hourly reports for source " + report.getIp() + ": " + ids);
+		}
+		if (ids.isEmpty()) {
+			report.setId(null);
+			hourlyReportRepository.insert(report);
+		} else {
+			report.setId(ids.get(0));
+			// The checkpoint's native binary can retain more data than the local XML snapshot.
+			if (hourlyReportContentRepository.exists(report.getId())) {
+				return;
+			}
+		}
+
+		HourlyReportContentDO content = hourlyReportContentRepository.createLocal();
+		content.setReportId(report.getId());
+		content.setContent(entity.getReportContent());
+		content.setPeriod(report.getPeriod());
+		hourlyReportContentRepository.insert(content);
+	}
+
 	@Override
 	public boolean reload(long time) {
 		try {
@@ -79,14 +100,18 @@ public abstract class AbstractReportReloader implements ReportReloader {
 
 			LOGGER.info("Loaded reports for reload, reloader={}, time={}, reportCount={}.", getId(), time,
 					reports == null ? 0 : reports.size());
+			boolean success = true;
 			for (ReportReloadEntity entity : reports) {
-				insertHourlyReport(entity);
+				if (!insertHourlyReport(entity)) {
+					success = false;
+				}
 			}
+			return success;
 		} catch (Exception e) {
 			LOGGER.error("Unable to reload hourly reports, reloader={}, time={}.", getId(), time, e);
 			Cat.logError(e);
+			return false;
 		}
-		return true;
 	}
 
 	public void setHourlyReportContentDao(HourlyReportContentRepository hourlyReportContentDao) {

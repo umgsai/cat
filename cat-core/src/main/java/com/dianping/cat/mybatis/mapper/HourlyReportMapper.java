@@ -20,4 +20,6 @@ public interface HourlyReportMapper {
 	List<HourlyReportDO> findAllByDomainNamePeriod(@Param("record") HourlyReportDO record);
 
 	List<HourlyReportDO> findAllByPeriodName(@Param("record") HourlyReportDO record);
+
+	List<Long> lockSourceIds(HourlyReportDO report);
 }

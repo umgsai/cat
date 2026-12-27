@@ -557,6 +557,44 @@ public class MapperQuerySqlTest extends MyBatisSqlTestSupport {
 		}
 	}
 
+	@Test
+	public void testHourlyReloadLocksOnlyTheMatchingSource() {
+		try (SqlSession session = openSession()) {
+			HourlyReportMapper mapper = session.getMapper(HourlyReportMapper.class);
+			HourlyReportDO source = hourlyReport("orders", "transaction", time(1), "ip1");
+			source.setType(1);
+			Assert.assertTrue(mapper.lockSourceIds(source).isEmpty());
+			mapper.insert(source);
+			mapper.insert(hourlyReport("orders", "transaction", time(1), "ip2"));
+			mapper.insert(hourlyReport("Orders", "transaction", time(1), "ip1"));
+			mapper.insert(hourlyReport("orders", "problem", time(1), "ip1"));
+			mapper.insert(hourlyReport("orders", "transaction", time(2), "ip1"));
+			HourlyReportDO otherType = hourlyReport("orders", "transaction", time(1), "ip1");
+			otherType.setType(9);
+			mapper.insert(otherType);
+			Assert.assertEquals(List.of(source.getId()), mapper.lockSourceIds(source));
+
+			HourlyReportDO shard = hourlyReport("orders", "transaction", time(1), "ip1");
+			mapper.insert(shard);
+			Assert.assertEquals(List.of(source.getId(), shard.getId()), mapper.lockSourceIds(source));
+		}
+	}
+
+	@Test
+	public void testHourlyReloadDetectsMissingContentByReportId() {
+		try (SqlSession session = openSession()) {
+			HourlyReportContentMapper mapper = session.getMapper(HourlyReportContentMapper.class);
+			HourlyReportContentDO content = new HourlyReportContentDO();
+			content.setReportId(42L);
+			content.setPeriod(time(1));
+			content.setContent(new byte[] { 1 });
+			Assert.assertFalse(mapper.exists(42L));
+			mapper.insert(content);
+			Assert.assertTrue(mapper.exists(42L));
+			Assert.assertFalse(mapper.exists(43L));
+		}
+	}
+
 	// ---------------------------------------------------------- MetricGraphMapper
 
 	@Test

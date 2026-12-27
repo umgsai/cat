@@ -68,6 +68,10 @@ public class HourlyReportRepository {
 		return transactionTemplate.execute(status -> springMapper().insert(proto));
 	}
 
+	public List<Long> lockSourceIds(HourlyReportDO report) {
+		return springMapper().lockSourceIds(report);
+	}
+
 	public int updateByPK(HourlyReportDO proto) {
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 

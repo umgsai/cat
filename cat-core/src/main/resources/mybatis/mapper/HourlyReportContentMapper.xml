@@ -33,6 +33,10 @@
         <include refid="setField"/>
     </insert>
 
+    <select id="exists" resultType="boolean">
+        select exists (select 1 from t_hourly_report_content where report_id = #{reportId})
+    </select>
+
     <select id="findByPrimaryKey" resultMap="BaseResultMap">
         select
         <include refid="Base_Column_List"/>
