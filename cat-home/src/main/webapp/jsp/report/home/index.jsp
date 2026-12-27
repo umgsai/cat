@@ -1,4 +1,5 @@
 <%@ page session="false" language="java" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <h4 class="text-success">CAT总体介绍</h4>
 <h5>CAT(Central Application Tracking)是基于Java开发的实时应用监控平台，为美团点评提供了全面的监控服务和决策支持。
 </h5>
@@ -15,11 +16,11 @@
 	<br/>
 <h4 class="text-success">CAT监控大盘</h4>
 <div>
-	<a id="navmetricDashboard" class="btn btn-sm btn-primary" target="_blank" href="/cat/r/top?op=view&domain=${model.domain}">系统报错大盘</a>
-	<%--<a id="navdashboard" class="btn btn-sm btn-primary" target="_blank" href="/cat/r/dependency?op=dashboard&domain=${model.domain}">应用监控大盘</a>--%>
-	<%--<a id="navbussiness" class="btn btn-sm btn-primary" target="_blank" href="/cat/r/metric?op=dashboard&domain=${model.domain}">业务监控大盘</a>--%>
-	<%--<a id="navbussiness" class="btn btn-sm btn-primary" target="_blank" href="/cat/r/network?op=dashboard&domain=${model.domain}">网络监控大盘</a>--%>
-	<%--<a id="navbussiness" class="btn btn-sm btn-primary" target="_blank" href="/cat/r/storage?op=dashboard&domain=${model.domain}">数据库监控大盘</a>--%>
+	<c:url var="topUrl" value="/mvc/r/top">
+		<c:param name="op" value="view" />
+		<c:param name="domain" value="${model.domain}" />
+	</c:url>
+	<a id="navmetricDashboard" class="btn btn-sm btn-primary" target="_blank" href="<c:out value='${topUrl}' />">系统报错大盘</a>
 </div>
 </br>
 <%--<h4 class="text-success">CAT其他环境</h4>--%>

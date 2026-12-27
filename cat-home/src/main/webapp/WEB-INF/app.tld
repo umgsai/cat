@@ -23,10 +23,6 @@
       <path>/WEB-INF/tags/application.tag</path>
    </tag-file>
    <tag-file>
-      <name>home</name>
-      <path>/WEB-INF/tags/home.tag</path>
-   </tag-file>
-   <tag-file>
       <name>config</name>
       <path>/WEB-INF/tags/config.tag</path>
    </tag-file>   

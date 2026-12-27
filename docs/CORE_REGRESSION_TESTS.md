@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 48 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 50 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -40,7 +40,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 第 11 至 13 条是 `storeapp` 上报的 SQL 事务。`SQL.Database` 事件携带 `jdbc:mysql://10.1.2.3:3306/shop`，`SQL.Method` 区分操作。该地址作为报文中的样本数据，由 Storage 分析器解析。
 
-前 44 个子用例完成后，脚本再从第二台主机上报两条失败订单，用于对比两个主机分组的异常数和消息 ID。
+前 46 个子用例完成后，脚本再从第二台主机上报两条失败订单，用于对比两个主机分组的异常数和消息 ID。
 
 | 序号 | 应用 | IP | URL、方法或心跳指标 | 耗时 | 结果 |
 | --- | --- | --- | --- | ---: | --- |
@@ -70,7 +70,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### Vue 页面直达
 
-第 6 个场景直接请求 `/cat/mvc/vue/r/t` 和 `/cat/mvc/vue/r/m/{messageId}`，其中 `messageId` 取第 2 条失败消息。两个请求均应返回 HTTP 200，响应正文与打包的 `/cat/assets/vue/index.html` 一致，并包含 Vue 挂载点 `id="app"`。
+直接请求 `/cat/mvc/vue/r/t`、`/cat/mvc/vue/r/home` 和 `/cat/mvc/vue/r/m/{messageId}`，其中 `messageId` 取第 2 条失败消息。三个请求均应返回 HTTP 200，响应正文与打包的 `/cat/assets/vue/index.html` 一致，并包含 Vue 挂载点 `id="app"`。
 
 浏览器验收时，直接打开并刷新 `/cat/mvc/vue/r/t`，核对脚本、样式和 `op=vueData` 请求均成功。选中 `orders`、`127.0.0.1` 和 `URL` 后，从 `/orders/{num}` 行点击 `Log View`，核对地址中的失败消息 ID 和页面里的 `findOrder`、`failed-order-订单-2`。
 
@@ -80,7 +80,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 42 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 44 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
@@ -93,7 +93,9 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `s/business` 写入及 `r/business` 报表 | 从 `/cat/s/business` 新增 `orders` 的 `paid` 指标和 `paidCustom` 公式，再从 `/cat/mvc/s/business` 修改标题。每次核对成功回跳、临时库 `t_business_config` 中的 XML、Vue 列表和编辑表单。HTML 和 Vue 报表均包含对应的 COUNT 和 AVG 图表，Vue 返回最新标题及 60 秒步长。 |
 | `s/login` 和 `s/login?op=logout` | GET 返回打包的 Vue 入口。表单缺少账号和密码时跳转到 Vue 登录页，保留完整 `rtnUrl`，返回 `biz.login` 错误且不签发 `ct`。登录后退出，核对重定向至 Vue 项目列表和 `ct` 的 `Max-Age=0`、`Path=/`。 |
 | `s/permission` | 登录后读取 `user`、`resource` 表单并核对提交地址，`vueData` 返回对应的 XML 根元素、操作名和上下文路径。POST `op=error` 显示中文权限提示。 |
-| 模块默认入口 | 默认权限配置下，`/cat/r` 跳转登录，登录后回到原地址显示 Top。`/cat/r/`、`/cat/mvc/r` 和 `/cat/mvc/r/` 直接打开 Top。两个前缀的 `s` 和 `s/` 均检查配置页权限，匿名 GET、POST 跳转登录并保留原地址。 |
+| 模块默认入口 | `/cat/mvc`、`/cat/mvc/` 和 `/cat/mvc/health` 都返回 `UP`。默认权限配置下，`/cat/r` 跳转登录，登录后回到原地址显示 Top。`/cat/r/`、`/cat/mvc/r` 和 `/cat/mvc/r/` 直接打开 Top。两个前缀的 `s` 和 `s/` 均检查配置页权限，匿名 GET、POST 跳转登录并保留原地址。 |
+| `r/home` 文档导航 | 通过项目首页、版本说明、插件扩展和浏览器监控链接切换文档。核对选中项、含空格和 `&` 的项目名、主机、日期、报表类型、Top 与插件链接及文档图片。 |
+| `r/home` 诊断操作 | 默认显示项目首页。指定未知文档时回到首页，`op=threadDump` 显示线程列表，返回事务页使用 `op=view`。`SpringMvcHomeControllerTest` 用模拟方法验证 `checkpoint`，避免中断测试实例的 TCP 接收。 |
 | `r/top` | 以失败订单所在分钟查询，`api` 和 `vueData` 均显示 `orders` 的 1 次 `OrderException`，HTML 含异常和对应的 Problem 链接。`health` 中第一台主机 URL 总数 2、失败 1、总耗时 40 ms、平均 20 ms，异常数为 1。 |
 | `r/cache` | `Cache.Redis` 汇总和 `cart` 明细均显示读取 2 次、未命中 1 次、命中率 50%、均值 2 ms。沿汇总页链接进入明细，核对排序和切换主机时的项目、日期及类型，按不存在的名称筛选得到空表。 |
 | `r/matrix` | `/checkout/confirm` 总耗时 20 ms。SQL 调用 1 次占 30%，缓存调用 2 次占 20%。样本链接指向第 5 条消息，Logview 包含 `cart:missed` 和 `readCart`。 |
@@ -132,6 +134,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 `SpringMvcAlertControllerTest` 用模拟 `SenderManager` 覆盖 `op=alert`，核对邮件和短信通道、组别、类型、标题、内容、收件人列表及发送失败响应。浏览器验收时在临时库中打开 `r/alteration?op=view` 和 `r/alert?op=view`，选择包含样本的时间范围，点击项目名检查详情弹窗，切换类型后重新查询。
 
 ### 主路径切换验证
+
+浏览器分别打开 `/cat/r/home` 和 `/cat/mvc/r/home`，从项目首页进入系统报错大盘，切换文档后点击 Application 回到事务页。打开 `/cat/mvc/vue/r/home`，确认 Application 返回 `/cat/mvc/vue/r/t`。
 
 `SpringMvcTransactionControllerTest` 覆盖小时导航、完整日、周六起算的周报和闰月翻页。浏览器直达并刷新 `/cat/mvc/vue/r/t`，在事务和事件页依次选择分组、下钻类型、展开名称图表，检查主机分布。由失败样本打开 Logview，并从首页排名进入 Problem 核对异常。
 

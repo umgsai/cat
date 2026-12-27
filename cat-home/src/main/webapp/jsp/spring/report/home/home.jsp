@@ -7,7 +7,20 @@
 <c:set var="ipAddress" value="${empty ipAddress ? 'All' : ipAddress}" />
 <c:set var="date" value="${empty date ? '' : date}" />
 <c:set var="reportType" value="${empty reportType ? 'day' : reportType}" />
-<c:set var="actionName" value="${empty actionName ? 'view' : actionName}" />
+<c:url var="documentUrl" value="/mvc/r/home">
+	<c:param name="op" value="view" />
+	<c:param name="domain" value="${domain}" />
+	<c:param name="ip" value="${ipAddress}" />
+	<c:param name="date" value="${date}" />
+	<c:param name="reportType" value="${reportType}" />
+</c:url>
+<c:url var="applicationUrl" value="/mvc/r/t">
+	<c:param name="op" value="view" />
+	<c:param name="domain" value="${domain}" />
+	<c:param name="ip" value="${ipAddress}" />
+	<c:param name="date" value="${date}" />
+	<c:param name="reportType" value="${reportType}" />
+</c:url>
 <!doctype html>
 <html lang="en">
 <head>
@@ -48,24 +61,31 @@
 				try { ace.settings.check('sidebar', 'fixed'); } catch(e) {}
 			</script>
 			<ul class="nav nav-list" style="top: 0px;">
-				<li id="indexButton">
-					<a href="${contextPath}/mvc/r/home?op=view&docName=index">
+				<li id="indexButton" class="${docName eq 'index' ? 'active' : ''}">
+					<a href="<c:out value='${documentUrl}' />&amp;docName=index">
 						<i class="menu-icon glyphicon glyphicon-home"></i>
 						<span class="menu-text">项目首页</span>
 					</a>
 					<b class="arrow"></b>
 				</li>
-				<li id="releaseButton">
-					<a href="${contextPath}/mvc/r/home?op=view&docName=release">
+				<li id="releaseButton" class="${docName eq 'release' ? 'active' : ''}">
+					<a href="<c:out value='${documentUrl}' />&amp;docName=release">
 						<i class="menu-icon glyphicon glyphicon-book"></i>
 						<span class="menu-text">版本说明</span>
 					</a>
 					<b class="arrow"></b>
 				</li>
-				<li id="pluginButton">
-					<a href="${contextPath}/mvc/r/home?op=view&docName=plugin">
+				<li id="pluginButton" class="${docName eq 'plugin' ? 'active' : ''}">
+					<a href="<c:out value='${documentUrl}' />&amp;docName=plugin">
 						<i class="menu-icon fa fa-key"></i>
 						<span class="menu-text">插件扩展</span>
+					</a>
+					<b class="arrow"></b>
+				</li>
+				<li id="browserMonitorButton" class="${docName eq 'browserMonitor' ? 'active' : ''}">
+					<a href="<c:out value='${documentUrl}' />&amp;docName=browserMonitor">
+						<i class="menu-icon fa fa-globe"></i>
+						<span class="menu-text">浏览器监控</span>
 					</a>
 					<b class="arrow"></b>
 				</li>
@@ -87,6 +107,9 @@
 						<c:when test="${docName eq 'plugin'}">
 							<jsp:include page="../../../report/home/plugin.jsp" />
 						</c:when>
+						<c:when test="${docName eq 'browserMonitor'}">
+							<jsp:include page="../../../report/home/browser.jsp" />
+						</c:when>
 						<c:otherwise>
 							<jsp:include page="../../../report/home/index.jsp" />
 						</c:otherwise>
@@ -99,40 +122,22 @@
 				</c:if>
 				<br>
 				<br>
-				<a href="${contextPath}/mvc/r/home?op=checkpoint&domain=${domain}&date=${date}" style="color:#FFF">Do checkpoint here</a>
+				<c:url var="checkpointUrl" value="/mvc/r/home">
+					<c:param name="op" value="checkpoint" />
+					<c:param name="domain" value="${domain}" />
+					<c:param name="date" value="${date}" />
+				</c:url>
+				<a href="<c:out value='${checkpointUrl}' />" style="color:#FFF">Do checkpoint here</a>
 			</div>
 		</div>
 	</div>
 	<script type="text/javascript">
 		$(document).ready(function() {
-			var liElement = $('#${docName}Button');
-			if (liElement.size && liElement.size() == 0) {
-				liElement = $('#indexButton');
-			}
-			liElement.addClass('active');
-
 			$("#nav_application").click(function() {
-				window.location.href = "${contextPath}/mvc/r/t?domain=${domain}&ip=${ipAddress}&date=${date}&reportType=${reportType}&op=${actionName}";
+				window.location.href = "${applicationUrl}";
 			});
 			$("#nav_config").click(function() {
 				window.location.href = "${contextPath}/mvc/s/config?op=projects";
-			});
-			$("#nav_document").click(function() {
-				window.location.href = "${contextPath}/mvc/r/home?domain=${domain}&ip=${ipAddress}&date=${date}&reportType=${reportType}&op=${actionName}";
-			});
-			$("a[href]").each(function() {
-				var href = $(this).attr("href");
-				var origin = window.location.protocol + "//" + window.location.host;
-
-				if (href.indexOf("${contextPath}/r/") == 0) {
-					$(this).attr("href", "${contextPath}/mvc/r/" + href.substring("${contextPath}/r/".length));
-				} else if (href.indexOf("${contextPath}/s/") == 0) {
-					$(this).attr("href", "${contextPath}/mvc/s/" + href.substring("${contextPath}/s/".length));
-				} else if (href.indexOf(origin + "${contextPath}/r/") == 0) {
-					$(this).attr("href", "${contextPath}/mvc/r/" + href.substring((origin + "${contextPath}/r/").length));
-				} else if (href.indexOf(origin + "${contextPath}/s/") == 0) {
-					$(this).attr("href", "${contextPath}/mvc/s/" + href.substring((origin + "${contextPath}/s/").length));
-				}
 			});
 		});
 	</script>

@@ -4,7 +4,7 @@
 
 ## 0. 移除条件清单
 
-更新时间：2026-12-26
+更新时间：2026-12-27
 
 `/r/*`、`/s/*` 和 `/mvc/*` 已统一由 `SpringMvcMigrationServlet` 分发。旧 Unidal MVC 桥接层和模块注册类已删除。`cat-home` 仍保留旧页面层类、JSP taglib 和 Maven 依赖。
 
@@ -148,9 +148,13 @@ State 的历史图表按数据数组长度返回点数。Vue 展开图表、切�
 
 删除 10 个旧 Java 类、10 个 JSP 和页面生成配置。将原有 XML 趋势样本迁到 Spring 控制器测试。分组列表、主机选择器及图表使用相同的主机范围，历史切组保留自定义区间和阈值。线程明细和异常样本回归见[核心回归测试](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
+- [x] 删除 Home 的旧页面层
+
+删除 `report/page/home` 的 7 个类、旧 `home.jsp`、`home.tag` 和标签注册。最后一个 Web 页面生成条目移除后，同步删除 `wizard/webapp` 下的 `wizard.xml` 与 `manifest.xml`。Spring 页面保留项目介绍、版本说明、插件和浏览器监控文档及图片，切换文档时保留报表筛选。两个前缀及诊断操作的验证见[核心回归测试](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+
 - [ ] 旧 report/system 页面层类解耦或删除
 
-删除 Problem 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 19 个降到 15 个，其中包括 2 个 Handler、2 个 JspViewer、2 个 Payload 和 1 个 Model。计入使用全限定类名的 2 个 Action 后，共有 17 个文件引用 Unidal MVC。剩余页面为 Home 和系统配置。主要目录如下。
+删除 Home 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 15 个降到 12 个。计入使用全限定类名的系统配置 `Action` 后，共有 13 个文件引用 Unidal MVC。系统配置是最后一组旧页面，引用还涉及公共模型、上下文、导航和页面枚举。主要目录如下。
 
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
@@ -831,8 +835,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批清理 Home 的旧页面实现。
+下一批核对系统配置页的操作和处理器依赖。
 
-1. 核对 `/cat/r/home` 和 `/cat/mvc/r/home` 的默认页、文档入口和导航链接，复测 `/cat/mvc` 健康检查和首页排名。
-2. 检查 `report/page/home`、旧 JSP 和 `wizard.xml` 的引用，保留 Spring 页面使用的文档和静态资源。
-3. 重新打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，用浏览器直达并刷新 `/cat/mvc/vue/r/t`，复测事务和事件下钻、首页排名、Problem 与 Logview 跳转。
+1. 对照 `system/page/config/Action.java`、`Handler.java` 和 `SpringMvcConfigController`，逐项核对 GET、POST、`vueData` 的操作名、权限、参数和返回值。
+2. 追踪 8 个 `ConfigProcessor` 对旧 `Action`、`Payload`、`Model` 的依赖，以及配置写入和操作记录的调用方。优先在临时库补齐项目管理、路由配置和服务器配置的双前缀回归。
+3. 按操作组清理已覆盖的旧代码，运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)。浏览器验证配置页登录回跳、保存后回读和 `/cat/mvc/vue/r/t` 直达与刷新。

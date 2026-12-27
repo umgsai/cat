@@ -232,10 +232,10 @@ test('CAT ingestion, real-time reports and Logview', async t => {
         }
     });
 
-    await t.test('Vue transaction and Logview deep links serve the packaged frontend', async () => {
+    await t.test('Vue transaction, documents and Logview deep links serve the packaged frontend', async () => {
         const entry = await text('assets/vue/index.html');
         assert.match(entry, /id="app"/);
-        for (const path of ['mvc/vue/r/t', 'mvc/vue/r/m/' + failure.id]) {
+        for (const path of ['mvc/vue/r/t', 'mvc/vue/r/home', 'mvc/vue/r/m/' + failure.id]) {
             assert.equal(await text(path), entry, path);
         }
     });
@@ -409,6 +409,9 @@ test('CAT ingestion, real-time reports and Logview', async t => {
     });
 
     await t.test('Module roots resolve the Top report and enforce configuration permissions', async () => {
+        for (const path of ['mvc', 'mvc/', 'mvc/health']) {
+            assert.equal(JSON.parse(await text(path)).status, 'UP', path);
+        }
         const target = await expectLogin('r');
         const headers = await adminHeaders('mvc/', target);
         for (const path of ['r', 'r/', 'mvc/r', 'mvc/r/']) {
@@ -420,6 +423,49 @@ test('CAT ingestion, real-time reports and Logview', async t => {
                 await expectLogin(prefix + path);
                 await expectLogin(prefix + path, { op: 'projects' }, 'POST');
             }
+        }
+    });
+
+    await t.test('Both Home routes retain report filters across document links and serve the referenced images', async () => {
+        const filters = { domain: 'orders & billing', ip, date, reportType: 'week' };
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/home';
+            const home = await text(path, filters);
+            assert.ok(home.includes('CAT总体介绍'), path);
+            assert.ok(home.includes('href="/cat/mvc/r/top?op=view&amp;domain=orders+%26+billing"'), path);
+            const links = [...home.matchAll(/href="\/cat\/mvc\/r\/home\?([^"]*docName=[^"]*)"/g)]
+                .map(([, query]) => Object.fromEntries(new URLSearchParams(query.replaceAll('&amp;', '&'))));
+            for (const [docName, marker] of Object.entries({
+                index: 'CAT总体介绍', release: '发布时间', plugin: 'Chrome扩展插件', browserMonitor: '前端JS告警'
+            })) {
+                const link = links.find(item => item.docName === docName && item.domain);
+                assert.deepEqual(link, { ...filters, op: 'view', docName }, path);
+                const page = await text(path, link);
+                assert.ok(page.includes(marker), path + ' ' + docName);
+                assert.ok(page.includes(`id="${docName}Button" class="active"`), docName);
+                if (docName === 'plugin') assert.ok(page.includes('href="/cat/mvc/s/plugin/chrome"'));
+            }
+        }
+        for (const asset of ['images/cat-chrome.png', 'images/userMonitor/userMonitor02.png', 'images/alert/frontendException.png']) {
+            const image = await request(asset);
+            assert.equal(image.status, 200, image.url);
+            assert.equal(image.headers.get('content-type'), 'image/png');
+            await image.body.cancel();
+        }
+    });
+
+    await t.test('Home thread dumps keep normal navigation and unknown documents fall back to the index', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/home';
+            const home = await text(path);
+            assert.ok(home.includes('id="indexButton" class="active"'), path);
+            assert.ok(home.includes('/cat/mvc/r/top?op=view&amp;domain=cat'), path);
+            assert.ok(!home.includes('thread-dump-content'), path);
+            const dump = await text(path, { domain, ip, date, op: 'threadDump', docName: 'unknown' });
+            assert.ok(dump.includes('CAT总体介绍'), path);
+            assert.ok(/Threads: [1-9]\d*<pre>/.test(dump), path);
+            assert.ok(dump.includes(`/cat/mvc/r/t?op=view&domain=${domain}&ip=${ip}&date=${date}&reportType=day`), path);
+            assert.ok(dump.includes('/cat/mvc/s/config?op=projects'), path);
         }
     });
 

@@ -31,6 +31,8 @@ public class CatHomeSpringConfigurationTest {
 			Assert.assertFalse(context.containsBeanDefinition("transactionHandler"));
 			Assert.assertFalse(context.containsBeanDefinition("eventHandler"));
 			Assert.assertFalse(context.containsBeanDefinition("problemHandler"));
+			Assert.assertFalse(context.containsBeanDefinition("homeHandler"));
+			Assert.assertFalse(context.containsBeanDefinition("homeJspViewer"));
 			Assert.assertFalse(context.containsBeanDefinition("springMvcMigrationConfiguration"));
 			Assert.assertFalse(context.containsBeanDefinition("springStorageComponentConfiguration"));
 		}

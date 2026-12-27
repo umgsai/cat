@@ -47,7 +47,7 @@ public class SpringMvcHomeController {
 
 	Map<String, Object> homeModel(HttpServletRequest request) {
 		Map<String, Object> model = new LinkedHashMap<String, Object>();
-		String docName = docName(request);
+		String docName = parameter(request, "docName", "index");
 		String action = parameter(request, "op", "view");
 
 		if ("checkpoint".equals(action)) {
@@ -56,7 +56,10 @@ public class SpringMvcHomeController {
 			model.put("content", threadDump());
 		}
 
-		model.put("docName", docName);
+		model.put("docName", switch (docName) {
+		case "release", "plugin", "browserMonitor" -> docName;
+		default -> "index";
+		});
 		model.put("webapp", request.getContextPath());
 		model.put("domain", parameter(request, "domain", "cat"));
 		model.put("ipAddress", parameter(request, "ip", "All"));
@@ -73,15 +76,6 @@ public class SpringMvcHomeController {
 	void checkpoint() {
 		tcpSocketReceiver.destroy();
 		messageConsumer.doCheckpoint();
-	}
-
-	private String docName(HttpServletRequest request) {
-		String docName = request.getParameter("docName");
-
-		if (docName == null || docName.length() == 0) {
-			return "index";
-		}
-		return docName;
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
