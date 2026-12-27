@@ -7,10 +7,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
@@ -27,6 +30,8 @@ import com.dianping.cat.alarm.spi.config.AlertPolicyManager;
 import com.dianping.cat.alarm.spi.config.SenderConfigManager;
 import com.dianping.cat.alarm.spi.decorator.RuleFTLDecorator;
 import com.dianping.cat.config.ReportReloadConfigManager;
+import com.dianping.cat.mybatis.ConfigModificationRepository;
+import com.dianping.cat.mybatis.data.ConfigModificationDO;
 import com.dianping.cat.mybatis.data.ProjectDO;
 import com.dianping.cat.config.server.ServerFilterConfigManager;
 import com.dianping.cat.home.dependency.config.entity.DomainConfig;
@@ -70,6 +75,9 @@ public class SpringMvcConfigController {
 
 	@Resource
 	private ProjectService projectService;
+
+	@Resource
+	private ConfigModificationRepository configModificationRepository;
 
 	@Resource
 	private DomainGroupConfigManager domainGroupConfigManager;
@@ -160,6 +168,8 @@ public class SpringMvcConfigController {
 
 		Map<String, Object> model = configModel(request, action);
 
+		recordModification(request, session, action, model);
+
 		if (isVueMutationRequest(request, action)) {
 			response.sendRedirect(vueConfigUrl(request, vueConfigAction(action), vueRedirectDomain(request, model),
 					String.valueOf(model.get("opState"))));
@@ -173,6 +183,41 @@ public class SpringMvcConfigController {
 		RequestDispatcher dispatcher = request.getRequestDispatcher(jspPath(action));
 
 		dispatcher.forward(request, response);
+	}
+
+	private void recordModification(HttpServletRequest request, Session session, String action, Map<String, Object> model) {
+		Object state = model.get("opState");
+
+		if (state == null || isStorageRuleAction(action)) {
+			return;
+		}
+		if (action.equals(vueReadAction(action)) && parameter(request, "content", "").isEmpty()) {
+			return;
+		}
+
+		try {
+			Map<String, Object> arguments = new LinkedHashMap<>();
+
+			arguments.put("opState", state);
+			for (String key : List.of("domain", "project.domain", "project.id", "projectId", "ruleId", "key", "type",
+					"exception", "from", "to")) {
+				String value = request.getParameter(key);
+
+				if (value != null && !value.isEmpty()) {
+					arguments.put(key, value);
+				}
+			}
+			ConfigModificationDO entry = configModificationRepository.createLocal();
+
+			entry.setUserName(session.getMember().getRealName());
+			entry.setAccountName(session.getMember().getUserName());
+			entry.setActionName(action);
+			entry.setModifyTime(new Date());
+			entry.setArgument(JSON.toJSONString(arguments));
+			configModificationRepository.insert(entry);
+		} catch (RuntimeException e) {
+			LOGGER.error("Unable to record configuration change for action {}.", action, e);
+		}
 	}
 
 	String action(HttpServletRequest request) {
@@ -199,43 +244,44 @@ public class SpringMvcConfigController {
 			return model;
 		}
 		if ("displayPolicy".equals(action)) {
-			configDisplayPolicyModel(request, model);
+			configXmlModel(request, model, displayPolicyManager::insert, displayPolicyManager::getHeartbeatDisplayPolicy);
 			return model;
 		}
 		if ("alertPolicy".equals(action)) {
-			configAlertPolicyModel(request, model);
+			configXmlModel(request, model, alertPolicyManager::insert, alertPolicyManager::getAlertPolicy);
 			return model;
 		}
 		if ("alertDefaultReceivers".equals(action)) {
-			configAlertDefaultReceiversModel(request, model);
+			configXmlModel(request, model, content -> updateReceivers(request, content),
+					alertConfigManager::getAlertConfig);
 			return model;
 		}
 		if ("alertSenderConfigUpdate".equals(action)) {
-			configAlertSenderConfigModel(request, model);
+			configXmlModel(request, model, senderConfigManager::insert, senderConfigManager::getConfig);
 			return model;
 		}
 		if ("serverConfigUpdate".equals(action)) {
-			configServerConfigModel(request, model);
+			configXmlModel(request, model, serverConfigManager::insert, serverConfigManager::getConfig);
 			return model;
 		}
 		if ("serverFilterConfigUpdate".equals(action)) {
-			configServerFilterConfigModel(request, model);
+			configXmlModel(request, model, serverFilterConfigManager::insert, serverFilterConfigManager::getConfig);
 			return model;
 		}
 		if ("storageGroupConfigUpdate".equals(action)) {
-			configStorageGroupConfigModel(request, model);
+			configXmlModel(request, model, storageGroupConfigManager::insert, storageGroupConfigManager::getConfig);
 			return model;
 		}
 		if ("allReportConfig".equals(action)) {
-			configAllReportConfigModel(request, model);
+			configXmlModel(request, model, allReportConfigManager::insert, allReportConfigManager::getConfig);
 			return model;
 		}
 		if ("reportReloadConfigUpdate".equals(action)) {
-			configReportReloadConfigModel(request, model);
+			configXmlModel(request, model, reportReloadConfigManager::insert, reportReloadConfigManager::getConfig);
 			return model;
 		}
 		if ("topoGraphFormatUpdate".equals(action)) {
-			configTopoGraphFormatModel(request, model);
+			configXmlModel(request, model, topoGraphFormatConfigManager::insert, topoGraphFormatConfigManager::getConfig);
 			return model;
 		}
 		if (isTopologyGraphAction(action)) {
@@ -243,11 +289,11 @@ public class SpringMvcConfigController {
 			return model;
 		}
 		if ("sampleConfigUpdate".equals(action)) {
-			configSampleConfigModel(request, model);
+			configXmlModel(request, model, sampleConfigManager::insert, sampleConfigManager::getConfig);
 			return model;
 		}
 		if ("routerConfigUpdate".equals(action)) {
-			configRouterConfigModel(request, model);
+			configXmlModel(request, model, routerConfigManager::insert, routerConfigManager::getRouterConfig);
 			return model;
 		}
 		if (isExceptionAction(action)) {
@@ -309,9 +355,21 @@ public class SpringMvcConfigController {
 		return model;
 	}
 
+	// Vue reloads the redirect URL after a form submission. Only rebuild its destination view.
+	private String vueReadAction(String action) {
+		return switch (action) {
+		case "updateSubmit", "projectDelete" -> "projects";
+		case "domainGroupConfigSubmit", "domainGroupConfigDelete" -> "domainGroupConfigs";
+		case "topologyGraphNodeConfigAddSumbit", "topologyGraphNodeConfigDelete" -> "topologyGraphNodeConfigList";
+		case "topologyGraphEdgeConfigAddSumbit", "topologyGraphEdgeConfigDelete" -> "topologyGraphEdgeConfigList";
+		case "storageRuleSubmit", "storageRuleDelete" -> "storageRule";
+		default -> vueConfigAction(action);
+		};
+	}
+
 	private Map<String, Object> vueConfigProjects(HttpServletRequest request) {
 		String vueAction = parameter(request, "vueAction", "projects");
-		Map<String, Object> model = configModel(request, vueAction);
+		Map<String, Object> model = configModel(request, vueReadAction(vueAction));
 		Map<String, Object> json = new LinkedHashMap<String, Object>();
 		ProjectDO project = (ProjectDO) model.get("project");
 		@SuppressWarnings("unchecked")
@@ -738,137 +796,27 @@ public class SpringMvcConfigController {
 		model.put("opState", opState);
 	}
 
-	private void configDisplayPolicyModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
+	private void configXmlModel(HttpServletRequest request, Map<String, Object> model, Predicate<String> save,
+			Supplier<?> load) {
 		Boolean opState = null;
 
-		if (content != null && content.length() > 0) {
-			opState = displayPolicyManager.insert(content);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
+		if (!"vueData".equals(request.getParameter("op"))) {
+			String content = request.getParameter("content");
+
+			if (content != null && !content.isEmpty()) {
+				opState = save.test(content);
+			} else if (request.getParameter("submit") != null) {
+				opState = true;
+			}
 		}
-		model.put("content", configHtmlParser.parse(displayPolicyManager.getHeartbeatDisplayPolicy().toString()));
+		model.put("content", configHtmlParser.parse(load.get().toString()));
 		model.put("opState", opState);
 	}
 
-	private void configAlertPolicyModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
-		Boolean opState = null;
+	private boolean updateReceivers(HttpServletRequest request, String content) {
+		String xml = alertConfigManager.buildReceiverContentByOnOff(content, parameter(request, "allOnOrOff", ""));
 
-		if (content != null && content.length() > 0) {
-			opState = alertPolicyManager.insert(content);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
-		}
-		model.put("content", configHtmlParser.parse(alertPolicyManager.getAlertPolicy().toString()));
-		model.put("opState", opState);
-	}
-
-	private void configAlertDefaultReceiversModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
-		String allOnOrOff = parameter(request, "allOnOrOff", "");
-		Boolean opState = null;
-
-		if (content != null && content.length() > 0) {
-			String xml = alertConfigManager.buildReceiverContentByOnOff(content, allOnOrOff);
-
-			opState = xml != null && alertConfigManager.insert(xml);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
-		}
-		model.put("content", configHtmlParser.parse(alertConfigManager.getAlertConfig().toString()));
-		model.put("opState", opState);
-	}
-
-	private void configAlertSenderConfigModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
-		Boolean opState = null;
-
-		if (content != null && content.length() > 0) {
-			opState = senderConfigManager.insert(content);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
-		}
-		model.put("content", configHtmlParser.parse(senderConfigManager.getConfig().toString()));
-		model.put("opState", opState);
-	}
-
-	private void configServerConfigModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
-		Boolean opState = null;
-
-		if (content != null && content.length() > 0) {
-			opState = serverConfigManager.insert(content);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
-		}
-		model.put("content", configHtmlParser.parse(serverConfigManager.getConfig().toString()));
-		model.put("opState", opState);
-	}
-
-	private void configServerFilterConfigModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
-		Boolean opState = null;
-
-		if (content != null && content.length() > 0) {
-			opState = serverFilterConfigManager.insert(content);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
-		}
-		model.put("content", configHtmlParser.parse(serverFilterConfigManager.getConfig().toString()));
-		model.put("opState", opState);
-	}
-
-	private void configStorageGroupConfigModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
-		Boolean opState = null;
-
-		if (content != null && content.length() > 0) {
-			opState = storageGroupConfigManager.insert(content);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
-		}
-		model.put("content", configHtmlParser.parse(storageGroupConfigManager.getConfig().toString()));
-		model.put("opState", opState);
-	}
-
-	private void configAllReportConfigModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
-		Boolean opState = null;
-
-		if (content != null && content.length() > 0) {
-			opState = allReportConfigManager.insert(content);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
-		}
-		model.put("content", configHtmlParser.parse(allReportConfigManager.getConfig().toString()));
-		model.put("opState", opState);
-	}
-
-	private void configReportReloadConfigModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
-		Boolean opState = null;
-
-		if (content != null && content.length() > 0) {
-			opState = reportReloadConfigManager.insert(content);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
-		}
-		model.put("content", configHtmlParser.parse(reportReloadConfigManager.getConfig().toString()));
-		model.put("opState", opState);
-	}
-
-	private void configTopoGraphFormatModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
-		Boolean opState = null;
-
-		if (content != null && content.length() > 0) {
-			opState = topoGraphFormatConfigManager.insert(content);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
-		}
-		model.put("content", configHtmlParser.parse(topoGraphFormatConfigManager.getConfig().toString()));
-		model.put("opState", opState);
+		return xml != null && alertConfigManager.insert(xml);
 	}
 
 	private void configTopologyGraphModel(HttpServletRequest request, String action, Map<String, Object> model) {
@@ -921,32 +869,6 @@ public class SpringMvcConfigController {
 		model.put("config", graphConfig);
 		model.put("graphConfig", graphConfig);
 		model.put("edgeGroups", edgeGroups(graphConfig));
-		model.put("opState", opState);
-	}
-
-	private void configSampleConfigModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
-		Boolean opState = null;
-
-		if (content != null && content.length() > 0) {
-			opState = sampleConfigManager.insert(content);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
-		}
-		model.put("content", configHtmlParser.parse(sampleConfigManager.getConfig().toString()));
-		model.put("opState", opState);
-	}
-
-	private void configRouterConfigModel(HttpServletRequest request, Map<String, Object> model) {
-		String content = request.getParameter("content");
-		Boolean opState = null;
-
-		if (content != null && content.length() > 0) {
-			opState = routerConfigManager.insert(content);
-		} else if (request.getParameter("submit") != null) {
-			opState = true;
-		}
-		model.put("content", configHtmlParser.parse(routerConfigManager.getRouterConfig().toString()));
 		model.put("opState", opState);
 	}
 

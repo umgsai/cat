@@ -1049,8 +1049,115 @@ test('CAT ingestion, real-time reports and Logview', async t => {
             for (const method of ['GET', 'POST']) {
                 await expectLogin(prefix + 's/config', params, method);
             }
+            await expectLogin(prefix + 's/config', { op: 'updateSubmit', 'project.domain': 'anonymous-project' }, 'POST');
         }
+        const response = await request('mvc/s/config', { op: 'vueData', vueAction: 'projects' });
+        assert.equal(response.status, 401);
+        assert.ok((await response.json()).loginUrl.includes('/cat/mvc/vue/s/login'));
+        assert.equal(sql("SELECT COUNT(*) FROM cat.t_project WHERE domain='anonymous-project'").trim(), '0');
     });
+
+    async function configData(path, headers, vueAction, params = {}) {
+        const data = JSON.parse(await text(path, { op: 'vueData', vueAction, ...params }, headers));
+        assert.equal(data.actionName, vueAction, path);
+        assert.equal(data.contextPath, '/cat', path);
+        return data;
+    }
+
+    async function submitConfig(path, headers, op, fields, success = true) {
+        const body = new URLSearchParams(fields);
+        const response = await request(path, { op, vue: true }, 'POST', { headers, body });
+        assert.equal(response.status, 302, response.url);
+        const target = new URL(response.headers.get('location'), response.url);
+        assert.equal(target.pathname, '/cat/mvc/vue/s/config');
+        assert.equal(target.searchParams.get('op'), op);
+        assert.equal(target.searchParams.get('opState'), String(success));
+        return target.searchParams.get('domain');
+    }
+
+    await t.test('All 32 configuration views render through both routes and load Vue data without recording changes', async () => {
+        const views = [
+            'projects', 'projectAdd', 'domainGroupConfigs', 'domainGroupConfigUpdate', 'routerConfigUpdate',
+            'serverConfigUpdate', 'serverFilterConfigUpdate', 'alertSenderConfigUpdate', 'storageGroupConfigUpdate',
+            'allReportConfig', 'sampleConfigUpdate', 'reportReloadConfigUpdate', 'topoGraphFormatUpdate',
+            'topologyGraphNodeConfigList', 'topologyGraphNodeConfigAdd', 'topologyGraphEdgeConfigList',
+            'topologyGraphEdgeConfigAdd', 'exception', 'exceptionThresholdUpdate', 'exceptionThresholdAdd',
+            'exceptionExcludeAdd', 'heartbeatRuleConfigList', 'heartbeatRuleUpdate', 'displayPolicy',
+            'storageRule', 'storageRuleUpdate', 'transactionRule', 'transactionRuleUpdate', 'eventRule',
+            'eventRuleUpdate', 'alertDefaultReceivers', 'alertPolicy'
+        ];
+        const headers = await adminHeaders('mvc/', '/cat/mvc/s/config?op=projects');
+        for (const prefix of prefixes) {
+            const path = prefix + 's/config';
+            for (const op of views) {
+                const page = await text(path, { op }, headers);
+                assert.ok(page.includes('/cat/mvc/s/config'), path + ' ' + op);
+                await configData(path, headers, op);
+            }
+            const unsupported = await request(path, { op: 'unknownConfig' }, 'GET', { headers });
+            assert.equal(unsupported.status, 405);
+        }
+        assert.equal(sql('SELECT COUNT(*) FROM cat.t_config_modification').trim(), '0');
+    });
+
+    await t.test('Configuration project writes keep their result and Vue reloads never repeat a mutation', async () => {
+        const name = 'config-regression';
+        const headers = await adminHeaders('', '/cat/s/config?op=projectAdd');
+        const projectRows = () => sql("SELECT id, owner FROM cat.t_project WHERE domain='config-regression'").trim();
+        let id;
+        for (const prefix of prefixes) {
+            const path = prefix + 's/config';
+            const owner = prefix ? '订单团队' : 'platform';
+            const fields = { 'project.domain': name, 'project.owner': owner };
+            if (id) fields['project.id'] = id;
+            assert.equal(await submitConfig(path, headers, 'updateSubmit', fields), name);
+            id ??= Number(projectRows().split('\t')[0]);
+            assert.ok(id > 0);
+            const saved = await configData(path, headers, 'updateSubmit', { domain: name, opState: true });
+            assert.equal(String(saved.opState), 'true');
+            assert.equal(saved.project.owner, owner);
+            await configData(path, headers, 'projectDelete', { projectId: id, domain: name });
+            assert.equal(projectRows(), `${id}\t${owner}`);
+        }
+        await submitConfig('s/config', headers, 'projectDelete', { projectId: id, domain: name });
+        assert.equal(projectRows(), '');
+        const projects = await configData('mvc/s/config', headers, 'projects');
+        assert.ok(!projects.projects.some(item => item.domain === name));
+        const operations = sql(`SELECT action_name FROM cat.t_config_modification
+            WHERE account_name='admin' AND user_name='admin' ORDER BY id`).trim().split(/\r?\n/);
+        assert.deepEqual(operations, ['updateSubmit', 'updateSubmit', 'projectDelete']);
+    });
+
+    for (const [op, key] of [['routerConfigUpdate', 'routerConfig'], ['serverConfigUpdate', 'server-config']]) {
+        await t.test(`${op} persists XML on both routes, rejects invalid changes and leaves Vue reads side-effect free`, async () => {
+            const headers = await adminHeaders('mvc/', '/cat/mvc/s/config?op=' + op);
+            const stored = () => sql(`SELECT content FROM cat.t_config WHERE name='${key}'`).trim();
+            const original = (await configData('mvc/s/config', headers, op)).content;
+            const marker = 'config-regression';
+            const changed = op === 'routerConfigUpdate'
+                ? original.replace('title="default-group"', `title="${marker}"`)
+                : original.replace('<properties>', `<properties><property name="${marker}" value="true"/>`);
+            assert.ok(changed.includes(marker));
+            for (const prefix of prefixes) {
+                const path = prefix + 's/config';
+                const content = prefix ? original : changed;
+                const expected = !prefix;
+                await submitConfig(path, headers, op, { domain, content });
+                assert.equal(stored().includes(marker), expected);
+                const html = await text(path, { op }, headers);
+                assert.equal(html.includes(marker), expected);
+                const data = await configData(path, headers, op, { content: prefix ? changed : original });
+                assert.equal(data.content.includes(marker), expected);
+                const before = stored();
+                await submitConfig(path, headers, op, { content: '<invalid' }, false);
+                assert.equal(stored(), before);
+                assert.equal((await configData(path, headers, op)).content, data.content);
+            }
+            const records = sql(`SELECT argument FROM cat.t_config_modification WHERE action_name='${op}' ORDER BY id`);
+            assert.ok(!records.includes('<server-config') && !records.includes('<router-config'));
+            assert.deepEqual(records.trim().split(/\r?\n/).map(row => JSON.parse(row).opState), [true, false, true, false]);
+        });
+    }
 
     await t.test('Both plugin pages link to working Chrome downloads and server mappings', async () => {
         for (const prefix of prefixes) {

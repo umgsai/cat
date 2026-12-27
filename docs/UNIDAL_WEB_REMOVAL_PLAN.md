@@ -152,9 +152,30 @@ State 的历史图表按数据数组长度返回点数。Vue 展开图表、切�
 
 删除 `report/page/home` 的 7 个类、旧 `home.jsp`、`home.tag` 和标签注册。最后一个 Web 页面生成条目移除后，同步删除 `wizard/webapp` 下的 `wizard.xml` 与 `manifest.xml`。Spring 页面保留项目介绍、版本说明、插件和浏览器监控文档及图片，切换文档时保留报表筛选。两个前缀及诊断操作的验证见[核心回归测试](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
 
-- [ ] 旧 report/system 页面层类解耦或删除
+- [x] 删除系统配置旧页面层和 8 个配置处理器
 
-删除 Home 旧页面后，`cat-home/src/main/java` 中直接导入 `org.unidal.web.mvc.*` 的文件从 15 个降到 12 个。计入使用全限定类名的系统配置 `Action` 后，共有 13 个文件引用 Unidal MVC。系统配置是最后一组旧页面，引用还涉及公共模型、上下文、导航和页面枚举。主要目录如下。
+`SpringMvcConfigController` 接管 `/s/config` 和 `/mvc/s/config` 的 GET、POST。清理 7 个旧页面类、8 个处理器、`BaseProcesser` 和 37 个 JSP。`ConfigHtmlParser` 继续供配置、权限和业务控制器使用。旧 `Action` 的 52 个操作按原处理器分组如下。
+
+| 原处理器 | 操作数 | `op` |
+| --- | ---: | --- |
+| Global | 16 | `projects`、`projectAdd`、`updateSubmit`、`projectDelete`、`domainGroupConfigs`、`domainGroupConfigUpdate`、`domainGroupConfigDelete`、`domainGroupConfigSubmit`、`routerConfigUpdate`、`alertSenderConfigUpdate`、`storageGroupConfigUpdate`、`serverFilterConfigUpdate`、`serverConfigUpdate`、`allReportConfig`、`sampleConfigUpdate`、`reportReloadConfigUpdate` |
+| Dependency | 9 | `topologyGraphNodeConfigList`、`topologyGraphNodeConfigAdd`、`topologyGraphNodeConfigAddSumbit`、`topologyGraphNodeConfigDelete`、`topologyGraphEdgeConfigList`、`topologyGraphEdgeConfigAdd`、`topologyGraphEdgeConfigAddSumbit`、`topologyGraphEdgeConfigDelete`、`topoGraphFormatUpdate` |
+| Exception | 8 | `exception`、`exceptionThresholdDelete`、`exceptionThresholdUpdate`、`exceptionThresholdAdd`、`exceptionThresholdUpdateSubmit`、`exceptionExcludeDelete`、`exceptionExcludeAdd`、`exceptionExcludeUpdateSubmit` |
+| Heartbeat | 5 | `heartbeatRuleConfigList`、`heartbeatRuleUpdate`、`heartbeatRuleSubmit`、`heartbeatRulDelete`、`displayPolicy` |
+| Storage | 4 | `storageRule`、`storageRuleUpdate`、`storageRuleSubmit`、`storageRuleDelete` |
+| Transaction | 4 | `transactionRule`、`transactionRuleUpdate`、`transactionRuleSubmit`、`transactionRuleDelete` |
+| Event | 4 | `eventRule`、`eventRuleUpdate`、`eventRuleSubmit`、`eventRuleDelete` |
+| Alert | 2 | `alertDefaultReceivers`、`alertPolicy` |
+
+保留历史拼写 `heartbeatRulDelete` 和两个 `AddSumbit` 操作，心跳删除也接受 `heartbeatRuleDelete`。`storageRuleSubmit` 与 `storageRuleDelete` 延续空处理器的行为，只返回兼容状态。
+
+在默认权限配置下，匿名访问两个前缀的 52 个普通操作时，GET 和 POST 均返回 302 并跳转登录。匿名 GET `/cat/mvc/s/config?op=vueData` 返回 401 和 JSON 登录地址，匿名 GET `/cat/s/config?op=vueData` 和两个前缀的匿名 POST `op=vueData` 返回 302。已登录时，两个前缀通过 GET、POST 查询 52 个 `vueAction` 及 32 个列表和编辑页均返回 200。
+
+`op=vueData` 按 `vueAction` 加载相应视图。提交或删除后的回读使用列表查询，保留回跳的 `opState`，XML 查询忽略提交内容。写入操作使用验证过的会话向 `t_config_modification` 记录账号、姓名、操作名、目标参数和结果。记录中省略配置正文和登录凭据，记录失败时保留原有操作结果并输出错误日志。验证范围见[核心回归测试](CORE_REGRESSION_TESTS.md#新旧-http-接口兼容性)。
+
+- [ ] 清理旧页面公共模型、上下文和导航
+
+`cat-home/src/main/java` 中引用 `org.unidal.web.mvc` 的文件从 13 个降到 8 个，涉及 `AbstractReportModel`、`AbstractReportPayload`、`ReportContext`、`SystemContext`、`ReportPage`、`SystemPage`、`NavigationBar` 和 `UriBuilder`。主要目录如下。
 
 ```text
 cat-home/src/main/java/com/dianping/cat/report/**
@@ -835,8 +856,8 @@ web.xml (/r/*, /mvc/*) -> SpringMvcMigrationServlet -> SpringMvcTransactionContr
 
 `SpringMvcRequestPath` 统一处理 `/mvc/*`、`/r/*`、`/s/*` 和精确映射。`/mvc/*` 从 `pathInfo` 读取路由，`/r/*` 和 `/s/*` 要把 `servletPath` 与 `pathInfo` 拼起来。分发器、报表模型和 Logview 共用这个结果。权限过滤器仍使用原始请求 URI 和查询串构造 `rtnUrl`，登录成功后只回跳到当前应用内的有效路径。三个登录页均回退至项目列表，避免循环。
 
-下一批核对系统配置页的操作和处理器依赖。
+下一批清理旧页面的公共模型和上下文。
 
-1. 对照 `system/page/config/Action.java`、`Handler.java` 和 `SpringMvcConfigController`，逐项核对 GET、POST、`vueData` 的操作名、权限、参数和返回值。
-2. 追踪 8 个 `ConfigProcessor` 对旧 `Action`、`Payload`、`Model` 的依赖，以及配置写入和操作记录的调用方。优先在临时库补齐项目管理、路由配置和服务器配置的双前缀回归。
-3. 按操作组清理已覆盖的旧代码，运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)。浏览器验证配置页登录回跳、保存后回读和 `/cat/mvc/vue/r/t` 直达与刷新。
+1. 核对 `AbstractReportPayload`、`AbstractReportModel`、`PayloadNormalizer` 及两个 Context 的 Java、JSP 和 TLD 调用方，删除已失去调用方的代码。
+2. 检查 `ReportPage`、`SystemPage`、`NavigationBar` 和 `UriBuilder` 对页面枚举及标签库的依赖，保留 Spring 页面使用的导航和链接。
+3. 全量打包并运行[核心回归测试](CORE_REGRESSION_TESTS.md#主路径切换验证)，核对报表、配置登录回跳和 `/cat/mvc/vue/r/t` 直达与刷新。

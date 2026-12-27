@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 50 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 54 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -40,7 +40,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 第 11 至 13 条是 `storeapp` 上报的 SQL 事务。`SQL.Database` 事件携带 `jdbc:mysql://10.1.2.3:3306/shop`，`SQL.Method` 区分操作。该地址作为报文中的样本数据，由 Storage 分析器解析。
 
-前 46 个子用例完成后，脚本再从第二台主机上报两条失败订单，用于对比两个主机分组的异常数和消息 ID。
+前 50 个子用例完成后，脚本再从第二台主机上报两条失败订单，用于对比两个主机分组的异常数和消息 ID。
 
 | 序号 | 应用 | IP | URL、方法或心跳指标 | 耗时 | 结果 |
 | --- | --- | --- | --- | ---: | --- |
@@ -80,7 +80,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 44 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 48 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
@@ -118,7 +118,11 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `r/storage?op=history` | 按项目名排序后，仍查询 `shop` 的 `select;update`，日期覆盖 2025 年 2 月 1 日和 2 日。 |
 | `r/storage?op=dashboard` | 选择 10:05 结束的 5 分钟，核对 10:02:11 的 SQL 变更和归入 10:03 的告警详情。切换到 10:10 结束的 5 分钟后，五列都显示访问正常。 |
 | `r/overload` | 在临时库写入小时、天、周、月报表和各自的 `t_overload` 记录。开始和结束时间均等于样本时间时返回四行，核对类型顺序、报表名、项目、IP、大小和显示开关。查询起点晚一分钟时返回空表。 |
-| `s/config?op=projects` | 未登录的 GET 和 POST 都返回 302，登录链接的 `rtnUrl` 保留原始入口及包含中文、空格、加号、`&` 和斜杠的查询参数。 |
+| `s/config?op=projects` | 匿名 GET 和 POST 返回 302，`rtnUrl` 保留中文、空格、加号、`&` 和斜杠。匿名提交项目时数据库保持为空，`/cat/mvc/s/config?op=vueData` 在未登录时返回 401 和登录地址。 |
+| `s/config` 配置页面 | 以管理员访问两个前缀的 32 个列表和编辑页，检查 HTML、`vueData` 操作名和上下文。未知 `op` 返回 405，查询后修改记录表为空。 |
+| `s/config` 项目增改删 | 从 `/cat/s/config` 新建项目，换 `/cat/mvc/s/config` 修改负责人，核对回跳状态、中文姓名及数据库主键。用 `vueData` 回读 `updateSubmit` 和 `projectDelete`，检查项目仍在。正式删除后核对项目列表和 3 条管理员操作记录。 |
+| `routerConfigUpdate` | 修改临时路由的服务组标题，从另一前缀恢复原 XML。核对 HTML、Vue、`t_config` 和修改记录，错误 XML 返回失败，原配置仍可读取。 |
+| `serverConfigUpdate` | 添加测试属性并恢复原值，按两个前缀核对成功和失败的写入。`vueData` 携带另一份 XML 时只读取当前内容，修改记录省略 XML 正文。 |
 | `s/plugin` 和 `s/plugin/chrome` | 默认配置下匿名可打开插件页。核对新旧下载链接、CRX 文件头、源码 ZIP 中的文件名和生产、测试服务器映射。`op=doc` 请求缺失的 PDF 返回 404，非 PDF 文件名返回 400。 |
 | `s/project` | 管理员从 `/cat/s/project` 新增 `regression-project`，再经 `/cat/mvc/s/project` 修改负责人。两次 `projectUpdate` 后都从临时库的 `t_project` 核对同一个主键、负责人和 CMDB 域名。默认操作和 `domains` 都包含该项目，登录后的 `s/config?op=vueData&vueAction=projects` 显示一致的记录。 |
 | `r/monitor` | 两个前缀分别用 GET 查询串和 POST 表单提交 `count`、`avg`、`sum`、`batch`。16 种组合均返回 HTTP 200、`text/html;charset=UTF-8` 和空正文。 |
@@ -134,6 +138,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 `SpringMvcAlertControllerTest` 用模拟 `SenderManager` 覆盖 `op=alert`，核对邮件和短信通道、组别、类型、标题、内容、收件人列表及发送失败响应。浏览器验收时在临时库中打开 `r/alteration?op=view` 和 `r/alert?op=view`，选择包含样本的时间范围，点击项目名检查详情弹窗，切换类型后重新查询。
 
 ### 主路径切换验证
+
+浏览器从 `/cat/mvc/vue/s/config?op=projectAdd&domain=orders` 登录回跳，新增项目、更新负责人并刷新。依次提交路由配置和服务器配置原有的 XML，检查成功提示及刷新后的内容。
 
 浏览器分别打开 `/cat/r/home` 和 `/cat/mvc/r/home`，从项目首页进入系统报错大盘，切换文档后点击 Application 回到事务页。打开 `/cat/mvc/vue/r/home`，确认 Application 返回 `/cat/mvc/vue/r/t`。
 
