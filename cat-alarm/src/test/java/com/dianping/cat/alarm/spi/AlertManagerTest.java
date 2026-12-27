@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.alarm.rule.entity.Condition;
 import com.dianping.cat.alarm.rule.entity.SubCondition;
@@ -52,10 +53,16 @@ import com.dianping.cat.mybatis.data.ConfigDO;
 import com.dianping.cat.mybatis.data.ProjectDO;
 import com.dianping.cat.service.ProjectService;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+
 public class AlertManagerTest {
 	private static final String METRIC = "URL-checkout-failRatio";
 	private static final String POLICY = """
 	      <alert-policy><type id="Transaction"><group id="orders">
+	        <level id="warning" send="mail"/>
 	        <level id="error" send="mail" suspendMinute="5" recoverMinute="2"/>
 	      </group></type></alert-policy>
 	      """;
@@ -191,6 +198,30 @@ public class AlertManagerTest {
 		}
 		assertEquals(List.of(new Date(TimeUnit.MINUTES.toMillis(4)), new Date(TimeUnit.MINUTES.toMillis(10))),
 		      stored);
+	}
+
+	@Test
+	public void testLegacyPolicyRecoversOnceWithoutWarnings() {
+		Logger logger = (Logger) LoggerFactory.getLogger(AlertPolicyManager.class);
+		ListAppender<ILoggingEvent> events = new ListAppender<>();
+		events.start();
+		logger.addAppender(events);
+		try {
+			long minute = TimeUnit.MINUTES.toMillis(1);
+			manager.send(alert(0).setLevel("warning"), 0);
+			manager.announceRecoveries(0);
+			manager.announceRecoveries(minute - 1);
+			assertEquals(1, messages.size());
+			manager.announceRecoveries(minute);
+			manager.announceRecoveries(2 * minute);
+			assertEquals(2, messages.size());
+			assertTrue(messages.get(1).getTitle().startsWith("[告警恢复]"));
+			assertTrue(events.list.toString(), events.list.stream()
+			      .noneMatch(event -> event.getLevel().isGreaterOrEqual(Level.WARN)));
+		} finally {
+			logger.detachAppender(events);
+			events.stop();
+		}
 	}
 
 	@Test

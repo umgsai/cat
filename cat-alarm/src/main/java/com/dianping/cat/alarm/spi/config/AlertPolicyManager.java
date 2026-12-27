@@ -189,35 +189,29 @@ public class AlertPolicyManager {
 		ensureInitialized();
 		try {
 			Level level = queryLevel(typeName, groupName, levelName);
+			Integer recoverMinute = level == null ? null : level.getRecoverMinute();
 
-			if (level == null) {
-				return 1;
-			} else {
-			return level.getRecoverMinute();
+			return recoverMinute == null ? 1 : recoverMinute;
+		} catch (Exception ex) {
+			LOGGER.warn("Unable to query alert recover minute, type={}, group={}, level={}; returning default value 1.",
+			      typeName, groupName, levelName, ex);
+			return 1;
 		}
-	} catch (Exception ex) {
-		LOGGER.warn("Unable to query alert recover minute, type={}, group={}, level={}; returning default value 1.",
-				typeName, groupName, levelName, ex);
-		return 1;
 	}
-}
 
 	public int querySuspendMinute(String typeName, String groupName, String levelName) {
 		ensureInitialized();
 		try {
 			Level level = queryLevel(typeName, groupName, levelName);
+			Integer suspendMinute = level == null ? null : level.getSuspendMinute();
 
-			if (level == null) {
-				return 0;
-			} else {
-			return level.getSuspendMinute();
+			return suspendMinute == null ? 0 : suspendMinute;
+		} catch (Exception ex) {
+			LOGGER.warn("Unable to query alert suspend minute, type={}, group={}, level={}; returning default value 0.",
+			      typeName, groupName, levelName, ex);
+			return 0;
 		}
-	} catch (Exception ex) {
-		LOGGER.warn("Unable to query alert suspend minute, type={}, group={}, level={}; returning default value 0.",
-				typeName, groupName, levelName, ex);
-		return 0;
 	}
-}
 
 	private boolean storeConfig() {
 		synchronized (this) {

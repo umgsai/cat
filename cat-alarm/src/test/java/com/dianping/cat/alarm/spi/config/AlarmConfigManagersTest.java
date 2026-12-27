@@ -139,12 +139,40 @@ public class AlarmConfigManagersTest {
 		      manager.queryChannels("Business", "unknown-group", "warning"));
 		// unknown level returns empty channels
 		assertTrue(manager.queryChannels("Business", "default", "fatal").isEmpty());
-		// recover minute is unset in the default policy so the fallback value is returned
+		for (var type : policy.getTypes().values()) {
+			for (var group : type.getGroups().values()) {
+				for (var level : group.getLevels().values()) {
+					assertEquals(Integer.valueOf(1), level.getRecoverMinute());
+				}
+			}
+		}
 		assertEquals(1, manager.queryRecoverMinute("Business", "default", "warning"));
 		assertEquals(5, manager.querySuspendMinute("Business", "demo-project1", "error"));
 		assertEquals(10, manager.querySuspendMinute("Heartbeat", "default", "warning"));
 		assertEquals(0, manager.querySuspendMinute("Business", "default", "missing"));
 		assertEquals(1, manager.queryRecoverMinute("Business", "default", "missing"));
+	}
+
+	@Test
+	public void testLegacyAlertPolicyMinuteDefaults() {
+		String xml = """
+		      <alert-policy><type id="Transaction"><group id="default">
+		        <level id="warning" send="mail,weixin" suspendMinute="5"/>
+		        <level id="error" send="mail" recoverMinute="" suspendMinute=""/>
+		        <level id="fatal" send="mail" recoverMinute="0"/>
+		      </group></type></alert-policy>
+		      """;
+		StubConfigRepository repository = new StubConfigRepository().put("alertPolicy", xml);
+		AlertPolicyManager manager = new AlertPolicyManager();
+		manager.setConfigDao(repository);
+
+		assertEquals(1, manager.queryRecoverMinute("Transaction", "cat", "warning"));
+		assertEquals(5, manager.querySuspendMinute("Transaction", "cat", "warning"));
+		assertEquals(1, manager.queryRecoverMinute("Transaction", "cat", "error"));
+		assertEquals(0, manager.querySuspendMinute("Transaction", "cat", "error"));
+		assertEquals(0, manager.queryRecoverMinute("Transaction", "cat", "fatal"));
+		assertEquals(0, manager.querySuspendMinute("Transaction", "cat", "fatal"));
+		assertNull(repository.m_updated);
 	}
 
 	@Test
