@@ -123,7 +123,7 @@ public class SpringMvcProblemController {
 		String action = parameter(request, "op", "view");
 
 		if ("vueData".equals(action) || "vueGraphData".equals(action)) {
-			action = parameter(request, "vueAction", "view");
+			action = parameter(request, "vueAction", "vueGraphData".equals(action) ? "hourlyGraph" : "view");
 		}
 		String domain = parameter(request, "domain", Constants.CAT);
 		String ipAddress = parameter(request, "ip", Constants.ALL);
@@ -152,8 +152,9 @@ public class SpringMvcProblemController {
 				: queryHourlyReport(domain, ipAddress, type, status, date,
 						isHourlyDetailAction(action) ? "detail" : "view");
 
+		List<String> groupIps = domainGroupConfigManager.queryIpByDomainAndGroup(domain, group);
 		if (report != null && isGroupAction(action)) {
-			report = filterReportByGroup(report, domain, group);
+			report = filterReportByGroup(report, groupIps);
 		}
 
 		if (report == null) {
@@ -171,7 +172,7 @@ public class SpringMvcProblemController {
 			buildGroupDetail(model, action, report, ipAddress, date, intParameter(request, "minute", 0),
 					emptyToNull(detailGroup), emptyToNull(request.getParameter("thread")));
 		} else if (isHourlyGraphAction(action)) {
-			buildHourlyGraphs(model, report, isGroupAction(action) ? Constants.ALL : ipAddress, type, status);
+			buildHourlyGraphs(model, report, ipAddress, type, status);
 		} else if (isHistoryGraphAction(action)) {
 			buildHistoryGraphs(model, report, ipAddress, type, status, historyDates);
 		} else {
@@ -205,7 +206,8 @@ public class SpringMvcProblemController {
 		model.put("ipToHostnameStr", new JsonBuilder().toJson(ipToHostname(ips)));
 		model.put("groups", domainGroupConfigManager.queryDomainGroup(domain));
 		model.put("group", group);
-		model.put("groupIps", domainGroupConfigManager.queryIpByDomainAndGroup(domain, group));
+		model.put("groupIps", groupIps);
+		model.put("encodedGroup", encode(group));
 		model.put("domainGroups", domainGroups());
 		model.put("navs", UrlNav.values());
 		model.put("baseUri", contextPath + "/mvc/r/p");
@@ -216,8 +218,6 @@ public class SpringMvcProblemController {
 		model.put("serviceThreshold", serviceThreshold);
 		model.put("cacheThreshold", cacheThreshold);
 		model.put("callThreshold", callThreshold);
-		model.put("navPrefix", "op=view&domain=" + report.getDomain() + "&ip=" + ipAddress
-				+ queryString(urlThreshold, sqlThreshold, serviceThreshold, cacheThreshold, callThreshold));
 		model.put("historyMode", historyMode);
 		model.put("historyNavs", HistoryNav.values());
 		model.put("currentNav", HistoryNav.getByName(reportType));
@@ -528,21 +528,22 @@ public class SpringMvcProblemController {
 		return value == null || value.length() == 0 ? null : value;
 	}
 
-	private ProblemReport filterReportByGroup(ProblemReport report, String domain, String group) {
-		List<String> ips = domainGroupConfigManager.queryIpByDomainAndGroup(domain, group);
-		List<String> removes = new ArrayList<String>();
+	private ProblemReport filterReportByGroup(ProblemReport report, List<String> groupIps) {
+		ProblemReport filtered = new ProblemReport(report.getDomain());
 
-		for (Machine machine : report.getMachines().values()) {
-			String ip = machine.getIp();
-
-			if (!ips.contains(ip)) {
-				removes.add(ip);
+		filtered.setStartTime(report.getStartTime());
+		filtered.setEndTime(report.getEndTime());
+		for (String ip : report.getIps()) {
+			if (groupIps.contains(ip)) {
+				filtered.addIp(ip);
 			}
 		}
-		for (String ip : removes) {
-			report.getMachines().remove(ip);
+		for (Machine machine : report.getMachines().values()) {
+			if (groupIps.contains(machine.getIp())) {
+				filtered.addMachine(machine);
+			}
 		}
-		return report;
+		return filtered;
 	}
 
 	private TrendData findTrendData(ProblemReport report, String ipAddress, String type, String status) {

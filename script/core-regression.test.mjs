@@ -1116,4 +1116,133 @@ test('CAT ingestion, real-time reports and Logview', async t => {
             }
         }
     });
+
+    // The preceding cases depend on the original single failed order.
+    const otherFailures = [order(time, domain, 2, 14, 50, true), order(time, domain, 2, 15, 80, true)];
+    await send(tcp, ...otherFailures);
+    const problemParams = { domain, date, ip: 'All', urlThreshold: '2000' };
+    const problemGroups = [
+        { group: 'primary', host: ip, samples: [failure.id], requests: 2 },
+        { group: 'secondary', host: hosts[1], samples: otherFailures.map(item => item.id), requests: 3 }
+    ];
+    const sampleMinute = Math.floor(time / 60000) % 60;
+
+    function problemLinks(page) {
+        return [...page.matchAll(/href="\/cat\/mvc\/r\/p\?([^"]+)"/g)].map(([, query]) =>
+            Object.fromEntries(new URLSearchParams(query.replaceAll('&amp;', '&'))));
+    }
+
+    function problemTrend(page) {
+        const match = page.match(/id="errorTrendMeta">([^<]+)<\/div>/);
+        assert.ok(match, 'Missing Problem trend');
+        return JSON.parse(match[1].replace(/&(?:quot|#0*34);/g, '"'));
+    }
+
+    await t.test('Problem groups isolate URL failures, exceptions and sample IDs on both routes', async () => {
+        await eventually(async () => {
+            const data = await get('r/p', { ...problemParams, op: 'vueData' });
+            assert.equal(data.rows.find(row => row.type === 'error')?.count, 3);
+        });
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/p';
+            for (const { group, host, samples, requests } of problemGroups) {
+                const params = { ...problemParams, group, op: 'vueData', vueAction: 'groupReport' };
+                const data = JSON.parse(await text(path, params));
+                assert.deepEqual(data.ips, [host]);
+                const page = await text(path, { ...problemParams, op: 'groupReport', group });
+                const links = [...page.matchAll(/href="\/cat\/mvc\/r\/m\/([^?]+)\?/g)].map(match => match[1]);
+                assert.deepEqual([...new Set(links)].sort(), samples);
+                for (const [type, status] of [['URL', '/orders/{num}'], ['error', 'OrderException']]) {
+                    const entry = data.rows.find(row => row.type === type);
+                    const detail = entry.statuses.find(item => item.status === status);
+                    assert.equal(entry.count, samples.length);
+                    assert.equal(detail.count, samples.length);
+                    assert.deepEqual(detail.links.sort(), samples);
+                    assert.ok(page.includes(status));
+                }
+                const transactions = JSON.parse(await text(prefix + 'r/t', { ...params, type: 'URL' }));
+                const url = transactions.rows.find(row => row.id === '/orders/{num}');
+                assert.equal(url.failCount, samples.length);
+                assert.ok(Math.abs(url.failPercent - samples.length / requests) < 0.0001);
+            }
+            const all = JSON.parse(await text(path, { ...problemParams, op: 'vueData' }));
+            assert.equal(all.rows.find(row => row.type === 'error').count, 3);
+        }
+    });
+
+    await t.test('Problem chart links and Vue graphs retain the group, exception and minute totals', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/p';
+            for (const { group, host, samples } of problemGroups) {
+                const page = await text(path, { ...problemParams, op: 'groupReport', group });
+                const graph = problemLinks(page).find(link => link.status === 'OrderException');
+                assert.equal(graph.op, 'groupGraphs');
+                assert.equal(graph.group, group);
+                assert.equal(graph.urlThreshold, problemParams.urlThreshold);
+                const trend = problemTrend(await text(path, graph));
+                assert.equal(trend.valueObjects[0][sampleMinute], samples.length);
+                const data = JSON.parse(await text(path, { ...graph, op: 'vueGraphData', vueAction: graph.op }));
+                assert.deepEqual(JSON.parse(data.errorsTrend).valueObjects, trend.valueObjects);
+                const items = JSON.parse(data.distributionChart).items;
+                assert.deepEqual(items.map(item => [item.title, item.number]), [[host, samples.length]]);
+            }
+            const graph = { ...problemParams, type: 'error', status: 'OrderException', op: 'hourlyGraph' };
+            assert.equal(problemTrend(await text(path, graph)).valueObjects[0][sampleMinute], 3);
+            const hostGraph = { ...graph, ip: hosts[1] };
+            assert.equal(problemTrend(await text(path, hostGraph)).valueObjects[0][sampleMinute], 2);
+        }
+    });
+
+    await t.test('Problem thread and minute links resolve the same failed trace in HTML, Vue and Logview', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/p';
+            const group = await text(path, { domain, date, ip, op: 'group' });
+            const thread = reportLink(group, 'p', 'main');
+            assert.equal(thread.op, 'thread');
+            const page = await text(path, thread);
+            const detail = problemLinks(page).find(link => link.thread && Number(link.minute) === sampleMinute);
+            assert.ok(detail, 'Missing thread detail for sample minute');
+            assert.equal(detail.ip, ip);
+            assert.equal(detail.group, 'main');
+            const data = JSON.parse(await text(path, {
+                domain, date, ip, groupName: 'main', op: 'vueData', vueAction: 'thread'
+            }));
+            assert.ok(data.threadLevelInfo.threads.includes(detail.thread));
+            assert.ok(problemLinks(data.threadLevelInfo.datas.join('')).some(link =>
+                link.thread === detail.thread && link.minute === detail.minute));
+            const fragment = await text(path, detail);
+            assert.match(fragment, /OrderException/);
+            assert.ok(fragment.includes('/cat/mvc/r/m/' + failure.id + '?'));
+            const adjacent = await text(path, { ...detail, minute: (sampleMinute + 1) % 60 });
+            assert.ok(!adjacent.includes(failure.id));
+            const log = await text(prefix + 'r/m/' + failure.id, { domain });
+            assert.match(log, /failed-order-订单-2/);
+        }
+    });
+
+    await t.test('Problem history retains the custom range and thresholds across group switches and charts', async () => {
+        for (const prefix of prefixes) {
+            const path = prefix + 'r/p';
+            const params = { ...problemParams, ...historyRange, op: 'historyGroupReport', group: 'primary' };
+            const page = await text(path, params);
+            assert.ok(page.includes(historyPeriod));
+            const other = reportLink(page, 'p', 'secondary');
+            assert.equal(other.op, params.op);
+            assert.equal(other.startDate, params.startDate);
+            assert.equal(other.endDate, params.endDate);
+            assert.equal(other.urlThreshold, params.urlThreshold);
+            const data = JSON.parse(await text(path, { ...other, op: 'vueData', vueAction: other.op }));
+            assert.equal(data.group, 'secondary');
+            assert.deepEqual(data.rows, []);
+            for (const op of ['historyGraph', 'historyGroupGraph']) {
+                const graph = { ...other, op, ip: 'All', type: 'error', status: 'OrderException' };
+                const trend = problemTrend(await text(path, graph));
+                assert.equal(trend.size, 2880);
+                assert.equal(trend.start, '2025/02/01 00:00');
+                assert.deepEqual(trend.values, [[]]);
+                const vue = JSON.parse(await text(path, { ...graph, op: 'vueGraphData', vueAction: op }));
+                assert.deepEqual(JSON.parse(vue.errorsTrend), trend);
+            }
+        }
+    });
 });

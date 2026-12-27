@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 44 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.2.0 对应 `cat-boot-4.2.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、没有新增跳过项，并确认 48 个端到端子用例全部通过。
 
 开发过程中只改协议、时间窗口或消息块时，可先跑以下快速测试。它们已接入各模块的 `AllTests`。
 
@@ -40,6 +40,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 第 11 至 13 条是 `storeapp` 上报的 SQL 事务。`SQL.Database` 事件携带 `jdbc:mysql://10.1.2.3:3306/shop`，`SQL.Method` 区分操作。该地址作为报文中的样本数据，由 Storage 分析器解析。
 
+前 44 个子用例完成后，脚本再从第二台主机上报两条失败订单，用于对比两个主机分组的异常数和消息 ID。
+
 | 序号 | 应用 | IP | URL、方法或心跳指标 | 耗时 | 结果 |
 | --- | --- | --- | --- | ---: | --- |
 | 1 | orders | 127.0.0.1 | /orders/101 | 10 ms | 成功 |
@@ -55,6 +57,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | 11 | storeapp | 127.0.0.1 | select | 4 ms | 成功 |
 | 12 | storeapp | 127.0.0.1 | update | 20 ms | 失败 |
 | 13 | storeapp | 127.0.0.1 | replace | 8 ms | 成功 |
+| 14 | orders | 127.0.0.2 | /orders/114 | 50 ms | 失败，OrderException |
+| 15 | orders | 127.0.0.2 | /orders/115 | 80 ms | 失败，OrderException |
 
 通过 `/cat/mvc/r/` 下的 `op=vueData` 接口核验以下结果。轮询只重试查询，一批样本只发送一次。
 
@@ -76,7 +80,7 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 
 ### 新旧 HTTP 接口兼容性
 
-同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 38 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
+同一个实例和同一批消息通过 `/cat/` 与 `/cat/mvc/` 前缀验证以下 42 个场景。测试库的 `routerConfig` 和测试服务的 `client.xml` 使用同一个临时 TCP 端口。测试脚本为 CAT 子进程设置 `CAT_AUTH_TYPE=ADMIN_PWD` 和随机的 `CAT_ADMIN_PWD`。认证配置按 JVM 系统属性、环境变量、默认值的顺序读取。
 
 | 场景 | 预期行为 |
 | --- | --- |
@@ -118,6 +122,10 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 | `r/monitor` | 两个前缀分别用 GET 查询串和 POST 表单提交 `count`、`avg`、`sum`、`batch`。16 种组合均返回 HTTP 200、`text/html;charset=UTF-8` 和空正文。 |
 | `s/launch` | 按 `lib/java` 的请求参数获取 XML，核对服务器地址和本次实例的 TCP、HTTP 端口。`/cat/mvc` 根路径仍返回健康状态。 |
 | `s/router` | 省略 `op` 和指定 `api` 都返回本次实例的上报地址。测试库没有路由日报时，`model` 返回空正文。`properties` 和 `json` 返回客户端使用的 `{key=value, ...}` 配置，核对路由、采样、阻断和事务类型。 |
+| `r/p` 分组统计 | `primary` 和 `secondary` 的 URL 失败数与 OrderException 次数分别为 1 和 2。核对 HTML 和 Vue 样本 ID，事务失败率分别为 1/2 和 2/3，切回全部主机后异常数为 3。 |
+| `r/p` 分钟图表 | 从状态链接打开 `groupGraphs`，检查阈值和分组，核对 HTML 与 Vue 的分钟数据和主机分布。所有主机合计 3 次，指定第二台主机为 2 次。 |
+| `r/p` 线程明细 | 从 `main` 线程组进入线程和分钟详情，核对第 2 条消息 ID 及 Logview 中文异常，检查相邻分钟排除该样本。 |
+| `r/p` 历史报表 | 自定义 2025 年 2 月 1 日至 3 日的左闭右开区间，切换分组后保留起止日期和阈值，普通与分组历史图表都有 2880 分钟的空时间轴。 |
 
 `SpringMvcRouterControllerTest` 用 `ClientConfigHelper` 回读启动 XML，验证节点顺序、端口、禁用节点过滤，以及没有可用节点时的 HTTP 503 响应。
 
@@ -126,6 +134,8 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,CodecCompatibilityTest,
 ### 主路径切换验证
 
 `SpringMvcTransactionControllerTest` 覆盖小时导航、完整日、周六起算的周报和闰月翻页。浏览器直达并刷新 `/cat/mvc/vue/r/t`，在事务和事件页依次选择分组、下钻类型、展开名称图表，检查主机分布。由失败样本打开 Logview，并从首页排名进入 Problem 核对异常。
+
+`SpringMvcProblemControllerTest` 用 XML 样本验证指定主机和状态连续 7 天每天 45 次异常。浏览器打开 `/cat/mvc/vue/r/p`，切换分组并展开状态图，选定单台主机后从 Threads Details 进入线程组和分钟详情，点击样本确认 Logview 中的消息 ID、中文异常及 SQL。
 
 `SpringMvcMigrationServletTest`、`SpringMvcModelControllerTest` 和 `SpringMvcLogviewControllerTest` 分别覆盖 Servlet 路径拆分、报表域名与周期、HTML 和 Vue 消息 ID。`SpringMvcLoginControllerTest` 使用模拟登录服务，验证自定义上下文中的回跳目标和登录循环处理。
 

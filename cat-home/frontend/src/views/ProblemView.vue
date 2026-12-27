@@ -241,6 +241,7 @@ import ReportPageShell from '../components/ReportPageShell.vue'
 import ReportQueryBar from '../components/ReportQueryBar.vue'
 import ReportSelectorPanel from '../components/ReportSelectorPanel.vue'
 import { getFrequentDomains } from '../utils/domainCookies'
+import { reportScope, selectedGroup } from '../utils/reportScope'
 
 interface DomainLine {
   name: string
@@ -398,10 +399,10 @@ const currentDate = computed(() => report.value?.date || currentParams.value.get
 const currentReportType = computed(() => report.value?.reportType || currentParams.value.get('reportType') || 'day')
 const domainGroups = computed(() => report.value?.domainGroups || [])
 const isHistoryMode = computed(() => report.value?.historyMode ?? isHistoryAction(currentParams.value.get('op')))
-const defaultAction = computed(() => isHistoryMode.value ? 'history' : 'view')
+const currentGroup = computed(() => selectedGroup(currentParams.value, report.value?.group))
 const currentHistoryNav = computed(() => historyNavs.find((item) => item.label === currentReportType.value) || historyNavs[2])
 const modeSwitchText = computed(() => isHistoryMode.value ? '切到小时模式' : '切到历史模式')
-const modeSwitchUrl = computed(() => problemUrl({ op: isHistoryMode.value ? 'view' : 'history' }))
+const modeSwitchUrl = computed(() => isHistoryMode.value ? hourlyNowUrl() : historyUrl({}))
 const activeGroupLevelInfo = computed(() => threadGroupInfo.value || report.value?.groupLevelInfo || null)
 const activeThreadLevelInfo = computed(() => threadLevelInfo.value || report.value?.threadLevelInfo || null)
 const threadTableRows = computed(() => activeThreadLevelInfo.value?.datas || activeGroupLevelInfo.value?.datas || [])
@@ -438,11 +439,14 @@ const selectorRows = computed(() => {
   ]]
 
   if (report.value.groups.length) {
-    rows.push(report.value.groups.map((item) => ({
-      current: report.value?.group === item,
-      href: problemUrl({ op: 'groupReport', group: item }),
-      label: item
-    })))
+    rows.push([
+      { current: !currentGroup.value, href: problemUrl({ group: '', ip: 'All' }), label: 'All' },
+      ...report.value.groups.map((item) => ({
+        current: currentGroup.value === item,
+        href: problemUrl({ group: item, ip: 'All' }),
+        label: item
+      }))
+    ])
   }
   return rows
 })
@@ -537,10 +541,17 @@ function closeProblemDetail() {
   problemDetailHtml.value = ''
 }
 
-function baseProblemParams() {
-  const params = new URLSearchParams()
+function baseProblemParams(group = currentGroup.value) {
+  const params = reportScope(isHistoryMode.value, group)
 
-  params.set('op', defaultAction.value)
+  if (isHistoryMode.value) {
+    for (const key of ['startDate', 'endDate']) {
+      const value = currentParams.value.get(key)
+      if (value) {
+        params.set(key, value)
+      }
+    }
+  }
   params.set('domain', currentDomain.value)
   if (currentDate.value) {
     params.set('date', currentDate.value)
@@ -571,7 +582,7 @@ function dataUrl() {
 function domainUrl(domain: string) {
   const params = new URLSearchParams()
 
-  params.set('op', defaultAction.value)
+  params.set('op', isHistoryMode.value ? 'history' : 'view')
   params.set('domain', domain)
   params.set('ip', 'All')
   if (currentDate.value) {
@@ -603,11 +614,17 @@ function goDomain() {
 }
 
 function graphUrl(row: ProblemTypeRow, status?: ProblemStatusRow) {
-  return legacyProblemUrl({
-    op: report.value?.historyMode ? 'historyGraph' : 'hourlyGraph',
-    status: status?.status,
-    type: row.type
-  })
+  const params = baseProblemParams()
+  if (isHistoryMode.value) {
+    params.set('op', currentGroup.value ? 'historyGroupGraph' : 'historyGraph')
+  } else {
+    params.set('op', currentGroup.value ? 'groupGraphs' : 'hourlyGraph')
+  }
+  params.set('type', row.type)
+  if (status) {
+    params.set('status', status.status)
+  }
+  return `${contextPath.value}/mvc/r/p?${params.toString()}`
 }
 
 function graphDataUrl(link: string) {
@@ -640,9 +657,9 @@ function handleProblemDetailClick(event: MouseEvent) {
 }
 
 function historyUrl(overrides: Record<string, string | undefined>) {
-  const params = new URLSearchParams()
+  const params = reportScope(true, currentGroup.value)
 
-  params.set('op', 'history')
+
   params.set('domain', overrides.domain || currentDomain.value)
   params.set('ip', overrides.ip || currentIp.value)
   params.set('urlThreshold', String(thresholds.urlThreshold))
@@ -663,9 +680,9 @@ function historyUrl(overrides: Record<string, string | undefined>) {
 }
 
 function hourlyNowUrl() {
-  const params = new URLSearchParams()
+  const params = reportScope(false, currentGroup.value)
 
-  params.set('op', 'view')
+
   params.set('domain', currentDomain.value)
   params.set('ip', currentIp.value)
   params.set('urlThreshold', String(thresholds.urlThreshold))
@@ -694,21 +711,6 @@ function hostLabel(ip: string) {
   const hostname = report.value?.ipToHostname[ip]
 
   return hostname ? `${ip}(${hostname})` : ip
-}
-
-function legacyProblemUrl(overrides: Record<string, string | undefined>) {
-  const params = baseProblemParams()
-
-  if (overrides.op !== undefined) {
-    params.set('op', overrides.op)
-  }
-  if (overrides.type !== undefined) {
-    params.set('type', overrides.type)
-  }
-  if (overrides.status !== undefined) {
-    params.set('status', overrides.status)
-  }
-  return `${contextPath.value}/mvc/r/p?${params.toString()}`
 }
 
 function logViewUrl(messageUrl: string) {
@@ -786,7 +788,7 @@ async function openProblemDetail(href: string) {
 }
 
 function problemUrl(overrides: Record<string, string | undefined>) {
-  const params = baseProblemParams()
+  const params = baseProblemParams(overrides.op ? '' : overrides.group)
 
   if (overrides.op !== undefined) {
     params.set('op', overrides.op)
@@ -802,9 +804,6 @@ function problemUrl(overrides: Record<string, string | undefined>) {
   }
   if (overrides.step !== undefined) {
     params.set('step', overrides.step)
-  }
-  if (overrides.group !== undefined) {
-    params.set('group', overrides.group)
   }
   if (overrides.groupName !== undefined) {
     params.set('groupName', overrides.groupName)
@@ -828,7 +827,7 @@ function problemUrl(overrides: Record<string, string | undefined>) {
 }
 
 function threadDataUrl(options: { groupName?: string; vueAction: string }) {
-  const params = baseProblemParams()
+  const params = baseProblemParams('')
 
   params.set('op', 'vueData')
   params.set('vueAction', options.vueAction)

@@ -9,7 +9,7 @@
 <c:set var="date" value="${empty date ? '' : date}" />
 <c:set var="reportType" value="${empty reportType ? 'day' : reportType}" />
 <c:set var="groupMode" value="${action eq 'historyGroupReport' || action eq 'historyGroupGraph'}" />
-<c:set var="groupQuery" value="${groupMode ? '&group=' : ''}${groupMode ? group : ''}" />
+<c:set var="groupQuery" value="${groupMode ? '&group=' : ''}${groupMode ? encodedGroup : ''}" />
 <c:set var="listAction" value="${groupMode ? 'historyGroupReport' : 'history'}" />
 <c:set var="graphAction" value="${groupMode ? 'historyGroupGraph' : 'historyGraph'}" />
 <c:set var="thresholdQuery" value="${queryString}" />
@@ -76,13 +76,13 @@
 								</td>
 								<td>
 									<div class="nav-search nav" id="nav-search">
-										<span class="text-danger switch">[ <a class="switch" href="${contextPath}/mvc/r/p?domain=${domain}&ip=${ipAddress}"><span class="text-danger">切到小时模式</span></a> ]</span>
+										<span class="text-danger switch">[ <a class="switch" href="${contextPath}/mvc/r/p?op=${groupMode ? 'groupReport' : 'view'}&domain=${domain}&ip=${ipAddress}${groupQuery}${thresholdQuery}"><span class="text-danger">切到小时模式</span></a> ]</span>
 										<c:forEach var="nav" items="${historyNavs}">
-											&nbsp;[ <a href="${contextPath}/mvc/r/p?op=history&domain=${domain}&ip=${ipAddress}&date=${date}&reportType=${nav.title}${thresholdQuery}" class="${nav.title eq reportType ? 'current' : ''}">${nav.title}</a> ]
+											&nbsp;[ <a href="${contextPath}/mvc/r/p?op=${listAction}${groupQuery}&domain=${domain}&ip=${ipAddress}&date=${date}&reportType=${nav.title}${thresholdQuery}" class="${nav.title eq reportType ? 'current' : ''}">${nav.title}</a> ]
 										</c:forEach>
-										&nbsp;[ <a href="${contextPath}/mvc/r/p?op=history&domain=${domain}&ip=${ipAddress}&date=${date}&reportType=${reportType}&step=-1${thresholdQuery}">${currentNav.last}</a> ]
-										&nbsp;[ <a href="${contextPath}/mvc/r/p?op=history&domain=${domain}&ip=${ipAddress}&date=${date}&reportType=${reportType}&step=1${thresholdQuery}">${currentNav.next}</a> ]
-										&nbsp;[ <a href="${contextPath}/mvc/r/p?op=history&domain=${domain}&ip=${ipAddress}&reportType=${reportType}${thresholdQuery}">now</a> ]&nbsp;
+										&nbsp;[ <a href="${contextPath}/mvc/r/p?op=${listAction}${groupQuery}&domain=${domain}&ip=${ipAddress}&date=${date}&reportType=${reportType}&step=-1${thresholdQuery}">${currentNav.last}</a> ]
+										&nbsp;[ <a href="${contextPath}/mvc/r/p?op=${listAction}${groupQuery}&domain=${domain}&ip=${ipAddress}&date=${date}&reportType=${reportType}&step=1${thresholdQuery}">${currentNav.next}</a> ]
+										&nbsp;[ <a href="${contextPath}/mvc/r/p?op=${listAction}${groupQuery}&domain=${domain}&ip=${ipAddress}&reportType=${reportType}${thresholdQuery}">now</a> ]&nbsp;
 									</div>
 								</td>
 							</tr>
@@ -126,8 +126,17 @@
 						</tr>
 						<tr class="left">
 							<th>
+								<c:if test="${not empty groups}">
+									<a href="${contextPath}/mvc/r/p?op=history&domain=${domain}&date=${date}&reportType=${reportType}${customDate}${queryString}" class="${groupMode ? '' : 'current'}">All</a>
+								</c:if>
 								<c:forEach var="itemGroup" items="${groups}">
-									&nbsp;[&nbsp;<a href="${contextPath}/mvc/r/p?op=historyGroupReport&domain=${domain}&date=${date}&group=${itemGroup}&reportType=${reportType}${customDate}${thresholdQuery}" class="${itemGroup eq group ? 'current' : ''}"><c:out value="${itemGroup}" /></a>&nbsp;]&nbsp;
+									<c:url var="groupUrl" value="/mvc/r/p">
+										<c:param name="op" value="historyGroupReport" />
+										<c:param name="domain" value="${domain}" />
+										<c:param name="date" value="${date}" />
+										<c:param name="group" value="${itemGroup}" />
+									</c:url>
+									&nbsp;[&nbsp;<a href="${groupUrl}&reportType=${reportType}${customDate}${queryString}" class="${groupMode && itemGroup eq group ? 'current' : ''}"><c:out value="${itemGroup}" /></a>&nbsp;]&nbsp;
 								</c:forEach>
 							</th>
 						</tr>
@@ -172,7 +181,7 @@
 									<option value="3000">3000 ms</option>
 									<option value="5000">5000 ms</option>
 								</select>
-								<input class="btn btn-primary btn-sm" value="查询" onclick="longTimeChange('${date}','${domain}','${ipAddress}','${listAction}','${reportType}','${customDate}','${groupMode}','${group}')" type="submit">
+								<input class="btn btn-primary btn-sm" value="查询" onclick="longTimeChange('${date}','${domain}','${ipAddress}','${listAction}','${reportType}','${customDate}')" type="submit">
 							</div>
 							<script type="text/javascript" src="${contextPath}/js/appendHostname.js"></script>
 							<script type="text/javascript">
@@ -196,14 +205,14 @@
 									&nbsp;<a href="#" class="${typeStat.type}">&nbsp;&nbsp;</a>
 									&nbsp;&nbsp;<c:out value="${typeStat.type}" />
 									<br>
-									<a href="${contextPath}/mvc/r/p?op=${graphAction}&domain=${domain}&date=${date}&ip=${ipAddress}&reportType=${reportType}&type=${typeStat.type}${groupQuery}${customDate}" class="history_graph_link" data-status="${typeStatus.index}">[:: show ::]</a>
+									<a href="${contextPath}/mvc/r/p?op=${graphAction}&domain=${domain}&date=${date}&ip=${ipAddress}&reportType=${reportType}&type=${typeStat.type}${groupQuery}${customDate}${thresholdQuery}" class="history_graph_link" data-status="${typeStatus.index}">[:: show ::]</a>
 								</td>
 								<td rowspan="${statusSize * 3}" class="right top"><fmt:formatNumber value="${typeStat.count}" pattern="#,###,###,###,##0" />&nbsp;</td>
 								<c:forEach var="statusEntry" items="${typeStat.status}" varStatus="statusIndex">
 									<c:if test="${!statusIndex.first}"><tr></c:if>
 									<c:set var="statusStat" value="${statusEntry.value}" />
 									<td>
-										<a href="${contextPath}/mvc/r/p?op=${graphAction}&domain=${domain}&date=${date}&ip=${ipAddress}&reportType=${reportType}&type=${typeStat.type}&status=${statusStat.encodeStatus}${groupQuery}${customDate}" class="problem_status_graph_link" data-status="${typeStat.type}${statusStat.status}">[:: show ::]</a>
+										<a href="${contextPath}/mvc/r/p?op=${graphAction}&domain=${domain}&date=${date}&ip=${ipAddress}&reportType=${reportType}&type=${typeStat.type}&status=${statusStat.encodeStatus}${groupQuery}${customDate}${thresholdQuery}" class="problem_status_graph_link" data-status="${typeStat.type}${statusStat.status}">[:: show ::]</a>
 										&nbsp;<c:out value="${statusStat.status}" />
 									</td>
 									<td class="right"><fmt:formatNumber value="${statusStat.count}" pattern="#,###,###,###,##0" />&nbsp;</td>
@@ -261,7 +270,7 @@
 		function buildHref(domain) {
 			return '<a href="${contextPath}/mvc/r/p?op=history&domain=' + domain + '&date=${date}&reportType=${reportType}${thresholdQuery}">&nbsp;[&nbsp;' + domain + '&nbsp;]&nbsp;</a>';
 		}
-		function longTimeChange(date, domain, ip, action, reportType, customDate, groupMode, group) {
+		function longTimeChange(date, domain, ip, action, reportType, customDate) {
 			var longUrlTime = $("#p_longUrl").val();
 			var longSqlTime = $("#p_longSql").val();
 			var longServiceTime = $("#p_longService").val();
@@ -270,9 +279,7 @@
 			var url = "${contextPath}/mvc/r/p?op=" + action + "&domain=" + domain + "&ip=" + ip + "&date=" + date
 				+ "&urlThreshold=" + longUrlTime + "&sqlThreshold=" + longSqlTime + "&serviceThreshold=" + longServiceTime
 				+ "&cacheThreshold=" + longCacheTime + "&callThreshold=" + longCallTime + "&reportType=" + reportType + customDate;
-			if (groupMode == 'true') {
-				url += "&group=" + encodeURIComponent(group);
-			}
+			url += "${groupQuery}";
 			window.location.href = url;
 		}
 		$(document).ready(function() {

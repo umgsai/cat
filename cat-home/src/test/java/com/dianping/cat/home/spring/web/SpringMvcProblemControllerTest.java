@@ -1,9 +1,11 @@
 package com.dianping.cat.home.spring.web;
 
+import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
@@ -19,6 +21,7 @@ import com.dianping.cat.consumer.problem.model.entity.Entity;
 import com.dianping.cat.consumer.problem.model.entity.JavaThread;
 import com.dianping.cat.consumer.problem.model.entity.ProblemReport;
 import com.dianping.cat.consumer.problem.model.entity.Segment;
+import com.dianping.cat.consumer.problem.model.transform.DefaultSaxParser;
 import com.dianping.cat.home.spring.view.problem.GroupLevelInfo;
 import com.dianping.cat.home.spring.view.problem.ThreadLevelInfo;
 import com.dianping.cat.report.page.DomainGroupConfigManager;
@@ -30,6 +33,9 @@ import com.dianping.cat.report.service.ModelService;
 import com.dianping.cat.sample.entity.SampleConfig;
 import com.dianping.cat.service.HostinfoService;
 import com.dianping.cat.service.ProjectService;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -59,6 +65,36 @@ public class SpringMvcProblemControllerTest {
 
 		Assert.assertTrue(errorsTrend.contains("错误量 (count/min)"));
 		Assert.assertFalse(errorsTrend.contains("閿"));
+	}
+
+	@Test
+	public void shouldRenderDailyProblemCountsForTheSelectedStatus() throws Exception {
+		SpringMvcProblemController controller = controller(new RecordingProblemModelService());
+		String resource = "/com/dianping/cat/report/page/problem/ProblemReportDailyGraph.xml";
+		ProblemReport daily;
+
+		try (InputStream input = getClass().getResourceAsStream(resource)) {
+			daily = DefaultSaxParser.parse(new String(input.readAllBytes(), StandardCharsets.UTF_8));
+		}
+		controller.setProblemReportService(new ProblemReportService() {
+			@Override
+			public ProblemReport queryReport(String domain, Date start, Date end) {
+				return daily;
+			}
+		});
+		Map<String, String> params = SpringMvcControllerTestSupport.params("op", "historyGraph", "domain", "MobileApi",
+		      "ip", "10.1.1.166", "type", "long-url", "status", "/location.bin", "date", "20250201", "reportType", "week");
+		HttpServletRequest request = SpringMvcControllerTestSupport.request(params, new HashMap<>(), "/cat/mvc/r/p",
+		      new SpringMvcControllerTestSupport.Dispatcher());
+		String trend = (String) controller.problemModel(request).get("errorsTrend");
+		JsonObject chart = JsonParser.parseString(trend).getAsJsonObject();
+		JsonArray values = chart.getAsJsonArray("values").get(0).getAsJsonArray();
+
+		Assert.assertEquals(7, chart.get("size").getAsInt());
+		Assert.assertEquals(7, values.size());
+		for (int i = 0; i < values.size(); i++) {
+			Assert.assertEquals(45, values.get(i).getAsInt());
+		}
 	}
 
 	private SpringMvcProblemController controller(RecordingProblemModelService modelService) {

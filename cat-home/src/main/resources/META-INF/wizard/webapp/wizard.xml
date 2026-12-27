@@ -5,9 +5,6 @@
          <page name="home" title="Home" view="/jsp/report/home/home.jsp">
             <description>Home Page</description>
          </page>
-         <page name="problem" title="Problem" path="p" view="/jsp/report/problem/problemGroup.jsp">
-            <description>Problem Discovered</description>
-         </page>
       </module>
    </webapp>
 </wizard>
