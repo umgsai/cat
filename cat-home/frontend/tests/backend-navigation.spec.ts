@@ -172,6 +172,47 @@ const entryCases: EntryCase[] = [
   }
 ]
 
+test('浏览器监控保留文档参数，三个标签页支持切换、刷新和后退', async ({ page }) => {
+  const filters = new URLSearchParams({ domain: 'orders & billing', ip: '127.0.0.1', date: '20270101', reportType: 'week' })
+  await page.goto(`/cat/mvc/vue/r/home?docName=index&${filters}`)
+  const menu = page.getByRole('link', { name: '浏览器监控' })
+  await menu.click()
+  await expect(menu).toHaveAttribute('aria-current', 'page')
+  const url = new URL(page.url())
+  expect(url.pathname).toBe('/cat/mvc/vue/r/home')
+  expect(url.searchParams.get('docName')).toBe('browserMonitor')
+  for (const [key, value] of filters) expect(url.searchParams.get(key)).toBe(value)
+
+  const panel = page.getByRole('tabpanel')
+  await expect(page.getByRole('tab')).toHaveText(['web访问', '接口文档', 'JS告警配置'])
+  await expect(page.getByRole('tab', { name: 'web访问' })).toHaveAttribute('aria-selected', 'true')
+  await expect(panel).toContainText('Browser使用说明')
+  await expect(panel.getByRole('img')).toHaveCount(4)
+  for (const image of await panel.getByRole('img').all()) {
+    await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  }
+
+  await page.getByRole('tab', { name: '接口文档' }).click()
+  await expect(page).toHaveURL(`${url.href}#interface`)
+  for (const path of ['ajax', 'js', 'log', 'speed']) {
+    await expect(panel).toContainText(`/web-broker-service/api/${path}`)
+  }
+  await expect(panel).toContainText('speedConfigFetch')
+  await expect(panel).toContainText('speedJson')
+
+  await page.getByRole('tab', { name: 'JS告警配置' }).click()
+  await expect(page).toHaveURL(`${url.href}#alert`)
+  await page.reload()
+  await expect(panel).toContainText('前端JS告警')
+  await expect(panel).toContainText('告警策略配置')
+  await expect.poll(() => panel.getByRole('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  await page.goBack()
+  await expect(panel).toContainText('用户端监控文档')
+  await page.getByRole('tab', { name: 'web访问' }).click()
+  await expect(page).toHaveURL(`${url.href}#report`)
+  await expect(panel).toContainText('Browser使用说明')
+})
+
 test.describe('管理后台导航入口测试', () => {
   test.beforeEach(async ({ page }) => {
     await login(page)

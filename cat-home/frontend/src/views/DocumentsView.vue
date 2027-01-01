@@ -24,6 +24,7 @@
           :key="item.name"
           class="sidebar-item document-sidebar-item"
           :class="{ 'is-active': docName === item.name }"
+          :aria-current="docName === item.name ? 'page' : undefined"
           :href="documentUrl(item.name)"
           :title="item.label"
         >
@@ -85,6 +86,8 @@
             </ul>
           </section>
 
+          <BrowserMonitorDocument v-else-if="docName === 'browserMonitor'" :image-root="assetUrl('/images')" />
+
           <section v-else class="document-section">
             <h2>CAT总体介绍</h2>
             <p>CAT(Central Application Tracking)是基于Java开发的实时应用监控平台，为美团点评提供了全面的监控服务和决策支持。</p>
@@ -122,7 +125,8 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { BookOpen, Home, KeyRound, PanelLeftClose, PanelLeftOpen } from '@lucide/vue'
+import { BookOpen, Globe, Home, KeyRound, PanelLeftClose, PanelLeftOpen } from '@lucide/vue'
+import BrowserMonitorDocument from '../components/BrowserMonitorDocument.vue'
 import TopbarUser from '../components/TopbarUser.vue'
 import ThemeSwitcher from '../components/ThemeSwitcher.vue'
 
@@ -131,7 +135,8 @@ const sidebarCollapsedKey = 'catDocumentSidebarCollapsed'
 const documentNavs = [
   { icon: Home, label: '项目首页', name: 'index' },
   { icon: BookOpen, label: '版本说明', name: 'release' },
-  { icon: KeyRound, label: '插件扩展', name: 'plugin' }
+  { icon: KeyRound, label: '插件扩展', name: 'plugin' },
+  { icon: Globe, label: '浏览器监控', name: 'browserMonitor' }
 ]
 
 const releases = [
