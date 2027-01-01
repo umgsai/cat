@@ -128,21 +128,21 @@ public class LocalProblemService extends LocalModelService<ProblemReport> {
 	}
 
 	public static class ProblemReportFilter extends com.dianping.cat.consumer.problem.model.transform.DefaultXmlBuilder {
-		private String m_ipAddress;
+		private String ipAddress;
 
 		// view is show the summary,detail show the thread info
-		private String m_type;
+		private String type;
 
-		private String m_queryType;
+		private String queryType;
 
-		private String m_status;
+		private String status;
 
 		public ProblemReportFilter(String ipAddress, String type, String queryType, String name) {
 			super(true, new StringBuilder(DEFAULT_SIZE));
-			m_ipAddress = ipAddress;
-			m_type = type;
-			m_status = name;
-			m_queryType = queryType;
+			this.ipAddress = ipAddress;
+			this.type = type;
+			status = name;
+			this.queryType = queryType;
 		}
 
 		@Override
@@ -152,15 +152,15 @@ public class LocalProblemService extends LocalModelService<ProblemReport> {
 
 		@Override
 		public void visitEntry(Entry entry) {
-			if (m_type == null) {
+			if (type == null) {
 				super.visitEntry(entry);
 			} else {
-				if (m_status == null) {
-					if (entry.getType().equals(m_type)) {
+				if (status == null) {
+					if (entry.getType().equals(type)) {
 						super.visitEntry(entry);
 					}
 				} else {
-					if (entry.getType().equals(m_type) && entry.getStatus().equals(m_status)) {
+					if (entry.getType().equals(type) && entry.getStatus().equals(status)) {
 						super.visitEntry(entry);
 					}
 				}
@@ -169,9 +169,9 @@ public class LocalProblemService extends LocalModelService<ProblemReport> {
 
 		@Override
 		public void visitMachine(Machine machine) {
-			if (m_ipAddress == null) {
+			if (ipAddress == null) {
 				super.visitMachine(machine);
-			} else if (machine.getIp().equals(m_ipAddress)) {
+			} else if (machine.getIp().equals(ipAddress)) {
 				super.visitMachine(machine);
 			}
 		}
@@ -183,7 +183,7 @@ public class LocalProblemService extends LocalModelService<ProblemReport> {
 
 		@Override
 		public void visitThread(JavaThread thread) {
-			if ("detail".equals(m_queryType)) {
+			if ("detail".equals(queryType)) {
 				super.visitThread(thread);
 			}
 		}

@@ -471,7 +471,7 @@ public enum RuleType {
 	UserDefine {
 		private static final String USER_DEFINED_CLASS_NAME = "UserDefinedRule.java";
 
-		private Map<String, MonitorRule> m_rules = new HashMap<String, MonitorRule>();
+		private Map<String, MonitorRule> rules = new HashMap<String, MonitorRule>();
 
 		@Override
 		protected String buildRuleMessage(double[] values, double[] baselines, double ruleValue) {
@@ -480,7 +480,7 @@ public enum RuleType {
 
 		@Override
 		public Pair<Boolean, String> executeRule(double[] values, double[] baselines, String rawValue) {
-			MonitorRule instance = m_rules.get(rawValue);
+			MonitorRule instance = rules.get(rawValue);
 
 			if (instance == null) {
 				try {
@@ -494,7 +494,7 @@ public enum RuleType {
 					Class<?> cls = Class.forName("UserDefinedRule", true, classLoader);
 					instance = (MonitorRule) cls.newInstance();
 
-					m_rules.put(rawValue, instance);
+					rules.put(rawValue, instance);
 				} catch (Exception e) {
 					log.error("Unable to generate user defined alert rule, rawValueLength={}.",
 					      rawValue == null ? 0 : rawValue.length(), e);
@@ -535,18 +535,18 @@ public enum RuleType {
 
 	protected static final long GbS = MbS * 1024;
 
-	static Map<String, RuleType> s_map = new LinkedHashMap<String, RuleType>();
+	static Map<String, RuleType> rulesById = new LinkedHashMap<String, RuleType>();
 
 	static {
 		for (RuleType type : RuleType.values()) {
-			s_map.put(type.getId(), type);
+			rulesById.put(type.getId(), type);
 		}
 	}
 
 	protected DecimalFormat m_df = new DecimalFormat("0.###");
 
 	public static RuleType getByTypeId(String typeId) {
-		return s_map.get(typeId);
+		return rulesById.get(typeId);
 	}
 
 	protected abstract String buildRuleMessage(double[] values, double[] baselines, double ruleValue);

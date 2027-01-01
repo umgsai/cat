@@ -26,6 +26,8 @@ import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
 
+import com.dianping.cat.report.ReportJsonTest;
+import com.dianping.cat.report.alert.AlertFieldContractTest;
 import com.dianping.cat.report.alert.ExtractDataTest;
 import com.dianping.cat.report.alert.JudgeTimeTest;
 import com.dianping.cat.report.alert.MetricIdAndRuleMappingTest;
@@ -150,6 +152,9 @@ import com.dianping.cat.report.task.utilization.UtilizationReportMergerTest;
 
 						MetricIdAndRuleMappingTest.class,
 
+						ReportJsonTest.class,
+
+						AlertFieldContractTest.class,
 						ExtractDataTest.class,
 
 						JudgeTimeTest.class,

@@ -22,13 +22,13 @@ import com.dianping.cat.system.page.login.spi.ISession;
 
 public class Session implements ISession {
 
-	private LoginMember m_member;
+	private LoginMember member;
 
 	public Session(LoginMember member) {
-		this.m_member = member;
+		this.member = member;
 	}
 
 	public LoginMember getMember() {
-		return this.m_member;
+		return this.member;
 	}
 }

@@ -35,18 +35,18 @@ import lombok.experimental.Accessors;
 public class MatrixReportVisitor extends BaseVisitor {
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private HeavyReport m_report;
+	@Accessors(chain = true)
+	private HeavyReport report;
 
-	private String m_currentDomain;
+	private String currentDomain;
 
-	private String m_currentType;
+	private String currentType;
 
-	private String m_currentName;
+	private String currentName;
 
 	private void updateService(Service service, String logview, long max) {
-		service.setDomain(m_currentDomain);
-		service.setName(m_currentName);
+		service.setDomain(currentDomain);
+		service.setName(currentName);
 		if (max > service.getCount()) {
 			service.setLogview(logview);
 			service.setCount(max);
@@ -54,8 +54,8 @@ public class MatrixReportVisitor extends BaseVisitor {
 	}
 
 	private void updateUrl(Url url, String logview, long max) {
-		url.setDomain(m_currentDomain);
-		url.setName(m_currentName);
+		url.setDomain(currentDomain);
+		url.setName(currentName);
 		if (max > url.getCount()) {
 			url.setLogview(logview);
 			url.setCount(max);
@@ -64,22 +64,22 @@ public class MatrixReportVisitor extends BaseVisitor {
 
 	@Override
 	public void visitMatrix(Matrix matrix) {
-		m_currentType = matrix.getType();
-		m_currentName = matrix.getName();
+		currentType = matrix.getType();
+		currentName = matrix.getName();
 		super.visitMatrix(matrix);
 	}
 
 	@Override
 	public void visitMatrixReport(MatrixReport matrixReport) {
-		m_currentDomain = matrixReport.getDomain();
-		if (m_report.getHeavyCache() == null) {
-			m_report.setHeavyCache(new HeavyCache());
+		currentDomain = matrixReport.getDomain();
+		if (report.getHeavyCache() == null) {
+			report.setHeavyCache(new HeavyCache());
 		}
-		if (m_report.getHeavyCall() == null) {
-			m_report.setHeavyCall(new HeavyCall());
+		if (report.getHeavyCall() == null) {
+			report.setHeavyCall(new HeavyCall());
 		}
-		if (m_report.getHeavySql() == null) {
-			m_report.setHeavySql(new HeavySql());
+		if (report.getHeavySql() == null) {
+			report.setHeavySql(new HeavySql());
 		}
 		super.visitMatrixReport(matrixReport);
 	}
@@ -91,9 +91,9 @@ public class MatrixReportVisitor extends BaseVisitor {
 		String logview = ratio.getUrl();
 
 		if ("Call".equals(type)) {
-			HeavyCall call = m_report.getHeavyCall();
-			String key = m_currentDomain + ":" + m_currentName;
-			if (m_currentType.equals("URL")) {
+			HeavyCall call = report.getHeavyCall();
+			String key = currentDomain + ":" + currentName;
+			if (currentType.equals("URL")) {
 				if (max > 10) {
 					Url url = call.findOrCreateUrl(key);
 					updateUrl(url, logview, max);
@@ -105,9 +105,9 @@ public class MatrixReportVisitor extends BaseVisitor {
 				}
 			}
 		} else if ("SQL".equals(type)) {
-			HeavySql sql = m_report.getHeavySql();
-			String key = m_currentDomain + ":" + m_currentName;
-			if (m_currentType.equals("URL")) {
+			HeavySql sql = report.getHeavySql();
+			String key = currentDomain + ":" + currentName;
+			if (currentType.equals("URL")) {
 				if (max > 20) {
 					Url url = sql.findOrCreateUrl(key);
 					updateUrl(url, logview, max);
@@ -119,9 +119,9 @@ public class MatrixReportVisitor extends BaseVisitor {
 				}
 			}
 		} else if ("Cache".equals(type)) {
-			HeavyCache cache = m_report.getHeavyCache();
-			String key = m_currentDomain + ":" + m_currentName;
-			if (m_currentType.equals("URL")) {
+			HeavyCache cache = report.getHeavyCache();
+			String key = currentDomain + ":" + currentName;
+			if (currentType.equals("URL")) {
 				if (max > 100) {
 					Url url = cache.findOrCreateUrl(key);
 					updateUrl(url, logview, max);

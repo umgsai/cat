@@ -49,87 +49,87 @@ public class MethodQueryInfo {
 		return new ArrayList<Item>(m_items.values());
 	}
 
-	@Accessors(chain = true, prefix = "m_")
+	@Accessors(chain = true)
 	public static class Item {
 
 		@Setter
-		private String m_ip;
+		private String ip;
 
 		@Setter
-		private String m_domain;
+		private String domain;
 
 		@Setter
-		private String m_method;
+		private String method;
 
 		@Setter
-		private String m_type;
+		private String type;
 
 		@Setter
-		private double m_avg;
+		private double avg;
 
 		@Setter
-		private long m_failureCount;
+		private long failureCount;
 
 		@Setter
-		private double m_failurePercent;
+		private double failurePercent;
 
 		@Setter
-		private double m_sum;
+		private double sum;
 
 		@Setter
-		private long m_totalCount;
+		private long totalCount;
 
 		@Setter
-		private double m_tps;
+		private double tps;
 
 		public double getAvg() {
-			return m_avg;
+			return avg;
 		}
 
 		public String getDomain() {
-			return m_domain;
+			return domain;
 		}
 
 		public long getFailureCount() {
-			return m_failureCount;
+			return failureCount;
 		}
 
 		public double getFailurePercent() {
-			return m_failurePercent;
+			return failurePercent;
 		}
 
 		public String getIp() {
-			return m_ip;
+			return ip;
 		}
 
 		public String getMethod() {
-			return m_method;
+			return method;
 		}
 
 		public double getSum() {
-			return m_sum;
+			return sum;
 		}
 
 		public long getTotalCount() {
-			return m_totalCount;
+			return totalCount;
 		}
 
 		public double getTps() {
-			return m_tps;
+			return tps;
 		}
 
 		public String getType() {
-			return m_type;
+			return type;
 		}
 
 		public void mergeName(Name name) {
-			m_totalCount += name.getTotalCount();
-			m_failureCount += name.getFailCount();
-			m_sum += name.getSum();
+			totalCount += name.getTotalCount();
+			failureCount += name.getFailCount();
+			sum += name.getSum();
 
-			if (m_totalCount > 0) {
-				m_avg = m_sum / (double) m_totalCount;
-				m_failurePercent = (double) m_failureCount / (double) m_totalCount;
+			if (totalCount > 0) {
+				avg = sum / (double) totalCount;
+				failurePercent = (double) failureCount / (double) totalCount;
 			}
 		}
 	}

@@ -39,11 +39,11 @@ public abstract class TaskConsumer implements Threads.Task {
 
 	private static final int MAX_TODO_RETRY_TIMES = 1;
 
-	private long m_nanos = 2L * 1000 * 1000 * 1000;
+	private long nanos = 2L * 1000 * 1000 * 1000;
 
-	private volatile boolean m_running = true;
+	private volatile boolean running = true;
 
-	private volatile boolean m_stopped = false;
+	private volatile boolean stopped = false;
 
 	public boolean checkTime() {
 		Calendar cal = Calendar.getInstance();
@@ -65,11 +65,11 @@ public abstract class TaskConsumer implements Threads.Task {
 	}
 
 	protected long getSleepTime() {
-		return m_nanos;
+		return nanos;
 	}
 
 	public boolean isStopped() {
-		return m_stopped;
+		return stopped;
 	}
 
 	protected abstract boolean processTask(TaskDO doing);
@@ -78,7 +78,7 @@ public abstract class TaskConsumer implements Threads.Task {
 	public void run() {
 		String localIp = getLoaclIp();
 		log.info("Task consumer started, name={}, localIp={}.", getName(), localIp);
-		while (m_running) {
+		while (running) {
 			try {
 				if (checkTime()) {
 					TaskDO task = findDoingTask(localIp);
@@ -136,12 +136,12 @@ public abstract class TaskConsumer implements Threads.Task {
 				Cat.logError(e);
 			}
 		}
-		m_stopped = true;
+		stopped = true;
 		log.info("Task consumer stopped, name={}, localIp={}.", getName(), localIp);
 	}
 
 	public void stop() {
-		m_running = false;
+		running = false;
 	}
 
 	protected abstract void taskNotFoundDuration();

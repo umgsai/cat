@@ -23,10 +23,10 @@ public enum Type {
 
 	Tag("tag");
 
-	private String m_name;
+	private String name;
 
 	private Type(String type) {
-		m_name = type;
+		name = type;
 	}
 
 	public static Type getType(String str, Type defaultType) {
@@ -40,6 +40,6 @@ public enum Type {
 	}
 
 	public String getName() {
-		return m_name;
+		return name;
 	}
 }

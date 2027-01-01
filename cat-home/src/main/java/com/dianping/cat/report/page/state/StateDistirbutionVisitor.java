@@ -30,37 +30,37 @@ import com.dianping.cat.consumer.state.model.transform.BaseVisitor;
 
 public class StateDistirbutionVisitor extends BaseVisitor {
 
-	private Map<String, Double> m_distribute = new HashMap<String, Double>();
+	private Map<String, Double> distribute = new HashMap<String, Double>();
 
-	private String m_currentIp;
+	private String currentIp;
 
-	private String m_domain = "";
+	private String domain = "";
 
-	private String m_attribute = "";
+	private String attribute = "";
 
 	public StateDistirbutionVisitor(String key) {
 		int index = key.indexOf(":");
 
 		if (index > -1) {
-			m_domain = key.substring(0, index);
-			m_attribute = key.substring(index + 1);
+			domain = key.substring(0, index);
+			attribute = key.substring(index + 1);
 		} else {
-			m_attribute = key;
+			attribute = key;
 		}
 	}
 
 	public Map<String, Double> getDistribute() {
-		return m_distribute;
+		return distribute;
 	}
 
 	private void incDistribute(String ip, double value) {
 		if (value > 0) {
-			Double old = m_distribute.get(ip);
+			Double old = distribute.get(ip);
 
 			if (old == null) {
 				old = Double.valueOf(0);
 			}
-			m_distribute.put(ip, old + value);
+			distribute.put(ip, old + value);
 		}
 	}
 
@@ -112,10 +112,10 @@ public class StateDistirbutionVisitor extends BaseVisitor {
 
 	@Override
 	public void visitMachine(Machine machine) {
-		m_currentIp = machine.getIp();
+		currentIp = machine.getIp();
 
-		if (StringUtils.isEmpty(m_domain)) {
-			incDistribute(m_currentIp, queryValue(m_attribute, machine));
+		if (StringUtils.isEmpty(domain)) {
+			incDistribute(currentIp, queryValue(attribute, machine));
 		} else {
 			super.visitMachine(machine);
 		}
@@ -123,8 +123,8 @@ public class StateDistirbutionVisitor extends BaseVisitor {
 
 	@Override
 	public void visitProcessDomain(ProcessDomain processDomain) {
-		if (m_domain.equals(processDomain.getName())) {
-			incDistribute(m_currentIp, queryValue(m_attribute, processDomain));
+		if (domain.equals(processDomain.getName())) {
+			incDistribute(currentIp, queryValue(attribute, processDomain));
 		}
 	}
 

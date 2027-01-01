@@ -30,25 +30,25 @@ import com.dianping.cat.report.page.top.DomainInfo.Metric;
 
 public class TransactionReportVisitor extends BaseVisitor {
 
-	private DomainInfo m_info;
+	private DomainInfo info;
 
-	private String m_ipAddress;
+	private String ipAddress;
 
-	private String m_type;
+	private String type;
 
-	private String m_date;
+	private String date;
 
 	public TransactionReportVisitor(String ipAddress, DomainInfo info, String type) {
-		m_info = info;
-		m_type = type;
-		m_ipAddress = ipAddress;
+		this.info = info;
+		this.type = type;
+		this.ipAddress = ipAddress;
 	}
 
 	@Override
 	public void visitTransactionReport(TransactionReport transactionReport) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:");
 
-		m_date = sdf.format(transactionReport.getStartTime());
+		date = sdf.format(transactionReport.getStartTime());
 		super.visitTransactionReport(transactionReport);
 	}
 
@@ -56,14 +56,14 @@ public class TransactionReportVisitor extends BaseVisitor {
 	public void visitMachine(Machine machine) {
 		String id = machine.getIp();
 
-		if (Constants.ALL.equals(m_ipAddress) || id.equals(m_ipAddress)) {
+		if (Constants.ALL.equals(ipAddress) || id.equals(ipAddress)) {
 			super.visitMachine(machine);
 		}
 	}
 
 	@Override
 	public void visitType(TransactionType type) {
-		if (type.getId().equals(m_type)) {
+		if (type.getId().equals(this.type)) {
 			super.visitType(type);
 		}
 	}
@@ -74,12 +74,12 @@ public class TransactionReportVisitor extends BaseVisitor {
 		String key = "";
 
 		if (minute >= 10) {
-			key = m_date + minute;
+			key = date + minute;
 		} else {
-			key = m_date + '0' + minute;
+			key = date + '0' + minute;
 		}
-		Metric metric = m_info.getMetric(key);
+		Metric metric = info.getMetric(key);
 
-		metric.get(m_type).setFail(range.getFails()).setValue(range.getCount(), range.getSum());
+		metric.get(type).setFail(range.getFails()).setValue(range.getCount(), range.getSum());
 	}
 }

@@ -37,18 +37,18 @@ public class AlertSummaryVisitor extends BaseVisitor {
 
 	public static final String LONG_CALL_NAME = "超时依赖调用";
 
-	private Map<Object, Object> m_result = new HashMap<Object, Object>();
+	private Map<Object, Object> result = new HashMap<Object, Object>();
 
-	private Map<Object, Object> m_categoryMap = new LinkedHashMap<Object, Object>();
+	private Map<Object, Object> categoryMap = new LinkedHashMap<Object, Object>();
 
-	private List<Map<Object, Object>> m_alertList;
+	private List<Map<Object, Object>> alertList;
 
-	private DateFormat m_fmt = new SimpleDateFormat("HH:mm");
+	private DateFormat timeFormat = new SimpleDateFormat("HH:mm");
 
-	private String m_domain;
+	private String domain;
 
 	public AlertSummaryVisitor(String domain) {
-		m_domain = domain;
+		this.domain = domain;
 	}
 
 	private String convertNameToChinese(String name) {
@@ -69,7 +69,7 @@ public class AlertSummaryVisitor extends BaseVisitor {
 	}
 
 	public Map<Object, Object> getResult() {
-		return m_result;
+		return result;
 	}
 
 	@Override
@@ -77,26 +77,26 @@ public class AlertSummaryVisitor extends BaseVisitor {
 		Map<Object, Object> tmpAlertMap = new HashMap<Object, Object>();
 
 		String alertDomain = alert.getDomain();
-		if (alertDomain != null && alertDomain.equals(m_domain)) {
+		if (alertDomain != null && alertDomain.equals(domain)) {
 			tmpAlertMap.put("metric", alert.getMetric());
 		} else {
 			tmpAlertMap.put("metric", alertDomain + "<br>" + alert.getMetric());
 		}
 		tmpAlertMap.put("domain", alert.getDomain());
-		tmpAlertMap.put("dateStr", m_fmt.format(alert.getAlertTime()));
+		tmpAlertMap.put("dateStr", timeFormat.format(alert.getAlertTime()));
 		tmpAlertMap.put("type", alert.getType());
 		tmpAlertMap.put("context", alert.getContext());
 		tmpAlertMap.put("count", alert.getCount());
 
-		m_alertList.add(tmpAlertMap);
+		alertList.add(tmpAlertMap);
 	}
 
 	@Override
 	public void visitAlertSummary(AlertSummary alertSummary) {
 		Date date = alertSummary.getAlertDate();
-		m_result.put("domain", alertSummary.getDomain());
-		m_result.put("dateStr", m_fmt.format(date));
-		m_result.put("categories", m_categoryMap);
+		result.put("domain", alertSummary.getDomain());
+		result.put("dateStr", timeFormat.format(date));
+		result.put("categories", categoryMap);
 
 		for (Category category : alertSummary.getCategories().values()) {
 			visitCategory(category);
@@ -105,12 +105,12 @@ public class AlertSummaryVisitor extends BaseVisitor {
 
 	@Override
 	public void visitCategory(Category category) {
-		m_alertList = new ArrayList<Map<Object, Object>>();
+		alertList = new ArrayList<Map<Object, Object>>();
 
 		for (Alert alert : category.getAlerts()) {
 			visitAlert(alert);
 		}
 
-		m_categoryMap.put(convertNameToChinese(category.getName()), m_alertList);
+		categoryMap.put(convertNameToChinese(category.getName()), alertList);
 	}
 }

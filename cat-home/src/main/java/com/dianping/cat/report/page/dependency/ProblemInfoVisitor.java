@@ -36,9 +36,9 @@ import org.springframework.web.util.HtmlUtils;
 
 public class ProblemInfoVisitor extends BaseVisitor {
 
-	private Map<String, Integer> m_errors = new LinkedHashMap<String, Integer>();
+	private Map<String, Integer> errors = new LinkedHashMap<String, Integer>();
 
-	private Date m_start;
+	private Date start;
 
 	public String buildExceptionInfo() {
 		StringBuilder sb = new StringBuilder();
@@ -50,15 +50,15 @@ public class ProblemInfoVisitor extends BaseVisitor {
 		};
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
-		if (!m_errors.isEmpty()) {
+		if (!errors.isEmpty()) {
 			sb.append(GraphConstrant.LINE).append(GraphConstrant.ENTER);
 			sb.append("<span style='color:red'>").append(Chinese.EXCEPTION_INFO).append("（");
-			sb.append(sdf.format(m_start)).append("-").append(sdf.format(new Date(m_start.getTime() + TimeHelper.ONE_HOUR - 1)))
+			sb.append(sdf.format(start)).append("-").append(sdf.format(new Date(start.getTime() + TimeHelper.ONE_HOUR - 1)))
 									.append("）");
 			sb.append("</span>").append(GraphConstrant.ENTER);
 		}
-		m_errors = SortHelper.sortMap(m_errors, compator);
-		for (java.util.Map.Entry<String, Integer> error : m_errors.entrySet()) {
+		errors = SortHelper.sortMap(errors, compator);
+		for (java.util.Map.Entry<String, Integer> error : errors.entrySet()) {
 			sb.append(HtmlUtils.htmlEscape(String.valueOf(error.getKey()))).append(GraphConstrant.DELIMITER)
 					.append(error.getValue()).append(GraphConstrant.ENTER);
 		}
@@ -75,19 +75,19 @@ public class ProblemInfoVisitor extends BaseVisitor {
 			for (Duration duration : entity.getDurations().values()) {
 				count += duration.getCount();
 			}
-			Integer temp = m_errors.get(state);
+			Integer temp = errors.get(state);
 
 			if (temp == null) {
-				m_errors.put(state, count);
+				errors.put(state, count);
 			} else {
-				m_errors.put(state, temp + count);
+				errors.put(state, temp + count);
 			}
 		}
 	}
 
 	@Override
 	public void visitProblemReport(ProblemReport problemReport) {
-		m_start = problemReport.getStartTime();
+		start = problemReport.getStartTime();
 		super.visitProblemReport(problemReport);
 	}
 

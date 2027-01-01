@@ -38,14 +38,12 @@ import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class RemoteLogViewService extends BaseRemoteModelService<String> {
 	@Setter
-	@Accessors(prefix = "m_")
-	private ServerConfigManager m_manager;
+	private ServerConfigManager manager;
 
 	public RemoteLogViewService() {
 		super("logview");
@@ -109,7 +107,7 @@ public class RemoteLogViewService extends BaseRemoteModelService<String> {
 
 	@Override
 	public boolean isEligible(ModelRequest request) {
-		if (m_manager.isHdfsOn()) {
+		if (manager.isHdfsOn()) {
 			ModelPeriod period = request.getPeriod();
 
 			if (period.isHistorical()) {

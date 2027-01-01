@@ -28,56 +28,55 @@ import lombok.experimental.Accessors;
 public class BarChart {
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_title;
+	@Accessors(chain = true)
+	private String title;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_serieName;
+	@Accessors(chain = true)
+	private String serieName;
 
-	private String m_yAxis;
+	private String yAxis;
 
-	private List<String> m_xAxis;
+	private List<String> xAxis;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private List<Double> m_values;
+	private List<Double> values;
 
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 
 	public String getSerieName() {
-		return m_serieName;
+		return serieName;
 	}
 
 	public String getyAxis() {
-		return m_yAxis;
+		return yAxis;
 	}
 
 	public BarChart setyAxis(String yAxis) {
-		m_yAxis = yAxis;
+		this.yAxis = yAxis;
 		return this;
 	}
 
 	public List<String> getxAxis() {
-		return m_xAxis;
+		return xAxis;
 	}
 
 	public void setxAxis(List<String> xAxis) {
-		m_xAxis = xAxis;
+		this.xAxis = xAxis;
 	}
 
 	public String getxAxisJson() {
-		return new JsonBuilder().toJson(m_xAxis);
+		return new JsonBuilder().toJson(xAxis);
 	}
 
 	public String getValuesJson() {
-		return new JsonBuilder().toJson(m_values);
+		return new JsonBuilder().toJson(values);
 	}
 
 	public List<Double> getValues() {
-		return m_values;
+		return values;
 	}
 
 }

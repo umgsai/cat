@@ -34,76 +34,76 @@ import com.dianping.cat.consumer.cross.model.transform.BaseVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class ProjectInfo extends BaseVisitor {
 
 	public static final String ALL_SERVER = "AllServers";
 
 	public static final String ALL_CLIENT = "AllClients";
 
-	private Map<String, TypeDetailInfo> m_callProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
+	private Map<String, TypeDetailInfo> callProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
 
-	private Map<String, TypeDetailInfo> m_serviceProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
+	private Map<String, TypeDetailInfo> serviceProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
 
-	private Map<String, TypeDetailInfo> m_callerProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
-
-	@Setter
-	private String m_clientIp;
-
-	private long m_reportDuration;
+	private Map<String, TypeDetailInfo> callerProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
 
 	@Setter
-	private String m_callSortBy = "Avg";
+	private String clientIp;
+
+	private long reportDuration;
 
 	@Setter
-	private String m_serviceSortBy = "Avg";
+	private String callSortBy = "Avg";
+
+	@Setter
+	private String serviceSortBy = "Avg";
 
 	public ProjectInfo(long reportDuration) {
-		m_reportDuration = reportDuration;
+		this.reportDuration = reportDuration;
 	}
 
 	private void addCallerProject(String ip, String app, Type type) {
 		String projectName = app;
-		TypeDetailInfo all = m_callerProjectsInfo.get(ALL_CLIENT);
+		TypeDetailInfo all = callerProjectsInfo.get(ALL_CLIENT);
 
 		if (all == null) {
-			all = new TypeDetailInfo(m_reportDuration, ALL_CLIENT);
-			m_callerProjectsInfo.put(ALL_CLIENT, all);
+			all = new TypeDetailInfo(reportDuration, ALL_CLIENT);
+			callerProjectsInfo.put(ALL_CLIENT, all);
 		}
 
-		TypeDetailInfo info = m_callerProjectsInfo.get(projectName);
+		TypeDetailInfo info = callerProjectsInfo.get(projectName);
 		if (info == null) {
-			info = new TypeDetailInfo(m_reportDuration, projectName);
-			m_callerProjectsInfo.put(projectName, info);
+			info = new TypeDetailInfo(reportDuration, projectName);
+			callerProjectsInfo.put(projectName, info);
 		}
 		info.mergeType(type);
 		all.mergeType(type);
 	}
 
 	public void addCallerProjectInfo(String domain, TypeDetailInfo info) {
-		TypeDetailInfo all = m_callerProjectsInfo.get(ALL_CLIENT);
+		TypeDetailInfo all = callerProjectsInfo.get(ALL_CLIENT);
 
 		if (all == null) {
-			all = new TypeDetailInfo(m_reportDuration, ALL_CLIENT);
+			all = new TypeDetailInfo(reportDuration, ALL_CLIENT);
 			all.setType(info.getType());
-			m_callerProjectsInfo.put(ALL_CLIENT, all);
+			callerProjectsInfo.put(ALL_CLIENT, all);
 		}
 		all.mergeTypeDetailInfo(info);
-		m_callerProjectsInfo.put(domain, info);
+		callerProjectsInfo.put(domain, info);
 	}
 
 	private void addCallProject(String ip, String app, Type type) {
 		String projectName = app;
-		TypeDetailInfo all = m_callProjectsInfo.get(ALL_SERVER);
+		TypeDetailInfo all = callProjectsInfo.get(ALL_SERVER);
 
 		if (all == null) {
-			all = new TypeDetailInfo(m_reportDuration, ALL_SERVER);
-			m_callProjectsInfo.put(ALL_SERVER, all);
+			all = new TypeDetailInfo(reportDuration, ALL_SERVER);
+			callProjectsInfo.put(ALL_SERVER, all);
 		}
-		TypeDetailInfo info = m_callProjectsInfo.get(projectName);
+		TypeDetailInfo info = callProjectsInfo.get(projectName);
 		if (info == null) {
-			info = new TypeDetailInfo(m_reportDuration, projectName);
-			m_callProjectsInfo.put(projectName, info);
+			info = new TypeDetailInfo(reportDuration, projectName);
+			callProjectsInfo.put(projectName, info);
 		}
 		info.mergeType(type);
 		all.mergeType(type);
@@ -111,42 +111,42 @@ public class ProjectInfo extends BaseVisitor {
 
 	private void addServiceProject(String ip, String app, Type type) {
 		String projectName = app;
-		TypeDetailInfo all = m_serviceProjectsInfo.get(ALL_CLIENT);
+		TypeDetailInfo all = serviceProjectsInfo.get(ALL_CLIENT);
 
 		if (all == null) {
-			all = new TypeDetailInfo(m_reportDuration, ALL_CLIENT);
-			m_serviceProjectsInfo.put(ALL_CLIENT, all);
+			all = new TypeDetailInfo(reportDuration, ALL_CLIENT);
+			serviceProjectsInfo.put(ALL_CLIENT, all);
 		}
-		TypeDetailInfo info = m_serviceProjectsInfo.get(projectName);
+		TypeDetailInfo info = serviceProjectsInfo.get(projectName);
 		if (info == null) {
-			info = new TypeDetailInfo(m_reportDuration, projectName);
-			m_serviceProjectsInfo.put(projectName, info);
+			info = new TypeDetailInfo(reportDuration, projectName);
+			serviceProjectsInfo.put(projectName, info);
 		}
 		info.mergeType(type);
 		all.mergeType(type);
 	}
 
 	public Map<String, TypeDetailInfo> getAllCallProjectInfo() {
-		return m_callProjectsInfo;
+		return callProjectsInfo;
 	}
 
 	public Map<String, TypeDetailInfo> getCallerProjectsInfo() {
-		return m_callerProjectsInfo;
+		return callerProjectsInfo;
 	}
 
 	public Collection<TypeDetailInfo> getCallProjectsInfo() {
-		List<TypeDetailInfo> values = new ArrayList<TypeDetailInfo>(m_callProjectsInfo.values());
-		Collections.sort(values, new TypeComparator(m_callSortBy));
+		List<TypeDetailInfo> values = new ArrayList<TypeDetailInfo>(callProjectsInfo.values());
+		Collections.sort(values, new TypeComparator(callSortBy));
 		return values;
 	}
 
 	public long getReportDuration() {
-		return m_reportDuration;
+		return reportDuration;
 	}
 
 	public List<TypeDetailInfo> getServiceProjectsInfo() {
-		List<TypeDetailInfo> values = new ArrayList<TypeDetailInfo>(m_serviceProjectsInfo.values());
-		Collections.sort(values, new TypeComparator(m_serviceSortBy));
+		List<TypeDetailInfo> values = new ArrayList<TypeDetailInfo>(serviceProjectsInfo.values());
+		Collections.sort(values, new TypeComparator(serviceSortBy));
 		return values;
 	}
 
@@ -157,7 +157,7 @@ public class ProjectInfo extends BaseVisitor {
 
 	@Override
 	public void visitLocal(Local local) {
-		if (m_clientIp.equals("All") || m_clientIp.equals(local.getId())) {
+		if (clientIp.equals("All") || clientIp.equals(local.getId())) {
 			super.visitLocal(local);
 		}
 	}

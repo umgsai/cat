@@ -28,10 +28,10 @@ public enum AlertChannel {
 
 	DX("dx");
 
-	private String m_name;
+	private String name;
 
 	private AlertChannel(String name) {
-		m_name = name;
+		this.name = name;
 	}
 
 	public static AlertChannel findByName(String name) {
@@ -44,6 +44,6 @@ public enum AlertChannel {
 	}
 
 	public String getName() {
-		return m_name;
+		return name;
 	}
 }

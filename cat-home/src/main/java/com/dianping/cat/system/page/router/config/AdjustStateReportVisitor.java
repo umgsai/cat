@@ -27,19 +27,19 @@ import com.dianping.cat.consumer.state.model.transform.BaseVisitor;
 
 public class AdjustStateReportVisitor extends BaseVisitor {
 
-	Map<String, Map<String, Machine>> m_datas = new HashMap<String, Map<String, Machine>>();
+	Map<String, Map<String, Machine>> datas = new HashMap<String, Map<String, Machine>>();
 
-	private RouterConfigManager m_routerConfigManager;
+	private RouterConfigManager routerConfigManager;
 
-	private List<String> m_servers;
+	private List<String> servers;
 
 	public AdjustStateReportVisitor(RouterConfigManager routerConfigManager, List<String> servers) {
-		m_routerConfigManager = routerConfigManager;
-		m_servers = servers;
+		this.routerConfigManager = routerConfigManager;
+		this.servers = servers;
 	}
 
 	public Map<String, Map<String, Machine>> getStatistics() {
-		return m_datas;
+		return datas;
 	}
 
 	@Override
@@ -47,20 +47,20 @@ public class AdjustStateReportVisitor extends BaseVisitor {
 		String ip = machine.getIp();
 
 		if (isConsumerMachine(ip)) {
-			String group = m_routerConfigManager.queryServerGroupByIp(ip);
-			Map<String, Machine> ms = m_datas.get(group);
+			String group = routerConfigManager.queryServerGroupByIp(ip);
+			Map<String, Machine> ms = datas.get(group);
 
 			if (ms == null) {
 				ms = new HashMap<String, Machine>();
 
-				m_datas.put(group, ms);
+				datas.put(group, ms);
 			}
 			ms.put(ip, machine);
 		}
 	}
 
 	private boolean isConsumerMachine(String ip) {
-		for (String server : m_servers) {
+		for (String server : servers) {
 			if (server.startsWith(ip)) {
 				return true;
 			}

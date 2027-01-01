@@ -31,34 +31,34 @@ public class CrossMethodVisitor extends BaseVisitor {
 
 	public static final String UNKNOWN_PROJECT = "UnknownProject";
 
-	private String m_currentRole;
+	private String currentRole;
 
-	private String m_remoteIp;
+	private String remoteIp;
 
-	private final String m_method;
+	private final String method;
 
-	private final String m_clientIp;
+	private final String clientIp;
 
-	private String m_app;
+	private String app;
 
-	private MethodQueryInfo m_info = new MethodQueryInfo();
+	private MethodQueryInfo info = new MethodQueryInfo();
 
 	public CrossMethodVisitor(String method) {
 		this(method, Constants.ALL);
 	}
 
 	public CrossMethodVisitor(String method, String clientIp) {
-		m_method = method == null ? "" : method;
-		m_clientIp = clientIp;
+		this.method = method == null ? "" : method;
+		this.clientIp = clientIp;
 	}
 
 	public MethodQueryInfo getInfo() {
-		return m_info;
+		return info;
 	}
 
 	@Override
 	public void visitLocal(Local local) {
-		if (Constants.ALL.equals(m_clientIp) || m_clientIp.equals(local.getId())) {
+		if (Constants.ALL.equals(clientIp) || clientIp.equals(local.getId())) {
 			super.visitLocal(local);
 		}
 	}
@@ -66,8 +66,8 @@ public class CrossMethodVisitor extends BaseVisitor {
 	@Override
 	public void visitName(Name name) {
 		String methodName = name.getId();
-		String ip = m_remoteIp;
-		String domain = m_app;
+		String ip = remoteIp;
+		String domain = app;
 
 		if (ip.indexOf(":") > -1) {
 			ip = ip.substring(0, ip.indexOf(":"));
@@ -76,16 +76,16 @@ public class CrossMethodVisitor extends BaseVisitor {
 			domain = UNKNOWN_PROJECT;
 		}
 
-		if (methodName.indexOf(m_method) > -1) {
-			m_info.add(ip, m_currentRole, domain, methodName, name);
+		if (methodName.indexOf(method) > -1) {
+			info.add(ip, currentRole, domain, methodName, name);
 		}
 	}
 
 	@Override
 	public void visitRemote(Remote remote) {
-		m_remoteIp = remote.getId();
-		m_currentRole = remote.getRole();
-		m_app = remote.getApp();
+		remoteIp = remote.getId();
+		currentRole = remote.getRole();
+		app = remote.getApp();
 		super.visitRemote(remote);
 	}
 

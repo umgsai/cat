@@ -43,51 +43,50 @@ import lombok.experimental.Accessors;
 
 public class TopMetric extends BaseVisitor {
 
-	private transient ExceptionRuleConfigManager m_configManager;
+	private transient ExceptionRuleConfigManager configManager;
 
-	private transient List<String> m_excludedDomains;
+	private transient List<String> excludedDomains;
 
-	private transient String m_currentDomain;
+	private transient String currentDomain;
 
-	private transient Date m_currentStart;
+	private transient Date currentStart;
 
-	private transient SimpleDateFormat m_sdf = new SimpleDateFormat("HH:mm");
-
-	@Setter
-	@Accessors(prefix = "m_")
-	private MetricItem m_error;
-
-	private transient long m_currentTime = System.currentTimeMillis();
-
-	private Integer m_currentMinute;
+	private transient SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm");
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private Date m_end;
+	private MetricItem error;
+
+	private transient long currentTime = System.currentTimeMillis();
+
+	private Integer currentMinute;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private Date m_start;
+	@Accessors(chain = true)
+	private Date end;
+
+	@Setter
+	@Accessors(chain = true)
+	private Date start;
 
 	public TopMetric(int count, int tops, ExceptionRuleConfigManager configManager) {
-		m_configManager = configManager;
-		m_error = new MetricItem(count, tops);
+		this.configManager = configManager;
+		error = new MetricItem(count, tops);
 	}
 
 	public TopMetric(int count, int tops, ExceptionRuleConfigManager configManager, List<String> excludedDomains) {
 		this(count, tops, configManager);
-		m_excludedDomains = excludedDomains;
+		this.excludedDomains = excludedDomains;
 	}
 
 	public MetricItem getError() {
-		return m_error;
+		return error;
 	}
 
 	@Override
 	public void visitDomain(Domain domain) {
-		m_currentDomain = domain.getName();
+		currentDomain = domain.getName();
 
-		if (m_excludedDomains == null || !m_excludedDomains.contains(m_currentDomain)) {
+		if (excludedDomains == null || !excludedDomains.contains(currentDomain)) {
 			super.visitDomain(domain);
 		}
 	}
@@ -96,38 +95,38 @@ public class TopMetric extends BaseVisitor {
 	public void visitError(Error error) {
 		String exception = error.getId();
 		long count = error.getCount();
-		Date minute = new Date(m_currentStart.getTime() + m_currentMinute * TimeHelper.ONE_MINUTE);
-		String minuteStr = m_sdf.format(minute);
+		Date minute = new Date(currentStart.getTime() + currentMinute * TimeHelper.ONE_MINUTE);
+		String minuteStr = dateFormat.format(minute);
 
-		m_error.addError(minuteStr, m_currentDomain, exception, count);
+		this.error.addError(minuteStr, currentDomain, exception, count);
 		super.visitError(error);
 	}
 
 	@Override
 	public void visitSegment(Segment segment) {
-		m_currentMinute = segment.getId();
-		long time = m_currentStart.getTime() + m_currentMinute * TimeHelper.ONE_MINUTE;
+		currentMinute = segment.getId();
+		long time = currentStart.getTime() + currentMinute * TimeHelper.ONE_MINUTE;
 
-		if (m_start != null && m_end != null) {
-			if (time > m_end.getTime() || time < m_start.getTime()) {
+		if (start != null && end != null) {
+			if (time > end.getTime() || time < start.getTime()) {
 				return;
 			}
 		}
-		if (time <= m_currentTime + TimeHelper.ONE_MINUTE) {
-			Date minute = new Date(m_currentStart.getTime() + m_currentMinute * TimeHelper.ONE_MINUTE);
-			String minuteStr = m_sdf.format(minute);
+		if (time <= currentTime + TimeHelper.ONE_MINUTE) {
+			Date minute = new Date(currentStart.getTime() + currentMinute * TimeHelper.ONE_MINUTE);
+			String minuteStr = dateFormat.format(minute);
 
-			m_error.addIndex(minuteStr, m_currentDomain, segment.getError());
+			error.addIndex(minuteStr, currentDomain, segment.getError());
 			super.visitSegment(segment);
 		}
 	}
 
 	@Override
 	public void visitTopReport(TopReport topReport) {
-		m_currentStart = topReport.getStartTime();
+		currentStart = topReport.getStartTime();
 		super.visitTopReport(topReport);
 
-		m_error.buildDisplayResult();
+		error.buildDisplayResult();
 	}
 
 	public static class ItemCompartor implements Comparator<Item> {
@@ -174,7 +173,6 @@ public class TopMetric extends BaseVisitor {
 		}
 	}
 
-	@Accessors(prefix = "m_")
 	public class Item {
 
 		private static final String ERROR_COLOR = "red";
@@ -182,18 +180,18 @@ public class TopMetric extends BaseVisitor {
 		private static final String WARN_COLOR = "#bfa22f";
 
 		@Setter
-		private String m_domain;
+		private String domain;
 
-		private double m_value;
+		private double value;
 
-		private int m_alert;
+		private int alert;
 
 		@Setter
-		private Map<String, Double> m_exceptions = new HashMap<String, Double>();
+		private Map<String, Double> exceptions = new HashMap<String, Double>();
 
 		public Item(String domain, double value) {
-			m_domain = domain;
-			m_value = value;
+			this.domain = domain;
+			this.value = value;
 		}
 
 		private String buildErrorText(String str, String color) {
@@ -205,24 +203,24 @@ public class TopMetric extends BaseVisitor {
 		}
 
 		public int getAlert() {
-			return m_alert;
+			return alert;
 		}
 
 		public String getDomain() {
-			return m_domain;
+			return domain;
 		}
 
 		public String getErrorInfo() {
 			StringBuilder sb = new StringBuilder();
 
-			for (Entry<String, Double> entry : m_exceptions.entrySet()) {
+			for (Entry<String, Double> entry : exceptions.entrySet()) {
 
 				double value = entry.getValue().doubleValue();
 				double warnLimit = -1;
 				double errorLimit = -1;
 
-				if (m_configManager != null) {
-					ExceptionLimit exceptionLimit = m_configManager.queryExceptionLimit(m_domain, entry.getKey());
+				if (configManager != null) {
+					ExceptionLimit exceptionLimit = configManager.queryExceptionLimit(domain, entry.getKey());
 					if (exceptionLimit != null) {
 						warnLimit = exceptionLimit.getWarning();
 						errorLimit = exceptionLimit.getError();
@@ -241,20 +239,20 @@ public class TopMetric extends BaseVisitor {
 		}
 
 		public Map<String, Double> getException() {
-			return m_exceptions;
+			return exceptions;
 		}
 
 		public double getValue() {
-			return m_value;
+			return value;
 		}
 
 		public void setValue(double value) {
-			m_value = value;
+			this.value = value;
 			double warningLimit = -1;
 			double errorLimit = -1;
 
-			if (m_configManager != null) {
-				ExceptionLimit totalLimit = m_configManager.queryTotalLimitByDomain(m_domain);
+			if (configManager != null) {
+				ExceptionLimit totalLimit = configManager.queryTotalLimitByDomain(domain);
 
 				if (totalLimit != null) {
 					warningLimit = totalLimit.getWarning();
@@ -262,26 +260,26 @@ public class TopMetric extends BaseVisitor {
 				}
 			}
 			if (errorLimit > 0 && value > errorLimit) {
-				m_alert = 2;
+				alert = 2;
 			} else if (warningLimit > 0 && value > warningLimit) {
-				m_alert = 1;
+				alert = 1;
 			}
 		}
 
 	}
 
 	public class MetricItem {
-		private int m_minuteCount;
+		private int minuteCount;
 
-		private int m_itemSize;
+		private int itemSize;
 
-		private transient Map<String, Map<String, Item>> m_items = new LinkedHashMap<String, Map<String, Item>>();
+		private transient Map<String, Map<String, Item>> items = new LinkedHashMap<String, Map<String, Item>>();
 
-		private Map<String, List<Item>> m_result;
+		private Map<String, List<Item>> result;
 
 		public MetricItem(int minuteCount, int itemSize) {
-			m_minuteCount = minuteCount;
-			m_itemSize = itemSize;
+			this.minuteCount = minuteCount;
+			this.itemSize = itemSize;
 		}
 
 		public void addError(String minute, String domain, String exception, long count) {
@@ -303,35 +301,35 @@ public class TopMetric extends BaseVisitor {
 
 		public void buildDisplayResult() {
 			Map<String, List<Item>> temp = new LinkedHashMap<String, List<Item>>();
-			List<String> keyList = new ArrayList<String>(m_items.keySet());
+			List<String> keyList = new ArrayList<String>(items.keySet());
 			Collections.sort(keyList, new StringCompartor());
 
-			if (keyList.size() > m_minuteCount) {
-				keyList = keyList.subList(0, m_minuteCount);
+			if (keyList.size() > minuteCount) {
+				keyList = keyList.subList(0, minuteCount);
 			}
 
 			for (String key : keyList) {
-				List<Item> valule = new ArrayList<Item>(m_items.get(key).values());
+				List<Item> valule = new ArrayList<Item>(items.get(key).values());
 
 				Collections.sort(valule, new ItemCompartor());
 
-				if (valule.size() > m_itemSize) {
-					valule = valule.subList(0, m_itemSize);
+				if (valule.size() > itemSize) {
+					valule = valule.subList(0, itemSize);
 				}
 
 				if (keyList.contains(key)) {
 					temp.put(key, valule);
 				}
 			}
-			m_result = temp;
+			result = temp;
 		}
 
 		private Item findOrCreateItem(String minute, String domain) {
-			Map<String, Item> temp = m_items.get(minute);
+			Map<String, Item> temp = items.get(minute);
 
 			if (temp == null) {
 				temp = new LinkedHashMap<String, Item>();
-				m_items.put(minute, temp);
+				items.put(minute, temp);
 			}
 			Item item = temp.get(domain);
 
@@ -344,7 +342,7 @@ public class TopMetric extends BaseVisitor {
 		}
 
 		public Map<String, List<Item>> getResult() {
-			return m_result;
+			return result;
 		}
 	}
 }

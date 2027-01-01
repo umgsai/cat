@@ -43,114 +43,113 @@ public class HostInfo extends BaseVisitor {
 
 	public static final String ALL_SERVER_IP = "AllServerIP";
 
-	private Map<String, TypeDetailInfo> m_callProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
+	private Map<String, TypeDetailInfo> callProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
 
-	private Map<String, TypeDetailInfo> m_serviceProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
+	private Map<String, TypeDetailInfo> serviceProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
 
-	private Map<String, TypeDetailInfo> m_callerProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
-
-	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_callSortBy = "Avg";
+	private Map<String, TypeDetailInfo> callerProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_clientIp;
+	@Accessors(chain = true)
+	private String callSortBy = "Avg";
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_projectName;
-
-	private long m_reportDuration;
+	@Accessors(chain = true)
+	private String clientIp;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_serviceSortBy = "Avg";
+	@Accessors(chain = true)
+	private String projectName;
+
+	private long reportDuration;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private HostinfoService m_hostinfoService;
+	@Accessors(chain = true)
+	private String serviceSortBy = "Avg";
+
+	@Setter
+	private HostinfoService hostinfoService;
 
 	public HostInfo(long reportDuration) {
-		m_reportDuration = reportDuration;
+		this.reportDuration = reportDuration;
 	}
 
 	private void addCallerProject(String ip, Type type) {
-		TypeDetailInfo all = m_callerProjectsInfo.get(ALL_CLIENT_IP);
+		TypeDetailInfo all = callerProjectsInfo.get(ALL_CLIENT_IP);
 
 		if (all == null) {
-			all = new TypeDetailInfo(m_reportDuration);
+			all = new TypeDetailInfo(reportDuration);
 			all.setIp(ALL_CLIENT_IP);
-			m_callerProjectsInfo.put(ALL_CLIENT_IP, all);
+			callerProjectsInfo.put(ALL_CLIENT_IP, all);
 		}
-		TypeDetailInfo info = m_callerProjectsInfo.get(ip);
+		TypeDetailInfo info = callerProjectsInfo.get(ip);
 
 		if (info == null) {
-			info = new TypeDetailInfo(m_reportDuration);
+			info = new TypeDetailInfo(reportDuration);
 			info.setIp(ip);
-			m_callerProjectsInfo.put(ip, info);
+			callerProjectsInfo.put(ip, info);
 		}
 		info.mergeType(type);
 		all.mergeType(type);
 	}
 
 	private void addCallProject(String ip, Type type) {
-		TypeDetailInfo all = m_callProjectsInfo.get(ALL_SERVER_IP);
+		TypeDetailInfo all = callProjectsInfo.get(ALL_SERVER_IP);
 
 		if (all == null) {
-			all = new TypeDetailInfo(m_reportDuration);
+			all = new TypeDetailInfo(reportDuration);
 			all.setIp(ALL_SERVER_IP);
-			m_callProjectsInfo.put(ALL_SERVER_IP, all);
+			callProjectsInfo.put(ALL_SERVER_IP, all);
 		}
-		TypeDetailInfo info = m_callProjectsInfo.get(ip);
+		TypeDetailInfo info = callProjectsInfo.get(ip);
 
 		if (info == null) {
-			info = new TypeDetailInfo(m_reportDuration);
+			info = new TypeDetailInfo(reportDuration);
 			info.setIp(ip);
-			m_callProjectsInfo.put(ip, info);
+			callProjectsInfo.put(ip, info);
 		}
 		info.mergeType(type);
 		all.mergeType(type);
 	}
 
 	private void addServiceProject(String ip, Type type) {
-		TypeDetailInfo all = m_serviceProjectsInfo.get(ALL_CLIENT_IP);
+		TypeDetailInfo all = serviceProjectsInfo.get(ALL_CLIENT_IP);
 
 		if (all == null) {
-			all = new TypeDetailInfo(m_reportDuration);
+			all = new TypeDetailInfo(reportDuration);
 			all.setIp(ALL_CLIENT_IP);
-			m_serviceProjectsInfo.put(ALL_CLIENT_IP, all);
+			serviceProjectsInfo.put(ALL_CLIENT_IP, all);
 		}
-		TypeDetailInfo info = m_serviceProjectsInfo.get(ip);
+		TypeDetailInfo info = serviceProjectsInfo.get(ip);
 
 		if (info == null) {
-			info = new TypeDetailInfo(m_reportDuration);
+			info = new TypeDetailInfo(reportDuration);
 			info.setIp(ip);
-			m_serviceProjectsInfo.put(ip, info);
+			serviceProjectsInfo.put(ip, info);
 		}
 		info.mergeType(type);
 		all.mergeType(type);
 	}
 
 	public Map<String, TypeDetailInfo> getCallerProjectsInfo() {
-		return m_callerProjectsInfo;
+		return callerProjectsInfo;
 	}
 
 	public Collection<TypeDetailInfo> getCallProjectsInfo() {
-		List<TypeDetailInfo> values = new ArrayList<TypeDetailInfo>(m_callProjectsInfo.values());
+		List<TypeDetailInfo> values = new ArrayList<TypeDetailInfo>(callProjectsInfo.values());
 
-		Collections.sort(values, new TypeComparator(m_callSortBy));
+		Collections.sort(values, new TypeComparator(callSortBy));
 		return values;
 	}
 
 	public long getReportDuration() {
-		return m_reportDuration;
+		return reportDuration;
 	}
 
 	public List<TypeDetailInfo> getServiceProjectsInfo() {
-		List<TypeDetailInfo> values = new ArrayList<TypeDetailInfo>(m_serviceProjectsInfo.values());
+		List<TypeDetailInfo> values = new ArrayList<TypeDetailInfo>(serviceProjectsInfo.values());
 
-		Collections.sort(values, new TypeComparator(m_serviceSortBy));
+		Collections.sort(values, new TypeComparator(serviceSortBy));
 		return values;
 	}
 
@@ -173,7 +172,7 @@ public class HostInfo extends BaseVisitor {
 			if (ip.indexOf(':') > 0) {
 				ip = ip.substring(0, ip.indexOf(':'));
 			}
-			String domain = m_hostinfoService.queryDomainByIp(ip);
+			String domain = hostinfoService.queryDomainByIp(ip);
 			if (projectName.equalsIgnoreCase(domain)) {
 				return true;
 			}
@@ -188,7 +187,7 @@ public class HostInfo extends BaseVisitor {
 
 	@Override
 	public void visitLocal(Local local) {
-		if (m_clientIp.equalsIgnoreCase("All") || m_clientIp.equalsIgnoreCase(local.getId())) {
+		if (clientIp.equalsIgnoreCase("All") || clientIp.equalsIgnoreCase(local.getId())) {
 			super.visitLocal(local);
 		}
 	}
@@ -210,7 +209,7 @@ public class HostInfo extends BaseVisitor {
 
 		String role = remote.getRole();
 		String app = remote.getApp();
-		boolean flag = projectContains(id, app, m_projectName, role);
+		boolean flag = projectContains(id, app, projectName, role);
 
 		if (flag) {
 			if (role != null && role.endsWith("Client")) {

@@ -30,12 +30,12 @@ import com.dianping.cat.home.service.client.entity.Method;
 
 public class ClientReportStatistics extends BaseVisitor {
 
-	private ClientReport m_clientReport = new ClientReport(Constants.CAT);
+	private ClientReport clientReport = new ClientReport(Constants.CAT);
 
-	private String m_domain;
+	private String domain;
 
 	public ClientReport getClienReport() {
-		return m_clientReport;
+		return clientReport;
 	}
 
 	@Override
@@ -47,7 +47,7 @@ public class ClientReportStatistics extends BaseVisitor {
 
 	@Override
 	public void visitName(TransactionName name) {
-		Domain domain = m_clientReport.findOrCreateDomain(m_domain);
+		Domain domain = clientReport.findOrCreateDomain(this.domain);
 
 		domain.incTotalCount(name.getTotalCount());
 		domain.incFailureCount(name.getFailCount());
@@ -69,10 +69,10 @@ public class ClientReportStatistics extends BaseVisitor {
 
 	@Override
 	public void visitTransactionReport(TransactionReport transactionReport) {
-		m_domain = transactionReport.getDomain();
+		domain = transactionReport.getDomain();
 
-		m_clientReport.setStartTime(transactionReport.getStartTime());
-		m_clientReport.setEndTime(transactionReport.getEndTime());
+		clientReport.setStartTime(transactionReport.getStartTime());
+		clientReport.setEndTime(transactionReport.getEndTime());
 		super.visitTransactionReport(transactionReport);
 	}
 

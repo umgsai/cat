@@ -21,93 +21,91 @@ package com.dianping.cat.report.page.cross.display;
 import com.dianping.cat.consumer.cross.model.entity.Name;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class NameDetailInfo {
 
 	@Setter
-	private String m_type;
+	private String type;
 
 	@Setter
-	private double m_avg;
+	private double avg;
 
 	@Setter
-	private long m_failureCount;
+	private long failureCount;
 
 	@Setter
-	private double m_failurePercent;
+	private double failurePercent;
 
 	@Setter
-	private String m_id;
+	private String id;
 
 	@Setter
-	private String m_ip;
+	private String ip;
 
-	private long m_seconds;
-
-	@Setter
-	private double m_sum;
+	private long seconds;
 
 	@Setter
-	private long m_totalCount;
+	private double sum;
 
-	private double m_tps;
+	@Setter
+	private long totalCount;
+
+	private double tps;
 
 	public NameDetailInfo(long seconds, String id, String ip, String type) {
-		m_seconds = seconds;
-		m_id = id;
-		m_ip = ip;
-		m_type = type;
+		this.seconds = seconds;
+		this.id = id;
+		this.ip = ip;
+		this.type = type;
 	}
 
 	public double getAvg() {
-		return m_avg;
+		return avg;
 	}
 
 	public long getFailureCount() {
-		return m_failureCount;
+		return failureCount;
 	}
 
 	public double getFailurePercent() {
-		return m_failurePercent;
+		return failurePercent;
 	}
 
 	public String getId() {
-		return m_id;
+		return id;
 	}
 
 	public String getIp() {
-		return m_ip;
+		return ip;
 	}
 
 	public double getSum() {
-		return m_sum;
+		return sum;
 	}
 
 	public long getTotalCount() {
-		return m_totalCount;
+		return totalCount;
 	}
 
 	public double getTps() {
-		return m_tps;
+		return tps;
 	}
 
 	public String getType() {
-		return m_type;
+		return type;
 	}
 
 	public void mergeName(Name name) {
-		m_totalCount += name.getTotalCount();
-		m_failureCount += name.getFailCount();
-		m_sum += name.getSum();
+		totalCount += name.getTotalCount();
+		failureCount += name.getFailCount();
+		sum += name.getSum();
 
-		if (m_totalCount > 0) {
-			m_avg = m_sum / (double) m_totalCount;
-			m_failurePercent = (double) m_failureCount / (double) m_totalCount;
+		if (totalCount > 0) {
+			avg = sum / (double) totalCount;
+			failurePercent = (double) failureCount / (double) totalCount;
 		}
-		if (m_seconds > 0) {
-			m_tps = m_totalCount / (double) m_seconds;
+		if (seconds > 0) {
+			tps = totalCount / (double) seconds;
 		}
 	}
 }

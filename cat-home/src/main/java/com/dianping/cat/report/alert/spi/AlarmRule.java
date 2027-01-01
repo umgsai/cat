@@ -32,21 +32,19 @@ import com.dianping.cat.alarm.rule.entity.Config;
 import com.dianping.cat.helper.MetricType;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class AlarmRule {
 	@Setter
-	@Accessors(prefix = "m_")
-	private Map<String, Map<MetricType, List<Config>>> m_configs;
+	private Map<String, Map<MetricType, List<Config>>> configs;
 
 	public AlarmRule(Map<String, Map<MetricType, List<Config>>> configs) {
-		m_configs = configs;
+		this.configs = configs;
 	}
 
 	public int calMaxRuleMinute() {
 		int maxMinute = 0;
 
-		for (Map<MetricType, List<Config>> subMap : m_configs.values()) {
+		for (Map<MetricType, List<Config>> subMap : configs.values()) {
 			for (List<Config> tmpConfigs : subMap.values()) {
 				for (Config config : tmpConfigs) {
 					for (Condition condition : config.getConditions()) {
@@ -65,7 +63,7 @@ public class AlarmRule {
 	public List<Map<MetricType, List<Config>>> findDetailRules(String metricName) {
 		List<Map<MetricType, List<Config>>> arrays = new ArrayList<Map<MetricType, List<Config>>>();
 
-		for (Entry<String, Map<MetricType, List<Config>>> entry : m_configs.entrySet()) {
+		for (Entry<String, Map<MetricType, List<Config>>> entry : configs.entrySet()) {
 			String metricPattern = entry.getKey();
 
 			if (validateRegex(metricPattern, metricName) > 0) {
@@ -76,7 +74,7 @@ public class AlarmRule {
 	}
 
 	public Map<String, Map<MetricType, List<Config>>> getConfigs() {
-		return m_configs;
+		return configs;
 	}
 
 	/**

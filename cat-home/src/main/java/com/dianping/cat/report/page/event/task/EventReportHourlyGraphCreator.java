@@ -35,17 +35,17 @@ public class EventReportHourlyGraphCreator {
 
 	public static final int DEFAULT_DURATION = 10;
 
-	private EventReport m_report;
+	private EventReport report;
 
-	private int m_duration;
+	private int duration;
 
 	public EventReportHourlyGraphCreator(EventReport eventReport, int duration) {
-		m_report = eventReport;
+		report = eventReport;
 
 		if (duration > 0 && (60 % duration == 0)) {
-			m_duration = duration;
+			this.duration = duration;
 		} else {
-			m_duration = DEFAULT_DURATION;
+			this.duration = DEFAULT_DURATION;
 		}
 	}
 
@@ -55,39 +55,39 @@ public class EventReportHourlyGraphCreator {
 
 	class EventReportVisitor extends BaseVisitor {
 
-		private Machine m_currentMachine;
+		private Machine currentMachine;
 
-		private EventType m_currentType;
+		private EventType currentType;
 
-		private EventName m_currentName;
+		private EventName currentName;
 
-		private Integer[] m_currentNameCount = new Integer[60];
+		private Integer[] currentNameCount = new Integer[60];
 
-		private Integer[] m_currentNameFails = new Integer[60];
+		private Integer[] currentNameFails = new Integer[60];
 
-		private Integer[] m_currentTypeCount = new Integer[60];
+		private Integer[] currentTypeCount = new Integer[60];
 
-		private Integer[] m_currentTypeFails = new Integer[60];
+		private Integer[] currentTypeFails = new Integer[60];
 
-		private int m_currentHour;
+		private int currentHour;
 
-		private int m_graphLength;
+		private int graphLength;
 
 		private void buildGraphTrend(GraphTrend graph, boolean isType) {
-			Long[] count = GraphTrendUtil.parseToLong(graph.getCount(), m_graphLength);
-			Long[] fails = GraphTrendUtil.parseToLong(graph.getFails(), m_graphLength);
+			Long[] count = GraphTrendUtil.parseToLong(graph.getCount(), graphLength);
+			Long[] fails = GraphTrendUtil.parseToLong(graph.getFails(), graphLength);
 
 			long countValue = 0;
 			long failsValue = 0;
 
 			for (int i = 0; i < 60; i++) {
-				countValue += isType ? m_currentTypeCount[i] : m_currentNameCount[i];
-				failsValue += isType ? m_currentTypeFails[i] : m_currentNameFails[i];
+				countValue += isType ? currentTypeCount[i] : currentNameCount[i];
+				failsValue += isType ? currentTypeFails[i] : currentNameFails[i];
 
-				if ((i + 1) % m_duration == 0) {
-					int index = m_currentHour * (60 / m_duration) + (i + 1) / m_duration - 1;
-					count[index] = (long) Math.ceil((countValue + 0.0) / m_duration);
-					fails[index] = (long) Math.ceil((failsValue + 0.0) / m_duration);
+				if ((i + 1) % duration == 0) {
+					int index = currentHour * (60 / duration) + (i + 1) / duration - 1;
+					count[index] = (long) Math.ceil((countValue + 0.0) / duration);
+					fails[index] = (long) Math.ceil((failsValue + 0.0) / duration);
 
 					countValue = 0;
 					failsValue = 0;
@@ -100,39 +100,39 @@ public class EventReportHourlyGraphCreator {
 
 		private void initNameParams() {
 			for (int i = 0; i < 60; i++) {
-				m_currentNameCount[i] = 0;
-				m_currentNameFails[i] = 0;
+				currentNameCount[i] = 0;
+				currentNameFails[i] = 0;
 			}
 		}
 
 		private void initTypeParams() {
 			for (int i = 0; i < 60; i++) {
-				m_currentTypeCount[i] = 0;
-				m_currentTypeFails[i] = 0;
+				currentTypeCount[i] = 0;
+				currentTypeFails[i] = 0;
 			}
 		}
 
 		@Override
 		public void visitMachine(Machine machine) {
 			String ip = machine.getIp();
-			m_currentMachine = m_report.findOrCreateMachine(ip);
+			currentMachine = report.findOrCreateMachine(ip);
 			super.visitMachine(machine);
 		}
 
 		@Override
 		public void visitName(EventName name) {
 			String nameId = name.getId();
-			m_currentName = m_currentType.findOrCreateName(nameId);
+			currentName = currentType.findOrCreateName(nameId);
 
 			initNameParams();
 			super.visitName(name);
 
-			GraphTrend graphTrend = m_currentName.getGraphTrend();
+			GraphTrend graphTrend = currentName.getGraphTrend();
 
 			if (graphTrend == null) {
 				graphTrend = new GraphTrend();
-				graphTrend.setDuration(m_duration);
-				m_currentName.setGraphTrend(graphTrend);
+				graphTrend.setDuration(duration);
+				currentName.setGraphTrend(graphTrend);
 			}
 			buildGraphTrend(graphTrend, false);
 		}
@@ -140,10 +140,10 @@ public class EventReportHourlyGraphCreator {
 		@Override
 		public void visitRange(Range range) {
 			int index = range.getValue();
-			m_currentNameCount[index] = range.getCount();
-			m_currentNameFails[index] = range.getFails();
-			m_currentTypeCount[index] += range.getCount();
-			m_currentTypeFails[index] += range.getFails();
+			currentNameCount[index] = range.getCount();
+			currentNameFails[index] = range.getFails();
+			currentTypeCount[index] += range.getCount();
+			currentTypeFails[index] += range.getFails();
 		}
 
 		@Override
@@ -151,25 +151,25 @@ public class EventReportHourlyGraphCreator {
 			Calendar cal = Calendar.getInstance();
 			cal.setTime(eventReport.getStartTime());
 
-			m_currentHour = cal.get(Calendar.HOUR_OF_DAY);
-			m_graphLength = (60 / m_duration) * 24;
+			currentHour = cal.get(Calendar.HOUR_OF_DAY);
+			graphLength = (60 / duration) * 24;
 			super.visitEventReport(eventReport);
 		}
 
 		@Override
 		public void visitType(EventType type) {
 			String typeId = type.getId();
-			m_currentType = m_currentMachine.findOrCreateType(typeId);
+			currentType = currentMachine.findOrCreateType(typeId);
 
 			initTypeParams();
 			super.visitType(type);
 
-			GraphTrend graphTrend = m_currentType.getGraphTrend();
+			GraphTrend graphTrend = currentType.getGraphTrend();
 
 			if (graphTrend == null) {
 				graphTrend = new GraphTrend();
-				graphTrend.setDuration(m_duration);
-				m_currentType.setGraphTrend(graphTrend);
+				graphTrend.setDuration(duration);
+				currentType.setGraphTrend(graphTrend);
 			}
 			buildGraphTrend(graphTrend, true);
 		}

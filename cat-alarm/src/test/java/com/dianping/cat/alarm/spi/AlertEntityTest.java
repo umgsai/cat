@@ -30,6 +30,8 @@ import java.util.Arrays;
 import org.junit.Test;
 
 import com.dianping.cat.alarm.spi.sender.SendMessageEntity;
+import com.dianping.cat.helper.JsonBuilder;
+import com.google.gson.JsonParser;
 
 public class AlertEntityTest {
 
@@ -38,6 +40,24 @@ public class AlertEntityTest {
 
 		entity.setType("Business").setGroup(group).setMetric(metric).setLevel("error");
 		return entity;
+	}
+
+	@Test
+	public void testAlertJsonAndSetterSignatures() throws Exception {
+		String json = """
+		      {"type":"Business","group":"cat","metric":"orders","level":"ERROR",
+		       "contactGroup":"ops","paras":{"host":"localhost"}}
+		      """;
+		JsonBuilder builder = new JsonBuilder();
+		AlertEntity entity = (AlertEntity) builder.parse(json, AlertEntity.class);
+
+		assertEquals("ERROR:Business:cat:orders", entity.getKey());
+		assertEquals("ops", entity.getContactGroup());
+		assertEquals("localhost", entity.getPara("host"));
+		assertEquals(JsonParser.parseString(json), JsonParser.parseString(builder.toJson(entity)));
+		assertEquals(void.class, AlertEntity.class.getMethod("setContactGroup", String.class).getReturnType());
+		assertSame(entity, entity.setGroup("other").setLevel(AlertLevel.WARNING).setMetric("latency"));
+		assertEquals("WARNING:Business:other:latency", entity.getKey());
 	}
 
 	@Test

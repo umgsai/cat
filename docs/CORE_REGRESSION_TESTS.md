@@ -25,6 +25,20 @@ mvn -B -ntp -pl cat-core -am '-Dtest=MessagePipelineTest,MessageContextTest,Clie
 mvn -B -ntp -pl cat-alarm -am '-Dtest=DefaultDataCheckerTest,AlertManagerTest,RuleTypeTest,SenderManagerTest' '-Dsurefire.failIfNoSpecifiedTests=false' test
 ```
 
+## 字段命名重构
+
+在仓库根目录使用 JDK 25。改名前先构建待迁移模块，记录编译后的字段和 API 基线。改名后重新构建相同模块，再执行对比。基线文件放在 `target` 之外，供两次构建共用。
+
+```powershell
+$baseline = Join-Path $env:TEMP 'cat-field-baseline.txt'
+# 改名前，在构建成功后执行
+& "$env:JAVA_HOME\bin\java.exe" script/CheckFieldMigration.java snapshot $baseline cat-alarm cat-home
+# 改名后，在 clean verify 成功后执行
+& "$env:JAVA_HOME\bin\java.exe" script/CheckFieldMigration.java check $baseline cat-alarm cat-home
+```
+
+检查器按类和字段名识别新增的 `m_`、`s_` 前缀及非小驼峰字段，并比较 `public`、`protected` 字段、构造器和方法的修饰符、描述符及泛型签名。新增命名问题或 API 差异会导致检查失败。Lombok 生成的访问器参与对比。`AlertFieldContractTest`、`AlertEntityTest` 和 `ReportJsonTest` 随 `AllTests` 验证告警窗口、配置替换、摘要分组、链式调用及 JSON 键名。
+
 ## 已自动化的行为
 
 | 测试入口 | 输入与检查点 |

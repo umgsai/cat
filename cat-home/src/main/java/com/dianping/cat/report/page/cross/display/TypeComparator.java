@@ -22,10 +22,10 @@ import java.util.Comparator;
 
 public class TypeComparator implements Comparator<TypeDetailInfo> {
 
-	private String m_sorted;
+	private String sorted;
 
 	public TypeComparator(String sort) {
-		m_sorted = sort;
+		sorted = sort;
 	}
 
 	@Override
@@ -42,7 +42,7 @@ public class TypeComparator implements Comparator<TypeDetailInfo> {
 		if (m2.getIp() != null && m2.getIp().startsWith("All")) {
 			return 1;
 		}
-		if (m_sorted.equals("name")) {
+		if (sorted.equals("name")) {
 			if (m1.getProjectName() != null && m2.getProjectName() != null) {
 				if (!m1.getProjectName().equals(m2.getProjectName())) {
 					return m1.getProjectName().compareTo(m2.getProjectName());
@@ -54,16 +54,16 @@ public class TypeComparator implements Comparator<TypeDetailInfo> {
 				}
 			}
 		}
-		if (m_sorted.equals("total")) {
+		if (sorted.equals("total")) {
 			return (int) (m2.getTotalCount() - m1.getTotalCount());
 		}
-		if (m_sorted.equals("failure")) {
+		if (sorted.equals("failure")) {
 			return (int) (m2.getFailureCount() - m1.getFailureCount());
 		}
-		if (m_sorted.equals("failurePercent")) {
+		if (sorted.equals("failurePercent")) {
 			return (int) (m2.getFailurePercent() * 1000 - m1.getFailurePercent() * 1000);
 		}
-		if (m_sorted.equals("avg")) {
+		if (sorted.equals("avg")) {
 			return (int) (m2.getAvg() * 1000 - m1.getAvg() * 1000);
 		}
 		return 0;

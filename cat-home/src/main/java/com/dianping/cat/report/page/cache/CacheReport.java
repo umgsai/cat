@@ -36,33 +36,31 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.helper.JsonBuilder;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class CacheReport {
 
 	private static final String ALL = "ALL";
 
 	@Setter
-	private String m_domain;
+	private String domain;
 
 	@Setter
-	private java.util.Date m_endTime;
+	private java.util.Date endTime;
 
 	@Setter
-	private Set<String> m_ips = new LinkedHashSet<String>();
+	private Set<String> ips = new LinkedHashSet<String>();
 
-	private Map<String, CacheNameItem> m_nameItems = new HashMap<String, CacheNameItem>();
-
-	@Setter
-	private String m_sortBy;
+	private Map<String, CacheNameItem> nameItems = new HashMap<String, CacheNameItem>();
 
 	@Setter
-	private java.util.Date m_startTime;
+	private String sortBy;
 
-	private Map<String, CacheTypeItem> m_typeItems = new HashMap<String, CacheTypeItem>();
+	@Setter
+	private java.util.Date startTime;
 
-	private Set<String> m_methods = new LinkedHashSet<String>();
+	private Map<String, CacheTypeItem> typeItems = new HashMap<String, CacheTypeItem>();
+
+	private Set<String> methods = new LinkedHashSet<String>();
 
 	public void addNewNameItem(TransactionName transactionName, EventName eventName) {
 		String arrays[] = transactionName.getId().split(":");
@@ -72,35 +70,35 @@ public class CacheReport {
 		if (arrays.length > 1) {
 			method = firstLetterUpper(arrays[1]);
 		}
-		CacheNameItem item = m_nameItems.get(category);
-		CacheNameItem all = m_nameItems.get(ALL);
+		CacheNameItem item = nameItems.get(category);
+		CacheNameItem all = nameItems.get(ALL);
 
 		if (all == null) {
 			all = new CacheNameItem();
 			all.setName(new TransactionName(ALL));
-			m_nameItems.put(ALL, all);
+			nameItems.put(ALL, all);
 		}
 		all.add(transactionName, eventName, method);
 
 		if (item == null) {
 			item = new CacheNameItem();
 			item.setName(new TransactionName(category));
-			m_nameItems.put(category, item);
+			nameItems.put(category, item);
 		}
 		item.add(transactionName, eventName, method);
-		m_methods.add(method);
+		methods.add(method);
 	}
 
 	public void addNewTypeItem(TransactionType transactionType, EventType eventType) {
 		String key = transactionType.getId();
-		CacheTypeItem item = m_typeItems.get(key);
+		CacheTypeItem item = typeItems.get(key);
 
 		if (item == null) {
 			item = new CacheTypeItem();
 			item.setType(transactionType);
 			item.setMissed(eventType.getTotalCount());
 			item.setHited(1 - (double) eventType.getTotalCount() / transactionType.getTotalCount());
-			m_typeItems.put(key, item);
+			typeItems.put(key, item);
 		}
 	}
 
@@ -109,34 +107,34 @@ public class CacheReport {
 	}
 
 	public String getDomain() {
-		return m_domain;
+		return domain;
 	}
 
 	public java.util.Date getEndTime() {
-		return m_endTime;
+		return endTime;
 	}
 
 	public Set<String> getIps() {
-		return m_ips;
+		return ips;
 	}
 
 	public Set<String> getMethods() {
-		return m_methods;
+		return methods;
 	}
 
 	public List<CacheNameItem> getNameItems() {
-		List<CacheNameItem> result = new ArrayList<CacheNameItem>(m_nameItems.values());
-		Collections.sort(result, new CacheNameItemCompator(m_sortBy));
+		List<CacheNameItem> result = new ArrayList<CacheNameItem>(nameItems.values());
+		Collections.sort(result, new CacheNameItemCompator(sortBy));
 		return result;
 	}
 
 	public java.util.Date getStartTime() {
-		return m_startTime;
+		return startTime;
 	}
 
 	public List<CacheTypeItem> getTypeItems() {
-		List<CacheTypeItem> result = new ArrayList<CacheTypeItem>(m_typeItems.values());
-		Collections.sort(result, new CacheTypeItemCompator(m_sortBy));
+		List<CacheTypeItem> result = new ArrayList<CacheTypeItem>(typeItems.values());
+		Collections.sort(result, new CacheTypeItemCompator(sortBy));
 		return result;
 	}
 
@@ -144,85 +142,84 @@ public class CacheReport {
 		return new JsonBuilder().toJson(this);
 	}
 
-	@Accessors(prefix = "m_")
 	public static class CacheNameItem {
 		@Setter
-		private double m_hited = 1;
+		private double hited = 1;
 
 		@Setter
-		private long m_missed;
+		private long missed;
 
-		private Map<String, Long> m_methodCounts = new HashMap<String, Long>();
+		private Map<String, Long> methodCounts = new HashMap<String, Long>();
 
 		@Setter
-		private TransactionName m_name;
+		private TransactionName name;
 
-		private String m_category;
+		private String category;
 
 		public void add(TransactionName transactionName, EventName eventName, String method) {
 			long transactionTotalCount = transactionName.getTotalCount();
 
-			m_name.setTotalCount(m_name.getTotalCount() + transactionTotalCount);
-			m_name.setSum(m_name.getSum() + transactionName.getSum());
-			m_name.setAvg((double) m_name.getSum() / m_name.getTotalCount());
-			m_name.setTps(m_name.getTps() + transactionName.getTps());
+			name.setTotalCount(name.getTotalCount() + transactionTotalCount);
+			name.setSum(name.getSum() + transactionName.getSum());
+			name.setAvg((double) name.getSum() / name.getTotalCount());
+			name.setTps(name.getTps() + transactionName.getTps());
 
 			if (StringUtils.isNotEmpty(method)) {
 				long total = incMethodCount(method, transactionTotalCount);
 
 				if ("get".equalsIgnoreCase(method)) {
-					m_missed = m_missed + eventName.getTotalCount();
-					m_hited = 1 - (double) m_missed / total;
+					missed = missed + eventName.getTotalCount();
+					hited = 1 - (double) missed / total;
 				}
 			}
 		}
 
 		public String getCategory() {
-			return m_category;
+			return category;
 		}
 
 		public double getHited() {
-			return m_hited;
+			return hited;
 		}
 
 		private Long getMethodCount(String field) {
-			Long value = m_methodCounts.get(field);
+			Long value = methodCounts.get(field);
 
 			if (value == null) {
 				value = Long.valueOf(0);
 
-				m_methodCounts.put(field, value);
+				methodCounts.put(field, value);
 			}
 			return value;
 		}
 
 		public Map<String, Long> getMethodCounts() {
-			return m_methodCounts;
+			return methodCounts;
 		}
 
 		public long getMissed() {
-			return m_missed;
+			return missed;
 		}
 
 		public TransactionName getName() {
-			return m_name;
+			return name;
 		}
 
 		private long incMethodCount(String method, Long value) {
 			Long source = getMethodCount(method);
 			long result = source + value;
 
-			m_methodCounts.put(method, result);
+			methodCounts.put(method, result);
 			return result;
 		}
 	}
 
 	public static class CacheNameItemCompator implements Comparator<CacheNameItem> {
 
-		private String m_sort;
+		private String sort;
 
 		private CacheNameItemCompator(String sort) {
-			m_sort = sort;
+			this.sort = sort;
 		}
 
 		@Override
@@ -233,76 +230,75 @@ public class CacheReport {
 			if (o2.getName().getId() != null && o2.getName().getId().startsWith(ALL)) {
 				return 1;
 			}
-			if (m_sort.equals("total")) {
+			if (sort.equals("total")) {
 				long result = o2.getName().getTotalCount() - o1.getName().getTotalCount();
 
 				return result == 0 ? 0 : (result > 0 ? 1 : -1);
-			} else if (m_sort.equals("missed")) {
+			} else if (sort.equals("missed")) {
 				long result = o2.getMissed() - o1.getMissed();
 
 				return result == 0 ? 0 : (result > 0 ? 1 : -1);
-			} else if (m_sort.equals("hitPercent")) {
+			} else if (sort.equals("hitPercent")) {
 				double result = o1.getHited() * 1000 - o2.getHited() * 1000;
 
 				return result == 0 ? 0 : (result > 0 ? 1 : -1);
-			} else if (m_sort.equals("avg")) {
+			} else if (sort.equals("avg")) {
 				double result = o2.getName().getAvg() * 1000 - o1.getName().getAvg() * 1000;
 
 				return result == 0 ? 0 : (result > 0 ? 1 : -1);
-			} else if (m_sort.equals("name")) {
+			} else if (sort.equals("name")) {
 				return o1.getName().getId().compareTo(o2.getName().getId());
 			} else {
-				long result = o2.getMethodCount(m_sort) - o1.getMethodCount(m_sort);
+				long result = o2.getMethodCount(sort) - o1.getMethodCount(sort);
 
 				return result == 0 ? 0 : (result > 0 ? 1 : -1);
 			}
 		}
 	}
 
-	@Accessors(prefix = "m_")
 	public static class CacheTypeItem {
 		@Setter
-		private double m_hited;
+		private double hited;
 
 		@Setter
-		private long m_missed;
+		private long missed;
 
 		@Setter
-		private TransactionType m_type;
+		private TransactionType type;
 
 		public double getHited() {
-			return m_hited;
+			return hited;
 		}
 
 		public long getMissed() {
-			return m_missed;
+			return missed;
 		}
 
 		public TransactionType getType() {
-			return m_type;
+			return type;
 		}
 
 	}
 
 	public static class CacheTypeItemCompator implements Comparator<CacheTypeItem> {
 
-		private String m_sort;
+		private String sort;
 
 		private CacheTypeItemCompator(String sort) {
-			m_sort = sort;
+			this.sort = sort;
 		}
 
 		@Override
 		public int compare(CacheTypeItem o1, CacheTypeItem o2) {
-			if (m_sort.equals("total")) {
+			if (sort.equals("total")) {
 				return (int) (o2.getType().getTotalCount() - o1.getType().getTotalCount());
-			} else if (m_sort.equals("missed")) {
+			} else if (sort.equals("missed")) {
 				return (int) (o2.getMissed() - o1.getMissed());
-			} else if (m_sort.equals("hitPercent")) {
+			} else if (sort.equals("hitPercent")) {
 				return (int) (o1.getHited() * 1000 - o2.getHited() * 1000);
-			} else if (m_sort.equals("avg")) {
+			} else if (sort.equals("avg")) {
 				return (int) (o2.getType().getAvg() * 1000 - o1.getType().getAvg() * 1000);
-			} else if (m_sort.equals("type")) {
+			} else if (sort.equals("type")) {
 				return o1.getType().getId().compareTo(o2.getType().getId());
 			}
 			return 0;

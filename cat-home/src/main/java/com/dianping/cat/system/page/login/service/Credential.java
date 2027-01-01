@@ -21,20 +21,20 @@ package com.dianping.cat.system.page.login.service;
 import com.dianping.cat.system.page.login.spi.ICredential;
 
 public class Credential implements ICredential {
-	private String m_account;
+	private String account;
 
-	private String m_password;
+	private String password;
 
 	public Credential(String account, String password) {
-		m_account = account;
-		m_password = password;
+		this.account = account;
+		this.password = password;
 	}
 
 	public String getAccount() {
-		return m_account;
+		return account;
 	}
 
 	public String getPassword() {
-		return m_password;
+		return password;
 	}
 }

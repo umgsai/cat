@@ -21,41 +21,41 @@ package com.dianping.cat.report.page.problem;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class LongConfig {
 	@Setter
-	private int m_sqlThreshold = 50;
+	private int sqlThreshold = 50;
 
 	@Setter
-	private int m_urlThreshold = 1000;
+	private int urlThreshold = 1000;
 
 	@Setter
-	private int m_serviceThreshold = 50;
+	private int serviceThreshold = 50;
 
 	@Setter
-	private int m_cacheThreshold = 10;
+	private int cacheThreshold = 10;
 
 	@Setter
-	private int m_callThreshold = 50;
+	private int callThreshold = 50;
 
 	public int getCacheThreshold() {
-		return m_cacheThreshold;
+		return cacheThreshold;
 	}
 
 	public int getCallThreshold() {
-		return m_callThreshold;
+		return callThreshold;
 	}
 
 	public int getServiceThreshold() {
-		return m_serviceThreshold;
+		return serviceThreshold;
 	}
 
 	public int getSqlThreshold() {
-		return m_sqlThreshold;
+		return sqlThreshold;
 	}
 
 	public int getUrlThreshold() {
-		return m_urlThreshold;
+		return urlThreshold;
 	}
 
 }

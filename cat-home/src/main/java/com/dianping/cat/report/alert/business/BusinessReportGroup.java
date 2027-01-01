@@ -29,17 +29,17 @@ import com.dianping.cat.helper.MetricType;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class BusinessReportGroup {
 
 	@Setter
-	private BusinessReport m_last;
+	private BusinessReport last;
 
 	@Setter
-	private BusinessReport m_current;
+	private BusinessReport current;
 
 	@Setter
-	private boolean m_dataReady;
+	private boolean dataReady;
 
 	public double[] extractData(int currentMinute, int ruleMinute, String key, MetricType type) {
 		double[] value = new double[ruleMinute];
@@ -48,19 +48,19 @@ public class BusinessReportGroup {
 			int start = currentMinute + 1 - ruleMinute;
 			int end = currentMinute;
 
-			value = queryRealData(start, end, key, m_current, type);
+			value = queryRealData(start, end, key, current, type);
 		} else if (currentMinute < 0) {
 			int start = 60 + currentMinute + 1 - (ruleMinute);
 			int end = 60 + currentMinute;
 
-			value = queryRealData(start, end, key, m_last, type);
+			value = queryRealData(start, end, key, last, type);
 		} else {
 			int currentStart = 0, currentEnd = currentMinute;
-			double[] currentValue = queryRealData(currentStart, currentEnd, key, m_current, type);
+			double[] currentValue = queryRealData(currentStart, currentEnd, key, current, type);
 
 			int lastStart = 60 + 1 - (ruleMinute - currentMinute);
 			int lastEnd = 59;
-			double[] lastValue = queryRealData(lastStart, lastEnd, key, m_last, type);
+			double[] lastValue = queryRealData(lastStart, lastEnd, key, last, type);
 
 			value = mergerArray(lastValue, currentValue);
 		}
@@ -69,15 +69,15 @@ public class BusinessReportGroup {
 	}
 
 	public BusinessReport getCurrent() {
-		return m_current;
+		return current;
 	}
 
 	public BusinessReport getLast() {
-		return m_last;
+		return last;
 	}
 
 	public boolean isDataReady() {
-		return m_dataReady;
+		return dataReady;
 	}
 
 	public double[] mergerArray(double[] from, double[] to) {

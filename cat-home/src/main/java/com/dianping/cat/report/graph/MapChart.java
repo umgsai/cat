@@ -23,76 +23,73 @@ import java.util.ArrayList;
 import java.util.List;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class MapChart {
 
 	@Setter
-	private String m_title;
+	private String title;
 
 	@Setter
-	private String m_subTitle;
+	private String subTitle;
 
 	@Setter
-	private int m_min;
+	private int min;
 
 	@Setter
-	private int m_max;
+	private int max;
 
 	@Setter
-	private List<Item> m_dataSeries = new ArrayList<Item>();
+	private List<Item> dataSeries = new ArrayList<Item>();
 
 	@Setter
-	private String m_data;
+	private String data;
 
 	public String getData() {
-		return m_data;
+		return data;
 	}
 
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 
 	public String getSubTitle() {
-		return m_subTitle;
+		return subTitle;
 	}
 
 	public int getMin() {
-		return m_min;
+		return min;
 	}
 
 	public int getMax() {
-		return m_max;
+		return max;
 	}
 
 	public List<Item> getDataSeries() {
-		return m_dataSeries;
+		return dataSeries;
 	}
 
 	public static class Item {
 
 		@Setter
-		@Accessors(prefix = "m_")
-		private String m_name;
+		private String name;
 
-		private double m_value;
+		private double value;
 
 		public Item(String name, double value) {
-			m_name = name;
-			m_value = value;
+			this.name = name;
+			this.value = value;
 		}
 
 		public String getName() {
-			return m_name;
+			return name;
 		}
 
 		public double getValue() {
-			return m_value;
+			return value;
 		}
 
 		public void setValue(Double value) {
-			m_value = value;
+			this.value = value;
 		}
 	}
 }

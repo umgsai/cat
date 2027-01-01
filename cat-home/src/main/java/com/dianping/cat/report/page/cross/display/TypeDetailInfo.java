@@ -23,109 +23,109 @@ import com.dianping.cat.consumer.cross.model.entity.Type;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class TypeDetailInfo {
 
 	@Setter
-	private double m_avg;
+	private double avg;
 
 	@Setter
-	private long m_failureCount;
+	private long failureCount;
 
 	@Setter
-	private double m_failurePercent;
+	private double failurePercent;
 
 	@Setter
-	private String m_projectName;
+	private String projectName;
 
-	private long m_seconds;
-
-	@Setter
-	private double m_sum;
+	private long seconds;
 
 	@Setter
-	private long m_totalCount;
-
-	private double m_tps;
+	private double sum;
 
 	@Setter
-	private String m_type;
+	private long totalCount;
+
+	private double tps;
 
 	@Setter
-	private String m_ip;
+	private String type;
+
+	@Setter
+	private String ip;
 
 	public TypeDetailInfo(long seconds) {
-		m_seconds = seconds;
+		this.seconds = seconds;
 	}
 
 	public TypeDetailInfo(long seconds, String projectName) {
-		m_seconds = seconds;
-		m_projectName = projectName;
+		this.seconds = seconds;
+		this.projectName = projectName;
 	}
 
 	public double getAvg() {
-		return m_avg;
+		return avg;
 	}
 
 	public long getFailureCount() {
-		return m_failureCount;
+		return failureCount;
 	}
 
 	public double getFailurePercent() {
-		return m_failurePercent;
+		return failurePercent;
 	}
 
 	public String getIp() {
-		return m_ip;
+		return ip;
 	}
 
 	public String getProjectName() {
-		return m_projectName;
+		return projectName;
 	}
 
 	public double getSum() {
-		return m_sum;
+		return sum;
 	}
 
 	public long getTotalCount() {
-		return m_totalCount;
+		return totalCount;
 	}
 
 	public double getTps() {
-		return m_tps;
+		return tps;
 	}
 
 	public String getType() {
-		return m_type;
+		return type;
 	}
 
 	public TypeDetailInfo mergeType(Type type) {
-		m_type = type.getId();
-		m_totalCount += type.getTotalCount();
-		m_failureCount += type.getFailCount();
-		m_sum += type.getSum();
+		this.type = type.getId();
+		totalCount += type.getTotalCount();
+		failureCount += type.getFailCount();
+		sum += type.getSum();
 
-		if (m_totalCount > 0) {
-			m_avg = m_sum / (double) m_totalCount;
-			m_failurePercent = (double) m_failureCount / (double) m_totalCount;
+		if (totalCount > 0) {
+			avg = sum / (double) totalCount;
+			failurePercent = (double) failureCount / (double) totalCount;
 		}
-		if (m_seconds > 0) {
-			m_tps = m_totalCount / (double) m_seconds;
+		if (seconds > 0) {
+			tps = totalCount / (double) seconds;
 		}
 		return this;
 	}
 
 	public TypeDetailInfo mergeTypeDetailInfo(TypeDetailInfo type) {
-		m_totalCount += type.getTotalCount();
-		m_failureCount += type.getFailureCount();
-		m_sum += type.getSum();
+		totalCount += type.getTotalCount();
+		failureCount += type.getFailureCount();
+		sum += type.getSum();
 
-		if (m_totalCount > 0) {
-			m_avg = m_sum / (double) m_totalCount;
-			m_failurePercent = (double) m_failureCount / (double) m_totalCount;
+		if (totalCount > 0) {
+			avg = sum / (double) totalCount;
+			failurePercent = (double) failureCount / (double) totalCount;
 		}
-		if (m_seconds > 0) {
-			m_tps = m_totalCount / (double) m_seconds;
+		if (seconds > 0) {
+			tps = totalCount / (double) seconds;
 		}
 		return this;
 	}

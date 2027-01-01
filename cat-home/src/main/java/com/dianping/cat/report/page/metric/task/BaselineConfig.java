@@ -21,44 +21,42 @@ package com.dianping.cat.report.page.metric.task;
 import java.util.List;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class BaselineConfig {
 
 	@Setter
-	private int m_id;
+	private int id;
 
 	@Setter
-	private String m_key;
+	private String key;
 
 	@Setter
-	private int m_targetDate;
+	private int targetDate;
 
 	@Setter
-	private List<Double> m_weights;
+	private List<Double> weights;
 
 	@Setter
-	private List<Integer> m_days;
+	private List<Integer> days;
 
 	public List<Integer> getDays() {
-		return m_days;
+		return days;
 	}
 
 	public int getId() {
-		return m_id;
+		return id;
 	}
 
 	public String getKey() {
-		return m_key;
+		return key;
 	}
 
 	public int getTargetDate() {
-		return m_targetDate;
+		return targetDate;
 	}
 
 	public List<Double> getWeights() {
-		return m_weights;
+		return weights;
 	}
 
 }

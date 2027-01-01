@@ -21,45 +21,43 @@ package com.dianping.cat.alarm.spi.sender;
 import java.util.List;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class SendMessageEntity {
-	private String m_group;
+	private String group;
 
-	private String m_title;
+	private String title;
 
-	private String m_type;
+	private String type;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private String m_content;
+	private String content;
 
-	private List<String> m_receivers;
+	private List<String> receivers;
 
 	public SendMessageEntity(String group, String title, String type, String content, List<String> receivers) {
-		m_group = group;
-		m_title = title;
-		m_type = type;
-		m_content = content;
-		m_receivers = receivers;
+		this.group = group;
+		this.title = title;
+		this.type = type;
+		this.content = content;
+		this.receivers = receivers;
 	}
 
 	public String getContent() {
-		return m_content;
+		return content;
 	}
 
 	public String getGroup() {
-		return m_group;
+		return group;
 	}
 
 	public List<String> getReceivers() {
-		return m_receivers;
+		return receivers;
 	}
 
 	public String getReceiverString() {
 		StringBuilder builder = new StringBuilder(100);
 
-		for (String receiver : m_receivers) {
+		for (String receiver : receivers) {
 			builder.append(receiver).append(",");
 		}
 
@@ -72,17 +70,17 @@ public class SendMessageEntity {
 	}
 
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 
 	public String getType() {
-		return m_type;
+		return type;
 	}
 
 	@Override
 	public String toString() {
-		return "SendMessageEntity [group=" + m_group + ", title=" + m_title + ", type=" + m_type + ", content="	+ m_content
-								+ ", receivers=" + m_receivers + "]";
+		return "SendMessageEntity [group=" + group + ", title=" + title + ", type=" + type + ", content="	+ content
+								+ ", receivers=" + receivers + "]";
 	}
 
 }

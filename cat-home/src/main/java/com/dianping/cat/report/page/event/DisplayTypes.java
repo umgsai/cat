@@ -34,7 +34,7 @@ import com.dianping.cat.consumer.event.model.entity.Machine;
 
 public class DisplayTypes {
 
-	private List<EventTypeModel> m_results = new ArrayList<EventTypeModel>();
+	private List<EventTypeModel> results = new ArrayList<EventTypeModel>();
 
 	public DisplayTypes display(String sorted, String ip, EventReport report) {
 		if (report == null) {
@@ -47,39 +47,39 @@ public class DisplayTypes {
 		Map<String, EventType> types = machine.getTypes();
 		if (types != null) {
 			for (Entry<String, EventType> entry : types.entrySet()) {
-				m_results.add(new EventTypeModel(entry.getKey(), entry.getValue()));
+				results.add(new EventTypeModel(entry.getKey(), entry.getValue()));
 			}
 		}
 		if (StringUtils.isNotEmpty(sorted)) {
-			Collections.sort(m_results, new EventComparator(sorted));
+			Collections.sort(results, new EventComparator(sorted));
 		}
 		return this;
 	}
 
 	public List<EventTypeModel> getResults() {
-		return m_results;
+		return results;
 	}
 
 	public static class EventComparator implements Comparator<EventTypeModel> {
 
-		private String m_sorted;
+		private String sorted;
 
 		public EventComparator(String type) {
-			m_sorted = type;
+			sorted = type;
 		}
 
 		@Override
 		public int compare(EventTypeModel m1, EventTypeModel m2) {
-			if (m_sorted.equals("name") || m_sorted.equals("type")) {
+			if (sorted.equals("name") || sorted.equals("type")) {
 				return m1.getType().compareTo(m2.getType());
 			}
-			if (m_sorted.equals("total")) {
+			if (sorted.equals("total")) {
 				return (int) (m2.getDetail().getTotalCount() - m1.getDetail().getTotalCount());
 			}
-			if (m_sorted.equals("failure")) {
+			if (sorted.equals("failure")) {
 				return (int) (m2.getDetail().getFailCount() - m1.getDetail().getFailCount());
 			}
-			if (m_sorted.equals("failurePercent")) {
+			if (sorted.equals("failurePercent")) {
 				return (int) (m2.getDetail().getFailPercent() * 100 - m1.getDetail().getFailPercent() * 100);
 			}
 			return 0;
@@ -87,24 +87,24 @@ public class DisplayTypes {
 	}
 
 	public static class EventTypeModel {
-		private EventType m_detail;
+		private EventType detail;
 
-		private String m_type;
+		private String type;
 
 		public EventTypeModel(String str, EventType detail) {
-			m_type = str;
-			m_detail = detail;
+			type = str;
+			this.detail = detail;
 		}
 
 		public EventType getDetail() {
-			return m_detail;
+			return detail;
 		}
 
 		public String getType() {
 			try {
-				return URLEncoder.encode(m_type, "utf-8");
+				return URLEncoder.encode(type, "utf-8");
 			} catch (Exception e) {
-				return m_type;
+				return type;
 			}
 		}
 	}

@@ -36,7 +36,7 @@ import lombok.extern.slf4j.Slf4j;
 public class CatServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
 
-	private Exception m_exception;
+	private Exception exception;
 
 	@Override
 	public void init(ServletConfig servletConfig) throws ServletException {
@@ -51,7 +51,7 @@ public class CatServlet extends HttpServlet {
 			}
 			log.info("CAT servlet initialized with Spring context, beanCount={}.", context.getBeanDefinitionCount());
 		} catch (Exception e) {
-			m_exception = e;
+			exception = e;
 			log.error("Unable to initialize CAT servlet components.", e);
 			throw new ServletException(e);
 		}
@@ -64,9 +64,9 @@ public class CatServlet extends HttpServlet {
 
 		PrintWriter writer = res.getWriter();
 
-		if (m_exception != null) {
+		if (exception != null) {
 			writer.write("Server has NOT been initialized successfully!\r\n\r\n");
-			m_exception.printStackTrace(writer);
+			exception.printStackTrace(writer);
 		} else {
 			writer.write("Not implemented yet!");
 		}

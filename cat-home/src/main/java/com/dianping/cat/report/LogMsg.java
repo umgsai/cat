@@ -21,48 +21,49 @@ package com.dianping.cat.report;
 import java.util.ArrayList;
 import java.util.List;
 
-import lombok.Setter;
-import lombok.experimental.Accessors;
+import com.google.gson.annotations.SerializedName;
 
-@Accessors(prefix = "m_")
+import lombok.Setter;
+
 public class LogMsg implements Comparable<LogMsg> {
 
-	private final int MAX_ID_COUNT = 60;
+	@SerializedName("MAX_ID_COUNT")
+	private final int maxIdCount = 60;
 
 	@Setter
-	private String m_msg;
+	private String msg;
 
 	@Setter
-	private int m_count;
+	private int count;
 
 	@Setter
-	private List<Integer> m_ids = new ArrayList<Integer>();
+	private List<Integer> ids = new ArrayList<Integer>();
 
 	public void addCount() {
-		m_count++;
+		count++;
 	}
 
 	public void addId(int id) {
-		if (m_ids.size() < MAX_ID_COUNT) {
-			m_ids.add(id);
+		if (ids.size() < maxIdCount) {
+			ids.add(id);
 		}
 	}
 
 	@Override
 	public int compareTo(LogMsg o) {
-		return o.getCount() - m_count;
+		return o.getCount() - count;
 	}
 
 	public int getCount() {
-		return m_count;
+		return count;
 	}
 
 	public List<Integer> getIds() {
-		return m_ids;
+		return ids;
 	}
 
 	public String getMsg() {
-		return m_msg;
+		return msg;
 	}
 
 }

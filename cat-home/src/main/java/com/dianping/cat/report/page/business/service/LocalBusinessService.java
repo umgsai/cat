@@ -123,23 +123,23 @@ public class LocalBusinessService extends LocalModelService<BusinessReport> {
 
 	public static class BusinessReportFilter extends	com.dianping.cat.consumer.business.model.transform.DefaultXmlBuilder {
 
-		private int m_min;
+		private int min;
 
-		private int m_max;
+		private int max;
 
 		public BusinessReportFilter(int min, int max) {
 			super(true, new StringBuilder(DEFAULT_SIZE));
-			m_min = min;
-			m_max = max;
+			this.min = min;
+			this.max = max;
 		}
 
 		@Override
 		public void visitSegment(Segment segment) {
 			int id = segment.getId();
 
-			if (m_min == -1 && m_max == -1) {
+			if (min == -1 && max == -1) {
 				super.visitSegment(segment);
-			} else if (id <= m_max && id >= m_min) {
+			} else if (id <= max && id >= min) {
 				super.visitSegment(segment);
 			}
 		}

@@ -28,36 +28,36 @@ import com.dianping.cat.helper.TimeHelper;
 
 public class StateHistoryGraphVisitor extends BaseVisitor {
 
-	private double[] m_data = null;
+	private double[] data = null;
 
-	private String m_ip;
+	private String ip;
 
-	private long m_start;
+	private long start;
 
-	private long m_currentStart;
+	private long currentStart;
 
-	private String m_attribute = "";
+	private String attribute = "";
 
-	private long m_gap;
+	private long gap;
 
-	private StateReport m_stateReport;
+	private StateReport stateReport;
 
 	public StateHistoryGraphVisitor(String ip, long start, long end, String key) {
-		m_ip = ip;
-		m_start = start;
-		m_attribute = key;
+		this.ip = ip;
+		this.start = start;
+		attribute = key;
 
 		if (end - start > TimeHelper.ONE_DAY) {
-			m_gap = TimeHelper.ONE_DAY;
+			gap = TimeHelper.ONE_DAY;
 		} else {
-			m_gap = TimeHelper.ONE_HOUR;
+			gap = TimeHelper.ONE_HOUR;
 		}
-		int size = (int) ((end - start) / m_gap);
-		m_data = new double[size];
+		int size = (int) ((end - start) / gap);
+		data = new double[size];
 	}
 
 	public double[] getData() {
-		return m_data;
+		return data;
 	}
 
 	protected Machine mergerMachine(Machine old, Machine other) {
@@ -95,44 +95,44 @@ public class StateHistoryGraphVisitor extends BaseVisitor {
 	@Override
 	public void visitMachine(Machine machine) {
 		String ip = machine.getIp();
-		Machine m = m_stateReport.findOrCreateMachine(m_ip);
+		Machine m = stateReport.findOrCreateMachine(this.ip);
 
-		if (m_ip.equals(Constants.ALL) || m_ip.equalsIgnoreCase(ip)) {
-			if (m_gap == TimeHelper.ONE_HOUR) {
+		if (this.ip.equals(Constants.ALL) || this.ip.equalsIgnoreCase(ip)) {
+			if (gap == TimeHelper.ONE_HOUR) {
 				for (Message message : machine.getMessages().values()) {
 					visitMessage(message);
 				}
 			} else {
 				mergerMachine(m, machine);
-				int day = (int) ((m_currentStart - m_start) / TimeHelper.ONE_DAY);
+				int day = (int) ((currentStart - start) / TimeHelper.ONE_DAY);
 
-				if (m_attribute.equalsIgnoreCase("total")) {
-					m_data[day] = m.getTotal();
-				} else if (m_attribute.equalsIgnoreCase("totalLoss")) {
-					m_data[day] = m.getTotalLoss();
-				} else if (m_attribute.equalsIgnoreCase("avgTps")) {
-					m_data[day] = m.getAvgTps();
-				} else if (m_attribute.equalsIgnoreCase("maxTps")) {
-					m_data[day] = m.getMaxTps();
-				} else if (m_attribute.equalsIgnoreCase("dump")) {
-					m_data[day] = m.getDump();
-				} else if (m_attribute.equalsIgnoreCase("dumpLoss")) {
-					m_data[day] = m.getDumpLoss();
-				} else if (m_attribute.equalsIgnoreCase("pigeonTimeError")) {
-					m_data[day] = m.getPigeonTimeError();
-				} else if (m_attribute.equalsIgnoreCase("networkTimeError")) {
-					m_data[day] = m.getNetworkTimeError();
-				} else if (m_attribute.equalsIgnoreCase("blockTotal")) {
-					m_data[day] = m.getBlockTotal();
-				} else if (m_attribute.equalsIgnoreCase("blockLoss")) {
-					m_data[day] = m.getBlockLoss();
-				} else if (m_attribute.equalsIgnoreCase("blockTime")) {
-					m_data[day] = m.getBlockTime() * 1.0 / 60 / 1000;
-				} else if (m_attribute.equalsIgnoreCase("size")) {
-					m_data[day] = m.getSize() / 1024 / 1024;
-				} else if (m_attribute.equalsIgnoreCase("delayAvg")) {
+				if (attribute.equalsIgnoreCase("total")) {
+					data[day] = m.getTotal();
+				} else if (attribute.equalsIgnoreCase("totalLoss")) {
+					data[day] = m.getTotalLoss();
+				} else if (attribute.equalsIgnoreCase("avgTps")) {
+					data[day] = m.getAvgTps();
+				} else if (attribute.equalsIgnoreCase("maxTps")) {
+					data[day] = m.getMaxTps();
+				} else if (attribute.equalsIgnoreCase("dump")) {
+					data[day] = m.getDump();
+				} else if (attribute.equalsIgnoreCase("dumpLoss")) {
+					data[day] = m.getDumpLoss();
+				} else if (attribute.equalsIgnoreCase("pigeonTimeError")) {
+					data[day] = m.getPigeonTimeError();
+				} else if (attribute.equalsIgnoreCase("networkTimeError")) {
+					data[day] = m.getNetworkTimeError();
+				} else if (attribute.equalsIgnoreCase("blockTotal")) {
+					data[day] = m.getBlockTotal();
+				} else if (attribute.equalsIgnoreCase("blockLoss")) {
+					data[day] = m.getBlockLoss();
+				} else if (attribute.equalsIgnoreCase("blockTime")) {
+					data[day] = m.getBlockTime() * 1.0 / 60 / 1000;
+				} else if (attribute.equalsIgnoreCase("size")) {
+					data[day] = m.getSize() / 1024 / 1024;
+				} else if (attribute.equalsIgnoreCase("delayAvg")) {
 					if (m.getDelayCount() > 0) {
-						m_data[day] = m.getDelaySum() / m.getDelayCount();
+						data[day] = m.getDelaySum() / m.getDelayCount();
 					}
 				}
 			}
@@ -141,43 +141,43 @@ public class StateHistoryGraphVisitor extends BaseVisitor {
 
 	@Override
 	public void visitMessage(Message message) {
-		int hour = (int) ((m_currentStart - m_start) / TimeHelper.ONE_HOUR);
+		int hour = (int) ((currentStart - start) / TimeHelper.ONE_HOUR);
 
-		if (m_attribute.equalsIgnoreCase("total")) {
-			m_data[hour] += (double) message.getTotal();
-		} else if (m_attribute.equalsIgnoreCase("totalLoss")) {
-			m_data[hour] += (double) message.getTotalLoss();
-		} else if (m_attribute.equalsIgnoreCase("avgTps")) {
-			m_data[hour] += (double) message.getTotal();
-		} else if (m_attribute.equalsIgnoreCase("maxTps")) {
-			m_data[hour] += (double) message.getTotal();
-		} else if (m_attribute.equalsIgnoreCase("dump")) {
-			m_data[hour] += (double) message.getDump();
-		} else if (m_attribute.equalsIgnoreCase("dumpLoss")) {
-			m_data[hour] += (double) message.getDumpLoss();
-		} else if (m_attribute.equalsIgnoreCase("pigeonTimeError")) {
-			m_data[hour] += (double) message.getPigeonTimeError();
-		} else if (m_attribute.equalsIgnoreCase("networkTimeError")) {
-			m_data[hour] += (double) message.getNetworkTimeError();
-		} else if (m_attribute.equalsIgnoreCase("blockTotal")) {
-			m_data[hour] += (double) message.getBlockTotal();
-		} else if (m_attribute.equalsIgnoreCase("blockLoss")) {
-			m_data[hour] += (double) message.getBlockLoss();
-		} else if (m_attribute.equalsIgnoreCase("blockTime")) {
-			m_data[hour] += (double) message.getBlockTime() * 1.0 / 60 / 1000;
-		} else if (m_attribute.equalsIgnoreCase("size")) {
-			m_data[hour] += (double) message.getSize() / 1024 / 1024;
-		} else if (m_attribute.equalsIgnoreCase("delayAvg")) {
+		if (attribute.equalsIgnoreCase("total")) {
+			data[hour] += (double) message.getTotal();
+		} else if (attribute.equalsIgnoreCase("totalLoss")) {
+			data[hour] += (double) message.getTotalLoss();
+		} else if (attribute.equalsIgnoreCase("avgTps")) {
+			data[hour] += (double) message.getTotal();
+		} else if (attribute.equalsIgnoreCase("maxTps")) {
+			data[hour] += (double) message.getTotal();
+		} else if (attribute.equalsIgnoreCase("dump")) {
+			data[hour] += (double) message.getDump();
+		} else if (attribute.equalsIgnoreCase("dumpLoss")) {
+			data[hour] += (double) message.getDumpLoss();
+		} else if (attribute.equalsIgnoreCase("pigeonTimeError")) {
+			data[hour] += (double) message.getPigeonTimeError();
+		} else if (attribute.equalsIgnoreCase("networkTimeError")) {
+			data[hour] += (double) message.getNetworkTimeError();
+		} else if (attribute.equalsIgnoreCase("blockTotal")) {
+			data[hour] += (double) message.getBlockTotal();
+		} else if (attribute.equalsIgnoreCase("blockLoss")) {
+			data[hour] += (double) message.getBlockLoss();
+		} else if (attribute.equalsIgnoreCase("blockTime")) {
+			data[hour] += (double) message.getBlockTime() * 1.0 / 60 / 1000;
+		} else if (attribute.equalsIgnoreCase("size")) {
+			data[hour] += (double) message.getSize() / 1024 / 1024;
+		} else if (attribute.equalsIgnoreCase("delayAvg")) {
 			if (message.getDelayCount() > 0) {
-				m_data[hour] += message.getDelaySum() / message.getDelayCount();
+				data[hour] += message.getDelaySum() / message.getDelayCount();
 			}
 		}
 	}
 
 	@Override
 	public void visitStateReport(StateReport stateReport) {
-		m_currentStart = stateReport.getStartTime().getTime();
-		m_stateReport = new StateReport().setDomain(stateReport.getDomain()).setStartTime(stateReport.getStartTime())
+		currentStart = stateReport.getStartTime().getTime();
+		this.stateReport = new StateReport().setDomain(stateReport.getDomain()).setStartTime(stateReport.getStartTime())
 								.setEndTime(stateReport.getEndTime());
 
 		super.visitStateReport(stateReport);

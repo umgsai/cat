@@ -126,47 +126,47 @@ public class LocalEventService extends LocalModelService<EventReport> {
 	}
 
 	public static class EventReportFilter extends com.dianping.cat.consumer.event.model.transform.DefaultXmlBuilder {
-		private String m_ipAddress;
+		private String ipAddress;
 
-		private String m_name;
+		private String name;
 
-		private String m_type;
+		private String type;
 
 		public EventReportFilter(String type, String name, String ip) {
 			super(true, new StringBuilder(DEFAULT_SIZE));
-			m_type = type;
-			m_name = name;
-			m_ipAddress = ip;
+			this.type = type;
+			this.name = name;
+			ipAddress = ip;
 		}
 
 		@Override
 		public void visitMachine(com.dianping.cat.consumer.event.model.entity.Machine machine) {
-			if (m_ipAddress == null || m_ipAddress.equals(Constants.ALL)) {
+			if (ipAddress == null || ipAddress.equals(Constants.ALL)) {
 				super.visitMachine(machine);
-			} else if (machine.getIp().equals(m_ipAddress)) {
+			} else if (machine.getIp().equals(ipAddress)) {
 				super.visitMachine(machine);
 			}
 		}
 
 		@Override
 		public void visitName(EventName name) {
-			if (m_type != null) {
+			if (type != null) {
 				super.visitName(name);
 			}
 		}
 
 		@Override
 		public void visitRange(com.dianping.cat.consumer.event.model.entity.Range range) {
-			if (m_type != null && m_name != null) {
+			if (type != null && name != null) {
 				super.visitRange(range);
 			}
 		}
 
 		@Override
 		public void visitType(EventType type) {
-			if (m_type == null) {
+			if (this.type == null) {
 				super.visitType(type);
-			} else if (type.getId().equals(m_type)) {
+			} else if (type.getId().equals(this.type)) {
 				type.setSuccessMessageUrl(null);
 				type.setFailMessageUrl(null);
 

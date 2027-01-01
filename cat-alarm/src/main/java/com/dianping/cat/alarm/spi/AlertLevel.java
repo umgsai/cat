@@ -24,13 +24,13 @@ public enum AlertLevel {
 
 	ERROR("error", 2);
 
-	private String m_level;
+	private String level;
 
-	private int m_priority;
+	private int priority;
 
 	private AlertLevel(String level, int priority) {
-		m_level = level;
-		m_priority = priority;
+		this.level = level;
+		this.priority = priority;
 	}
 
 	public static AlertLevel findByName(String level) {
@@ -43,10 +43,10 @@ public enum AlertLevel {
 	}
 
 	public String getLevel() {
-		return m_level;
+		return level;
 	}
 
 	public int getPriority() {
-		return m_priority;
+		return priority;
 	}
 }

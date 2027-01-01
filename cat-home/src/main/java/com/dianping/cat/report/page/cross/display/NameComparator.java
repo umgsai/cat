@@ -22,10 +22,10 @@ import java.util.Comparator;
 
 public class NameComparator implements Comparator<NameDetailInfo> {
 
-	private String m_sorted;
+	private String sorted;
 
 	public NameComparator(String sort) {
-		m_sorted = sort;
+		sorted = sort;
 	}
 
 	@Override
@@ -37,19 +37,19 @@ public class NameComparator implements Comparator<NameDetailInfo> {
 			return 1;
 		}
 
-		if (m_sorted.equals("name")) {
+		if (sorted.equals("name")) {
 			return m1.getId().compareTo(m2.getId());
 		}
-		if (m_sorted.equals("total")) {
+		if (sorted.equals("total")) {
 			return (int) (m2.getTotalCount() - m1.getTotalCount());
 		}
-		if (m_sorted.equals("failure")) {
+		if (sorted.equals("failure")) {
 			return (int) (m2.getFailureCount() - m1.getFailureCount());
 		}
-		if (m_sorted.equals("failurePercent")) {
+		if (sorted.equals("failurePercent")) {
 			return (int) (m2.getFailurePercent() * 1000 - m1.getFailurePercent() * 1000);
 		}
-		if (m_sorted.equals("avg")) {
+		if (sorted.equals("avg")) {
 			return (int) (m2.getAvg() * 1000 - m1.getAvg() * 1000);
 		}
 		return 0;

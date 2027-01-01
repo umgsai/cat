@@ -32,7 +32,7 @@ import com.dianping.cat.consumer.event.model.entity.EventType;
 
 public class DisplayNames {
 
-	private List<EventNameModel> m_results = new ArrayList<EventNameModel>();
+	private List<EventNameModel> results = new ArrayList<EventNameModel>();
 
 	public DisplayNames display(String sorted, String type, String ip, EventReport report) {
 		Map<String, EventType> types = report.findOrCreateMachine(ip).getTypes();
@@ -43,7 +43,7 @@ public class DisplayNames {
 
 			if (names != null) {
 				for (Entry<String, EventName> entry : names.getNames().entrySet()) {
-					m_results.add(new EventNameModel(entry.getKey(), entry.getValue()));
+					results.add(new EventNameModel(entry.getKey(), entry.getValue()));
 					mergeName(all, entry.getValue());
 				}
 			}
@@ -51,19 +51,19 @@ public class DisplayNames {
 		if (sorted == null) {
 			sorted = "avg";
 		}
-		Collections.sort(m_results, new EventComparator(sorted));
+		Collections.sort(results, new EventComparator(sorted));
 
 		long total = all.getTotalCount();
-		for (EventNameModel nameModel : m_results) {
+		for (EventNameModel nameModel : results) {
 			EventName eventName = nameModel.getDetail();
 			eventName.setTotalPercent(eventName.getTotalCount() / (double) total);
 		}
-		m_results.add(0, new EventNameModel("TOTAL", all));
+		results.add(0, new EventNameModel("TOTAL", all));
 		return this;
 	}
 
 	public List<EventNameModel> getResults() {
-		return m_results;
+		return results;
 	}
 
 	public void mergeName(EventName old, EventName other) {
@@ -85,24 +85,24 @@ public class DisplayNames {
 
 	public static class EventComparator implements Comparator<EventNameModel> {
 
-		private String m_sorted;
+		private String sorted;
 
 		public EventComparator(String type) {
-			m_sorted = type;
+			sorted = type;
 		}
 
 		@Override
 		public int compare(EventNameModel m1, EventNameModel m2) {
-			if (m_sorted.equals("name") || m_sorted.equals("type")) {
+			if (sorted.equals("name") || sorted.equals("type")) {
 				return m1.getType().compareTo(m2.getType());
 			}
-			if (m_sorted.equals("total")) {
+			if (sorted.equals("total")) {
 				return (int) (m2.getDetail().getTotalCount() - m1.getDetail().getTotalCount());
 			}
-			if (m_sorted.equals("failure")) {
+			if (sorted.equals("failure")) {
 				return (int) (m2.getDetail().getFailCount() - m1.getDetail().getFailCount());
 			}
-			if (m_sorted.equals("failurePercent")) {
+			if (sorted.equals("failurePercent")) {
 				return (int) (m2.getDetail().getFailPercent() * 100 - m1.getDetail().getFailPercent() * 100);
 			}
 			return 0;
@@ -110,21 +110,21 @@ public class DisplayNames {
 	}
 
 	public static class EventNameModel {
-		private EventName m_detail;
+		private EventName detail;
 
-		private String m_type;
+		private String type;
 
 		public EventNameModel(String str, EventName detail) {
-			m_type = str;
-			m_detail = detail;
+			type = str;
+			this.detail = detail;
 		}
 
 		public EventName getDetail() {
-			return m_detail;
+			return detail;
 		}
 
 		public String getName() {
-			String id = m_detail.getId();
+			String id = detail.getId();
 
 			try {
 				return URLEncoder.encode(id, "utf-8");
@@ -134,7 +134,7 @@ public class DisplayNames {
 		}
 
 		public String getType() {
-			return m_type;
+			return type;
 		}
 	}
 

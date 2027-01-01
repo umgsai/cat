@@ -41,61 +41,60 @@ public class MethodInfo extends BaseVisitor {
 
 	private static final String ALL_METHODS = "AllMethods";
 
-	private Map<String, NameDetailInfo> m_callProjectsInfo = new LinkedHashMap<String, NameDetailInfo>();
+	private Map<String, NameDetailInfo> callProjectsInfo = new LinkedHashMap<String, NameDetailInfo>();
 
-	private Map<String, NameDetailInfo> m_serviceProjectsInfo = new LinkedHashMap<String, NameDetailInfo>();
+	private Map<String, NameDetailInfo> serviceProjectsInfo = new LinkedHashMap<String, NameDetailInfo>();
 
-	private Map<String, NameDetailInfo> m_callerProjectsInfo = new LinkedHashMap<String, NameDetailInfo>();
-
-	@Setter
-	@Accessors(prefix = "m_")
-	private String m_remoteProject;
+	private Map<String, NameDetailInfo> callerProjectsInfo = new LinkedHashMap<String, NameDetailInfo>();
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_clientIp;
-
-	private String m_currentType;
-
-	private String m_currentRole;
+	private String remoteProject;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_remoteIp;
+	@Accessors(chain = true)
+	private String clientIp;
 
-	private long m_reportDuration;
+	private String currentType;
 
-	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_query;
+	private String currentRole;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_callSortBy = "Avg";
+	@Accessors(chain = true)
+	private String remoteIp;
+
+	private long reportDuration;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_serviceSortBy = "Avg";
+	@Accessors(chain = true)
+	private String query;
 
-	private HostinfoService m_hostInfoService;
+	@Setter
+	@Accessors(chain = true)
+	private String callSortBy = "Avg";
+
+	@Setter
+	@Accessors(chain = true)
+	private String serviceSortBy = "Avg";
+
+	private HostinfoService hostInfoService;
 
 	public MethodInfo(long reportDuration) {
-		m_reportDuration = reportDuration;
+		this.reportDuration = reportDuration;
 	}
 
 	private void addCallerProject(String type, Name name) {
 		String id = name.getId();
-		NameDetailInfo all = m_callerProjectsInfo.get(ALL_METHODS);
+		NameDetailInfo all = callerProjectsInfo.get(ALL_METHODS);
 
 		if (all == null) {
-			all = new NameDetailInfo(m_reportDuration, ALL_METHODS, m_remoteIp, type);
-			m_callerProjectsInfo.put(ALL_METHODS, all);
+			all = new NameDetailInfo(reportDuration, ALL_METHODS, remoteIp, type);
+			callerProjectsInfo.put(ALL_METHODS, all);
 		}
-		NameDetailInfo info = m_callerProjectsInfo.get(id);
+		NameDetailInfo info = callerProjectsInfo.get(id);
 
 		if (info == null) {
-			info = new NameDetailInfo(m_reportDuration, name.getId(), m_remoteIp, type);
-			m_callerProjectsInfo.put(id, info);
+			info = new NameDetailInfo(reportDuration, name.getId(), remoteIp, type);
+			callerProjectsInfo.put(id, info);
 		}
 		info.mergeName(name);
 		all.mergeName(name);
@@ -103,17 +102,17 @@ public class MethodInfo extends BaseVisitor {
 
 	private void addCallProject(String type, Name name) {
 		String id = name.getId();
-		NameDetailInfo all = m_callProjectsInfo.get(ALL_METHODS);
+		NameDetailInfo all = callProjectsInfo.get(ALL_METHODS);
 
 		if (all == null) {
-			all = new NameDetailInfo(m_reportDuration, ALL_METHODS, m_remoteIp, type);
-			m_callProjectsInfo.put(ALL_METHODS, all);
+			all = new NameDetailInfo(reportDuration, ALL_METHODS, remoteIp, type);
+			callProjectsInfo.put(ALL_METHODS, all);
 		}
-		NameDetailInfo info = m_callProjectsInfo.get(id);
+		NameDetailInfo info = callProjectsInfo.get(id);
 
 		if (info == null) {
-			info = new NameDetailInfo(m_reportDuration, name.getId(), m_remoteIp, type);
-			m_callProjectsInfo.put(id, info);
+			info = new NameDetailInfo(reportDuration, name.getId(), remoteIp, type);
+			callProjectsInfo.put(id, info);
 		}
 		info.mergeName(name);
 		all.mergeName(name);
@@ -121,45 +120,45 @@ public class MethodInfo extends BaseVisitor {
 
 	private void addServiceProject(String type, Name name) {
 		String id = name.getId();
-		NameDetailInfo all = m_serviceProjectsInfo.get(ALL_METHODS);
+		NameDetailInfo all = serviceProjectsInfo.get(ALL_METHODS);
 
 		if (all == null) {
-			all = new NameDetailInfo(m_reportDuration, ALL_METHODS, m_remoteIp, type);
-			m_serviceProjectsInfo.put(ALL_METHODS, all);
+			all = new NameDetailInfo(reportDuration, ALL_METHODS, remoteIp, type);
+			serviceProjectsInfo.put(ALL_METHODS, all);
 		}
-		NameDetailInfo info = m_serviceProjectsInfo.get(id);
+		NameDetailInfo info = serviceProjectsInfo.get(id);
 
 		if (info == null) {
-			info = new NameDetailInfo(m_reportDuration, name.getId(), m_remoteIp, type);
-			m_serviceProjectsInfo.put(id, info);
+			info = new NameDetailInfo(reportDuration, name.getId(), remoteIp, type);
+			serviceProjectsInfo.put(id, info);
 		}
 		info.mergeName(name);
 		all.mergeName(name);
 	}
 
 	public Map<String, NameDetailInfo> getCallerProjectsInfo() {
-		return m_callerProjectsInfo;
+		return callerProjectsInfo;
 	}
 
 	public Collection<NameDetailInfo> getCallProjectsInfo() {
-		List<NameDetailInfo> values = new ArrayList<NameDetailInfo>(m_callProjectsInfo.values());
+		List<NameDetailInfo> values = new ArrayList<NameDetailInfo>(callProjectsInfo.values());
 
-		Collections.sort(values, new NameComparator(m_callSortBy));
+		Collections.sort(values, new NameComparator(callSortBy));
 		return values;
 	}
 
 	public String getQuery() {
-		return m_query;
+		return query;
 	}
 
 	public long getReportDuration() {
-		return m_reportDuration;
+		return reportDuration;
 	}
 
 	public List<NameDetailInfo> getServiceProjectsInfo() {
-		List<NameDetailInfo> values = new ArrayList<NameDetailInfo>(m_serviceProjectsInfo.values());
+		List<NameDetailInfo> values = new ArrayList<NameDetailInfo>(serviceProjectsInfo.values());
 
-		Collections.sort(values, new NameComparator(m_serviceSortBy));
+		Collections.sort(values, new NameComparator(serviceSortBy));
 		return values;
 	}
 
@@ -177,10 +176,10 @@ public class MethodInfo extends BaseVisitor {
 	}
 
 	private boolean projectContains(String projectName, String app, String ip, String role) {
-		if (m_remoteIp.startsWith("All")) {
-			if (m_remoteProject.startsWith("AllClient") && (role.endsWith("Client") || role.endsWith("Caller"))) {
+		if (remoteIp.startsWith("All")) {
+			if (remoteProject.startsWith("AllClient") && (role.endsWith("Client") || role.endsWith("Caller"))) {
 				return true;
-			} else if (m_remoteProject.startsWith("AllServer") && role.endsWith("Server")) {
+			} else if (remoteProject.startsWith("AllServer") && role.endsWith("Server")) {
 				return true;
 			}
 			if (StringUtils.isNotEmpty(app)) {
@@ -191,7 +190,7 @@ public class MethodInfo extends BaseVisitor {
 				if (ip.indexOf(':') > 0) {
 					ip = ip.substring(0, ip.indexOf(':'));
 				}
-				String domain = m_hostInfoService.queryDomainByIp(ip);
+				String domain = hostInfoService.queryDomainByIp(ip);
 				if (projectName.equalsIgnoreCase(domain)) {
 					return true;
 				}
@@ -202,27 +201,27 @@ public class MethodInfo extends BaseVisitor {
 	}
 
 	public void setHostinfoService(HostinfoService hostinfoService) {
-		m_hostInfoService = hostinfoService;
+		hostInfoService = hostinfoService;
 	}
 
 	@Override
 	public void visitLocal(Local local) {
-		if (m_clientIp.equalsIgnoreCase("All") || m_clientIp.equalsIgnoreCase(local.getId())) {
+		if (clientIp.equalsIgnoreCase("All") || clientIp.equalsIgnoreCase(local.getId())) {
 			super.visitLocal(local);
 		}
 	}
 
 	@Override
 	public void visitName(Name name) {
-		String role = m_currentRole;
+		String role = currentRole;
 
-		if (StringUtils.isEmpty(m_query) || isFit(m_query, name.getId())) {
+		if (StringUtils.isEmpty(query) || isFit(query, name.getId())) {
 			if (role != null && role.endsWith("Client")) {
-				addServiceProject(m_currentType, name);
+				addServiceProject(currentType, name);
 			} else if (role != null && role.endsWith("Server")) {
-				addCallProject(m_currentType, name);
+				addCallProject(currentType, name);
 			} else if (role != null && role.endsWith("Caller")) {
-				addCallerProject(m_currentType, name);
+				addCallerProject(currentType, name);
 			}
 		}
 	}
@@ -241,15 +240,15 @@ public class MethodInfo extends BaseVisitor {
 		}
 		String app = remote.getApp();
 
-		if (projectContains(m_remoteProject, app, ip, role) || m_remoteIp.equals(ip)) {
-			m_currentRole = role;
+		if (projectContains(remoteProject, app, ip, role) || remoteIp.equals(ip)) {
+			currentRole = role;
 			super.visitRemote(remote);
 		}
 	}
 
 	@Override
 	public void visitType(Type type) {
-		m_currentType = type.getId();
+		currentType = type.getId();
 		super.visitType(type);
 	}
 

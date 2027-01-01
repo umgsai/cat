@@ -38,22 +38,22 @@ public class TransactionReportVisitor extends BaseVisitor {
 
 	private static final String MEMCACHED = "Cache.memcached";
 
-	private String m_domain;
+	private String domain;
 
-	private UtilizationReport m_report;
+	private UtilizationReport report;
 
-	private Set<String> m_types = new HashSet<String>();
+	private Set<String> types = new HashSet<String>();
 
-	private Map<Integer, Long> m_counts = new HashMap<Integer, Long>();
+	private Map<Integer, Long> counts = new HashMap<Integer, Long>();
 
 	public TransactionReportVisitor() {
-		m_types.add("URL");
-		m_types.add("Service");
-		m_types.add("PigeonService");
-		m_types.add("Call");
-		m_types.add("PigeonCall");
-		m_types.add("SQL");
-		m_types.add(MEMCACHED);
+		types.add("URL");
+		types.add("Service");
+		types.add("PigeonService");
+		types.add("Call");
+		types.add("PigeonCall");
+		types.add("SQL");
+		types.add(MEMCACHED);
 	}
 
 	private void copyAttribute(TransactionType type, ApplicationState state) {
@@ -73,7 +73,7 @@ public class TransactionReportVisitor extends BaseVisitor {
 	}
 
 	public TransactionReportVisitor setUtilizationReport(UtilizationReport report) {
-		m_report = report;
+		this.report = report;
 		return this;
 	}
 
@@ -90,25 +90,25 @@ public class TransactionReportVisitor extends BaseVisitor {
 	public void visitRange(Range range) {
 		long count = range.getCount();
 		int value = range.getValue();
-		Long old = m_counts.get(value);
+		Long old = counts.get(value);
 
 		if (old == null) {
-			m_counts.put(value, count);
+			counts.put(value, count);
 		} else {
-			m_counts.put(value, count + old);
+			counts.put(value, count + old);
 		}
 	}
 
 	@Override
 	public void visitTransactionReport(TransactionReport transactionReport) {
-		m_domain = transactionReport.getDomain();
+		domain = transactionReport.getDomain();
 		super.visitTransactionReport(transactionReport);
 	}
 
 	@Override
 	public void visitType(TransactionType type) {
 		String typeName = type.getId();
-		Domain domain = m_report.findOrCreateDomain(m_domain);
+		Domain domain = report.findOrCreateDomain(this.domain);
 
 		if ("Service".equals(typeName)) {
 			typeName = "PigeonService";
@@ -119,7 +119,7 @@ public class TransactionReportVisitor extends BaseVisitor {
 		}
 		ApplicationState applicationState = null;
 
-		if (m_types.contains(typeName)) {
+		if (types.contains(typeName)) {
 			applicationState = domain.findOrCreateApplicationState(typeName);
 			copyAttribute(type, applicationState);
 		}
@@ -128,7 +128,7 @@ public class TransactionReportVisitor extends BaseVisitor {
 		if (applicationState != null) {
 			long max = 0;
 
-			for (Entry<Integer, Long> entry : m_counts.entrySet()) {
+			for (Entry<Integer, Long> entry : counts.entrySet()) {
 				long value = entry.getValue();
 
 				if (value > max) {
@@ -138,7 +138,7 @@ public class TransactionReportVisitor extends BaseVisitor {
 			applicationState.setMaxQps(max * 1.0 / (5 * 60));
 		}
 
-		m_counts.clear();
+		counts.clear();
 	}
 
 }

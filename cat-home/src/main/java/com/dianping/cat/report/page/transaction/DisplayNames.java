@@ -34,7 +34,7 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 
 public class DisplayNames {
 
-	private List<TransactionNameModel> m_results = new ArrayList<TransactionNameModel>();
+	private List<TransactionNameModel> results = new ArrayList<TransactionNameModel>();
 
 	public DisplayNames() {
 	}
@@ -52,7 +52,7 @@ public class DisplayNames {
 					String transTypeName = entry.getValue().getId();
 					boolean isAdd = (StringUtils.isEmpty(queryName) || isFit(queryName, transTypeName));
 					if (isAdd) {
-						m_results.add(new TransactionNameModel(entry.getKey(), entry.getValue()));
+						results.add(new TransactionNameModel(entry.getKey(), entry.getValue()));
 						mergeName(all, entry.getValue());
 					}
 				}
@@ -61,19 +61,19 @@ public class DisplayNames {
 		if (sorted == null) {
 			sorted = "avg";
 		}
-		Collections.sort(m_results, new TransactionNameComparator(sorted));
+		Collections.sort(results, new TransactionNameComparator(sorted));
 
 		long total = all.getTotalCount();
-		for (TransactionNameModel nameModel : m_results) {
+		for (TransactionNameModel nameModel : results) {
 			TransactionName transactionName = nameModel.getDetail();
 			transactionName.setTotalPercent(transactionName.getTotalCount() / (double) total);
 		}
-		m_results.add(0, new TransactionNameModel("TOTAL", all));
+		results.add(0, new TransactionNameModel("TOTAL", all));
 		return this;
 	}
 
 	public List<TransactionNameModel> getResults() {
-		return m_results;
+		return results;
 	}
 
 	private boolean isFit(String queryName, String transactionName) {
@@ -134,18 +134,18 @@ public class DisplayNames {
 
 	public static class TransactionNameComparator implements Comparator<TransactionNameModel> {
 
-		private String m_sorted;
+		private String sorted;
 
 		public TransactionNameComparator(String type) {
-			m_sorted = type;
+			sorted = type;
 		}
 
 		@Override
 		public int compare(TransactionNameModel m1, TransactionNameModel m2) {
-			if (m_sorted.equals("name") || m_sorted.equals("type")) {
+			if (sorted.equals("name") || sorted.equals("type")) {
 				return m1.getType().compareTo(m2.getType());
 			}
-			if (m_sorted.equals("total")) {
+			if (sorted.equals("total")) {
 				long count2 = m2.getDetail().getTotalCount();
 				long count1 = m1.getDetail().getTotalCount();
 
@@ -157,28 +157,28 @@ public class DisplayNames {
 					return 0;
 				}
 			}
-			if (m_sorted.equals("failure")) {
+			if (sorted.equals("failure")) {
 				return (int) (m2.getDetail().getFailCount() - m1.getDetail().getFailCount());
 			}
-			if (m_sorted.equals("failurePercent")) {
+			if (sorted.equals("failurePercent")) {
 				return (int) (m2.getDetail().getFailPercent() * 100 - m1.getDetail().getFailPercent() * 100);
 			}
-			if (m_sorted.equals("avg")) {
+			if (sorted.equals("avg")) {
 				return (int) (m2.getDetail().getAvg() * 100 - m1.getDetail().getAvg() * 100);
 			}
-			if (m_sorted.equals("95line")) {
+			if (sorted.equals("95line")) {
 				return (int) (m2.getDetail().getLine95Value() * 100 - m1.getDetail().getLine95Value() * 100);
 			}
-			if (m_sorted.equals("99line")) {
+			if (sorted.equals("99line")) {
 				return (int) (m2.getDetail().getLine99Value() * 100 - m1.getDetail().getLine99Value() * 100);
 			}
-			if (m_sorted.equals("min")) {
+			if (sorted.equals("min")) {
 				return (int) (m2.getDetail().getMin() * 100 - m1.getDetail().getMin() * 100);
 			}
-			if (m_sorted.equals("max")) {
+			if (sorted.equals("max")) {
 				return (int) (m2.getDetail().getMax() * 100 - m1.getDetail().getMax() * 100);
 			}
-			if (m_sorted.equals("std")) {
+			if (sorted.equals("std")) {
 				return (int) (m2.getDetail().getStd() * 100 - m1.getDetail().getStd() * 100);
 			}
 			return 0;
@@ -186,24 +186,24 @@ public class DisplayNames {
 	}
 
 	public static class TransactionNameModel {
-		private TransactionName m_detail;
+		private TransactionName detail;
 
-		private String m_type;
+		private String type;
 
 		public TransactionNameModel() {
 		}
 
 		public TransactionNameModel(String str, TransactionName detail) {
-			m_type = str;
-			m_detail = detail;
+			type = str;
+			this.detail = detail;
 		}
 
 		public TransactionName getDetail() {
-			return m_detail;
+			return detail;
 		}
 
 		public String getName() {
-			String id = m_detail.getId();
+			String id = detail.getId();
 
 			try {
 				return URLEncoder.encode(id, "utf-8");
@@ -213,7 +213,7 @@ public class DisplayNames {
 		}
 
 		public String getType() {
-			return m_type;
+			return type;
 		}
 	}
 }

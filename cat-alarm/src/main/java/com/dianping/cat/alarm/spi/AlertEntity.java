@@ -28,41 +28,40 @@ import lombok.experimental.Accessors;
 public class AlertEntity {
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private Date m_date;
+	@Accessors(chain = true)
+	private Date date;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_type;
+	@Accessors(chain = true)
+	private String type;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_group;
+	@Accessors(chain = true)
+	private String group;
 
-	private AlertLevel m_level;
-
-	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_metric;
+	private AlertLevel level;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_content;
+	@Accessors(chain = true)
+	private String metric;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_domain;
+	@Accessors(chain = true)
+	private String content;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private String m_contactGroup;
+	@Accessors(chain = true)
+	private String domain;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private Map<String, Object> m_paras = new HashMap<String, Object>();
+	private String contactGroup;
+
+	@Setter
+	@Accessors(chain = true)
+	private Map<String, Object> paras = new HashMap<String, Object>();
 
 	public AlertEntity addPara(String key, Object value) {
-		m_paras.put(key, value);
+		paras.put(key, value);
 		return this;
 	}
 
@@ -70,7 +69,7 @@ public class AlertEntity {
 	public boolean equals(Object obj) {
 		AlertEntity other = (AlertEntity) obj;
 
-		if (m_group.equals(other.getGroup()) && m_metric.equals(other.getMetric())) {
+		if (group.equals(other.getGroup()) && metric.equals(other.getMetric())) {
 			return true;
 		} else {
 			return false;
@@ -78,80 +77,80 @@ public class AlertEntity {
 	}
 
 	public String getContactGroup() {
-		if (m_contactGroup != null) {
-			return m_contactGroup;
+		if (contactGroup != null) {
+			return contactGroup;
 		} else {
-			return m_group;
+			return group;
 		}
 	}
 
 	public String getContent() {
-		return m_content;
+		return content;
 	}
 
 	public Date getDate() {
-		return m_date;
+		return date;
 	}
 
 	public String getDomain() {
-		if (m_domain != null) {
-			return m_domain;
+		if (domain != null) {
+			return domain;
 		} else {
-			return m_group;
+			return group;
 		}
 	}
 
 	public String getGroup() {
-		return m_group;
+		return group;
 	}
 
 	public String getKey() {
-		return m_level + ":" + m_type + ":" + m_group + ":" + m_metric;
+		return level + ":" + type + ":" + group + ":" + metric;
 	}
 
 	public AlertLevel getLevel() {
-		return m_level;
+		return level;
 	}
 
 	public AlertEntity setLevel(String level) {
-		m_level = AlertLevel.findByName(level);
+		this.level = AlertLevel.findByName(level);
 		return this;
 	}
 
 	public String getMetric() {
-		return m_metric;
+		return metric;
 	}
 
 	public Object getPara(String key) {
-		return m_paras.get(key);
+		return paras.get(key);
 	}
 
 	public Map<String, Object> getParas() {
-		return m_paras;
+		return paras;
 	}
 
 	public AlertType getType() {
-		return AlertType.getTypeByName(m_type);
+		return AlertType.getTypeByName(type);
 	}
 
 	@Override
 	public int hashCode() {
 		final int prime = 31;
 		int result = 1;
-		result = prime * result + ((m_group == null) ? 0 : m_group.hashCode());
-		result = prime * result + ((m_metric == null) ? 0 : m_metric.hashCode());
+		result = prime * result + ((group == null) ? 0 : group.hashCode());
+		result = prime * result + ((metric == null) ? 0 : metric.hashCode());
 		return result;
 	}
 
 	public AlertEntity setLevel(AlertLevel level) {
-		m_level = level;
+		this.level = level;
 		return this;
 	}
 
 	@Override
 	public String toString() {
-		return "AlertEntity [m_date=" + m_date + ", m_type=" + m_type + ", m_group=" + m_group + ", m_level=" + m_level
-								+ ", m_metric=" + m_metric + "]";
+		return "AlertEntity [m_date=" + date + ", m_type=" + type + ", m_group=" + group + ", m_level=" + level
+								+ ", m_metric=" + metric + "]";
 	}
 
 }

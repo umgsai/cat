@@ -67,13 +67,13 @@ public class EventAlert implements Task {
 
 	private static final int DATA_ALREADY_MINUTE = 1;
 
-	private static String MIN = "min";
+	private static final String MIN = "min";
 
-	private static String MAX = "max";
+	private static final String MAX = "max";
 
-	private static String COUNT = "count";
+	private static final String COUNT = "count";
 
-	private static String FAIL_RATIO = "failRatio";
+	private static final String FAIL_RATIO = "failRatio";
 
 	@Resource
 	protected EventRuleConfigManager eventRuleConfigManager;

@@ -26,20 +26,20 @@ import com.dianping.cat.helper.TimeHelper;
 
 public class HeartbeatDailyMerger extends DefaultMerger {
 
-	private long m_currentDay;
+	private long currentDay;
 
-	private int m_hourIndex;
+	private int hourIndex;
 
 	public HeartbeatDailyMerger(HeartbeatReport heartbeatReport, long currentDay) {
 		super(heartbeatReport);
 
-		m_currentDay = currentDay;
+		this.currentDay = currentDay;
 	}
 
 	@Override
 	public void visitHeartbeatReport(HeartbeatReport from) {
 		long start = from.getStartTime().getTime();
-		m_hourIndex = (int) ((start - m_currentDay) / TimeHelper.ONE_HOUR);
+		hourIndex = (int) ((start - currentDay) / TimeHelper.ONE_HOUR);
 
 		super.visitHeartbeatReport(from);
 	}
@@ -49,7 +49,7 @@ public class HeartbeatDailyMerger extends DefaultMerger {
 		for (Period source : from.getPeriods()) {
 			int minute = source.getMinute();
 
-			source.setMinute(60 * m_hourIndex + minute);
+			source.setMinute(60 * hourIndex + minute);
 		}
 		super.visitMachineChildren(to, from);
 	}

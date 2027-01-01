@@ -24,20 +24,20 @@ import javax.servlet.http.HttpServletResponse;
 import com.dianping.cat.system.page.login.spi.IContext;
 
 public class SigninContext implements IContext {
-	private HttpServletRequest m_request;
+	private HttpServletRequest request;
 
-	private HttpServletResponse m_response;
+	private HttpServletResponse response;
 
 	public SigninContext(HttpServletRequest request, HttpServletResponse response) {
-		m_request = request;
-		m_response = response;
+		this.request = request;
+		this.response = response;
 	}
 
 	public HttpServletRequest getRequest() {
-		return m_request;
+		return request;
 	}
 
 	public HttpServletResponse getResponse() {
-		return m_response;
+		return response;
 	}
 }

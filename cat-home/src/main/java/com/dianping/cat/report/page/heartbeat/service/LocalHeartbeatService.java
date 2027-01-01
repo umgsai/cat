@@ -136,33 +136,33 @@ public class LocalHeartbeatService extends LocalModelService<HeartbeatReport> {
 
 	public static class HeartBeatReportFilter
 							extends	com.dianping.cat.consumer.heartbeat.model.transform.DefaultXmlBuilder {
-		private String m_ip;
+		private String ip;
 
-		private int m_min;
+		private int min;
 
-		private int m_max;
+		private int max;
 
 		public HeartBeatReportFilter(String ip, int min, int max) {
 			super(true, new StringBuilder(DEFAULT_SIZE));
-			m_ip = ip;
-			m_min = min;
-			m_max = max;
+			this.ip = ip;
+			this.min = min;
+			this.max = max;
 		}
 
 		@Override
 		public void visitPeriod(Period period) {
 			int minute = period.getMinute();
 
-			if (m_min == -1 && m_max == -1) {
+			if (min == -1 && max == -1) {
 				super.visitPeriod(period);
-			} else if (minute <= m_max && minute >= m_min) {
+			} else if (minute <= max && minute >= min) {
 				super.visitPeriod(period);
 			}
 		}
 
 		@Override
 		public void visitMachine(com.dianping.cat.consumer.heartbeat.model.entity.Machine machine) {
-			if (machine.getIp().equals(m_ip) || StringUtils.isEmpty(m_ip) || Constants.ALL.equals(m_ip)) {
+			if (machine.getIp().equals(ip) || StringUtils.isEmpty(ip) || Constants.ALL.equals(ip)) {
 				super.visitMachine(machine);
 			}
 		}

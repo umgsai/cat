@@ -36,7 +36,6 @@ import com.dianping.cat.consumer.state.model.entity.StateReport;
 import com.dianping.cat.consumer.state.model.transform.BaseVisitor;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class StateDisplay extends BaseVisitor {
 
@@ -47,14 +46,13 @@ public class StateDisplay extends BaseVisitor {
 	protected StateReport m_stateReport = new StateReport();
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private String m_sortType;
+	private String sortType;
 
-	private Set<String> m_fakeDomains;
+	private Set<String> fakeDomains;
 
 	public StateDisplay(String ip, Set<String> fakeDomains) {
 		m_ip = ip;
-		m_fakeDomains = fakeDomains;
+		this.fakeDomains = fakeDomains;
 	}
 
 	public Machine getMachine() {
@@ -73,17 +71,17 @@ public class StateDisplay extends BaseVisitor {
 		List<ProcessDomain> domains = new ArrayList<ProcessDomain>(
 								m_stateReport.findMachine(m_ip).getProcessDomains().values());
 
-		if (m_sortType == null) {
+		if (sortType == null) {
 			Collections.sort(domains, new SizeCompartor());
-		} else if (m_sortType.equals("total")) {
+		} else if (sortType.equals("total")) {
 			Collections.sort(domains, new TotalCompartor());
-		} else if (m_sortType.equals("loss")) {
+		} else if (sortType.equals("loss")) {
 			Collections.sort(domains, new LossCompartor());
-		} else if (m_sortType.equals("size")) {
+		} else if (sortType.equals("size")) {
 			Collections.sort(domains, new SizeCompartor());
-		} else if (m_sortType.equals("avg")) {
+		} else if (sortType.equals("avg")) {
 			Collections.sort(domains, new AvgCompartor());
-		} else if (m_sortType.equals("machine")) {
+		} else if (sortType.equals("machine")) {
 			Collections.sort(domains, new MachineCompartor());
 		} else {
 			Collections.sort(domains, new DomainCompartor());
@@ -203,7 +201,7 @@ public class StateDisplay extends BaseVisitor {
 		m_processDomain = mergeProcessDomain(processDomain, processDomain.getName());
 
 		for (String ip : processDomain.getIps()) {
-			if (!m_fakeDomains.contains(ip)) {
+			if (!fakeDomains.contains(ip)) {
 				m_processDomain.getIps().add(ip);
 			}
 		}

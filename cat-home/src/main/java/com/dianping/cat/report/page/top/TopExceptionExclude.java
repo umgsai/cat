@@ -29,21 +29,21 @@ import com.dianping.cat.report.alert.exception.ExceptionRuleConfigManager;
 
 public class TopExceptionExclude extends BaseVisitor {
 
-	private ExceptionRuleConfigManager m_configManager;
+	private ExceptionRuleConfigManager configManager;
 
-	private String m_domain;
+	private String domain;
 
-	private Segment m_segment;
+	private Segment segment;
 
-	private List<String> m_exceptions = new ArrayList<String>();
+	private List<String> exceptions = new ArrayList<String>();
 
 	public TopExceptionExclude(ExceptionRuleConfigManager configManager) {
-		m_configManager = configManager;
+		this.configManager = configManager;
 	}
 
 	@Override
 	public void visitDomain(Domain domain) {
-		m_domain = domain.getName();
+		this.domain = domain.getName();
 
 		super.visitDomain(domain);
 	}
@@ -51,11 +51,11 @@ public class TopExceptionExclude extends BaseVisitor {
 	@Override
 	public void visitError(Error error) {
 		String exception = error.getId();
-		boolean isExcluded = m_configManager.isExcluded(m_domain, exception);
+		boolean isExcluded = configManager.isExcluded(domain, exception);
 
 		if (isExcluded) {
-			m_segment.setError(m_segment.getError() - error.getCount());
-			m_exceptions.add(exception);
+			segment.setError(segment.getError() - error.getCount());
+			exceptions.add(exception);
 		} else {
 			super.visitError(error);
 		}
@@ -63,12 +63,12 @@ public class TopExceptionExclude extends BaseVisitor {
 
 	@Override
 	public void visitSegment(Segment segment) {
-		m_segment = segment;
-		m_exceptions.clear();
+		this.segment = segment;
+		exceptions.clear();
 
 		super.visitSegment(segment);
 
-		for (String exception : m_exceptions) {
+		for (String exception : exceptions) {
 			segment.removeError(exception);
 		}
 	}

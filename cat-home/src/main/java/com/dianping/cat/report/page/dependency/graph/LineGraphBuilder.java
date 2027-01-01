@@ -44,29 +44,29 @@ public class LineGraphBuilder extends BaseVisitor {
 
 	private static final String AVG = "Avg";
 
-	private static int SIZE = 60;
+	private static final int SIZE = 60;
 
 	public Map<String, Map<String, Item>> m_dependencies = new HashMap<String, Map<String, Item>>();
 
-	private Set<String> m_types = new TreeSet<String>();
+	private Set<String> types = new TreeSet<String>();
 
-	private long m_period;
+	private long period;
 
-	private int m_currentMinute;
+	private int currentMinute;
 
-	private long m_sysMinute;
+	private long sysMinute;
 
-	private Date m_start;
+	private Date start;
 
 	public LineGraphBuilder() {
 		long current = System.currentTimeMillis();
 		current -= current % Constants.HOUR;
-		m_period = current;
-		m_sysMinute = (System.currentTimeMillis()) / 1000 / 60 % 60;
+		period = current;
+		sysMinute = (System.currentTimeMillis()) / 1000 / 60 % 60;
 	}
 
 	private boolean isCurrentPeriod() {
-		return m_period == m_start.getTime();
+		return period == start.getTime();
 	}
 
 	private String appendStr(String... arg) {
@@ -85,7 +85,7 @@ public class LineGraphBuilder extends BaseVisitor {
 		result.setSize(SIZE);
 		result.setStep(TimeHelper.ONE_MINUTE);
 		result.setTitle(title);
-		result.setStart(m_start);
+		result.setStart(start);
 
 		if (items != null) {
 			for (Entry<String, Item> entry : items.entrySet()) {
@@ -100,7 +100,7 @@ public class LineGraphBuilder extends BaseVisitor {
 
 	private Item generateItem() {
 		Item result = new Item();
-		long size = (int) m_sysMinute + 1;
+		long size = (int) sysMinute + 1;
 
 		if (!isCurrentPeriod()) {
 			size = SIZE;
@@ -132,7 +132,7 @@ public class LineGraphBuilder extends BaseVisitor {
 
 	public Map<String, List<LineChart>> queryDependencyGraph() {
 		Map<String, List<LineChart>> allCharts = new HashMap<String, List<LineChart>>();
-		for (String type : m_types) {
+		for (String type : types) {
 			List<LineChart> charts = new ArrayList<LineChart>();
 			Map<String, Item> totalItems = m_dependencies.get(appendStr(type, TOTAL_COUNT));
 			Map<String, Item> errorItems = m_dependencies.get(appendStr(type, ERROR_COUNT));
@@ -163,16 +163,16 @@ public class LineGraphBuilder extends BaseVisitor {
 		long error = dependency.getErrorCount();
 		double avg = dependency.getAvg();
 
-		m_types.add(type);
-		findOrCreateItem(appendStr(type, TOTAL_COUNT), target).setValue(m_currentMinute, count);
-		findOrCreateItem(appendStr(type, ERROR_COUNT), target).setValue(m_currentMinute, error);
-		findOrCreateItem(appendStr(type, AVG), target).setValue(m_currentMinute, avg);
+		types.add(type);
+		findOrCreateItem(appendStr(type, TOTAL_COUNT), target).setValue(currentMinute, count);
+		findOrCreateItem(appendStr(type, ERROR_COUNT), target).setValue(currentMinute, error);
+		findOrCreateItem(appendStr(type, AVG), target).setValue(currentMinute, avg);
 		super.visitDependency(dependency);
 	}
 
 	@Override
 	public void visitDependencyReport(DependencyReport dependencyReport) {
-		m_start = dependencyReport.getStartTime();
+		start = dependencyReport.getStartTime();
 		super.visitDependencyReport(dependencyReport);
 	}
 
@@ -183,27 +183,27 @@ public class LineGraphBuilder extends BaseVisitor {
 		long error = index.getErrorCount();
 		double avg = index.getAvg();
 
-		findOrCreateItem(TOTAL_COUNT, id).setValue(m_currentMinute, count);
-		findOrCreateItem(ERROR_COUNT, id).setValue(m_currentMinute, error);
-		findOrCreateItem(AVG, id).setValue(m_currentMinute, avg);
+		findOrCreateItem(TOTAL_COUNT, id).setValue(currentMinute, count);
+		findOrCreateItem(ERROR_COUNT, id).setValue(currentMinute, error);
+		findOrCreateItem(AVG, id).setValue(currentMinute, avg);
 		super.visitIndex(index);
 	}
 
 	@Override
 	public void visitSegment(Segment segment) {
-		m_currentMinute = segment.getId();
+		currentMinute = segment.getId();
 		super.visitSegment(segment);
 	}
 
 	public class Item {
-		private Double[] m_values = new Double[60];
+		private Double[] values = new Double[60];
 
 		public Double[] getValue() {
-			return m_values;
+			return values;
 		}
 
 		private Item setValue(int minute, double value) {
-			m_values[minute] = value;
+			values[minute] = value;
 			return this;
 		}
 	}

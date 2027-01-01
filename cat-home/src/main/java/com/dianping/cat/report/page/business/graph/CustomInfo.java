@@ -19,37 +19,35 @@
 package com.dianping.cat.report.page.business.graph;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class CustomInfo {
 
 	@Setter
-	private String m_domain;
+	private String domain;
 
 	@Setter
-	private String m_key;
+	private String key;
 
 	@Setter
-	private String m_type;
+	private String type;
 
 	@Setter
-	private String m_pattern;
+	private String pattern;
 
 	public String getDomain() {
-		return m_domain;
+		return domain;
 	}
 
 	public String getKey() {
-		return m_key;
+		return key;
 	}
 
 	public String getType() {
-		return m_type;
+		return type;
 	}
 
 	public String getPattern() {
-		return m_pattern;
+		return pattern;
 	}
 
 }

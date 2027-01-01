@@ -50,14 +50,14 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component
 public class EventReportService extends AbstractReportService<EventReport> {
-	private SimpleDateFormat m_sdf = new SimpleDateFormat("yyyy-MM-dd");
+	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
 
 	private EventReport convert(EventReport report) {
 		Date start = report.getStartTime();
 		Date end = report.getEndTime();
 
 		try {
-			if (start != null && end != null && end.before(m_sdf.parse("2015-01-05"))) {
+			if (start != null && end != null && end.before(dateFormat.parse("2015-01-05"))) {
 				TpsStatistics statistics = new TpsStatistics((end.getTime() - start.getTime()) / 1000.0);
 
 				report.accept(statistics);

@@ -131,29 +131,29 @@ public class AlertExceptionBuilder {
 
 	public class AlertException {
 
-		private String m_name;
+		private String name;
 
-		private AlertLevel m_type;
+		private AlertLevel type;
 
-		private double m_count;
+		private double count;
 
 		public AlertException(String name, AlertLevel type, double count) {
-			m_name = name;
-			m_type = type;
-			m_count = count;
+			this.name = name;
+			this.type = type;
+			this.count = count;
 		}
 
 		public String getName() {
-			return m_name;
+			return name;
 		}
 
 		public AlertLevel getType() {
-			return m_type;
+			return type;
 		}
 
 		@Override
 		public String toString() {
-			return "[ 异常名称: " + m_name + " 异常数量：" + m_count + " ]";
+			return "[ 异常名称: " + name + " 异常数量：" + count + " ]";
 		}
 	}
 

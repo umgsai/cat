@@ -46,22 +46,22 @@ public class HeartbeatSvgGraph {
 
 	private static final AtomicInteger INDEX_COUNTER = new AtomicInteger(0);
 
-	private transient HeartbeatDisplayPolicyManager m_manager;
+	private transient HeartbeatDisplayPolicyManager manager;
 
-	private GraphBuilder m_builder;
+	private GraphBuilder builder;
 
-	private Map<String, Map<String, double[]>> m_extensions = new LinkedHashMap<String, Map<String, double[]>>();
+	private Map<String, Map<String, double[]>> extensions = new LinkedHashMap<String, Map<String, double[]>>();
 
 	public HeartbeatSvgGraph(GraphBuilder builder, HeartbeatDisplayPolicyManager manager) {
-		m_builder = builder;
-		m_manager = manager;
+		this.builder = builder;
+		this.manager = manager;
 	}
 
 	private void addSortedGroups(Map<String, Map<String, double[]>> tmpExtensions) {
-		List<String> orderedGroupNames = m_manager.sortGroupNames(m_extensions.keySet());
+		List<String> orderedGroupNames = manager.sortGroupNames(extensions.keySet());
 
 		for (String groupName : orderedGroupNames) {
-			Map<String, double[]> extensionGroup = m_extensions.get(groupName);
+			Map<String, double[]> extensionGroup = extensions.get(groupName);
 
 			if (MapUtils.isNotEmpty(extensionGroup) && !isEmptyHttpStatusGroup(groupName, extensionGroup)) {
 				tmpExtensions.put(groupName, extensionGroup);
@@ -92,7 +92,7 @@ public class HeartbeatSvgGraph {
 						INDEX.put(subTitle, INDEX_COUNTER.getAndIncrement());
 					}
 
-					String svg = m_builder
+					String svg = builder
 											.build(new HeartbeatSvgBuilder(INDEX.get(subTitle), subTitle, "Minute", "Count",	subEntry.getValue()));
 					extensitonGroup.getSvgs().put(subTitle, svg);
 				}
@@ -108,7 +108,7 @@ public class HeartbeatSvgGraph {
 			int i = 0;
 			for (Entry<String, double[]> item : entry.getValue().entrySet()) {
 				String key = item.getKey();
-				Metric metricConfig = m_manager.queryMetric(title, key);
+				Metric metricConfig = manager.queryMetric(title, key);
 				String svgTitle = key;
 				String lable = "";
 
@@ -120,7 +120,7 @@ public class HeartbeatSvgGraph {
 					}
 					lable = metricConfig.getLable();
 				}
-				String svg = m_builder.build(new HeartbeatSvgBuilder(i++, svgTitle, "Minute", lable, item.getValue()));
+				String svg = builder.build(new HeartbeatSvgBuilder(i++, svgTitle, "Minute", lable, item.getValue()));
 				extensitonGroup.getSvgs().put(key, svg);
 			}
 		}
@@ -155,7 +155,7 @@ public class HeartbeatSvgGraph {
 			}
 			for (Entry<String, double[]> item : entry.getValue().entrySet()) {
 				String key = item.getKey();
-				Metric metricConfig = m_manager.queryMetric(title, key);
+				Metric metricConfig = manager.queryMetric(title, key);
 				String chartTitle = key;
 				String label = "";
 
@@ -179,17 +179,17 @@ public class HeartbeatSvgGraph {
 		for (Entry<String, Map<String, double[]>> entry : result.entrySet()) {
 			String groupName = entry.getKey();
 			Map<String, double[]> originMetrics = entry.getValue();
-			List<String> metricNames = m_manager.sortMetricNames(groupName, originMetrics.keySet());
+			List<String> metricNames = manager.sortMetricNames(groupName, originMetrics.keySet());
 			Map<String, double[]> normalizedMetrics = new LinkedHashMap<String, double[]>();
 
 			for (String metricName : metricNames) {
 				double[] values = originMetrics.get(metricName);
 
-				if (m_manager.isDelta(groupName, metricName)) {
+				if (manager.isDelta(groupName, metricName)) {
 					values = getAddedCount(values);
 				}
 
-				int unit = m_manager.queryUnit(groupName, metricName);
+				int unit = manager.queryUnit(groupName, metricName);
 
 				for (int i = 0; i <= 59; i++) {
 					values[i] = values[i] / unit;
@@ -225,12 +225,12 @@ public class HeartbeatSvgGraph {
 				if (details.isEmpty()) {
 					continue;
 				}
-				Map<String, double[]> groups = m_extensions.get(group);
+				Map<String, double[]> groups = extensions.get(group);
 
 				if (groups == null) {
 					groups = new LinkedHashMap<String, double[]>();
 
-					m_extensions.put(group, groups);
+					extensions.put(group, groups);
 				}
 				for (Entry<String, Detail> detail : details.entrySet()) {
 					String key = detail.getKey();
@@ -245,7 +245,7 @@ public class HeartbeatSvgGraph {
 				}
 			}
 		}
-		m_extensions = dealWithExtensions();
+		extensions = dealWithExtensions();
 		return this;
 	}
 
@@ -279,13 +279,13 @@ public class HeartbeatSvgGraph {
 	}
 
 	public GraphBuilder getBuilder() {
-		return m_builder;
+		return builder;
 	}
 
 	public Map<String, ExtensionGroup> getExtensionGraph() {
 		Map<String, ExtensionGroup> graphs = new LinkedHashMap<String, ExtensionGroup>();
 
-		for (Entry<String, Map<String, double[]>> items : m_extensions.entrySet()) {
+		for (Entry<String, Map<String, double[]>> items : extensions.entrySet()) {
 			buildExtensionGraph(graphs, items);
 		}
 
@@ -295,21 +295,21 @@ public class HeartbeatSvgGraph {
 	public Map<String, ChartGroup> getExtensionChartGraph() {
 		Map<String, ChartGroup> graphs = new LinkedHashMap<String, ChartGroup>();
 
-		for (Entry<String, Map<String, double[]>> items : m_extensions.entrySet()) {
+		for (Entry<String, Map<String, double[]>> items : extensions.entrySet()) {
 			buildExtensionChartGroup(graphs, items);
 		}
 		return graphs;
 	}
 
 	public class ChartGroup {
-		private List<HeartbeatChart> m_charts = new java.util.ArrayList<HeartbeatChart>();
+		private List<HeartbeatChart> charts = new java.util.ArrayList<HeartbeatChart>();
 
 		public List<HeartbeatChart> getCharts() {
-			return m_charts;
+			return charts;
 		}
 
 		public int getHeight() {
-			int size = m_charts.size();
+			int size = charts.size();
 
 			if (size % 3 == 0) {
 				return size / 3;
@@ -320,45 +320,45 @@ public class HeartbeatSvgGraph {
 	}
 
 	public static class HeartbeatChart {
-		private String m_key;
+		private String key;
 
-		private String m_label;
+		private String label;
 
-		private String m_title;
+		private String title;
 
-		private double[] m_values;
+		private double[] values;
 
 		public HeartbeatChart(String key, String title, String label, double[] values) {
-			m_key = key;
-			m_title = title;
-			m_label = label == null ? "" : label;
-			m_values = values == null ? new double[0] : java.util.Arrays.copyOf(values, values.length);
+			this.key = key;
+			this.title = title;
+			this.label = label == null ? "" : label;
+			this.values = values == null ? new double[0] : java.util.Arrays.copyOf(values, values.length);
 		}
 
 		public String getKey() {
-			return m_key;
+			return key;
 		}
 
 		public String getLabel() {
-			return m_label;
+			return label;
 		}
 
 		public String getTitle() {
-			return m_title;
+			return title;
 		}
 
 		public double[] getValues() {
-			return java.util.Arrays.copyOf(m_values, m_values.length);
+			return java.util.Arrays.copyOf(values, values.length);
 		}
 	}
 
 	public class ExtensionGroup {
 
-		private Map<String, String> m_svgs = new LinkedHashMap<String, String>();
+		private Map<String, String> svgs = new LinkedHashMap<String, String>();
 
 		public int getHeight() {
-			if (m_svgs != null) {
-				int size = m_svgs.size();
+			if (svgs != null) {
+				int size = svgs.size();
 
 				if (size % 3 == 0) {
 					return size / 3;
@@ -371,7 +371,7 @@ public class HeartbeatSvgGraph {
 		}
 
 		public Map<String, String> getSvgs() {
-			return m_svgs;
+			return svgs;
 		}
 	}
 

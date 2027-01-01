@@ -19,18 +19,18 @@
 package com.dianping.cat.report.graph.svg;
 
 public abstract class AbstractGraphPayload implements GraphPayload {
-	private String m_axisXLabel;
+	private String axisXLabel;
 
-	private String m_axisYLabel;
+	private String axisYLabel;
 
-	private String m_title;
+	private String title;
 
-	private double[] m_values;
+	private double[] values;
 
 	public AbstractGraphPayload(String title, String axisXLabel, String axisYLabel) {
-		m_title = title;
-		m_axisXLabel = axisXLabel;
-		m_axisYLabel = axisYLabel;
+		this.title = title;
+		this.axisXLabel = axisXLabel;
+		this.axisYLabel = axisYLabel;
 	}
 
 	@Override
@@ -40,12 +40,12 @@ public abstract class AbstractGraphPayload implements GraphPayload {
 
 	@Override
 	public String getAxisXTitle() {
-		return m_axisXLabel;
+		return axisXLabel;
 	}
 
 	@Override
 	public String getAxisYTitle() {
-		return m_axisYLabel;
+		return axisYLabel;
 	}
 
 	@Override
@@ -121,16 +121,16 @@ public abstract class AbstractGraphPayload implements GraphPayload {
 
 	@Override
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 
 	@Override
 	public final double[] getValues() {
-		if (m_values == null) {
-			m_values = loadValues();
+		if (values == null) {
+			values = loadValues();
 		}
 
-		return m_values;
+		return values;
 	}
 
 	@Override

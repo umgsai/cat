@@ -32,23 +32,23 @@ import com.dianping.cat.home.dependency.graph.entity.TopologyNode;
 
 public class ProductLinesDashboard {
 
-	private Map<String, List<TopologyNode>> m_productLines = new LinkedHashMap<String, List<TopologyNode>>();
+	private Map<String, List<TopologyNode>> productLines = new LinkedHashMap<String, List<TopologyNode>>();
 
-	private List<TopologyEdge> m_edges = new ArrayList<TopologyEdge>();
+	private List<TopologyEdge> edges = new ArrayList<TopologyEdge>();
 
-	private transient Map<String, TopologyNode> m_nodes = new LinkedHashMap<String, TopologyNode>();
+	private transient Map<String, TopologyNode> nodes = new LinkedHashMap<String, TopologyNode>();
 
 	public ProductLinesDashboard addEdge(TopologyEdge edge) {
-		m_edges.add(edge);
+		edges.add(edge);
 		return this;
 	}
 
 	public ProductLinesDashboard addNode(String productLine, TopologyNode node) {
-		List<TopologyNode> nodeList = m_productLines.get(productLine);
+		List<TopologyNode> nodeList = productLines.get(productLine);
 
 		if (nodeList == null) {
 			nodeList = new ArrayList<TopologyNode>();
-			m_productLines.put(productLine, nodeList);
+			productLines.put(productLine, nodeList);
 		}
 
 		nodeList.add(node);
@@ -56,15 +56,15 @@ public class ProductLinesDashboard {
 	}
 
 	public boolean exsit(TopologyNode node) {
-		return m_nodes.containsKey(node.getId());
+		return nodes.containsKey(node.getId());
 	}
 
 	public List<TopologyEdge> getEdges() {
-		return m_edges;
+		return edges;
 	}
 
 	public Map<String, List<TopologyNode>> getNodes() {
-		return m_productLines;
+		return productLines;
 	}
 
 	public String toJson() {
@@ -75,7 +75,7 @@ public class ProductLinesDashboard {
 
 	public ProductLinesDashboard sortByNodeNumber() {
 		List<Entry<String, List<TopologyNode>>> list = new ArrayList<Entry<String, List<TopologyNode>>>(
-								m_productLines.entrySet());
+								productLines.entrySet());
 		Map<String, List<TopologyNode>> nodes = new LinkedHashMap<String, List<TopologyNode>>();
 
 		Collections.sort(list, new Comparator<Entry<String, List<TopologyNode>>>() {
@@ -89,7 +89,7 @@ public class ProductLinesDashboard {
 		for (Entry<String, List<TopologyNode>> l : list) {
 			nodes.put(l.getKey(), l.getValue());
 		}
-		m_productLines = nodes;
+		productLines = nodes;
 		return this;
 	}
 }

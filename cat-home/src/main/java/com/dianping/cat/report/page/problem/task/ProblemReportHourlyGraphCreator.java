@@ -33,17 +33,17 @@ import com.dianping.cat.consumer.problem.model.transform.BaseVisitor;
 public class ProblemReportHourlyGraphCreator {
 	public static final int DEFAULT_DURATION = 10;
 
-	private ProblemReport m_report;
+	private ProblemReport report;
 
-	private int m_duration;
+	private int duration;
 
 	public ProblemReportHourlyGraphCreator(ProblemReport problemReport, int duration) {
-		m_report = problemReport;
+		report = problemReport;
 
 		if (duration > 0 && (60 % duration == 0)) {
-			m_duration = duration;
+			this.duration = duration;
 		} else {
-			m_duration = DEFAULT_DURATION;
+			this.duration = DEFAULT_DURATION;
 		}
 	}
 
@@ -52,27 +52,27 @@ public class ProblemReportHourlyGraphCreator {
 	}
 
 	class ProblemReportVisitor extends BaseVisitor {
-		private Machine m_currentMachine;
+		private Machine currentMachine;
 
-		private Entity m_currentEntity;
+		private Entity currentEntity;
 
-		private Integer[] m_fails = new Integer[60];
+		private Integer[] fails = new Integer[60];
 
-		private int m_currentHour;
+		private int currentHour;
 
-		private int m_graphLength;
+		private int graphLength;
 
 		private void buildGraphTrend(GraphTrend graph) {
-			Long[] fails = GraphTrendUtil.parseToLong(graph.getFails(), m_graphLength);
+			Long[] fails = GraphTrendUtil.parseToLong(graph.getFails(), graphLength);
 
 			long failsValue = 0;
 
 			for (int i = 0; i < 60; i++) {
-				failsValue += m_fails[i];
+				failsValue += this.fails[i];
 
-				if ((i + 1) % m_duration == 0) {
-					int index = m_currentHour * (60 / m_duration) + (i + 1) / m_duration - 1;
-					fails[index] = (long) Math.ceil((failsValue + 0.0) / m_duration);
+				if ((i + 1) % duration == 0) {
+					int index = currentHour * (60 / duration) + (i + 1) / duration - 1;
+					fails[index] = (long) Math.ceil((failsValue + 0.0) / duration);
 
 					failsValue = 0;
 				}
@@ -83,7 +83,7 @@ public class ProblemReportHourlyGraphCreator {
 
 		private void initParams() {
 			for (int i = 0; i < 60; i++) {
-				m_fails[i] = 0;
+				fails[i] = 0;
 			}
 		}
 
@@ -92,32 +92,32 @@ public class ProblemReportHourlyGraphCreator {
 			Calendar cal = Calendar.getInstance();
 			cal.setTime(problemReport.getStartTime());
 
-			m_currentHour = cal.get(Calendar.HOUR_OF_DAY);
-			m_graphLength = (60 / m_duration) * 24;
+			currentHour = cal.get(Calendar.HOUR_OF_DAY);
+			graphLength = (60 / duration) * 24;
 			super.visitProblemReport(problemReport);
 		}
 
 		@Override
 		public void visitMachine(Machine machine) {
 			String ip = machine.getIp();
-			m_currentMachine = m_report.findOrCreateMachine(ip);
+			currentMachine = report.findOrCreateMachine(ip);
 			super.visitMachine(machine);
 		}
 
 		@Override
 		public void visitEntity(Entity entity) {
 			String id = entity.getId();
-			m_currentEntity = m_currentMachine.findOrCreateEntity(id);
+			currentEntity = currentMachine.findOrCreateEntity(id);
 
 			initParams();
 			super.visitEntity(entity);
 
-			GraphTrend graphTrend = m_currentEntity.getGraphTrend();
+			GraphTrend graphTrend = currentEntity.getGraphTrend();
 
 			if (graphTrend == null) {
 				graphTrend = new GraphTrend();
-				graphTrend.setDuration(m_duration);
-				m_currentEntity.setGraphTrend(graphTrend);
+				graphTrend.setDuration(duration);
+				currentEntity.setGraphTrend(graphTrend);
 			}
 			buildGraphTrend(graphTrend);
 		}
@@ -125,7 +125,7 @@ public class ProblemReportHourlyGraphCreator {
 		@Override
 		public void visitSegment(Segment segment) {
 			int index = segment.getId();
-			m_fails[index] += segment.getCount();
+			fails[index] += segment.getCount();
 		}
 	}
 }

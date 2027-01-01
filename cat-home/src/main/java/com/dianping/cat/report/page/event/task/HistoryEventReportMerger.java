@@ -29,8 +29,8 @@ import lombok.experimental.Accessors;
 public class HistoryEventReportMerger extends EventReportMerger {
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	double m_duration = 1;
+	@Accessors(chain = true)
+	double duration = 1;
 
 	public HistoryEventReportMerger(EventReport eventReport) {
 		super(eventReport);
@@ -41,7 +41,7 @@ public class HistoryEventReportMerger extends EventReportMerger {
 		old.getRanges().clear();
 		other.getRanges().clear();
 		super.mergeName(old, other);
-		old.setTps(old.getTotalCount() / (m_duration * 24 * 3600));
+		old.setTps(old.getTotalCount() / (duration * 24 * 3600));
 	}
 
 	@Override
@@ -53,6 +53,6 @@ public class HistoryEventReportMerger extends EventReportMerger {
 	@Override
 	public void mergeType(EventType old, EventType other) {
 		super.mergeType(old, other);
-		old.setTps(old.getTotalCount() / (m_duration * 24 * 3600));
+		old.setTps(old.getTotalCount() / (duration * 24 * 3600));
 	}
 }

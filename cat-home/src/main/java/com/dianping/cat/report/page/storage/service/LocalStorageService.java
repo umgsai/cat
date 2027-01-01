@@ -134,18 +134,18 @@ public class LocalStorageService extends LocalModelService<StorageReport> {
 
 	public static class StorageReportFilter extends com.dianping.cat.consumer.storage.model.transform.DefaultXmlBuilder {
 
-		private String m_ipAddress;
+		private String ipAddress;
 
 		public StorageReportFilter(String ip) {
 			super(true, new StringBuilder(DEFAULT_SIZE));
-			m_ipAddress = ip;
+			ipAddress = ip;
 		}
 
 		@Override
 		public void visitMachine(com.dianping.cat.consumer.storage.model.entity.Machine machine) {
-			if (StringUtils.isEmpty(m_ipAddress) || m_ipAddress.equals(Constants.ALL)) {
+			if (StringUtils.isEmpty(ipAddress) || ipAddress.equals(Constants.ALL)) {
 				super.visitMachine(machine);
-			} else if (machine.getId().equals(m_ipAddress)) {
+			} else if (machine.getId().equals(ipAddress)) {
 				super.visitMachine(machine);
 			}
 		}

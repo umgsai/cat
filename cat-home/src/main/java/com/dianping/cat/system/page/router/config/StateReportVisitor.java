@@ -29,11 +29,11 @@ import com.dianping.cat.helper.SortHelper;
 
 public class StateReportVisitor extends BaseVisitor {
 
-	private RouterConfigManager m_routerConfigManager;
+	private RouterConfigManager routerConfigManager;
 
-	private Map<String, Map<String, Long>> m_statistics = new HashMap<String, Map<String, Long>>();
+	private Map<String, Map<String, Long>> statistics = new HashMap<String, Map<String, Long>>();
 
-	private Comparator<Entry<String, Long>> m_comparator = new Comparator<Map.Entry<String, Long>>() {
+	private Comparator<Entry<String, Long>> comparator = new Comparator<Map.Entry<String, Long>>() {
 
 		@Override
 		public int compare(Entry<String, Long> o1, Entry<String, Long> o2) {
@@ -50,7 +50,7 @@ public class StateReportVisitor extends BaseVisitor {
 	};
 
 	public StateReportVisitor(RouterConfigManager routerConfigManager) {
-		m_routerConfigManager = routerConfigManager;
+		this.routerConfigManager = routerConfigManager;
 	}
 
 	private void buildStatistics(ProcessDomain processDomain, Map<String, Double> weights) {
@@ -58,12 +58,12 @@ public class StateReportVisitor extends BaseVisitor {
 
 		for (Entry<String, Double> entry : weights.entrySet()) {
 			String group = entry.getKey();
-			Map<String, Long> datas = m_statistics.get(group);
+			Map<String, Long> datas = statistics.get(group);
 
 			if (datas == null) {
 				datas = new HashMap<String, Long>();
 
-				m_statistics.put(group, datas);
+				statistics.put(group, datas);
 			}
 
 			String domain = processDomain.getName();
@@ -84,7 +84,7 @@ public class StateReportVisitor extends BaseVisitor {
 		int size = processDomain.getIps().size();
 
 		for (String ip : processDomain.getIps()) {
-			String group = m_routerConfigManager.queryServerGroupByIp(ip);
+			String group = routerConfigManager.queryServerGroupByIp(ip);
 			Integer value = weights.get(group);
 
 			if (value == null) {
@@ -103,8 +103,8 @@ public class StateReportVisitor extends BaseVisitor {
 	public Map<String, Map<String, Long>> getStatistics() {
 		Map<String, Map<String, Long>> datas = new HashMap<String, Map<String, Long>>();
 
-		for (Entry<String, Map<String, Long>> entry : m_statistics.entrySet()) {
-			Map<String, Long> ms = SortHelper.sortMap(entry.getValue(), m_comparator);
+		for (Entry<String, Map<String, Long>> entry : statistics.entrySet()) {
+			Map<String, Long> ms = SortHelper.sortMap(entry.getValue(), comparator);
 			datas.put(entry.getKey(), ms);
 		}
 		return datas;

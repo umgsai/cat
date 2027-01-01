@@ -24,13 +24,13 @@ public class Token implements IToken {
 
 	public static final String TOKEN = "ct";
 
-	private String m_realName;
+	private String realName;
 
-	private String m_userName;
+	private String userName;
 
 	public Token(String realName, String userName) {
-		m_realName = realName;
-		m_userName = userName;
+		this.realName = realName;
+		this.userName = userName;
 	}
 
 	@Override
@@ -39,10 +39,10 @@ public class Token implements IToken {
 	}
 
 	public String getRealName() {
-		return m_realName;
+		return realName;
 	}
 
 	public String getUserName() {
-		return m_userName;
+		return userName;
 	}
 }

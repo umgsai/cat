@@ -23,12 +23,12 @@ import com.dianping.cat.consumer.event.model.entity.Range;
 import com.dianping.cat.report.graph.svg.AbstractGraphPayload;
 
 abstract class AbstractPayload extends AbstractGraphPayload {
-	private final EventName m_name;
+	private final EventName name;
 
 	public AbstractPayload(String title, String axisXLabel, String axisYLabel, EventName name) {
 		super(title, axisXLabel, axisYLabel);
 
-		m_name = name;
+		this.name = name;
 	}
 
 	@Override
@@ -51,12 +51,12 @@ abstract class AbstractPayload extends AbstractGraphPayload {
 	}
 
 	protected EventName getEventName() {
-		return m_name;
+		return name;
 	}
 
 	@Override
 	public String getIdPrefix() {
-		return m_name.getId() + "_" + super.getIdPrefix();
+		return name.getId() + "_" + super.getIdPrefix();
 	}
 
 	@Override

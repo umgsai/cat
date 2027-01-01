@@ -32,29 +32,29 @@ import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class TransactionReportVistor extends BaseVisitor {
 
-	private CacheReport m_cacheReport = new CacheReport();
+	private CacheReport cacheReport = new CacheReport();
 
 	@Setter
-	private String m_currentIp;
+	private String currentIp;
 
-	private String m_currentType;
-
-	@Setter
-	private EventReport m_eventReport;
+	private String currentType;
 
 	@Setter
-	private String m_queryName;
-
-	private String m_sortBy = "missed";
+	private EventReport eventReport;
 
 	@Setter
-	private String m_type;
+	private String queryName;
+
+	private String sortBy = "missed";
+
+	@Setter
+	private String type;
 
 	public CacheReport getCacheReport() {
-		return m_cacheReport;
+		return cacheReport;
 	}
 
 	private boolean isFit(String queryName, String methodName) {
@@ -72,14 +72,14 @@ public class TransactionReportVistor extends BaseVisitor {
 
 	public TransactionReportVistor setSortBy(String sortBy) {
 		if (sortBy != null) {
-			m_sortBy = sortBy;
+			this.sortBy = sortBy;
 		}
 		return this;
 	}
 
 	@Override
 	public void visitMachine(Machine machine) {
-		if (machine.getIp().equalsIgnoreCase(m_currentIp)) {
+		if (machine.getIp().equalsIgnoreCase(currentIp)) {
 			super.visitMachine(machine);
 		}
 	}
@@ -88,10 +88,10 @@ public class TransactionReportVistor extends BaseVisitor {
 	public void visitName(TransactionName transactionName) {
 		String id = transactionName.getId();
 
-		if (StringUtils.isNotEmpty(m_type)) {
-			if (StringUtils.isEmpty(m_queryName) || isFit(m_queryName, id)) {
-				com.dianping.cat.consumer.event.model.entity.Machine machine = m_eventReport.findOrCreateMachine(m_currentIp);
-				EventType eventType = machine.findOrCreateType(m_currentType);
+		if (StringUtils.isNotEmpty(type)) {
+			if (StringUtils.isEmpty(queryName) || isFit(queryName, id)) {
+				com.dianping.cat.consumer.event.model.entity.Machine machine = eventReport.findOrCreateMachine(currentIp);
+				EventType eventType = machine.findOrCreateType(currentType);
 
 				String arrays[] = id.split(":");
 				String categroy = arrays[0];
@@ -104,20 +104,20 @@ public class TransactionReportVistor extends BaseVisitor {
 				if (method.equalsIgnoreCase("get")) {
 					eventName = eventType.findOrCreateName(categroy + ":missed");
 				}
-				m_cacheReport.addNewNameItem(transactionName, eventName);
+				cacheReport.addNewNameItem(transactionName, eventName);
 			}
 		}
 	}
 
 	@Override
 	public void visitTransactionReport(TransactionReport transactionReport) {
-		m_cacheReport.setSortBy(m_sortBy);
+		cacheReport.setSortBy(sortBy);
 
 		super.visitTransactionReport(transactionReport);
-		m_cacheReport.setDomain(transactionReport.getDomain());
-		m_cacheReport.setStartTime(transactionReport.getStartTime());
-		m_cacheReport.setEndTime(transactionReport.getEndTime());
-		m_cacheReport.setIps(transactionReport.getIps());
+		cacheReport.setDomain(transactionReport.getDomain());
+		cacheReport.setStartTime(transactionReport.getStartTime());
+		cacheReport.setEndTime(transactionReport.getEndTime());
+		cacheReport.setIps(transactionReport.getIps());
 	}
 
 	@Override
@@ -125,15 +125,15 @@ public class TransactionReportVistor extends BaseVisitor {
 		String id = transactionType.getId();
 
 		if (id.startsWith("Cache.")) {
-			if (StringUtils.isEmpty(m_type)) {
-				m_currentType = transactionType.getId();
-				com.dianping.cat.consumer.event.model.entity.Machine machine = m_eventReport.findOrCreateMachine(m_currentIp);
-				EventType eventType = machine.findOrCreateType(m_currentType);
-				m_cacheReport.addNewTypeItem(transactionType, eventType);
+			if (StringUtils.isEmpty(type)) {
+				currentType = transactionType.getId();
+				com.dianping.cat.consumer.event.model.entity.Machine machine = eventReport.findOrCreateMachine(currentIp);
+				EventType eventType = machine.findOrCreateType(currentType);
+				cacheReport.addNewTypeItem(transactionType, eventType);
 
 				super.visitType(transactionType);
-			} else if (id.equalsIgnoreCase(m_type)) {
-				m_currentType = transactionType.getId();
+			} else if (id.equalsIgnoreCase(type)) {
+				currentType = transactionType.getId();
 				super.visitType(transactionType);
 			}
 		}

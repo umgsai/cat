@@ -31,9 +31,9 @@ import com.dianping.cat.consumer.matrix.model.entity.MatrixReport;
 import com.dianping.cat.consumer.matrix.model.entity.Ratio;
 
 public class DisplayMatrix {
-	private Map<String, MatrixItem> m_matrix = new TreeMap<String, MatrixItem>();
+	private Map<String, MatrixItem> matrix = new TreeMap<String, MatrixItem>();
 
-	private String m_sortBy = "name";
+	private String sortBy = "name";
 
 	public DisplayMatrix(MatrixReport report) {
 		if (report == null) {
@@ -42,14 +42,14 @@ public class DisplayMatrix {
 		Map<String, Matrix> reportMatrixs = report.getMatrixs();
 		for (Matrix matrix : reportMatrixs.values()) {
 			String key = matrix.getName();
-			MatrixItem item = m_matrix.get(key);
+			MatrixItem item = this.matrix.get(key);
 			if (item == null) {
 				item = new MatrixItem();
 				item.setBaseInfo(matrix);
 				item.setCacheInfo(matrix);
 				item.setCallInfo(matrix);
 				item.setSQLInfo(matrix);
-				m_matrix.put(key, item);
+				this.matrix.put(key, item);
 			} else {
 				Cat.logError(new RuntimeException("Inter errer in matrix analyers!"));
 			}
@@ -57,165 +57,165 @@ public class DisplayMatrix {
 	}
 
 	public List<MatrixItem> getMatrixs() {
-		List<MatrixItem> result = new ArrayList<MatrixItem>(m_matrix.values());
-		Collections.sort(result, new MatrixItemCompartor(m_sortBy));
+		List<MatrixItem> result = new ArrayList<MatrixItem>(matrix.values());
+		Collections.sort(result, new MatrixItemCompartor(sortBy));
 		return result;
 	}
 
 	public DisplayMatrix setSortBy(String sort) {
 		if (sort != null) {
-			m_sortBy = sort;
+			sortBy = sort;
 		}
 		return this;
 	}
 
 	public static class MatrixItem {
-		private double m_avg;
+		private double avg;
 
-		private double m_cacheAvg;
+		private double cacheAvg;
 
-		private int m_cacheMax;
+		private int cacheMax;
 
-		private int m_cacheMin;
+		private int cacheMin;
 
-		private int m_cacheTime;
+		private int cacheTime;
 
-		private double m_cacheTimePercent;
+		private double cacheTimePercent;
 
-		private double m_callAvg;
+		private double callAvg;
 
-		private int m_callMax;
+		private int callMax;
 
-		private int m_callMin;
+		private int callMin;
 
-		private int m_callTime;
+		private int callTime;
 
-		private String m_callUrl;
+		private String callUrl;
 
-		private String m_sqlUrl;
+		private String sqlUrl;
 
-		private String m_cacheUrl;
+		private String cacheUrl;
 
-		private double m_callTimePercent;
+		private double callTimePercent;
 
-		private int m_count;
+		private int count;
 
-		private String m_name;
+		private String name;
 
-		private double m_sqlAvg;
+		private double sqlAvg;
 
-		private int m_sqlMax;
+		private int sqlMax;
 
-		private int m_sqlMin;
+		private int sqlMin;
 
-		private int m_sqlTime;
+		private int sqlTime;
 
-		private double m_sqlTimePercent;
+		private double sqlTimePercent;
 
-		private String m_type;
+		private String type;
 
-		private String m_url;
+		private String url;
 
 		public double getAvg() {
-			return m_avg;
+			return avg;
 		}
 
 		public double getCacheAvg() {
-			return m_cacheAvg;
+			return cacheAvg;
 		}
 
 		public int getCacheMax() {
-			return m_cacheMax;
+			return cacheMax;
 		}
 
 		public int getCacheMin() {
-			return m_cacheMin;
+			return cacheMin;
 		}
 
 		public int getCacheTime() {
-			return m_cacheTime;
+			return cacheTime;
 		}
 
 		public double getCacheTimePercent() {
-			return m_cacheTimePercent;
+			return cacheTimePercent;
 		}
 
 		public String getCacheUrl() {
-			return m_cacheUrl;
+			return cacheUrl;
 		}
 
 		public double getCallAvg() {
-			return m_callAvg;
+			return callAvg;
 		}
 
 		public int getCallMax() {
-			return m_callMax;
+			return callMax;
 		}
 
 		public int getCallMin() {
-			return m_callMin;
+			return callMin;
 		}
 
 		public int getCallTime() {
-			return m_callTime;
+			return callTime;
 		}
 
 		public double getCallTimePercent() {
-			return m_callTimePercent;
+			return callTimePercent;
 		}
 
 		public String getCallUrl() {
-			return m_callUrl;
+			return callUrl;
 		}
 
 		public int getCount() {
-			return m_count;
+			return count;
 		}
 
 		public String getName() {
-			return String.valueOf(m_name);
+			return String.valueOf(name);
 		}
 
 		public double getSqlAvg() {
-			return m_sqlAvg;
+			return sqlAvg;
 		}
 
 		public int getSqlMax() {
-			return m_sqlMax;
+			return sqlMax;
 		}
 
 		public int getSqlMin() {
-			return m_sqlMin;
+			return sqlMin;
 		}
 
 		public int getSqlTime() {
-			return m_sqlTime;
+			return sqlTime;
 		}
 
 		public double getSqlTimePercent() {
-			return m_sqlTimePercent;
+			return sqlTimePercent;
 		}
 
 		public String getSqlUrl() {
-			return m_sqlUrl;
+			return sqlUrl;
 		}
 
 		public String getType() {
-			return String.valueOf(m_type);
+			return String.valueOf(type);
 		}
 
 		public String getUrl() {
-			return m_url;
+			return url;
 		}
 
 		public void setBaseInfo(Matrix matrix) {
-			m_type = matrix.getType();
-			m_name = matrix.getName();
-			m_count = matrix.getCount();
+			type = matrix.getType();
+			name = matrix.getName();
+			count = matrix.getCount();
 			if (matrix.getCount() > 0) {
-				m_avg = (double) matrix.getTotalTime() / (double) matrix.getCount() / (double) 1000;
+				avg = (double) matrix.getTotalTime() / (double) matrix.getCount() / (double) 1000;
 			}
-			m_url = matrix.getUrl();
+			url = matrix.getUrl();
 		}
 
 		public void setCacheInfo(Matrix matrix) {
@@ -224,17 +224,17 @@ public class DisplayMatrix {
 				return;
 			}
 
-			m_cacheMin = ratio.getMin();
-			m_cacheMax = ratio.getMax();
-			m_cacheUrl = ratio.getUrl();
+			cacheMin = ratio.getMin();
+			cacheMax = ratio.getMax();
+			cacheUrl = ratio.getUrl();
 			if (matrix.getCount() > 0) {
-				m_cacheAvg = (double) ratio.getTotalCount() / (double) matrix.getCount();
+				cacheAvg = (double) ratio.getTotalCount() / (double) matrix.getCount();
 			}
-			if (m_cacheAvg > 0) {
-				m_cacheTime = (int) ((double) ratio.getTotalTime() / 1000 / m_cacheAvg / m_count);
+			if (cacheAvg > 0) {
+				cacheTime = (int) ((double) ratio.getTotalTime() / 1000 / cacheAvg / count);
 			}
 			if (matrix.getTotalTime() > 0) {
-				m_cacheTimePercent = (double) ratio.getTotalTime() / (double) (matrix.getTotalTime());
+				cacheTimePercent = (double) ratio.getTotalTime() / (double) (matrix.getTotalTime());
 			}
 		}
 
@@ -244,17 +244,17 @@ public class DisplayMatrix {
 				return;
 			}
 
-			m_callMin = ratio.getMin();
-			m_callMax = ratio.getMax();
-			m_callUrl = ratio.getUrl();
+			callMin = ratio.getMin();
+			callMax = ratio.getMax();
+			callUrl = ratio.getUrl();
 			if (matrix.getCount() > 0) {
-				m_callAvg = (double) ratio.getTotalCount() / (double) matrix.getCount();
+				callAvg = (double) ratio.getTotalCount() / (double) matrix.getCount();
 			}
-			if (m_callAvg > 0) {
-				m_callTime = (int) ((double) ratio.getTotalTime() / 1000 / m_callAvg / m_count);
+			if (callAvg > 0) {
+				callTime = (int) ((double) ratio.getTotalTime() / 1000 / callAvg / count);
 			}
 			if (matrix.getTotalTime() > 0) {
-				m_callTimePercent = (double) ratio.getTotalTime() / (double) (matrix.getTotalTime());
+				callTimePercent = (double) ratio.getTotalTime() / (double) (matrix.getTotalTime());
 			}
 		}
 
@@ -264,86 +264,86 @@ public class DisplayMatrix {
 				return;
 			}
 
-			m_sqlMin = ratio.getMin();
-			m_sqlMax = ratio.getMax();
-			m_sqlUrl = ratio.getUrl();
+			sqlMin = ratio.getMin();
+			sqlMax = ratio.getMax();
+			sqlUrl = ratio.getUrl();
 			if (matrix.getCount() > 0) {
-				m_sqlAvg = (double) ratio.getTotalCount() / (double) matrix.getCount();
+				sqlAvg = (double) ratio.getTotalCount() / (double) matrix.getCount();
 			}
-			if (m_sqlAvg > 0) {
-				m_sqlTime = (int) ((double) ratio.getTotalTime() / 1000 / m_sqlAvg / m_count);
+			if (sqlAvg > 0) {
+				sqlTime = (int) ((double) ratio.getTotalTime() / 1000 / sqlAvg / count);
 			}
 			if (matrix.getTotalTime() > 0) {
-				m_sqlTimePercent = (double) ratio.getTotalTime() / (double) (matrix.getTotalTime());
+				sqlTimePercent = (double) ratio.getTotalTime() / (double) (matrix.getTotalTime());
 			}
 		}
 	}
 
 	public static class MatrixItemCompartor implements Comparator<MatrixItem> {
-		private String m_sort;
+		private String sort;
 
 		public MatrixItemCompartor(String sort) {
-			m_sort = sort;
+			this.sort = sort;
 		}
 
 		@Override
 		public int compare(MatrixItem o1, MatrixItem o2) {
-			if (m_sort.equalsIgnoreCase("name")) {
+			if (sort.equalsIgnoreCase("name")) {
 				if (o2.getType().equals(o1.getType())) {
 					return o1.getName().compareTo(o2.getName());
 				} else {
 					return o1.getType().compareTo(o2.getType());
 				}
 			}
-			if (m_sort.equalsIgnoreCase("count")) {
+			if (sort.equalsIgnoreCase("count")) {
 				return o2.getCount() - o1.getCount();
 			}
-			if (m_sort.equalsIgnoreCase("time")) {
+			if (sort.equalsIgnoreCase("time")) {
 				return (int) (o2.getAvg() * 100 - o1.getAvg() * 100);
 			}
-			if (m_sort.equalsIgnoreCase("CallMinCount")) {
+			if (sort.equalsIgnoreCase("CallMinCount")) {
 				return o2.getCallMin() - o1.getCallMin();
 			}
-			if (m_sort.equalsIgnoreCase("CallMaxCount")) {
+			if (sort.equalsIgnoreCase("CallMaxCount")) {
 				return o2.getCallMax() - o1.getCallMax();
 			}
-			if (m_sort.equalsIgnoreCase("CallAvgCount")) {
+			if (sort.equalsIgnoreCase("CallAvgCount")) {
 				return (int) (o2.getCallAvg() * 100 - o1.getCallAvg() * 100);
 			}
-			if (m_sort.equalsIgnoreCase("CallAvgTotalTime")) {
+			if (sort.equalsIgnoreCase("CallAvgTotalTime")) {
 				return o2.getCallTime() - o1.getCallTime();
 			}
-			if (m_sort.equalsIgnoreCase("callTimePercent")) {
+			if (sort.equalsIgnoreCase("callTimePercent")) {
 				return (int) (o2.getCallTimePercent() * 100 - o1.getCallTimePercent() * 100);
 			}
-			if (m_sort.equalsIgnoreCase("SqlMinCount")) {
+			if (sort.equalsIgnoreCase("SqlMinCount")) {
 				return o2.getSqlMin() - o1.getSqlMin();
 			}
-			if (m_sort.equalsIgnoreCase("SqlMaxCount")) {
+			if (sort.equalsIgnoreCase("SqlMaxCount")) {
 				return o2.getSqlMax() - o1.getSqlMax();
 			}
-			if (m_sort.equalsIgnoreCase("SqlAvgCount")) {
+			if (sort.equalsIgnoreCase("SqlAvgCount")) {
 				return (int) (o2.getSqlAvg() * 100 - o1.getSqlAvg() * 100);
 			}
-			if (m_sort.equalsIgnoreCase("SqlAvgTotalTime")) {
+			if (sort.equalsIgnoreCase("SqlAvgTotalTime")) {
 				return o2.getSqlTime() - o1.getSqlTime();
 			}
-			if (m_sort.equalsIgnoreCase("SqlTimePercent")) {
+			if (sort.equalsIgnoreCase("SqlTimePercent")) {
 				return (int) (o2.getSqlTimePercent() * 100 - o1.getSqlTimePercent() * 100);
 			}
-			if (m_sort.equalsIgnoreCase("CacheMinCount")) {
+			if (sort.equalsIgnoreCase("CacheMinCount")) {
 				return o2.getCacheMin() - o1.getCacheMin();
 			}
-			if (m_sort.equalsIgnoreCase("CacheMaxCount")) {
+			if (sort.equalsIgnoreCase("CacheMaxCount")) {
 				return o2.getCacheMax() - o1.getCacheMax();
 			}
-			if (m_sort.equalsIgnoreCase("CacheAvgCount")) {
+			if (sort.equalsIgnoreCase("CacheAvgCount")) {
 				return (int) (o2.getCacheAvg() * 100 - o1.getCacheAvg() * 100);
 			}
-			if (m_sort.equalsIgnoreCase("CacheAvgTotalTime")) {
+			if (sort.equalsIgnoreCase("CacheAvgTotalTime")) {
 				return o2.getCacheTime() - o1.getCacheTime();
 			}
-			if (m_sort.equalsIgnoreCase("CacheTimePercent")) {
+			if (sort.equalsIgnoreCase("CacheTimePercent")) {
 				return (int) (o2.getCacheTimePercent() * 100 - o1.getCacheTimePercent() * 100);
 			}
 			return 0;

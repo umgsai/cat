@@ -31,37 +31,37 @@ import lombok.experimental.Accessors;
 public class PieChart {
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_title;
+	@Accessors(chain = true)
+	private String title;
 
-	private List<Item> m_items = new ArrayList<Item>();
+	private List<Item> items = new ArrayList<Item>();
 
-	private transient int m_size = 30;
+	private transient int size = 30;
 
 	public void addItems(List<Item> items) {
 		Collections.sort(items, new ItemCompartor());
 		int size = items.size();
 
-		if (size <= m_size) {
-			m_items = items;
+		if (size <= this.size) {
+			this.items = items;
 		} else {
-			for (int i = 0; i < m_size; i++) {
-				m_items.add(items.get(i));
+			for (int i = 0; i < this.size; i++) {
+				this.items.add(items.get(i));
 			}
 			Item item = new Item().setTitle("Other");
 
 			double sum = 0;
-			for (int i = m_size; i < size; i++) {
+			for (int i = this.size; i < size; i++) {
 				Item temp = items.get(i);
 
 				sum += temp.getNumber();
 			}
-			m_items.add(item.setNumber(sum));
+			this.items.add(item.setNumber(sum));
 		}
 	}
 
 	public List<Item> getItems() {
-		return m_items;
+		return items;
 	}
 
 	public String getJsonString() {
@@ -69,37 +69,36 @@ public class PieChart {
 	}
 
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 
 	public PieChart setMaxSize(int size) {
-		m_size = size;
+		this.size = size;
 		return this;
 	}
 
 	public static class Item {
 		@Setter
-		@Accessors(prefix = "m_")
-		private int m_id;
+		private int id;
 
 		@Setter
-		@Accessors(chain = true, prefix = "m_")
-		private String m_title;
+		@Accessors(chain = true)
+		private String title;
 
 		@Setter
-		@Accessors(chain = true, prefix = "m_")
-		private double m_number;
+		@Accessors(chain = true)
+		private double number;
 
 		public int getId() {
-			return m_id;
+			return id;
 		}
 
 		public double getNumber() {
-			return m_number;
+			return number;
 		}
 
 		public String getTitle() {
-			return m_title;
+			return title;
 		}
 
 	}

@@ -33,18 +33,18 @@ import com.dianping.cat.helper.TimeHelper;
 
 public class ProblemReportDailyGraphCreator {
 
-	private ProblemReport m_report;
+	private ProblemReport report;
 
-	private int m_length;
+	private int length;
 
-	private int m_duration = 1;
+	private int duration = 1;
 
-	private Date m_start;
+	private Date start;
 
 	public ProblemReportDailyGraphCreator(ProblemReport problemReport, int length, Date start) {
-		m_report = problemReport;
-		m_length = length;
-		m_start = start;
+		report = problemReport;
+		this.length = length;
+		this.start = start;
 	}
 
 	public void createGraph(ProblemReport from) {
@@ -53,18 +53,18 @@ public class ProblemReportDailyGraphCreator {
 
 	class ProblemReportVisitor extends BaseVisitor {
 
-		private Machine m_currentMachine;
+		private Machine currentMachine;
 
-		private Entity m_currentEntity;
+		private Entity currentEntity;
 
-		private int m_day;
+		private int day;
 
-		private Long[] m_fails;
+		private Long[] fails;
 
 		@Override
 		public void visitMachine(Machine machine) {
 			String ip = machine.getIp();
-			m_currentMachine = m_report.findOrCreateMachine(ip);
+			currentMachine = report.findOrCreateMachine(ip);
 			super.visitMachine(machine);
 		}
 
@@ -73,31 +73,31 @@ public class ProblemReportDailyGraphCreator {
 			entity.setGraphTrend(null);
 
 			String id = entity.getId();
-			m_currentEntity = m_currentMachine.findOrCreateEntity(id);
+			currentEntity = currentMachine.findOrCreateEntity(id);
 
-			GraphTrend graphTrend = m_currentEntity.getGraphTrend();
+			GraphTrend graphTrend = currentEntity.getGraphTrend();
 
 			if (graphTrend == null) {
 				graphTrend = new GraphTrend();
-				graphTrend.setDuration(m_duration);
-				m_currentEntity.setGraphTrend(graphTrend);
+				graphTrend.setDuration(duration);
+				currentEntity.setGraphTrend(graphTrend);
 			}
-			m_fails = GraphTrendUtil.parseToLong(graphTrend.getFails(), m_length);
+			fails = GraphTrendUtil.parseToLong(graphTrend.getFails(), length);
 
 			super.visitEntity(entity);
 
-			graphTrend.setFails(StringUtils.join(m_fails, GraphTrendUtil.GRAPH_SPLITTER));
+			graphTrend.setFails(StringUtils.join(fails, GraphTrendUtil.GRAPH_SPLITTER));
 		}
 
 		@Override
 		public void visitDuration(Duration duration) {
-			m_fails[m_day] += duration.getCount();
+			fails[day] += duration.getCount();
 		}
 
 		@Override
 		public void visitProblemReport(ProblemReport problemReport) {
 			Date from = problemReport.getStartTime();
-			m_day = (int) ((from.getTime() - m_start.getTime()) / TimeHelper.ONE_DAY);
+			day = (int) ((from.getTime() - start.getTime()) / TimeHelper.ONE_DAY);
 
 			super.visitProblemReport(problemReport);
 		}

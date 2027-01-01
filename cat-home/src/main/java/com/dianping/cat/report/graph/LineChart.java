@@ -33,101 +33,100 @@ import lombok.experimental.Accessors;
 
 public class LineChart {
 
-	private transient SimpleDateFormat m_sdf = new SimpleDateFormat("yyyy/MM/dd HH:mm");
+	private transient SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm");
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private int m_size;
+	@Accessors(chain = true)
+	private int size;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private long m_step;
+	@Accessors(chain = true)
+	private long step;
 
-	private String m_start;
-
-	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private List<String> m_subTitles = new ArrayList<String>();
+	private String start;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_title;
+	@Accessors(chain = true)
+	private List<String> subTitles = new ArrayList<String>();
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_unit = "Value/分钟";
+	@Accessors(chain = true)
+	private String title;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_id;
+	@Accessors(chain = true)
+	private String unit = "Value/分钟";
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_htmlTitle;
+	@Accessors(chain = true)
+	private String id;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private List<double[]> m_values = new ArrayList<double[]>();
-
-	private List<Double[]> m_valueObjects = new ArrayList<Double[]>();
+	@Accessors(chain = true)
+	private String htmlTitle;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private List<Map<Long, Double>> m_datas = new ArrayList<Map<Long, Double>>();
+	@Accessors(chain = true)
+	private List<double[]> values = new ArrayList<double[]>();
 
-	private double[] m_ylabel;
-
-	private Double m_minYlabel = 0D;
+	private List<Double[]> valueObjects = new ArrayList<Double[]>();
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private Double m_maxYlabel;
+	@Accessors(chain = true)
+	private List<Map<Long, Double>> datas = new ArrayList<Map<Long, Double>>();
+
+	private double[] ylabel;
+
+	private Double minYlabel = 0D;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private long m_minTickInterval;
+	@Accessors(chain = true)
+	private Double maxYlabel;
 
-	private boolean m_yEnabled = true;
+	@Setter
+	private long minTickInterval;
+
+	private boolean yEnabled = true;
 
 	public LineChart() {
 	}
 
 	public LineChart add(String title, Double[] value) {
-		m_subTitles.add(title);
-		m_valueObjects.add(value);
+		subTitles.add(title);
+		valueObjects.add(value);
 		return this;
 	}
 
 	public LineChart add(String title, Map<Long, Double> data) {
-		m_datas.add(data);
-		m_subTitles.add(title);
+		datas.add(data);
+		subTitles.add(title);
 		return this;
 	}
 
 	public LineChart addSubTitle(String title) {
-		m_subTitles.add(title);
+		subTitles.add(title);
 		return this;
 	}
 
 	public LineChart addValue(double[] value) {
-		m_values.add(value);
+		values.add(value);
 		return this;
 	}
 
 	public List<Map<Long, Double>> getDatas() {
-		return m_datas;
+		return datas;
 	}
 
 	public String getHtmlTitle() {
-		if (m_htmlTitle == null) {
-			return m_title;
+		if (htmlTitle == null) {
+			return title;
 		} else {
-			return m_htmlTitle;
+			return htmlTitle;
 		}
 	}
 
 	public String getId() {
-		return m_id;
+		return id;
 	}
 
 	public String getJsonString() {
@@ -136,88 +135,88 @@ public class LineChart {
 	}
 
 	public Double getMaxYlabel() {
-		return m_maxYlabel;
+		return maxYlabel;
 	}
 
 	public Double getMinYlable() {
-		return m_minYlabel;
+		return minYlabel;
 	}
 
 	public LineChart setMinYlable(Double minYlable) {
-		m_minYlabel = minYlable;
+		minYlabel = minYlable;
 		return this;
 	}
 
 	public int getSize() {
-		return m_size;
+		return size;
 	}
 
 	public String getStart() {
-		return m_start;
+		return start;
 	}
 
 	public LineChart setStart(Date start) {
-		m_start = m_sdf.format(start);
+		this.start = dateFormat.format(start);
 		return this;
 	}
 
 	public long getStep() {
-		return m_step;
+		return step;
 	}
 
 	public List<String> getSubTitles() {
-		return m_subTitles;
+		return subTitles;
 	}
 
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 
 	public String getUnit() {
-		return m_unit;
+		return unit;
 	}
 
 	public List<Double[]> getValueObjects() {
-		return m_valueObjects;
+		return valueObjects;
 	}
 
 	public List<double[]> getValues() {
-		return m_values;
+		return values;
 	}
 
 	public double[] getValues(int index) {
-		int size = m_values.size();
+		int size = values.size();
 
 		if (index > size) {
 			return null;
 		} else {
-			return m_values.get(index);
+			return values.get(index);
 		}
 	}
 
 	public double[] getYlable() {
-		return m_ylabel;
+		return ylabel;
 	}
 
 	public LineChart setYlable(double[] ylable) {
 		if (ylable == null) {
-			m_ylabel = new double[0];
+			ylabel = new double[0];
 		} else {
-			m_ylabel = Arrays.copyOf(ylable, ylable.length);
+			ylabel = Arrays.copyOf(ylable, ylable.length);
 		}
 		return this;
 	}
 
 	public boolean isyEnabled() {
-		return m_yEnabled;
+		return yEnabled;
 	}
 
 	public void setyEnabled(boolean yEnabled) {
-		m_yEnabled = yEnabled;
+		this.yEnabled = yEnabled;
 	}
 
 	public long getMinTickInterval() {
-		return m_minTickInterval;
+		return minTickInterval;
 	}
 
 	public double queryMinYlable(final Map<String, Double[]> datas) {

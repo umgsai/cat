@@ -124,17 +124,17 @@ public class JarReportBuilder implements TaskBuilder {
 
 	public class HeartbeatReportVisitor extends BaseVisitor {
 
-		private String m_currentDomain;
+		private String currentDomain;
 
-		private JarReport m_jarReport;
+		private JarReport jarReport;
 
 		public HeartbeatReportVisitor(JarReport jarReport) {
-			m_jarReport = jarReport;
+			this.jarReport = jarReport;
 		}
 
 		@Override
 		public void visitHeartbeatReport(HeartbeatReport heartbeatReport) {
-			m_currentDomain = heartbeatReport.getDomain();
+			currentDomain = heartbeatReport.getDomain();
 			super.visitHeartbeatReport(heartbeatReport);
 		}
 
@@ -170,7 +170,7 @@ public class JarReportBuilder implements TaskBuilder {
 						}
 					}
 				}
-				Domain domainInfo = m_jarReport.findOrCreateDomain(m_currentDomain);
+				Domain domainInfo = jarReport.findOrCreateDomain(currentDomain);
 				com.dianping.cat.home.jar.entity.Machine machineinfo = domainInfo.findOrCreateMachine(ip);
 
 				for (Entry<String, String> entry : result.entrySet()) {

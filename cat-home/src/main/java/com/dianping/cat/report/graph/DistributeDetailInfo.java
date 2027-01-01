@@ -29,76 +29,74 @@ import lombok.experimental.Accessors;
 public class DistributeDetailInfo {
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private List<DistributeDetail> m_items = new LinkedList<DistributeDetail>();
+	private List<DistributeDetail> items = new LinkedList<DistributeDetail>();
 
 	public void add(DistributeDetail item) {
-		m_items.add(item);
+		items.add(item);
 	}
 
 	public List<DistributeDetail> getItems() {
-		return m_items;
+		return items;
 	}
 
 	public List<DistributeDetail> getRequestSortedItems() {
-		Collections.sort(m_items, new Comparator<DistributeDetail>() {
+		Collections.sort(items, new Comparator<DistributeDetail>() {
 			public int compare(DistributeDetail o1, DistributeDetail o2) {
 				return (int) (o2.getRequestSum() - o1.getRequestSum());
 			}
 		});
 
-		return m_items;
+		return items;
 	}
 
 	public List<DistributeDetail> getDelaySortedItems() {
-		Collections.sort(m_items, new Comparator<DistributeDetail>() {
+		Collections.sort(items, new Comparator<DistributeDetail>() {
 			public int compare(DistributeDetail o1, DistributeDetail o2) {
 				return (int) (o2.getDelayAvg() - o1.getDelayAvg());
 			}
 		});
 
-		return m_items;
+		return items;
 	}
 
 	public static class DistributeDetail {
 		@Setter
-		@Accessors(chain = true, prefix = "m_")
-		private int m_id;
+		@Accessors(chain = true)
+		private int id;
 
 		@Setter
-		@Accessors(chain = true, prefix = "m_")
-		private String m_title;
+		@Accessors(chain = true)
+		private String title;
 
 		@Setter
-		@Accessors(chain = true, prefix = "m_")
-		private double m_requestSum;
+		@Accessors(chain = true)
+		private double requestSum;
 
 		@Setter
-		@Accessors(chain = true, prefix = "m_")
-		private double m_ratio;
+		@Accessors(chain = true)
+		private double ratio;
 
 		@Setter
-		@Accessors(prefix = "m_")
-		private double m_delayAvg;
+		private double delayAvg;
 
 		public int getId() {
-			return m_id;
+			return id;
 		}
 
 		public double getRequestSum() {
-			return m_requestSum;
+			return requestSum;
 		}
 
 		public double getRatio() {
-			return m_ratio;
+			return ratio;
 		}
 
 		public String getTitle() {
-			return m_title;
+			return title;
 		}
 
 		public double getDelayAvg() {
-			return m_delayAvg;
+			return delayAvg;
 		}
 
 	}

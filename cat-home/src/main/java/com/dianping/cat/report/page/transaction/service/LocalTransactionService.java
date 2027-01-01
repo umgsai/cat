@@ -136,23 +136,23 @@ public class LocalTransactionService extends LocalModelService<TransactionReport
 
 	public static class TransactionReportFilter
 							extends	com.dianping.cat.consumer.transaction.model.transform.DefaultXmlBuilder {
-		private String m_ipAddress;
+		private String ipAddress;
 
-		private String m_name;
+		private String name;
 
-		private String m_type;
+		private String type;
 
-		private int m_min;
+		private int min;
 
-		private int m_max;
+		private int max;
 
 		public TransactionReportFilter(String type, String name, String ip, int min, int max) {
 			super(true, new StringBuilder(DEFAULT_SIZE));
-			m_type = type;
-			m_name = name;
-			m_ipAddress = ip;
-			m_min = min;
-			m_max = max;
+			this.type = type;
+			this.name = name;
+			ipAddress = ip;
+			this.min = min;
+			this.max = max;
 		}
 
 		@Override
@@ -161,35 +161,35 @@ public class LocalTransactionService extends LocalModelService<TransactionReport
 
 		@Override
 		public void visitDuration(Duration duration) {
-			if (m_type != null && m_name != null) {
+			if (type != null && name != null) {
 				super.visitDuration(duration);
 			}
 		}
 
 		@Override
 		public void visitMachine(com.dianping.cat.consumer.transaction.model.entity.Machine machine) {
-			if (m_ipAddress == null || m_ipAddress.equals(Constants.ALL)) {
+			if (ipAddress == null || ipAddress.equals(Constants.ALL)) {
 				super.visitMachine(machine);
-			} else if (machine.getIp().equals(m_ipAddress)) {
+			} else if (machine.getIp().equals(ipAddress)) {
 				super.visitMachine(machine);
 			}
 		}
 
 		@Override
 		public void visitName(TransactionName name) {
-			if (m_type != null) {
+			if (type != null) {
 				visitTransactionName(name);
 			}
 		}
 
 		@Override
 		public void visitRange(Range range) {
-			if (m_type != null && m_name != null) {
+			if (type != null && name != null) {
 				int minute = range.getValue();
 
-				if (m_min == -1 && m_max == -1) {
+				if (min == -1 && max == -1) {
 					super.visitRange(range);
-				} else if (minute <= m_max && minute >= m_min) {
+				} else if (minute <= max && minute >= min) {
 					super.visitRange(range);
 				}
 			}
@@ -208,9 +208,9 @@ public class LocalTransactionService extends LocalModelService<TransactionReport
 
 		@Override
 		public void visitType(TransactionType type) {
-			if (m_type == null) {
+			if (this.type == null) {
 				super.visitType(type);
-			} else if (type.getId().equals(m_type)) {
+			} else if (type.getId().equals(this.type)) {
 				super.visitType(type);
 			}
 		}

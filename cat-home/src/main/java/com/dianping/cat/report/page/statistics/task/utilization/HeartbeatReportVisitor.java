@@ -31,15 +31,15 @@ import com.dianping.cat.home.utilization.entity.UtilizationReport;
 
 public class HeartbeatReportVisitor extends BaseVisitor {
 
-	private List<Double> m_newGcs;
+	private List<Double> newGcs;
 
-	private List<Double> m_fullGcs;
+	private List<Double> fullGcs;
 
-	private List<Double> m_loads;
+	private List<Double> loads;
 
-	private String m_domain;
+	private String domain;
 
-	private UtilizationReport m_report;
+	private UtilizationReport report;
 
 	private double computeAvg(List<Double> values) {
 		double sum = 0;
@@ -82,7 +82,7 @@ public class HeartbeatReportVisitor extends BaseVisitor {
 	}
 
 	public HeartbeatReportVisitor setUtilizationReport(UtilizationReport report) {
-		m_report = report;
+		this.report = report;
 		return this;
 	}
 
@@ -98,22 +98,22 @@ public class HeartbeatReportVisitor extends BaseVisitor {
 
 	@Override
 	public void visitHeartbeatReport(HeartbeatReport heartbeatReport) {
-		m_domain = heartbeatReport.getDomain();
+		domain = heartbeatReport.getDomain();
 		super.visitHeartbeatReport(heartbeatReport);
 	}
 
 	@Override
 	public void visitMachine(Machine machine) {
-		m_newGcs = new ArrayList<Double>();
-		m_fullGcs = new ArrayList<Double>();
-		m_loads = new ArrayList<Double>();
+		newGcs = new ArrayList<Double>();
+		fullGcs = new ArrayList<Double>();
+		loads = new ArrayList<Double>();
 		super.visitMachine(machine);
 
-		double newgc = computeDuration(m_newGcs);
-		double fullgc = computeDuration(m_fullGcs);
-		double load = computeAvg(m_loads);
+		double newgc = computeDuration(newGcs);
+		double fullgc = computeDuration(fullGcs);
+		double load = computeAvg(loads);
 
-		Domain current = m_report.findOrCreateDomain(m_domain);
+		Domain current = report.findOrCreateDomain(domain);
 
 		MachineState newGcState = current.findOrCreateMachineState("newGc");
 		MachineState fullGcState = current.findOrCreateMachineState("fullGc");
@@ -121,16 +121,16 @@ public class HeartbeatReportVisitor extends BaseVisitor {
 
 		updateMachineState(newGcState, newgc, newgc);
 		updateMachineState(fullGcState, fullgc, fullgc);
-		updateMachineState(loadState, load, findMax(m_loads));
+		updateMachineState(loadState, load, findMax(loads));
 	}
 
 	@Override
 	public void visitPeriod(Period period) {
 		super.visitPeriod(period);
 
-		m_newGcs.add(period.findOrCreateExtension("GC").findOrCreateDetail("ParNewCount").getValue());
-		m_fullGcs.add(period.findOrCreateExtension("GC").findOrCreateDetail("ConcurrentMarkSweepCount").getValue());
-		m_loads.add(period.findOrCreateExtension("System").findOrCreateDetail("LoadAverage").getValue());
+		newGcs.add(period.findOrCreateExtension("GC").findOrCreateDetail("ParNewCount").getValue());
+		fullGcs.add(period.findOrCreateExtension("GC").findOrCreateDetail("ConcurrentMarkSweepCount").getValue());
+		loads.add(period.findOrCreateExtension("System").findOrCreateDetail("LoadAverage").getValue());
 	}
 
 }

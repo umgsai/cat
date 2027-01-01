@@ -33,18 +33,18 @@ import com.dianping.cat.helper.TimeHelper;
 
 public class EventReportDailyGraphCreator {
 
-	private EventReport m_report;
+	private EventReport report;
 
-	private int m_length;
+	private int length;
 
-	private int m_duration = 1;
+	private int duration = 1;
 
-	private Date m_start;
+	private Date start;
 
 	public EventReportDailyGraphCreator(EventReport eventReport, int length, Date start) {
-		m_report = eventReport;
-		m_length = length;
-		m_start = start;
+		report = eventReport;
+		this.length = length;
+		this.start = start;
 	}
 
 	public void createGraph(EventReport from) {
@@ -53,20 +53,20 @@ public class EventReportDailyGraphCreator {
 
 	class EventReportVisitor extends BaseVisitor {
 
-		private Machine m_currentMachine;
+		private Machine currentMachine;
 
-		private EventType m_currentType;
+		private EventType currentType;
 
-		private EventName m_currentName;
+		private EventName currentName;
 
-		private int m_day;
+		private int day;
 
 		private void buildGraphTrend(GraphTrend graph, long totalCount, long failCount) {
-			Long[] count = GraphTrendUtil.parseToLong(graph.getCount(), m_length);
-			Long[] fails = GraphTrendUtil.parseToLong(graph.getFails(), m_length);
+			Long[] count = GraphTrendUtil.parseToLong(graph.getCount(), length);
+			Long[] fails = GraphTrendUtil.parseToLong(graph.getFails(), length);
 
-			count[m_day] = totalCount;
-			fails[m_day] = failCount;
+			count[day] = totalCount;
+			fails[day] = failCount;
 
 			graph.setCount(StringUtils.join(count, GraphTrendUtil.GRAPH_SPLITTER));
 			graph.setFails(StringUtils.join(fails, GraphTrendUtil.GRAPH_SPLITTER));
@@ -75,7 +75,7 @@ public class EventReportDailyGraphCreator {
 		@Override
 		public void visitMachine(Machine machine) {
 			String ip = machine.getIp();
-			m_currentMachine = m_report.findOrCreateMachine(ip);
+			currentMachine = report.findOrCreateMachine(ip);
 			super.visitMachine(machine);
 		}
 
@@ -84,14 +84,14 @@ public class EventReportDailyGraphCreator {
 			name.setGraphTrend(null);
 
 			String nameId = name.getId();
-			m_currentName = m_currentType.findOrCreateName(nameId);
+			currentName = currentType.findOrCreateName(nameId);
 
-			GraphTrend graph = m_currentName.getGraphTrend();
+			GraphTrend graph = currentName.getGraphTrend();
 
 			if (graph == null) {
 				graph = new GraphTrend();
-				graph.setDuration(m_duration);
-				m_currentName.setGraphTrend(graph);
+				graph.setDuration(duration);
+				currentName.setGraphTrend(graph);
 			}
 			buildGraphTrend(graph, name.getTotalCount(), name.getFailCount());
 
@@ -102,7 +102,7 @@ public class EventReportDailyGraphCreator {
 		public void visitEventReport(EventReport transactionReport) {
 			Date from = transactionReport.getStartTime();
 
-			m_day = (int) ((from.getTime() - m_start.getTime()) / TimeHelper.ONE_DAY);
+			day = (int) ((from.getTime() - start.getTime()) / TimeHelper.ONE_DAY);
 			super.visitEventReport(transactionReport);
 		}
 
@@ -111,14 +111,14 @@ public class EventReportDailyGraphCreator {
 			type.setGraphTrend(null);
 
 			String typeId = type.getId();
-			m_currentType = m_currentMachine.findOrCreateType(typeId);
+			currentType = currentMachine.findOrCreateType(typeId);
 
-			GraphTrend graph = m_currentType.getGraphTrend();
+			GraphTrend graph = currentType.getGraphTrend();
 
 			if (graph == null) {
 				graph = new GraphTrend();
-				graph.setDuration(m_duration);
-				m_currentType.setGraphTrend(graph);
+				graph.setDuration(duration);
+				currentType.setGraphTrend(graph);
 			}
 			buildGraphTrend(graph, type.getTotalCount(), type.getFailCount());
 

@@ -28,12 +28,12 @@ import com.dianping.cat.report.graph.svg.AbstractGraphPayload;
 
 public class GraphPayload {
 	abstract static class AbstractPayload extends AbstractGraphPayload {
-		private final TransactionName m_name;
+		private final TransactionName name;
 
 		public AbstractPayload(String title, String axisXLabel, String axisYLabel, TransactionName name) {
 			super(title, axisXLabel, axisYLabel);
 
-			m_name = name;
+			this.name = name;
 		}
 
 		@Override
@@ -57,11 +57,11 @@ public class GraphPayload {
 
 		@Override
 		public String getIdPrefix() {
-			return m_name.getId() + "_" + super.getIdPrefix();
+			return name.getId() + "_" + super.getIdPrefix();
 		}
 
 		protected TransactionName getTransactionName() {
-			return m_name;
+			return name;
 		}
 
 		@Override
@@ -101,16 +101,16 @@ public class GraphPayload {
 
 	final static class DurationPayload extends AbstractPayload {
 
-		private Map<Integer, Integer> m_map = new HashMap<Integer, Integer>();
+		private Map<Integer, Integer> map = new HashMap<Integer, Integer>();
 
 		public DurationPayload(String title, String axisXLabel, String axisYLabel, TransactionName name) {
 			super(title, axisXLabel, axisYLabel, name);
 			int k = 1;
 
-			m_map.put(0, 0);
+			map.put(0, 0);
 
 			for (int i = 0; i < 17; i++) {
-				m_map.put(k, i);
+				map.put(k, i);
 				k <<= 1;
 			}
 		}
@@ -146,7 +146,7 @@ public class GraphPayload {
 
 			for (Duration duration : getTransactionName().getDurations().values()) {
 				int d = duration.getValue();
-				Integer k = m_map.get(d);
+				Integer k = map.get(d);
 
 				if (k != null) {
 					values[k] += duration.getCount();

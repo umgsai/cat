@@ -24,19 +24,19 @@ public enum UpdateStatus {
 
 	INTERNAL_ERROR(500, "internal error");
 
-	private int m_code;
+	private int code;
 
-	private String m_info;
+	private String info;
 
 	private UpdateStatus(int code, String info) {
-		m_code = code;
-		m_info = info;
+		this.code = code;
+		this.info = info;
 	}
 
 	public String getStatusJson() {
 		StringBuilder sb = new StringBuilder();
 
-		sb.append("{\"status\":").append(m_code).append(", \"info\":\"").append(m_info).append("\"}");
+		sb.append("{\"status\":").append(code).append(", \"info\":\"").append(info).append("\"}");
 		return sb.toString();
 	}
 

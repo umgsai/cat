@@ -51,30 +51,30 @@ public class PermissionFilter implements Filter {
 
 	private static final String DEFAULT_OP = "view";
 
-	private UserConfigManager m_userConfigManager;
+	private UserConfigManager userConfigManager;
 
-	private ResourceConfigManager m_resourceConfigManager;
+	private ResourceConfigManager resourceConfigManager;
 
-	private TokenManager m_tokenManager;
+	private TokenManager tokenManager;
 
-	private String m_errorPage;
+	private String errorPage;
 
-	private String m_loginPage;
+	private String loginPage;
 
 	@Override
 	public void init(FilterConfig filterConfig) throws ServletException {
 		resolveSpringBeans(filterConfig);
 
-		if (m_userConfigManager == null || m_resourceConfigManager == null || m_tokenManager == null) {
+		if (userConfigManager == null || resourceConfigManager == null || tokenManager == null) {
 			throw new ServletException(String.format(
 			      "PermissionFilter dependencies must be configured by Spring. userConfig=%s, resourceConfig=%s, tokenManager=%s",
-			      m_userConfigManager != null, m_resourceConfigManager != null, m_tokenManager != null));
+			      userConfigManager != null, resourceConfigManager != null, tokenManager != null));
 		} else {
 			log.info("PermissionFilter dependencies resolved from Spring.");
 		}
 
-		m_errorPage = filterConfig.getInitParameter("errorPage");
-		m_loginPage = filterConfig.getInitParameter(LOGIN);
+		errorPage = filterConfig.getInitParameter("errorPage");
+		loginPage = filterConfig.getInitParameter(LOGIN);
 	}
 
 	@Override
@@ -83,7 +83,7 @@ public class PermissionFilter implements Filter {
 		HttpServletRequest httpRequest = (HttpServletRequest) request;
 		HttpServletResponse httpResponse = (HttpServletResponse) response;
 
-		if (m_userConfigManager == null || m_resourceConfigManager == null || m_tokenManager == null) {
+		if (userConfigManager == null || resourceConfigManager == null || tokenManager == null) {
 			throw new ServletException("PermissionFilter dependencies must be configured by Spring.");
 		}
 
@@ -95,7 +95,7 @@ public class PermissionFilter implements Filter {
 		if (isLoginRequest(httpRequest) || isVueDataRequest(httpRequest)) {
 			chain.doFilter(request, response);
 		} else if (isVueSystemPageRequest(httpRequest)) {
-			Token token = m_tokenManager.getToken(ctx, Token.TOKEN);
+			Token token = tokenManager.getToken(ctx, Token.TOKEN);
 
 			if (token == null) {
 				httpResponse.sendRedirect(loginUrl(httpRequest));
@@ -115,12 +115,12 @@ public class PermissionFilter implements Filter {
 			if (resourceRole == ResourceConfigManager.DEFAULT_RESOURCE_ROLE) {
 				chain.doFilter(request, response);
 			} else {
-				Token token = m_tokenManager.getToken(ctx, Token.TOKEN);
+				Token token = tokenManager.getToken(ctx, Token.TOKEN);
 
 				if (token == null) {
 					httpResponse.sendRedirect(loginUrl(httpRequest));
 				} else {
-					int userRole = m_userConfigManager.getRole(token.getUserName());
+					int userRole = userConfigManager.getRole(token.getUserName());
 
 					if (userRole >= resourceRole) {
 						chain.doFilter(request, response);
@@ -128,7 +128,7 @@ public class PermissionFilter implements Filter {
 						if (isVueSourceRequest(httpRequest)) {
 							httpResponse.sendRedirect(vuePermissionErrorUrl(httpRequest));
 						} else {
-							request.getRequestDispatcher(m_errorPage).forward(request, response);
+							request.getRequestDispatcher(errorPage).forward(request, response);
 						}
 					}
 				}
@@ -183,7 +183,7 @@ public class PermissionFilter implements Filter {
 
 	private String loginUrl(HttpServletRequest request) {
 		String rtnUrl = currentUrl(request);
-		StringBuilder url = new StringBuilder(request.getContextPath()).append(m_loginPage);
+		StringBuilder url = new StringBuilder(request.getContextPath()).append(loginPage);
 
 		if (rtnUrl.length() > 0) {
 			url.append("?rtnUrl=").append(URLEncoder.encode(rtnUrl, StandardCharsets.UTF_8));
@@ -230,10 +230,10 @@ public class PermissionFilter implements Filter {
 	}
 
 	private int configuredRole(String path, String op) {
-		int role = m_resourceConfigManager.getRole(path, op);
+		int role = resourceConfigManager.getRole(path, op);
 
 		if (role == ResourceConfigManager.DEFAULT_RESOURCE_ROLE && !DEFAULT_OP.equals(op)) {
-			return m_resourceConfigManager.getRole(path, DEFAULT_OP);
+			return resourceConfigManager.getRole(path, DEFAULT_OP);
 		}
 		return role;
 	}
@@ -272,9 +272,9 @@ public class PermissionFilter implements Filter {
 		if (context == null) {
 			throw new ServletException("CAT home Spring context is not initialized.");
 		}
-		m_userConfigManager = context.getBean(UserConfigManager.class);
-		m_resourceConfigManager = context.getBean(ResourceConfigManager.class);
-		m_tokenManager = context.getBean(TokenManager.class);
+		userConfigManager = context.getBean(UserConfigManager.class);
+		resourceConfigManager = context.getBean(ResourceConfigManager.class);
+		tokenManager = context.getBean(TokenManager.class);
 	}
 
 }

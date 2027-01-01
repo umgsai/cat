@@ -35,13 +35,13 @@ public enum Range {
 
 	TWO_DAY("48小时", 48),;
 
-	private String m_title;
+	private String title;
 
-	private int m_duration;
+	private int duration;
 
 	private Range(String title, int duration) {
-		m_title = title;
-		m_duration = duration;
+		this.title = title;
+		this.duration = duration;
 	}
 
 	public static Range getByTitle(String title, Range defaultRange) {
@@ -54,10 +54,10 @@ public enum Range {
 	}
 
 	public int getDuration() {
-		return m_duration;
+		return duration;
 	}
 
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 }

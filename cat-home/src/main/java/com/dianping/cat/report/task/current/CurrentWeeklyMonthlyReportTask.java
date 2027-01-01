@@ -31,23 +31,21 @@ import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.message.Transaction;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class CurrentWeeklyMonthlyReportTask implements Task {
-	private static CurrentWeeklyMonthlyReportTask m_instance = new CurrentWeeklyMonthlyReportTask();
+	private static CurrentWeeklyMonthlyReportTask instance = new CurrentWeeklyMonthlyReportTask();
 
-	private List<CurrentWeeklyMonthlyTask> m_tasks = new ArrayList<CurrentWeeklyMonthlyTask>();
+	private List<CurrentWeeklyMonthlyTask> tasks = new ArrayList<CurrentWeeklyMonthlyTask>();
 
-	private Set<String> m_registeredReports = new HashSet<String>();
+	private Set<String> registeredReports = new HashSet<String>();
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private List<String> m_domains;
+	private List<String> domains;
 
 	public static CurrentWeeklyMonthlyReportTask getInstance() {
-		return m_instance;
+		return instance;
 	}
 
 	@Override
@@ -59,23 +57,23 @@ public class CurrentWeeklyMonthlyReportTask implements Task {
 		synchronized (this) {
 			String reportName = handler.getReportName();
 
-			if (m_registeredReports.contains(reportName)) {
+			if (registeredReports.contains(reportName)) {
 				log.warn("Skipped duplicate current weekly/monthly report task, reportName={}, taskCount={}.",
-						reportName, m_tasks.size());
+						reportName, tasks.size());
 				return;
 			}
-			m_registeredReports.add(reportName);
-			m_tasks.add(handler);
+			registeredReports.add(reportName);
+			tasks.add(handler);
 			log.info("Registered current weekly/monthly report task, reportName={}, taskCount={}.",
-					reportName, m_tasks.size());
+					reportName, tasks.size());
 		}
 	}
 
 	private void reloadCurrentMonthly() {
-		for (String domain : m_domains) {
+		for (String domain : domains) {
 			Transaction t = Cat.newTransaction("ReloadTask", "Reload-Month-" + domain);
 
-			for (CurrentWeeklyMonthlyTask task : m_tasks) {
+			for (CurrentWeeklyMonthlyTask task : tasks) {
 				try {
 					log.info("Reloading current monthly report, reportName={}, domain={}.", task.getReportName(),
 							domain);
@@ -93,10 +91,10 @@ public class CurrentWeeklyMonthlyReportTask implements Task {
 	}
 
 	private void reloadCurrentWeekly() {
-		for (String domain : m_domains) {
+		for (String domain : domains) {
 			Transaction t = Cat.newTransaction("ReloadTask", "Reload-Week-" + domain);
 
-			for (CurrentWeeklyMonthlyTask task : m_tasks) {
+			for (CurrentWeeklyMonthlyTask task : tasks) {
 				try {
 					log.info("Reloading current weekly report, reportName={}, domain={}.", task.getReportName(),
 							domain);
@@ -116,7 +114,7 @@ public class CurrentWeeklyMonthlyReportTask implements Task {
 	@Override
 	public void run() {
 		log.info("Current weekly/monthly reload task started, domainCount={}, taskCount={}.",
-				m_domains == null ? 0 : m_domains.size(), m_tasks.size());
+				domains == null ? 0 : domains.size(), tasks.size());
 		reloadCurrentWeekly();
 		reloadCurrentMonthly();
 		log.info("Current weekly/monthly reload task finished.");

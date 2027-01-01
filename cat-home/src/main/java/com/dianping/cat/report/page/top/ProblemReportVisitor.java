@@ -30,27 +30,27 @@ import com.dianping.cat.report.page.top.DomainInfo.Metric;
 
 public class ProblemReportVisitor extends BaseVisitor {
 
-	private DomainInfo m_info;
+	private DomainInfo info;
 
-	private String m_ipAddress;
+	private String ipAddress;
 
-	private String m_type;
+	private String type;
 
-	private String m_date;
+	private String date;
 
-	private Integer m_minute;
+	private Integer minute;
 
 	public ProblemReportVisitor(String ipAddress, DomainInfo info, String type) {
-		m_info = info;
-		m_type = type;
-		m_ipAddress = ipAddress;
+		this.info = info;
+		this.type = type;
+		this.ipAddress = ipAddress;
 	}
 
 	@Override
 	public void visitProblemReport(ProblemReport problemReport) {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:");
 
-		m_date = sdf.format(problemReport.getStartTime());
+		date = sdf.format(problemReport.getStartTime());
 		super.visitProblemReport(problemReport);
 	}
 
@@ -58,30 +58,30 @@ public class ProblemReportVisitor extends BaseVisitor {
 	public void visitMachine(Machine machine) {
 		String id = machine.getIp();
 
-		if (Constants.ALL.equals(m_ipAddress) || id.equals(m_ipAddress)) {
+		if (Constants.ALL.equals(ipAddress) || id.equals(ipAddress)) {
 			super.visitMachine(machine);
 		}
 	}
 
 	@Override
 	public void visitEntity(Entity entity) {
-		if (m_type.equals(entity.getType())) {
+		if (type.equals(entity.getType())) {
 			super.visitEntity(entity);
 		}
 	}
 
 	@Override
 	public void visitSegment(Segment segment) {
-		m_minute = segment.getId();
+		minute = segment.getId();
 		int count = segment.getCount();
 		String key = "";
 
-		if (m_minute >= 10) {
-			key = m_date + m_minute;
+		if (minute >= 10) {
+			key = date + minute;
 		} else {
-			key = m_date + '0' + m_minute;
+			key = date + '0' + minute;
 		}
-		Metric metric = m_info.getMetric(key);
+		Metric metric = info.getMetric(key);
 
 		metric.addException(count);
 	}
