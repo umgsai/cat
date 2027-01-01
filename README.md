@@ -29,15 +29,16 @@
 - 高吞吐：海量监控数据的收集，需要高吞吐能力做保证
 - 可扩展：支持分布式、跨 IDC 部署，横向扩展的监控系统
 
-要获取 CAT 4.2.0 的源码，可直接检出发布标签。
+要获取 CAT 4.3.0 的源码，可直接检出发布标签。
 
 ```bash
-git clone --depth=1 --branch v4.2.0 https://github.com/umgsai/cat.git
+git clone --depth=1 --branch v4.3.0 https://github.com/umgsai/cat.git
 ```
 
 ### 更新日志
 
-- [**v4.2.0**](docs/RELEASE_v4.2.0.md)（2026-12-26）服务端升级至 JDK 25 和 Spring Boot 4.2.1，更新 Hadoop 客户端和前端工具链，新增核心链路回归测试。
+- [**v4.3.0**](docs/RELEASE_v4.3.0.md)（2027-01-01）移除 Unidal Web 依赖，统一新旧路由，修复小时报表重复统计、告警误报和消息投递问题。
+- [v4.2.0](docs/RELEASE_v4.2.0.md)（2026-12-26）服务端升级至 JDK 25 和 Spring Boot 4.2.1，更新 Hadoop 客户端和前端工具链，新增核心链路回归测试。
 - [v4.1.0](docs/RELEASE_v4.1.0.md) 迁移至 Spring MVC 和 MyBatis，使用 Vue 3 与 ECharts 重构报表页。
 - [上游历史版本特性](https://github.com/dianping/cat/wiki/new)
 
@@ -81,7 +82,7 @@ git clone --depth=1 --branch v4.2.0 https://github.com/umgsai/cat.git
 
 ### Quick Start
 
-#### 构建 CAT 4.2.0
+#### 构建 CAT 4.3.0
 
 服务端使用 JDK 25 和 Maven 3.9.0 及以上版本。`cat-client` 的编译目标为 Java 21。前端使用 Node.js 和 npm，本次发布使用 Node.js 26.15.1。请在仓库根目录依次执行以下命令，先生成前端资源，再将其打包进服务端。若已有服务正在使用 `target` 下的文件，请在另一份源码目录中构建。
 
@@ -91,7 +92,7 @@ npm --prefix cat-home/frontend run build
 mvn -B -ntp clean verify
 ```
 
-构建产物为 `cat-boot/target/cat-boot-4.2.0.jar`。启动前请按环境配置数据库和 `cat.home`。[升级与启动说明](docs/RELEASE_v4.2.0.md) · [Docker 部署](docker/README.md) · [核心回归测试](docs/CORE_REGRESSION_TESTS.md)
+构建产物为 `cat-boot/target/cat-boot-4.3.0.jar`。启动前请按环境配置数据库和 `cat.home`。[升级与启动说明](docs/RELEASE_v4.3.0.md) · [Docker 部署](docker/README.md) · [核心回归测试](docs/CORE_REGRESSION_TESTS.md)
 
 - [部署FAQ](https://github.com/dianping/cat/wiki/cat_faq)
 

@@ -16,7 +16,7 @@
 
 ## 从 4.1.0 升级
 
-1. 用 `java -version` 和 `mvn -version` 确认两者都使用 JDK 25。按 [源码构建步骤](../README.md#构建-cat-420) 先生成前端资源，再执行 Maven 构建。若原服务从 `target` 目录启动，请在独立目录构建，避免 `clean` 清除运行中的文件。
+1. 用 `java -version` 和 `mvn -version` 确认两者都使用 JDK 25。按 [源码构建步骤](https://github.com/umgsai/cat/blob/v4.2.0/README.md#构建-cat-420) 先生成前端资源，再执行 Maven 构建。若原服务从 `target` 目录启动，请在独立目录构建，避免 `clean` 清除运行中的文件。
 2. 沿用原有 `cat.home` 下的 `datasources.xml` 和 `client.xml`。本次版本差异中没有数据库表结构变更。首次部署时可在空的 `cat` 数据库中导入 [初始化脚本](../script/CatApplication.sql)。
 3. 将服务端部署包更新为 `cat-boot/target/cat-boot-4.2.0.jar`。使用 [服务脚本](../script/cat_service.sh) 时，部署到 `${HOME}/cat-boot.jar`。容器部署使用本地构建的 `cat:4.2.0-jdk25` 镜像，详见 [Docker 部署](../docker/README.md)。
 4. 启动后访问 `/cat/mvc/health` 并确认 `status` 为 `UP`。随后发送测试请求，在 Transaction 页核对请求数和失败数，并从 Problem 页打开对应的 Logview 调用链。

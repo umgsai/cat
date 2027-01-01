@@ -53,7 +53,7 @@ Lombok 仅在编译期为 7 个配置实体生成访问方法和对象比较方�
 
 执行 `mvn -f lib/java/pom.xml install` 将客户端安装到本地 Maven 仓库，然后在应用中添加以下依赖。
 
-根工程的旧模块与独立客户端使用相同的 Maven 坐标 `com.dianping.cat:cat-client:4.2.0`。如果需要同时安装两者，请在安装独立客户端和构建接入应用时使用同一个专用本地仓库，例如在两条 Maven 命令中都添加 `"-Dmaven.repo.local=D:/maven-repos/cat-java"`。
+CAT 4.3.0 根工程中的 `cat-client` 随服务端构建为 `4.3.0`，外部应用使用 `lib/java` 独立发布的 `4.2.0`。如果本机安装过 CAT 4.2.0 根工程，旧模块与独立客户端的 Maven 坐标相同。需要同时使用这两个 4.2.0 构件时，可在安装独立客户端和构建接入应用的命令中都添加 `"-Dmaven.repo.local=D:/maven-repos/cat-java"`。
 
 ```xml
 <dependency>

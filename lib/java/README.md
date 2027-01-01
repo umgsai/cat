@@ -55,7 +55,7 @@ The current Java client version is `4.2.0`. The project version in `lib/java/pom
 
 Run `mvn -f lib/java/pom.xml install` to install the client locally, then add the dependency below to your application.
 
-The legacy root module and the standalone client share the Maven coordinates `com.dianping.cat:cat-client:4.2.0`. To install both, use a separate local repository for the standalone client and its consumers. For example, add `"-Dmaven.repo.local=D:/maven-repos/cat-java"` to both the client installation and application build commands.
+The CAT 4.3.0 root build produces `cat-client:4.3.0`. External applications use the standalone `lib/java` client at `4.2.0`. The older CAT 4.2.0 root build used the same Maven coordinates as the standalone client. If you need both 4.2.0 artifacts, add `"-Dmaven.repo.local=D:/maven-repos/cat-java"` to both the standalone client installation and application build commands.
 
 ```xml
 <dependency>

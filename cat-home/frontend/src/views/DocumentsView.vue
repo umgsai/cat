@@ -135,6 +135,7 @@ const documentNavs = [
 ]
 
 const releases = [
+  { date: '2027-01-01', description: '移除 Unidal Web 依赖，统一由 Spring MVC 处理新旧路由。修复小时报表重复统计、告警误报和恢复通知丢失问题，兼容缺少时间配置的旧告警策略。', version: '4.3.0' },
   { date: '2026-12-26', description: '服务端升级至 JDK 25、Spring Boot 4.2.1 和 Hadoop 客户端 3.5.0。新增消息接收、实时报表和 Logview 调用链的端到端回归测试。', version: '4.2.0' },
   { date: '2018-10-01', description: '国庆献礼，重大更新：1、增加多语言客户端；2、增加聚合采样，大幅提升性能效率；3、采用二进制协议通信；4、新版消息文件存储', version: '3.0.0' },
   { date: '2014-12-09', description: '1、增加了客户端路由，去除了NullMessage。', version: '1.3.8' },
