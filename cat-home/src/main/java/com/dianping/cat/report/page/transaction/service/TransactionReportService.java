@@ -22,6 +22,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.collections.MapUtils;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 
@@ -263,7 +264,7 @@ public class TransactionReportService extends AbstractReportService<TransactionR
 		public void visitType(TransactionType type) {
 			Map<Integer, Graph2> graph2s = type.getGraph2s();
 
-			if (graph2s != null && graph2s.size() > 0 && type.getGraphTrend() == null) {
+			if (MapUtils.isNotEmpty(graph2s) && type.getGraphTrend() == null) {
 				Graph2 graph2 = graph2s.entrySet().iterator().next().getValue();
 				GraphTrend graphTrend = new GraphTrend();
 
@@ -283,7 +284,7 @@ public class TransactionReportService extends AbstractReportService<TransactionR
 		public void visitName(TransactionName name) {
 			Map<Integer, Graph> graphs = name.getGraphs();
 
-			if (graphs != null && graphs.size() > 0 && name.getGraphTrend() == null) {
+			if (MapUtils.isNotEmpty(graphs) && name.getGraphTrend() == null) {
 				Graph graph = graphs.entrySet().iterator().next().getValue();
 				GraphTrend graphTrend = new GraphTrend();
 

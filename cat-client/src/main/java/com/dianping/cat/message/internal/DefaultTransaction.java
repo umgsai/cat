@@ -161,7 +161,7 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 
 	@Override
 	public boolean hasChildren() {
-		return m_children != null && m_children.size() > 0;
+		return m_children != null && !m_children.isEmpty();
 	}
 
 	@Override

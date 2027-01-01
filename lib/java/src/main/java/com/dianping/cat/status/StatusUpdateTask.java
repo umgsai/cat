@@ -87,7 +87,7 @@ public class StatusUpdateTask implements Threads.Task {
             try {
                 Map<String, String> properties = extension.getProperties();
 
-                if (properties.size() > 0) {
+                if (!properties.isEmpty()) {
                     String id = extension.getId();
                     String des = extension.getDescription();
                     Extension item = status.findOrCreateExtension(id).setDescription(des);

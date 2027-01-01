@@ -130,7 +130,7 @@ public class MetricTagAggregator {
     }
 
     private String buildTagKey(Map<String, String> tags) {
-        if (tags == null || tags.size() == 0) {
+        if (tags == null || tags.isEmpty()) {
             return EMPTY;
         } else {
             StringBuilder sb = new StringBuilder();

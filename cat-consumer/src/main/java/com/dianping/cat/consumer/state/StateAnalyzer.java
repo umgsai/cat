@@ -219,7 +219,7 @@ public class StateAnalyzer extends AbstractMessageAnalyzer<StateReport> {
 	public boolean isEligible(MessageTree tree) {
 		List<Heartbeat> heartbeats = tree.getHeartbeats();
 
-		return heartbeats.size() > 0;
+		return !heartbeats.isEmpty();
 	}
 
 	public void setMIp(String ip) {

@@ -23,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Component;
@@ -95,7 +97,7 @@ public class DecoratorManager {
 	private Map<String, Decorator> buildDecorators(List<Decorator> decoratorList) {
 		Map<String, Decorator> result = new LinkedHashMap<String, Decorator>();
 
-		if (decoratorList == null || decoratorList.isEmpty()) {
+		if (CollectionUtils.isEmpty(decoratorList)) {
 			return result;
 		}
 		for (Decorator decorator : decoratorList) {
@@ -119,7 +121,7 @@ public class DecoratorManager {
 	}
 
 	private Map<String, Decorator> copyDecorators(Map<String, Decorator> decorators) {
-		if (decorators == null || decorators.isEmpty()) {
+		if (MapUtils.isEmpty(decorators)) {
 			return new LinkedHashMap<String, Decorator>();
 		}
 		return new LinkedHashMap<String, Decorator>(decorators);

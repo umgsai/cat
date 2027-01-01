@@ -122,7 +122,7 @@ public class ThreadInfoWriter {
             result.append(word.getKey()).append(",");
         }
 
-        if (list.size() > 0) {
+        if (!list.isEmpty()) {
             result.deleteCharAt(result.length() - 1);
         }
         result.append("]");

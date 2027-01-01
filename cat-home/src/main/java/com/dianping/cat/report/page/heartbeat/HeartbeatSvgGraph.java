@@ -25,6 +25,8 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import org.apache.commons.collections.MapUtils;
+
 import com.dianping.cat.consumer.heartbeat.model.entity.Detail;
 import com.dianping.cat.consumer.heartbeat.model.entity.Extension;
 import com.dianping.cat.consumer.heartbeat.model.entity.HeartbeatReport;
@@ -61,7 +63,7 @@ public class HeartbeatSvgGraph {
 		for (String groupName : orderedGroupNames) {
 			Map<String, double[]> extensionGroup = m_extensions.get(groupName);
 
-			if (extensionGroup != null && !extensionGroup.isEmpty() && !isEmptyHttpStatusGroup(groupName, extensionGroup)) {
+			if (MapUtils.isNotEmpty(extensionGroup) && !isEmptyHttpStatusGroup(groupName, extensionGroup)) {
 				tmpExtensions.put(groupName, extensionGroup);
 			}
 		}

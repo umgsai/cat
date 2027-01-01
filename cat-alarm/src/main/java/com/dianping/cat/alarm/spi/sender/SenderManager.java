@@ -23,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
@@ -81,7 +83,7 @@ public class SenderManager {
 	private Map<String, Sender> buildSenders(List<Sender> senderList) {
 		Map<String, Sender> result = new LinkedHashMap<String, Sender>();
 
-		if (senderList == null || senderList.isEmpty()) {
+		if (CollectionUtils.isEmpty(senderList)) {
 			return result;
 		}
 		for (Sender sender : senderList) {
@@ -105,7 +107,7 @@ public class SenderManager {
 	}
 
 	private Map<String, Sender> copySenders(Map<String, Sender> senders) {
-		if (senders == null || senders.isEmpty()) {
+		if (MapUtils.isEmpty(senders)) {
 			return new LinkedHashMap<String, Sender>();
 		}
 		return new LinkedHashMap<String, Sender>(senders);

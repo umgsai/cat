@@ -23,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
@@ -76,7 +78,7 @@ public class SpliterManager {
 	private Map<String, Spliter> buildSpliters(List<Spliter> spliterList) {
 		Map<String, Spliter> result = new LinkedHashMap<String, Spliter>();
 
-		if (spliterList == null || spliterList.isEmpty()) {
+		if (CollectionUtils.isEmpty(spliterList)) {
 			return result;
 		}
 		for (Spliter spliter : spliterList) {
@@ -100,7 +102,7 @@ public class SpliterManager {
 	}
 
 	private Map<String, Spliter> copySpliters(Map<String, Spliter> spliters) {
-		if (spliters == null || spliters.isEmpty()) {
+		if (MapUtils.isEmpty(spliters)) {
 			return new LinkedHashMap<String, Spliter>();
 		}
 		return new LinkedHashMap<String, Spliter>(spliters);

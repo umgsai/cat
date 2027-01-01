@@ -26,6 +26,7 @@ import java.util.Map;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
@@ -170,7 +171,7 @@ public class ReportFacade {
 
 	@PostConstruct
 	public void initialize() {
-		if (taskBuilders == null || taskBuilders.isEmpty()) {
+		if (MapUtils.isEmpty(taskBuilders)) {
 			taskBuilders = buildInjectedReportBuilderMap();
 		} else {
 			setReportBuilders(taskBuilders);

@@ -95,7 +95,7 @@ public class EventDelegate implements ReportDelegate<EventReport> {
 	}
 
 	public EventReport createAggregatedReport(Map<String, EventReport> reports) {
-		if (reports.size() > 0) {
+		if (!reports.isEmpty()) {
 			EventReport first = reports.values().iterator().next();
 			EventReport all = makeReport(Constants.ALL, first.getStartTime().getTime(), Constants.HOUR);
 			EventReportTypeAggregator visitor = new EventReportTypeAggregator(all, allReportConfigManager);

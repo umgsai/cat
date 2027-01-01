@@ -173,7 +173,7 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 				for (String server : servers) {
 					try {
 						List<String> parts = Splitters.by(':').trim().split(server);
-						String ip = parts.size() > 0 ? parts.get(0) : "";
+						String ip = parts.isEmpty() ? "" : parts.get(0);
 						String port = parts.size() > 1 ? parts.get(1) : "2280";
 
 						endpoints.add(new InetSocketAddress(ip, Integer.parseInt(port)));

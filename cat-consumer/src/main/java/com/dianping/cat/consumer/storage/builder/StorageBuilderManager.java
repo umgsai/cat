@@ -23,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
@@ -68,7 +70,7 @@ public class StorageBuilderManager {
 	private Map<String, StorageBuilder> buildStorageBuilders(List<StorageBuilder> builders) {
 		Map<String, StorageBuilder> result = new LinkedHashMap<String, StorageBuilder>();
 
-		if (builders == null || builders.isEmpty()) {
+		if (CollectionUtils.isEmpty(builders)) {
 			return result;
 		}
 		for (StorageBuilder builder : builders) {
@@ -110,7 +112,7 @@ public class StorageBuilderManager {
 	}
 
 	public void setStorageBuilders(Map<String, StorageBuilder> storageBuilders) {
-		if (storageBuilders == null || storageBuilders.isEmpty()) {
+		if (MapUtils.isEmpty(storageBuilders)) {
 			this.storageBuilders = new LinkedHashMap<String, StorageBuilder>();
 		} else {
 			this.storageBuilders = new LinkedHashMap<String, StorageBuilder>(storageBuilders);

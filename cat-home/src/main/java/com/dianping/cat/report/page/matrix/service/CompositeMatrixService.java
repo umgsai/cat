@@ -58,7 +58,7 @@ public class CompositeMatrixService extends BaseCompositeModelService<MatrixRepo
 
 	@Override
 	protected MatrixReport merge(ModelRequest request, List<ModelResponse<MatrixReport>> responses) {
-		if (responses.size() == 0) {
+		if (responses.isEmpty()) {
 			return null;
 		}
 		MatrixReportMerger merger = new MatrixReportMerger(new MatrixReport(request.getDomain()));

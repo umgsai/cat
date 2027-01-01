@@ -126,7 +126,7 @@ public class HeartbeatAnalyzer extends AbstractMessageAnalyzer<HeartbeatReport> 
 
 	@Override
 	public boolean isEligible(MessageTree tree) {
-		return tree.getHeartbeats().size() > 0;
+		return !tree.getHeartbeats().isEmpty();
 	}
 
 	@Override

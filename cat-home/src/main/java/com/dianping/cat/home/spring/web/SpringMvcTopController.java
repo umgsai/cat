@@ -569,7 +569,7 @@ public class SpringMvcTopController {
 			ModelResponse<TopReport> response = topModelService.invoke(request);
 			TopReport report = response.getModel();
 
-			if (report == null || report.getDomains().size() == 0) {
+			if (report == null || report.getDomains().isEmpty()) {
 				report = topReportService.queryReport(Constants.CAT, new Date(date), new Date(date + TimeHelper.ONE_HOUR));
 			}
 			if (report == null) {

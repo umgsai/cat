@@ -52,6 +52,7 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.report.DefaultReportManager.StoragePolicy;
 import com.dianping.cat.report.ReportManager;
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -347,7 +348,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 	public boolean isEligible(MessageTree tree) {
 		List<Transaction> transactions = tree.getTransactions();
 
-		return transactions != null && transactions.size() > 0;
+		return CollectionUtils.isNotEmpty(transactions);
 	}
 
 	@Override

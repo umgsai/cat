@@ -20,6 +20,8 @@ package com.dianping.cat.message;
 
 import java.util.List;
 
+import org.apache.commons.collections.CollectionUtils;
+
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.internal.DefaultTransaction;
 import com.dianping.cat.message.spi.MessageTree;
@@ -64,7 +66,7 @@ public class MessageTreeFormat {
 		try {
 			List<Event> events = tree.getEvents();
 
-			if (events != null && !events.isEmpty()) {
+			if (CollectionUtils.isNotEmpty(events)) {
 				Event event = events.get(events.size() - 1);
 				String type = event.getType();
 				String name = event.getName();

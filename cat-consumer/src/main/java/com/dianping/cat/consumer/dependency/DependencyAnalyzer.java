@@ -92,7 +92,7 @@ public class DependencyAnalyzer extends AbstractMessageAnalyzer<DependencyReport
 
 	@Override
 	public boolean isEligible(MessageTree tree) {
-		if (tree.getTransactions().size() > 0) {
+		if (!tree.getTransactions().isEmpty()) {
 			return true;
 		} else {
 			return false;

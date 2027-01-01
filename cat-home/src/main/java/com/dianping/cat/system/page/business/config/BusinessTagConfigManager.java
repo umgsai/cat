@@ -117,7 +117,7 @@ public class BusinessTagConfigManager {
 		try {
 			List<BusinessConfigDO> result = businessConfigRepository.findByName(TAG_CONFIG);
 
-			if (result.size() > 0) {
+			if (!result.isEmpty()) {
 				BusinessConfigDO config = result.get(0);
 				configId = config.getId();
 				tagConfig = DefaultSaxParser.parse(config.getContent());

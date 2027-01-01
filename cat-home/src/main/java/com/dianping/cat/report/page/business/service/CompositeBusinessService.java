@@ -58,7 +58,7 @@ public class CompositeBusinessService extends BaseCompositeModelService<Business
 
 	@Override
 	protected BusinessReport merge(ModelRequest request, List<ModelResponse<BusinessReport>> responses) {
-		if (responses.size() == 0) {
+		if (responses.isEmpty()) {
 			return null;
 		}
 

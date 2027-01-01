@@ -139,7 +139,7 @@ public class DomainGroupConfigManager {
 	public String queryDefaultGroup(String domain) {
 		List<String> groups = queryDomainGroup(domain);
 
-		if (groups.size() >= 1) {
+		if (!groups.isEmpty()) {
 			return groups.get(0);
 		} else {
 			return "";

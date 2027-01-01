@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads.Task;
 import org.apache.commons.lang3.tuple.Pair;
@@ -107,14 +108,14 @@ public class BusinessAlert implements Task {
 	@Resource
 	private CustomDataCalculator customDataCalculator;
 
-	private void buidMonitorConfigs(String domain, String key,	Map<String, Map<MetricType, List<Config>>> monitorConfigs,
+	private void buildMonitorConfigs(String domain, String key, Map<String, Map<MetricType, List<Config>>> monitorConfigs,
 							Map<MetricType, List<Config>> defaultRules) {
 		Map<MetricType, List<Config>> monitorConfigsByItem = new HashMap<MetricType, List<Config>>();
 
 		for (MetricType type : MetricType.values()) {
 			List<Config> configs = businessRuleConfigManager.queryConfigs(domain, key, type);
 
-			if (configs != null && configs.size() > 0) {
+			if (CollectionUtils.isNotEmpty(configs)) {
 				monitorConfigsByItem.put(type, configs);
 			}
 		}
@@ -136,7 +137,7 @@ public class BusinessAlert implements Task {
 				String key = config.getId();
 				Map<MetricType, List<Config>> defaultRules = businessRuleConfigManager.getDefaultRules(config);
 
-				buidMonitorConfigs(domain, key, monitorConfigs, defaultRules);
+				buildMonitorConfigs(domain, key, monitorConfigs, defaultRules);
 			}
 		}
 
@@ -145,7 +146,7 @@ public class BusinessAlert implements Task {
 				String key = config.getId();
 				Map<MetricType, List<Config>> defaultRules = businessRuleConfigManager.getDefaultRulesForCustomItem();
 
-				buidMonitorConfigs(domain, key, monitorConfigs, defaultRules);
+				buildMonitorConfigs(domain, key, monitorConfigs, defaultRules);
 			}
 		}
 

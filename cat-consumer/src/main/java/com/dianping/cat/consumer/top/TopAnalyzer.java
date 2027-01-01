@@ -79,7 +79,7 @@ public class TopAnalyzer extends AbstractMessageAnalyzer<TopReport> {
 
 	@Override
 	public boolean isEligible(MessageTree tree) {
-		if (tree.getEvents().size() > 0) {
+		if (!tree.getEvents().isEmpty()) {
 			return true;
 		} else {
 			return false;

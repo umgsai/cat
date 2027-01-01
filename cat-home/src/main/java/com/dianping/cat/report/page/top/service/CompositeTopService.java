@@ -58,7 +58,7 @@ public class CompositeTopService extends BaseCompositeModelService<TopReport> {
 
 	@Override
 	protected TopReport merge(ModelRequest request, List<ModelResponse<TopReport>> responses) {
-		if (responses.size() == 0) {
+		if (responses.isEmpty()) {
 			return null;
 		}
 		TopReportMerger merger = new TopReportMerger(new TopReport(request.getDomain()));

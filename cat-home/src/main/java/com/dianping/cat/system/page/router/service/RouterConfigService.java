@@ -100,7 +100,7 @@ public class RouterConfigService extends AbstractReportService<RouterConfig> {
 			List<DailyReportDO> reports = dailyReportRepository
 									.queryLatestReportsByDomainName(domain, Constants.REPORT_ROUTER, 1);
 
-			if (reports.size() == 0) {
+			if (reports.isEmpty()) {
 				return null;
 			}
 

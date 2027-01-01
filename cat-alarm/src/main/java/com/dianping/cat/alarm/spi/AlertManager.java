@@ -215,7 +215,7 @@ public class AlertManager {
 			//去重
 			removeDuplicate(receivers);
 
-			if (receivers.size() > 0) {
+			if (!receivers.isEmpty()) {
 				String rawContent = pair.getValue();
 
 				if (suspendMinute > 0) {
@@ -263,7 +263,7 @@ public class AlertManager {
 			//去重
 			removeDuplicate(receivers);
 
-			if (receivers.size() > 0) {
+			if (!receivers.isEmpty()) {
 				SendMessageEntity message = new SendMessageEntity(group, title, type, content, receivers);
 
 				if (senderManager.sendAlert(channel, message)) {

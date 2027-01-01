@@ -37,7 +37,7 @@ public class PieChartVisitor extends BaseVisitor {
 	private Map<String, Long> m_items = new HashMap<String, Long>();
 
 	public String getPiechartJson() {
-		if (m_items.size() > 0) {
+		if (!m_items.isEmpty()) {
 			PieChart chart = new PieChart();
 			List<Item> items = new ArrayList<Item>();
 

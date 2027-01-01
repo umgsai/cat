@@ -23,6 +23,7 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.report.server.RemoteServersManager;
+import org.apache.commons.collections.CollectionUtils;
 import org.xml.sax.SAXException;
 
 import java.io.IOException;
@@ -133,7 +134,7 @@ public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSuppo
 
 		if (m_serverConfigManager.isRemoteServersFixed() && isServersFixed()) {
 			Set<String> servers = m_remoteServersManager.queryServers(request.getDomain(), request.getStartTime());
-			boolean validate = servers == null || servers.isEmpty() || servers.contains(m_host);
+			boolean validate = CollectionUtils.isEmpty(servers) || servers.contains(m_host);
 
 			if (validate) {
 				return !period.isHistorical();

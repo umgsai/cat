@@ -140,7 +140,7 @@ public class ProjectUpdateTask implements Task {
 		JSONObject object = JSONObject.parseObject(content);
 		JSONArray projectArray = object.getJSONArray("projects");
 
-		if (projectArray.size() > 0) {
+		if (!projectArray.isEmpty()) {
 			JSONObject firstProject = projectArray.getJSONObject(0);
 			return firstProject.get("project_name").toString();
 		}
@@ -151,7 +151,7 @@ public class ProjectUpdateTask implements Task {
 		JSONObject object = JSONObject.parseObject(content);
 		JSONArray resultArray = object.getJSONArray("result");
 
-		if (resultArray.size() > 0) {
+		if (!resultArray.isEmpty()) {
 			JSONObject firstResult = resultArray.getJSONObject(0);
 			return firstResult.get("hostname").toString();
 		}

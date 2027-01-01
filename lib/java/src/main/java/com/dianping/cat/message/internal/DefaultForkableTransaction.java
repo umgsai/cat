@@ -136,7 +136,7 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
 
     @Override
     public boolean hasChildren() {
-        return children != null && children.size() > 0;
+        return children != null && !children.isEmpty();
     }
 
     @Override

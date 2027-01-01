@@ -58,7 +58,7 @@ public class CompositeEventService extends BaseCompositeModelService<EventReport
 
 	@Override
 	protected EventReport merge(ModelRequest request, List<ModelResponse<EventReport>> responses) {
-		if (responses.size() == 0) {
+		if (responses.isEmpty()) {
 			return null;
 		}
 		EventReportMerger merger = new EventReportMerger(new EventReport(request.getDomain()));

@@ -125,7 +125,7 @@ public class AlertSummaryExecutor {
 			List<String> receivers = builderReceivers(receiverStr);
 			SendMessageEntity message = new SendMessageEntity(domain, title, "alertSummary", content, receivers);
 
-			if (receivers.size() > 0) {
+			if (!receivers.isEmpty()) {
 				log.info("Sending alert summary mail, domain={}, date={}, receiverCount={}.", domain, date,
 						receivers.size());
 

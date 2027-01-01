@@ -58,7 +58,7 @@ public class LocalHeartbeatService extends LocalModelService<HeartbeatReport> {
 
 		if (StringUtils.isEmpty(ipAddress)) {
 			Set<String> ips = report.getIps();
-			if (ips.size() > 0) {
+			if (!ips.isEmpty()) {
 				ipAddress = SortHelper.sortIpAddress(ips).get(0);
 			}
 		}

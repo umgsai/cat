@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import com.dianping.cat.analysis.AbstractMessageAnalyzer;
@@ -117,7 +118,7 @@ public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 	private Map<String, StorageBuilder> buildStorageBuilders(List<StorageBuilder> builders) {
 		Map<String, StorageBuilder> result = new LinkedHashMap<String, StorageBuilder>();
 
-		if (builders == null || builders.isEmpty()) {
+		if (CollectionUtils.isEmpty(builders)) {
 			return result;
 		}
 		for (StorageBuilder builder : builders) {
@@ -157,7 +158,7 @@ public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 
 	@Override
 	public boolean isEligible(MessageTree tree) {
-		if (tree.getTransactions().size() > 0) {
+		if (!tree.getTransactions().isEmpty()) {
 			return true;
 		} else {
 			return false;

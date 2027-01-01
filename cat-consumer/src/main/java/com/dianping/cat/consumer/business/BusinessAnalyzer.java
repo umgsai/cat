@@ -73,7 +73,7 @@ public class BusinessAnalyzer extends AbstractMessageAnalyzer<BusinessReport> {
 
 	@Override
 	public boolean isEligible(MessageTree tree) {
-		return tree.getMetrics().size() > 0;
+		return !tree.getMetrics().isEmpty();
 	}
 
 	@Override

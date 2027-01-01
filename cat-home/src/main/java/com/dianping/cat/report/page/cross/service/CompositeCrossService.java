@@ -58,7 +58,7 @@ public class CompositeCrossService extends BaseCompositeModelService<CrossReport
 
 	@Override
 	protected CrossReport merge(ModelRequest request, List<ModelResponse<CrossReport>> responses) {
-		if (responses.size() == 0) {
+		if (responses.isEmpty()) {
 			return null;
 		}
 		CrossReportMerger merger = new CrossReportMerger(new CrossReport(request.getDomain()));

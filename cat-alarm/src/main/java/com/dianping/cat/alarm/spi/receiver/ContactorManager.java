@@ -23,6 +23,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.collections.CollectionUtils;
+import org.apache.commons.collections.MapUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
@@ -76,7 +78,7 @@ public class ContactorManager {
 	private Map<String, Contactor> buildContactors(List<Contactor> contactorList) {
 		Map<String, Contactor> result = new LinkedHashMap<String, Contactor>();
 
-		if (contactorList == null || contactorList.isEmpty()) {
+		if (CollectionUtils.isEmpty(contactorList)) {
 			return result;
 		}
 		for (Contactor contactor : contactorList) {
@@ -100,7 +102,7 @@ public class ContactorManager {
 	}
 
 	private Map<String, Contactor> copyContactors(Map<String, Contactor> contactors) {
-		if (contactors == null || contactors.isEmpty()) {
+		if (MapUtils.isEmpty(contactors)) {
 			return new LinkedHashMap<String, Contactor>();
 		}
 		return new LinkedHashMap<String, Contactor>(contactors);

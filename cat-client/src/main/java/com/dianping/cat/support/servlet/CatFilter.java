@@ -213,7 +213,7 @@ public class CatFilter implements Filter {
 			private String getRequestURI(HttpServletRequest req) {
 				String requestURI = req.getRequestURI();
 
-				if (s_patterns.size() == 0) {
+				if (s_patterns.isEmpty()) {
 					return requestURI;
 				} else {
 					for (Entry<MessageFormat, String> entry : s_patterns.entrySet()) {

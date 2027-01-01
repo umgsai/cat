@@ -58,7 +58,7 @@ public class CompositeDependencyService extends BaseCompositeModelService<Depend
 
 	@Override
 	protected DependencyReport merge(ModelRequest request, List<ModelResponse<DependencyReport>> responses) {
-		if (responses.size() == 0) {
+		if (responses.isEmpty()) {
 			return null;
 		}
 		DependencyReportMerger merger = new DependencyReportMerger(new DependencyReport(request.getDomain()));

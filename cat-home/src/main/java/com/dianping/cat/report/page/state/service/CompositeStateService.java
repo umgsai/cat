@@ -58,7 +58,7 @@ public class CompositeStateService extends BaseCompositeModelService<StateReport
 
 	@Override
 	protected StateReport merge(ModelRequest request, List<ModelResponse<StateReport>> responses) {
-		if (responses.size() == 0) {
+		if (responses.isEmpty()) {
 			return null;
 		}
 		StateReportMerger merger = new StateReportMerger(new StateReport(request.getDomain()));

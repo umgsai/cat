@@ -50,7 +50,7 @@ public class ProblemInfoVisitor extends BaseVisitor {
 		};
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
-		if (m_errors.size() > 0) {
+		if (!m_errors.isEmpty()) {
 			sb.append(GraphConstrant.LINE).append(GraphConstrant.ENTER);
 			sb.append("<span style='color:red'>").append(Chinese.EXCEPTION_INFO).append("（");
 			sb.append(sdf.format(m_start)).append("-").append(sdf.format(new Date(m_start.getTime() + TimeHelper.ONE_HOUR - 1)))

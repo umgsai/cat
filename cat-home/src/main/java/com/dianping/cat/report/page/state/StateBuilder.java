@@ -75,7 +75,7 @@ public class StateBuilder {
 				}
 			}
 
-			if (errorServers.size() > 0) {
+			if (!errorServers.isEmpty()) {
 				return errorServers.toString();
 			}
 		}

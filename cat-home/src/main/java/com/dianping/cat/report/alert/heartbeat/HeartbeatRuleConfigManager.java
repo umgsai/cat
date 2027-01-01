@@ -99,7 +99,7 @@ public class HeartbeatRuleConfigManager extends BaseRuleConfigManager {
 				}
 			}
 		}
-		if (rules.size() == 0) {
+		if (rules.isEmpty()) {
 			return null;
 		}
 		return extractConfigs(domain, rules);

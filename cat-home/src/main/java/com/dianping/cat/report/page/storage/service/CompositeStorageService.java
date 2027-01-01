@@ -58,7 +58,7 @@ public class CompositeStorageService extends BaseCompositeModelService<StorageRe
 
 	@Override
 	protected StorageReport merge(ModelRequest request, List<ModelResponse<StorageReport>> responses) {
-		if (responses.size() == 0) {
+		if (responses.isEmpty()) {
 			return null;
 		}
 		StorageReportMerger merger = new StorageReportMerger(new StorageReport(request.getDomain()));

@@ -73,7 +73,7 @@ public class LogviewProcessor implements Task {
 			}
 		}
 
-		if (paths.size() > 0) {
+		if (!paths.isEmpty()) {
 			processLogviewFiles(new ArrayList<String>(paths), false);
 		}
 	}

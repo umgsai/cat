@@ -58,7 +58,7 @@ public class CompositeTransactionService extends BaseCompositeModelService<Trans
 
 	@Override
 	protected TransactionReport merge(ModelRequest request, List<ModelResponse<TransactionReport>> responses) {
-		if (responses.size() == 0) {
+		if (responses.isEmpty()) {
 			return null;
 		}
 		TransactionReportMerger merger = new TransactionReportMerger(new TransactionReport(request.getDomain()));

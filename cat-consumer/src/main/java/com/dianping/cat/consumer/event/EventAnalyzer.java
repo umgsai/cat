@@ -37,6 +37,7 @@ import com.dianping.cat.support.Threads;
 import java.util.List;
 import java.util.Set;
 import jakarta.annotation.Resource;
+import org.apache.commons.collections.CollectionUtils;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -222,7 +223,7 @@ public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
 	public boolean isEligible(MessageTree tree) {
 		List<Event> events = tree.getEvents();
 
-		if (events != null && events.size() > 0) {
+		if (CollectionUtils.isNotEmpty(events)) {
 			return true;
 		} else {
 			return false;
