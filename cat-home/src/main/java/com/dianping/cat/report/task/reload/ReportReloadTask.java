@@ -28,6 +28,7 @@ import java.util.Map.Entry;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads.Task;
 
@@ -131,7 +132,7 @@ public class ReportReloadTask implements Task {
 		}
 		String id = reloader.getId();
 
-		if (id == null || id.length() == 0) {
+		if (StringUtils.isEmpty(id)) {
 			log.error("Report reloader id is empty, fallbackId={}, className={}.", fallbackId,
 					reloader.getClass().getName());
 			id = fallbackId;

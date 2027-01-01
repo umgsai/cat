@@ -139,7 +139,7 @@ public class AlertSummaryStringDecorator implements AlertSummaryDecorator {
 
 		builder.append("<td");
 
-		if (!StringUtils.isEmpty(className)) {
+		if (StringUtils.isNotEmpty(className)) {
 			builder.append(" class=\"").append(className).append("\"");
 		}
 

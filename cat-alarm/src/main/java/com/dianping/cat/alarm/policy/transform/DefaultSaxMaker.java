@@ -5,6 +5,7 @@ import static com.dianping.cat.alarm.policy.Constants.ATTR_RECOVERMINUTE;
 import static com.dianping.cat.alarm.policy.Constants.ATTR_SEND;
 import static com.dianping.cat.alarm.policy.Constants.ATTR_SUSPENDMINUTE;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.alarm.policy.entity.AlertPolicy;
@@ -62,7 +63,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

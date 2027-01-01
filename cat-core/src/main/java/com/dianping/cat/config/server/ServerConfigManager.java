@@ -35,6 +35,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
@@ -147,7 +148,7 @@ public class ServerConfigManager {
 	public String getConsoleRemoteServers() {
 		String remoteServers = getProperty(REMOTE_SERVERS, "");
 
-		if (remoteServers != null && remoteServers.length() > 0) {
+		if (StringUtils.isNotEmpty(remoteServers)) {
 			return remoteServers;
 		} else {
 			return "";

@@ -2,6 +2,7 @@ package com.dianping.cat.consumer.all.config.transform;
 
 import static com.dianping.cat.consumer.all.config.Constants.ATTR_ID;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.consumer.all.config.entity.AllConfig;
@@ -48,7 +49,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

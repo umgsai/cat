@@ -20,6 +20,7 @@ import com.dianping.cat.report.service.LocalModelService;
 import com.dianping.cat.report.service.ModelPeriod;
 import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -117,7 +118,7 @@ public class SpringMvcModelController {
 
 		String name = service.getName();
 
-		if (name == null || name.length() == 0) {
+		if (StringUtils.isEmpty(name)) {
 			log.warn("Ignoring local model service with empty name, serviceClass={}.", service.getClass().getName());
 			return;
 		}
@@ -170,7 +171,7 @@ public class SpringMvcModelController {
 		} else {
 			path = "";
 		}
-		String[] parts = path.length() == 0 ? new String[0] : path.split("/");
+		String[] parts = StringUtils.isEmpty(path) ? new String[0] : path.split("/");
 
 		return new PathParts(part(parts, 0), part(parts, 1), part(parts, 2));
 	}

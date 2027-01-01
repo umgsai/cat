@@ -13,6 +13,7 @@ import static com.dianping.cat.home.service.client.Constants.ATTR_SUM;
 import static com.dianping.cat.home.service.client.Constants.ATTR_TIMEOUT;
 import static com.dianping.cat.home.service.client.Constants.ATTR_TOTALCOUNT;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.home.service.client.entity.ClientReport;
@@ -122,7 +123,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 
@@ -148,7 +149,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
    }
 
    protected java.util.Date toDate(String str, String format, java.util.Date defaultValue) {
-      if (str == null || str.length() == 0) {
+      if (StringUtils.isEmpty(str)) {
          return defaultValue;
       }
 

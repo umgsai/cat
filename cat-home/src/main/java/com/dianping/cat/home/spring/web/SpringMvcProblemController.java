@@ -472,7 +472,7 @@ public class SpringMvcProblemController {
 		long currentHour = current - current % TimeHelper.ONE_HOUR;
 		long result = currentHour;
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				result = value.length() == 10 ? hourlyFormat.parse(value).getTime()
 						: new SimpleDateFormat("yyyyMMdd").parse(value).getTime();
@@ -485,7 +485,7 @@ public class SpringMvcProblemController {
 	}
 
 	private Date dateParameter(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return value.length() == 10 ? hourlyFormat.parse(value) : dayFormat.parse(value);
 			} catch (ParseException e) {
@@ -536,7 +536,7 @@ public class SpringMvcProblemController {
 	}
 
 	private String emptyToNull(String value) {
-		return value == null || value.length() == 0 ? null : value;
+		return StringUtils.defaultIfEmpty(value, null);
 	}
 
 	private ProblemReport filterReportByGroup(ProblemReport report, List<String> groupIps) {
@@ -621,7 +621,7 @@ public class SpringMvcProblemController {
 	private int intParameter(HttpServletRequest request, String name, int defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
@@ -737,12 +737,7 @@ public class SpringMvcProblemController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		if (value == null || value.length() == 0) {
-			return defaultValue;
-		}
-		return value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private int lastMinute(long date) {
@@ -755,7 +750,7 @@ public class SpringMvcProblemController {
 	}
 
 	private Date parseCustomDate(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				if (value.length() == 10) {
 					return hourlyFormat.parse(value);
@@ -770,7 +765,7 @@ public class SpringMvcProblemController {
 	}
 
 	private double[] parseDoubles(String value) {
-		if (value == null || value.length() == 0) {
+		if (StringUtils.isEmpty(value)) {
 			return new double[0];
 		}
 		String[] parts = value.split(GraphTrendUtil.GRAPH_SPLITTER);
@@ -793,10 +788,10 @@ public class SpringMvcProblemController {
 		if (!Constants.ALL.equals(ipAddress)) {
 			request.setProperty("ip", ipAddress);
 		}
-		if (!StringUtils.isEmpty(type)) {
+		if (StringUtils.isNotEmpty(type)) {
 			request.setProperty("type", type);
 		}
-		if (!StringUtils.isEmpty(status)) {
+		if (StringUtils.isNotEmpty(status)) {
 			request.setProperty("name", status);
 		}
 		if (problemModelService.isEligible(request)) {

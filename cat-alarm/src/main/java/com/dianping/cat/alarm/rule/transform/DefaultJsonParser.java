@@ -30,6 +30,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Stack;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.dianping.cat.alarm.rule.IEntity;
 import com.dianping.cat.alarm.rule.entity.Condition;
 import com.dianping.cat.alarm.rule.entity.Config;
@@ -96,7 +98,7 @@ public class DefaultJsonParser {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

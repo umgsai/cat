@@ -26,6 +26,7 @@ import java.util.List;
 
 import jakarta.annotation.Resource;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import com.google.common.base.Splitter;
@@ -117,7 +118,7 @@ public class AlertSummaryExecutor {
 	public String execute(String domain, Date date, String receiverStr) {
 		String content = execute(domain, date);
 
-		if (content == null || "".equals(content)) {
+		if (StringUtils.isEmpty(content)) {
 			return null;
 		} else {
 			String title = buildMailTitle(domain, date);

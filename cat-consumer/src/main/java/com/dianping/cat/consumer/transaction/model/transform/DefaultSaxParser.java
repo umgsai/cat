@@ -31,6 +31,7 @@ import java.util.Stack;
 import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParserFactory;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -138,7 +139,7 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 
@@ -175,7 +176,7 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
-      if (uri == null || uri.length() == 0) {
+      if (StringUtils.isEmpty(uri)) {
          Object currentObj = m_objs.pop();
          String currentTag = m_tags.pop();
 
@@ -428,7 +429,7 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
-      if (uri == null || uri.length() == 0) {
+      if (StringUtils.isEmpty(uri)) {
          if (m_objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {

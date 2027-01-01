@@ -50,7 +50,7 @@ public class DisplayTypes {
 				m_results.add(new EventTypeModel(entry.getKey(), entry.getValue()));
 			}
 		}
-		if (!StringUtils.isEmpty(sorted)) {
+		if (StringUtils.isNotEmpty(sorted)) {
 			Collections.sort(m_results, new EventComparator(sorted));
 		}
 		return this;

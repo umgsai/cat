@@ -4,6 +4,7 @@ import static com.dianping.cat.configuration.message.Constants.ATTR_ID;
 import static com.dianping.cat.configuration.message.Constants.ATTR_NAME;
 import static com.dianping.cat.configuration.message.Constants.ATTR_VALUE;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.configuration.message.entity.AtomicMessageConfig;
@@ -42,7 +43,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

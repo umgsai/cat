@@ -12,6 +12,7 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,7 +47,7 @@ public class SpringMvcLoginController {
 		String account = request.getParameter("account");
 		String password = request.getParameter("password");
 
-		if (account != null && account.length() > 0 && password != null) {
+		if (StringUtils.isNotEmpty(account) && password != null) {
 			Session session = signinService.signin(new SigninContext(request, response),
 					new Credential(account, password));
 
@@ -87,11 +88,11 @@ public class SpringMvcLoginController {
 		String rtnUrl = request.getParameter("rtnUrl");
 		boolean first = true;
 
-		if (error != null && error.length() > 0) {
+		if (StringUtils.isNotEmpty(error)) {
 			url.append(first ? '?' : '&').append("error=").append(URLEncoder.encode(error, StandardCharsets.UTF_8));
 			first = false;
 		}
-		if (rtnUrl != null && rtnUrl.length() > 0) {
+		if (StringUtils.isNotEmpty(rtnUrl)) {
 			url.append(first ? '?' : '&').append("rtnUrl=").append(URLEncoder.encode(rtnUrl, StandardCharsets.UTF_8));
 		}
 		return url.toString();

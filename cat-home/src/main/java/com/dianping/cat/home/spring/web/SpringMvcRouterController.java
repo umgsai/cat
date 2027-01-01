@@ -11,6 +11,7 @@ import jakarta.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -106,12 +107,7 @@ public class SpringMvcRouterController {
 	}
 
 	String action(HttpServletRequest request) {
-		String action = request.getParameter("op");
-
-		if (action == null || action.length() == 0) {
-			return "api";
-		}
-		return action;
+		return StringUtils.defaultIfEmpty(request.getParameter("op"), "api");
 	}
 
 	Map<String, String> buildKvs(RouterConfig report, String domain, String ip) {

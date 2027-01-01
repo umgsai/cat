@@ -18,7 +18,7 @@
  */
 package com.dianping.cat.consumer.event;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.Constants;

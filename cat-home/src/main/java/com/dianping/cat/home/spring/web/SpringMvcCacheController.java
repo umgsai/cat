@@ -106,7 +106,7 @@ public class SpringMvcCacheController {
 		reportType = historyMode ? historyDates.getReportType() : reportType;
 		if (transactionReport != null && eventReport != null) {
 			report = buildCacheReport(transactionReport, eventReport, type, queryName, ipAddress, sort);
-			if (!StringUtils.isEmpty(type)) {
+			if (StringUtils.isNotEmpty(type)) {
 				pieChart = buildPieChart(report);
 			}
 		}
@@ -196,7 +196,7 @@ public class SpringMvcCacheController {
 		long currentHour = current - current % TimeHelper.ONE_HOUR;
 		long result = currentHour;
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				result = value.length() == 10 ? hourlyFormat.parse(value).getTime() : dayFormat.parse(value).getTime();
 			} catch (ParseException e) {
@@ -208,7 +208,7 @@ public class SpringMvcCacheController {
 	}
 
 	private Date dateParameter(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return value.length() == 10 ? hourlyFormat.parse(value) : dayFormat.parse(value);
 			} catch (ParseException e) {
@@ -270,7 +270,7 @@ public class SpringMvcCacheController {
 	private int intParameter(HttpServletRequest request, String name, int defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
@@ -384,13 +384,11 @@ public class SpringMvcCacheController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		return value == null || value.length() == 0 ? defaultValue : value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private Date parseCustomDate(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				if (value.length() == 10) {
 					return hourlyFormat.parse(value);
@@ -424,7 +422,7 @@ public class SpringMvcCacheController {
 		ModelRequest request = new ModelRequest(domain, date).setProperty("ip", ipAddress);
 		ModelResponse<EventReport> response;
 
-		if (!StringUtils.isEmpty(type)) {
+		if (StringUtils.isNotEmpty(type)) {
 			request.setProperty("type", type);
 		}
 		response = eventModelService.invoke(request);
@@ -438,7 +436,7 @@ public class SpringMvcCacheController {
 	private TransactionReport queryHourlyTransactionReport(String domain, String ipAddress, String type, long date) {
 		ModelRequest request = new ModelRequest(domain, date).setProperty("ip", ipAddress);
 
-		if (!StringUtils.isEmpty(type)) {
+		if (StringUtils.isNotEmpty(type)) {
 			request.setProperty("type", type);
 		}
 		ModelResponse<TransactionReport> response = transactionModelService.invoke(request);

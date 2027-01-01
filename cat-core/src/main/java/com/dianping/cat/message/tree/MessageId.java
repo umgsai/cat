@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.message.tree;
 
+import org.apache.commons.lang3.StringUtils;
+
 public class MessageId {
 	private String m_domain;
 
@@ -170,7 +172,7 @@ public class MessageId {
 				local = m_ipAddressInHex.substring(0, index);
 				String pidStr = m_ipAddressInHex.substring(index + 1);
 
-				if (pidStr == null || pidStr.length() == 0) {
+				if (StringUtils.isEmpty(pidStr)) {
 					return getIpHexValue(local);
 				}
 

@@ -304,9 +304,7 @@ public class SpringMvcDependencyController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		return StringUtils.isEmpty(value) ? defaultValue : value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private int parseQueryMinute(HttpServletRequest request) {

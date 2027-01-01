@@ -19,6 +19,7 @@ import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.page.overload.task.OverloadReport;
 import com.dianping.cat.report.page.overload.task.TableCapacityService;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -84,7 +85,7 @@ public class SpringMvcOverloadController {
 	private boolean booleanParameter(HttpServletRequest request, String name, boolean defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value == null || value.length() == 0) {
+		if (StringUtils.isEmpty(value)) {
 			return defaultValue;
 		}
 		return Boolean.parseBoolean(value);
@@ -100,7 +101,7 @@ public class SpringMvcOverloadController {
 	}
 
 	private Date parse(String value) throws ParseException {
-		if (value == null || value.length() == 0) {
+		if (StringUtils.isEmpty(value)) {
 			throw new ParseException("empty date", 0);
 		}
 		synchronized (m_format) {

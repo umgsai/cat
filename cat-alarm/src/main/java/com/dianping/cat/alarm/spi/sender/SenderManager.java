@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -89,7 +90,7 @@ public class SenderManager {
 			}
 			String id = sender.getId();
 
-			if (id == null || id.length() == 0) {
+			if (StringUtils.isEmpty(id)) {
 				log.warn("Ignore alert sender without id, senderClass={}.", sender.getClass().getName());
 				continue;
 			}

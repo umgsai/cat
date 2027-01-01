@@ -18,6 +18,7 @@
  */
 package com.dianping.cat.report.service;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.exception.ExceptionUtils;
 
 import com.dianping.cat.Cat;
@@ -44,7 +45,7 @@ public abstract class ModelServiceWithCalSupport {
 
 		m_current.addChild(event);
 
-		if (nameValuePairs != null && nameValuePairs.length() > 0) {
+		if (StringUtils.isNotEmpty(nameValuePairs)) {
 			event.addData(nameValuePairs);
 		}
 		event.setStatus(status);

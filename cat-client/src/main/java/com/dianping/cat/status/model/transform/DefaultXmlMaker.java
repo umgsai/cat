@@ -50,6 +50,7 @@ import com.dianping.cat.status.model.entity.OsInfo;
 import com.dianping.cat.status.model.entity.RuntimeInfo;
 import com.dianping.cat.status.model.entity.StatusInfo;
 import com.dianping.cat.status.model.entity.ThreadsInfo;
+import com.dianping.cat.support.StringUtils;
 
 public class DefaultXmlMaker {
 
@@ -339,7 +340,7 @@ public class DefaultXmlMaker {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 
@@ -365,7 +366,7 @@ public class DefaultXmlMaker {
    }
 
    protected java.util.Date toDate(String str, String format, java.util.Date defaultValue) {
-      if (str == null || str.length() == 0) {
+      if (StringUtils.isEmpty(str)) {
          return defaultValue;
       }
 

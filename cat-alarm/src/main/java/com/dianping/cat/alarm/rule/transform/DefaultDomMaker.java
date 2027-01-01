@@ -17,6 +17,7 @@ import static com.dianping.cat.alarm.rule.Constants.ATTR_TYPE;
 
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.w3c.dom.NamedNodeMap;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -158,7 +159,7 @@ public class DefaultDomMaker implements IMaker<Node> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

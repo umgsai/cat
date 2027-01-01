@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import com.dianping.cat.consumer.problem.model.entity.Entity;
 import com.dianping.cat.consumer.problem.model.entity.JavaThread;
@@ -64,9 +64,9 @@ public class DetailStatistics extends BaseVisitor {
 		StringBuilder sb = new StringBuilder();
 		if (StringUtils.isEmpty(m_threadId) && StringUtils.isEmpty(m_groupName)) {
 			return "All Thread Groups";
-		} else if (!StringUtils.isEmpty(m_groupName) && StringUtils.isEmpty(m_threadId)) {
+		} else if (StringUtils.isNotEmpty(m_groupName) && StringUtils.isEmpty(m_threadId)) {
 			return "All Threads in Group:" + m_groupName;
-		} else if (!StringUtils.isEmpty(m_groupName) && !StringUtils.isEmpty(m_threadId)) {
+		} else if (StringUtils.isNotEmpty(m_groupName) && StringUtils.isNotEmpty(m_threadId)) {
 			return "Thread :" + m_threadId;
 		}
 		return sb.toString();
@@ -74,10 +74,10 @@ public class DetailStatistics extends BaseVisitor {
 
 	public String getUrl() {
 		StringBuilder sb = new StringBuilder();
-		if (!StringUtils.isEmpty(m_groupName)) {
+		if (StringUtils.isNotEmpty(m_groupName)) {
 			sb.append("&group=").append(m_groupName);
 		}
-		if (!StringUtils.isEmpty(m_threadId)) {
+		if (StringUtils.isNotEmpty(m_threadId)) {
 			sb.append("&thread=").append(m_threadId);
 		}
 		return sb.toString();

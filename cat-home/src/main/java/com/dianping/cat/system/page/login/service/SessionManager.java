@@ -89,7 +89,7 @@ public class SessionManager implements ISessionManager<Session, Token, Credentia
 					final String pwd = credential.getPassword();
 					if (StringUtils.isEmpty(account) || StringUtils.isEmpty(pwd)) {
 						log.warn("LDAP authentication skipped because account or password is empty, accountPresent={}.",
-						      !StringUtils.isEmpty(account));
+						      StringUtils.isNotEmpty(account));
 						return null;
 					}
 					Hashtable<String, String> env = new Hashtable<String, String>();

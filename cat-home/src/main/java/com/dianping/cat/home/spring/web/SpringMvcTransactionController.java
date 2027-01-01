@@ -186,7 +186,7 @@ public class SpringMvcTransactionController {
 		}
 
 		if (isHourlyGraphAction(action)) {
-			String graphName = StringUtils.isEmpty(name) ? Constants.ALL : name;
+			String graphName = StringUtils.defaultIfEmpty(name, Constants.ALL);
 
 			buildTransactionNameGraph(model, report, type, graphName, ipAddress);
 		} else if (isHistoryGraphAction(action)) {
@@ -467,7 +467,7 @@ public class SpringMvcTransactionController {
 		GraphTrend graph = findGraphTrend(report, ipAddress, type, name);
 		int duration = graph == null || graph.getDuration() <= 0 ? 1 : graph.getDuration();
 		long step = historyGraphStep(dates.getReportType()) * duration;
-		String display = StringUtils.isEmpty(name) ? type : name;
+		String display = StringUtils.defaultIfEmpty(name, type);
 
 		model.put("responseTrend", buildHistoryLineChart(dates.getStart(), dates.getEnd(),
 				display + " Response Time (ms)", step, parseDoubles(graph == null ? null : graph.getAvg())).getJsonString());
@@ -577,7 +577,7 @@ public class SpringMvcTransactionController {
 		long currentHour = current - current % TimeHelper.ONE_HOUR;
 		long result = currentHour;
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				result = value.length() == 10 ? hourlyFormat.parse(value).getTime()
 						: new SimpleDateFormat("yyyyMMdd").parse(value).getTime();
@@ -590,7 +590,7 @@ public class SpringMvcTransactionController {
 	}
 
 	private Date dateParameter(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return value.length() == 10 ? hourlyFormat.parse(value) : dayFormat.parse(value);
 			} catch (ParseException e) {
@@ -607,10 +607,7 @@ public class SpringMvcTransactionController {
 	}
 
 	private String emptyToNull(String value) {
-		if (value == null || value.length() == 0) {
-			return null;
-		}
-		return value;
+		return StringUtils.defaultIfEmpty(value, null);
 	}
 
 	private GraphTrend findGraphTrend(TransactionReport report, String ipAddress, String type, String name) {
@@ -709,7 +706,7 @@ public class SpringMvcTransactionController {
 	private int intParameter(HttpServletRequest request, String name, int defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
@@ -780,7 +777,7 @@ public class SpringMvcTransactionController {
 	}
 
 	private Date parseCustomDate(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				if (value.length() == 10) {
 					return hourlyFormat.parse(value);
@@ -795,7 +792,7 @@ public class SpringMvcTransactionController {
 	}
 
 	private double[] parseDoubles(String value) {
-		if (value == null || value.length() == 0) {
+		if (StringUtils.isEmpty(value)) {
 			return new double[0];
 		}
 		String[] parts = value.split(GraphTrendUtil.GRAPH_SPLITTER);
@@ -826,16 +823,11 @@ public class SpringMvcTransactionController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		if (value == null || value.length() == 0) {
-			return defaultValue;
-		}
-		return value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private TransactionReport queryHourlyGraphReport(String domain, String ipAddress, String type, String name, long date) {
-		String graphName = StringUtils.isEmpty(name) ? "*" : name;
+		String graphName = StringUtils.defaultIfEmpty(name, "*");
 		ModelRequest request = new ModelRequest(domain, date).setProperty("type", type).setProperty("name", graphName)
 				.setProperty("ip", ipAddress);
 		ModelResponse<TransactionReport> response = transactionModelService.invoke(request);

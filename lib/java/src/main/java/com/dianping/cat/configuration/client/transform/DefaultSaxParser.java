@@ -3,6 +3,7 @@ package com.dianping.cat.configuration.client.transform;
 import com.dianping.cat.configuration.client.Constants;
 import com.dianping.cat.configuration.client.IEntity;
 import com.dianping.cat.configuration.client.entity.*;
+import com.dianping.cat.util.StringUtils;
 import org.xml.sax.Attributes;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
@@ -64,7 +65,7 @@ public class DefaultSaxParser extends DefaultHandler {
 
     @SuppressWarnings("unchecked")
     protected <T> T convert(Class<T> type, String value, T defaultValue) {
-        if (value == null || value.length() == 0) {
+        if (StringUtils.isEmpty(value)) {
             return defaultValue;
         }
 
@@ -101,7 +102,7 @@ public class DefaultSaxParser extends DefaultHandler {
 
     @Override
     public void endElement(String uri, String localName, String qName) throws SAXException {
-        if (uri == null || uri.length() == 0) {
+        if (StringUtils.isEmpty(uri)) {
             Object currentObj = objects.pop();
 
             tags.pop();
@@ -212,7 +213,7 @@ public class DefaultSaxParser extends DefaultHandler {
 
     @Override
     public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
-        if (uri == null || uri.length() == 0) {
+        if (StringUtils.isEmpty(uri)) {
             if (objects.isEmpty()) { // root
                 parseRoot(qName, attributes);
             } else {

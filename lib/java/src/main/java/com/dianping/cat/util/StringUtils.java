@@ -24,11 +24,11 @@ import java.util.List;
 
 public class StringUtils {
     public static boolean isEmpty(String str) {
-        return str == null || str.length() == 0;
+        return str == null || str.isEmpty();
     }
 
     public static boolean isNotEmpty(String str) {
-        return str != null && str.length() > 0;
+        return !isEmpty(str);
     }
 
     public static String join(Collection<String> list, String separator) {

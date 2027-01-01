@@ -167,7 +167,7 @@ public class CacheReport {
 			m_name.setAvg((double) m_name.getSum() / m_name.getTotalCount());
 			m_name.setTps(m_name.getTps() + transactionName.getTps());
 
-			if (!StringUtils.isEmpty(method)) {
+			if (StringUtils.isNotEmpty(method)) {
 				long total = incMethodCount(method, transactionTotalCount);
 
 				if ("get".equalsIgnoreCase(method)) {

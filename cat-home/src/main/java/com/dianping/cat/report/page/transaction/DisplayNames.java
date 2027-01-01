@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionReport;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
@@ -48,7 +50,7 @@ public class DisplayNames {
 			if (names != null) {
 				for (Entry<String, TransactionName> entry : names.getNames().entrySet()) {
 					String transTypeName = entry.getValue().getId();
-					boolean isAdd = (queryName == null || queryName.length() == 0 || isFit(queryName, transTypeName));
+					boolean isAdd = (StringUtils.isEmpty(queryName) || isFit(queryName, transTypeName));
 					if (isAdd) {
 						m_results.add(new TransactionNameModel(entry.getKey(), entry.getValue()));
 						mergeName(all, entry.getValue());

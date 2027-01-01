@@ -24,6 +24,7 @@ import com.dianping.cat.mybatis.data.ProjectDO;
 import com.dianping.cat.mybatis.ProjectRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 
@@ -264,7 +265,7 @@ public class ProjectService {
 		}
 		domainToProjects.put(domain, project);
 		domains.put(domain, domain);
-		if (project.getCmdbDomain() != null && !project.getCmdbDomain().isEmpty()) {
+		if (StringUtils.isNotEmpty(project.getCmdbDomain())) {
 			cmdbToProjects.put(project.getCmdbDomain(), project);
 		}
 	}

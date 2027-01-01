@@ -167,7 +167,7 @@ public class SpringMvcStatisticsController {
 
 		if (StringUtils.isNotEmpty(summaryDomain)) {
 			summaryContent = alertSummaryExecutor.execute(summaryDomain, summaryTime,
-					StringUtils.isEmpty(summaryEmails) ? null : summaryEmails);
+					StringUtils.defaultIfEmpty(summaryEmails, null));
 		}
 		model.put("summaryContent", summaryContent);
 		model.put("summarydomain", summaryDomain);
@@ -296,7 +296,7 @@ public class SpringMvcStatisticsController {
 		long currentHour = current - current % TimeHelper.ONE_HOUR;
 		long result = currentHour;
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				result = value.length() == 10 ? hourlyFormat.parse(value).getTime() : dayFormat.parse(value).getTime();
 			} catch (ParseException e) {
@@ -308,7 +308,7 @@ public class SpringMvcStatisticsController {
 	}
 
 	private Date dateParameter(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return value.length() == 10 ? hourlyFormat.parse(value) : dayFormat.parse(value);
 			} catch (ParseException e) {
@@ -386,7 +386,7 @@ public class SpringMvcStatisticsController {
 	private int intParameter(HttpServletRequest request, String name, int defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
@@ -470,13 +470,11 @@ public class SpringMvcStatisticsController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		return value == null || value.length() == 0 ? defaultValue : value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private Date parseCustomDate(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				if (value.length() == 10) {
 					return hourlyFormat.parse(value);
@@ -524,7 +522,7 @@ public class SpringMvcStatisticsController {
 	}
 
 	private Date summaryTime(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return summaryTimeFormat.parse(value);
 			} catch (ParseException e) {

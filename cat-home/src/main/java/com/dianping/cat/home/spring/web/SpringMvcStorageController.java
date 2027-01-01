@@ -319,7 +319,7 @@ public class SpringMvcStorageController {
 	private boolean booleanParameter(HttpServletRequest request, String name, boolean defaultValue) {
 		String value = request.getParameter(name);
 
-		return value == null || value.length() == 0 ? defaultValue : Boolean.parseBoolean(value);
+		return StringUtils.isEmpty(value) ? defaultValue : Boolean.parseBoolean(value);
 	}
 
 	private List<String> currentOperations(StorageReport report) {
@@ -369,7 +369,7 @@ public class SpringMvcStorageController {
 		long currentHour = current - current % TimeHelper.ONE_HOUR;
 		long result = currentHour;
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				result = value.length() == 10 ? hourlyFormat.parse(value).getTime() : dayFormat.parse(value).getTime();
 			} catch (ParseException e) {
@@ -381,7 +381,7 @@ public class SpringMvcStorageController {
 	}
 
 	private Date dateParameter(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return value.length() == 10 ? hourlyFormat.parse(value) : dayFormat.parse(value);
 			} catch (ParseException e) {
@@ -408,11 +408,11 @@ public class SpringMvcStorageController {
 			Set<String> ops = new HashSet<String>();
 
 			model.put("operations", sortedOperations(allOps));
-			if (operations.length() > 0) {
+			if (StringUtils.isNotEmpty(operations)) {
 				String[] selectedOps = operations.split(";");
 
 				for (String op : selectedOps) {
-					if (op.length() > 0) {
+					if (StringUtils.isNotEmpty(op)) {
 						ops.add(op);
 					}
 				}
@@ -455,7 +455,7 @@ public class SpringMvcStorageController {
 	private int intParameter(HttpServletRequest request, String name, int defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
@@ -579,9 +579,7 @@ public class SpringMvcStorageController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		return value == null || value.length() == 0 ? defaultValue : value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	@SuppressWarnings("unchecked")
@@ -595,7 +593,7 @@ public class SpringMvcStorageController {
 	}
 
 	private Date parseCustomDate(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				if (value.length() == 10) {
 					return hourlyFormat.parse(value);
@@ -653,7 +651,7 @@ public class SpringMvcStorageController {
 
 		if (StringUtils.isNotEmpty(operations)) {
 			for (String operation : operations.split(";")) {
-				if (operation.length() > 0) {
+				if (StringUtils.isNotEmpty(operation)) {
 					result.add(operation);
 				}
 			}

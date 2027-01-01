@@ -77,12 +77,7 @@ public class SpringMvcPermissionController {
 	}
 
 	String action(HttpServletRequest request) {
-		String action = request.getParameter("op");
-
-		if (action == null || action.length() == 0) {
-			return "user";
-		}
-		return action;
+		return StringUtils.defaultIfEmpty(request.getParameter("op"), "user");
 	}
 
 	String jsp(String action) {
@@ -132,7 +127,7 @@ public class SpringMvcPermissionController {
 	private String vueAction(HttpServletRequest request) {
 		String action = request.getParameter("vueAction");
 
-		if (action == null || action.length() == 0) {
+		if (StringUtils.isEmpty(action)) {
 			action = request.getParameter("op");
 		}
 		if (!"resource".equals(action) && !"user".equals(action) && !"error".equals(action)) {

@@ -16,6 +16,7 @@ import static com.dianping.cat.alarm.rule.Constants.ATTR_TITLE;
 import static com.dianping.cat.alarm.rule.Constants.ATTR_TYPE;
 
 import java.util.Map;
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.alarm.rule.entity.Condition;
@@ -150,7 +151,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

@@ -22,6 +22,8 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.Event;
 import com.dianping.cat.message.Heartbeat;
@@ -237,7 +239,7 @@ public class DefaultMessageTree implements MessageTree {
 
 	@Override
 	public void setMessageId(String messageId) {
-		if (messageId != null && messageId.length() > 0) {
+		if (StringUtils.isNotEmpty(messageId)) {
 			m_messageId = messageId;
 		}
 	}
@@ -253,7 +255,7 @@ public class DefaultMessageTree implements MessageTree {
 
 	@Override
 	public void setParentMessageId(String parentMessageId) {
-		if (parentMessageId != null && parentMessageId.length() > 0) {
+		if (StringUtils.isNotEmpty(parentMessageId)) {
 			m_parentMessageId = parentMessageId;
 		}
 	}
@@ -265,7 +267,7 @@ public class DefaultMessageTree implements MessageTree {
 
 	@Override
 	public void setRootMessageId(String rootMessageId) {
-		if (rootMessageId != null && rootMessageId.length() > 0) {
+		if (StringUtils.isNotEmpty(rootMessageId)) {
 			m_rootMessageId = rootMessageId;
 		}
 	}

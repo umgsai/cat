@@ -23,6 +23,7 @@ import java.io.StringWriter;
 
 import com.dianping.cat.message.Event;
 import com.dianping.cat.message.context.TraceContext;
+import com.dianping.cat.support.StringUtils;
 
 public class DefaultEvent extends AbstractMessage implements Event {
 	public DefaultEvent(TraceContext ctx, String type, String name) {
@@ -61,7 +62,7 @@ public class DefaultEvent extends AbstractMessage implements Event {
 	private String buildEventData(String message, Throwable cause) {
 		StringWriter writer = new StringWriter(2048);
 
-		if (message != null && message.length() > 0) {
+		if (StringUtils.isNotEmpty(message)) {
 			writer.append(message).append(' ');
 		}
 		appendStackTrace(writer, cause);

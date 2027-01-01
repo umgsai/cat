@@ -23,6 +23,7 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.message.Metric;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
+import com.dianping.cat.util.StringUtils;
 
 import java.util.Map;
 import java.util.Map.Entry;
@@ -171,7 +172,7 @@ public class MetricTagAggregator {
         try {
             Metric metric = Cat.getProducer().newMetric("", name);
 
-            if (keyValuePairs != null && keyValuePairs.length() > 0) {
+            if (StringUtils.isNotEmpty(keyValuePairs)) {
                 metric.addData(keyValuePairs);
             }
 

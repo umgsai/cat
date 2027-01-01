@@ -30,6 +30,7 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationContext;
 
 import com.dianping.cat.home.spring.CatHomeSpringContextListener;
@@ -139,7 +140,7 @@ public class PermissionFilter implements Filter {
 		StringBuilder url = new StringBuilder(request.getRequestURI());
 		String queryString = request.getQueryString();
 
-		if (queryString != null && queryString.length() > 0) {
+		if (StringUtils.isNotEmpty(queryString)) {
 			url.append('?').append(queryString);
 		}
 		return url.toString();
@@ -204,7 +205,7 @@ public class PermissionFilter implements Filter {
 		String contextPath = request.getContextPath();
 		String path = requestURI;
 
-		if (contextPath != null && contextPath.length() > 0 && path.startsWith(contextPath)) {
+		if (StringUtils.isNotEmpty(contextPath) && path.startsWith(contextPath)) {
 			path = path.substring(contextPath.length());
 			role = configuredRole(path, op);
 
@@ -221,7 +222,7 @@ public class PermissionFilter implements Filter {
 			if (role != ResourceConfigManager.DEFAULT_RESOURCE_ROLE) {
 				return role;
 			}
-			if (contextPath != null && contextPath.length() > 0) {
+			if (StringUtils.isNotEmpty(contextPath)) {
 				return configuredRole(contextPath + legacyPath, op);
 			}
 		}

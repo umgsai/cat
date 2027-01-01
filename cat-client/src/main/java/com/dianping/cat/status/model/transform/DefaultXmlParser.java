@@ -40,6 +40,7 @@ import com.dianping.cat.status.model.entity.OsInfo;
 import com.dianping.cat.status.model.entity.RuntimeInfo;
 import com.dianping.cat.status.model.entity.StatusInfo;
 import com.dianping.cat.status.model.entity.ThreadsInfo;
+import com.dianping.cat.support.StringUtils;
 
 public class DefaultXmlParser extends DefaultHandler {
 
@@ -80,7 +81,7 @@ public class DefaultXmlParser extends DefaultHandler {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 
@@ -112,7 +113,7 @@ public class DefaultXmlParser extends DefaultHandler {
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
-      if (uri == null || uri.length() == 0) {
+      if (StringUtils.isEmpty(uri)) {
          Object currentObj = m_objs.pop();
          String currentTag = m_tags.pop();
 
@@ -349,7 +350,7 @@ public class DefaultXmlParser extends DefaultHandler {
 
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
-      if (uri == null || uri.length() == 0) {
+      if (StringUtils.isEmpty(uri)) {
          if (m_objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {

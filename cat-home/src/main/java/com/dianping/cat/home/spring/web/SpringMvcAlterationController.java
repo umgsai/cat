@@ -139,7 +139,7 @@ public class SpringMvcAlterationController {
 	}
 
 	private String emptyToNull(String value) {
-		return value == null || value.length() == 0 ? null : value;
+		return StringUtils.defaultIfEmpty(value, null);
 	}
 
 	private Date endTime(String value) {

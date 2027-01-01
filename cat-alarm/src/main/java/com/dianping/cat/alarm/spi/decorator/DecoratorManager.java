@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Component;
 
@@ -103,7 +104,7 @@ public class DecoratorManager {
 			}
 			String id = decorator.getId();
 
-			if (id == null || id.length() == 0) {
+			if (StringUtils.isEmpty(id)) {
 				log.warn("Ignore alert decorator without id, decoratorClass={}.", decorator.getClass().getName());
 				continue;
 			}

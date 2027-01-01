@@ -23,6 +23,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.alarm.spi.AlertChannel;
@@ -84,7 +85,7 @@ public class ContactorManager {
 			}
 			String id = contactor.getId();
 
-			if (id == null || id.length() == 0) {
+			if (StringUtils.isEmpty(id)) {
 				log.warn("Ignore alert contactor without id, contactorClass={}.", contactor.getClass().getName());
 				continue;
 			}

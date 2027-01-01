@@ -16,6 +16,7 @@ import com.dianping.cat.configuration.model.entity.Domain;
 import com.dianping.cat.configuration.model.entity.Host;
 import com.dianping.cat.configuration.model.entity.Property;
 import com.dianping.cat.configuration.model.entity.Server;
+import com.dianping.cat.support.StringUtils;
 
 public class DefaultXmlMaker {
 
@@ -140,7 +141,7 @@ public class DefaultXmlMaker {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

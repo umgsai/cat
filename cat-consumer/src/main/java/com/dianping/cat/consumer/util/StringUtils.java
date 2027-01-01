@@ -24,11 +24,11 @@ import java.util.List;
 
 public class StringUtils {
 	public static boolean isEmpty(String str) {
-		return str == null || str.length() == 0;
+		return org.apache.commons.lang3.StringUtils.isEmpty(str);
 	}
 
 	public static boolean isNotEmpty(String str) {
-		return str != null && str.length() > 0;
+		return org.apache.commons.lang3.StringUtils.isNotEmpty(str);
 	}
 
 	public static List<String> spilt(String str, int start, char c) {

@@ -21,6 +21,7 @@ package com.dianping.cat.message.internal;
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.*;
 import com.dianping.cat.message.spi.MessageManager;
+import com.dianping.cat.util.StringUtils;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
@@ -140,7 +141,7 @@ public class DefaultMessageProducer implements MessageProducer {
     public void logEvent(String type, String name, String status, String nameValuePairs) {
         Event event = newEvent(type, name);
 
-        if (nameValuePairs != null && nameValuePairs.length() > 0) {
+        if (StringUtils.isNotEmpty(nameValuePairs)) {
             event.addData(nameValuePairs);
         }
 
@@ -162,7 +163,7 @@ public class DefaultMessageProducer implements MessageProducer {
         String type = "";
         Metric metric = newMetric(type, name);
 
-        if (nameValuePairs != null && nameValuePairs.length() > 0) {
+        if (StringUtils.isNotEmpty(nameValuePairs)) {
             metric.addData(nameValuePairs);
         }
 

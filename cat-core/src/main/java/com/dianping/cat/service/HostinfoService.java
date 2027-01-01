@@ -27,6 +27,7 @@ import java.util.regex.Pattern;
 
 import jakarta.annotation.Resource;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads;
@@ -174,7 +175,7 @@ public class HostinfoService {
 				if (info != null) {
 					hostname = info.getHostname();
 
-					if (isNotEmpty(hostname)) {
+					if (StringUtils.isNotEmpty(hostname)) {
 						return hostname;
 					}
 				}
@@ -208,7 +209,7 @@ public class HostinfoService {
 			if (domain.equals(hostinfo.getDomain())) {
 				String ip = hostinfo.getIp();
 
-				if (ip != null && ip.length() > 0) {
+				if (StringUtils.isNotEmpty(ip)) {
 					ips.add(ip);
 				}
 			}
@@ -276,10 +277,6 @@ public class HostinfoService {
 		Pattern pattern = Pattern.compile(
 		      "^((\\d|[1-9]\\d|1\\d\\d|2[0-4]\\d|25[0-5]|[*])\\.){3}(\\d|[1-9]\\d|1\\d\\d|2[0-4]\\d|25[0-5]|[*])$");
 		return pattern.matcher(str).matches();
-	}
-
-	private boolean isNotEmpty(String value) {
-		return value != null && value.length() > 0;
 	}
 
 	public class RefreshHost implements Task {

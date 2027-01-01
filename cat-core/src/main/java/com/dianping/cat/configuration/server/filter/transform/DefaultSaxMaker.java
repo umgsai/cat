@@ -5,6 +5,7 @@ import static com.dianping.cat.configuration.server.filter.Constants.ATTR_MATCH_
 import static com.dianping.cat.configuration.server.filter.Constants.ATTR_START_TYPES;
 import static com.dianping.cat.configuration.server.filter.Constants.ATTR_TITLE;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.configuration.server.filter.entity.AtomicTreeConfig;
@@ -67,7 +68,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

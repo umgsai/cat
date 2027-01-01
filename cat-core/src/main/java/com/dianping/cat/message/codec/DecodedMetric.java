@@ -1,5 +1,7 @@
 package com.dianping.cat.message.codec;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.dianping.cat.message.Metric;
 
 public final class DecodedMetric implements Metric {
@@ -28,7 +30,7 @@ public final class DecodedMetric implements Metric {
 	}
 
 	static DecodedMetric fromTransaction(long timestamp, String name, String status, String data) {
-		if (name == null || name.isEmpty() || data == null || status == null) {
+		if (StringUtils.isEmpty(name) || data == null || status == null) {
 			return null;
 		}
 		String[] fields = data.split(",", 3);

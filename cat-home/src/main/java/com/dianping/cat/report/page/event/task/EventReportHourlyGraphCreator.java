@@ -20,7 +20,7 @@ package com.dianping.cat.report.page.event.task;
 
 import java.util.Calendar;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import com.dianping.cat.consumer.GraphTrendUtil;
 import com.dianping.cat.consumer.event.model.entity.EventName;

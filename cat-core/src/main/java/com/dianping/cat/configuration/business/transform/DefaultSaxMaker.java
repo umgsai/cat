@@ -9,6 +9,7 @@ import static com.dianping.cat.configuration.business.Constants.ATTR_SHOW_SUM;
 import static com.dianping.cat.configuration.business.Constants.ATTR_TITLE;
 import static com.dianping.cat.configuration.business.Constants.ATTR_VIEW_ORDER;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.configuration.business.entity.BusinessItemConfig;
@@ -102,7 +103,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

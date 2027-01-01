@@ -64,6 +64,9 @@ public class SpringMvcRouterControllerTest {
 		SpringMvcRouterController controller = controller();
 
 		Assert.assertEquals("api", controller.action(request(Collections.<String, String>emptyMap())));
+		Assert.assertEquals("api", controller.action(request(Collections.singletonMap("op", ""))));
+		Assert.assertEquals(" ", controller.action(request(Collections.singletonMap("op", " "))));
+		Assert.assertEquals("\t", controller.action(request(Collections.singletonMap("op", "\t"))));
 		Assert.assertEquals("json", controller.action(request(Collections.singletonMap("op", "json"))));
 		Assert.assertEquals("properties", controller.action(request(Collections.singletonMap("op", "properties"))));
 	}

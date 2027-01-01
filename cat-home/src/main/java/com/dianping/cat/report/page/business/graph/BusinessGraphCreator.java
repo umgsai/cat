@@ -30,7 +30,7 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Component;
 
@@ -154,10 +154,10 @@ public class BusinessGraphCreator extends AbstractGraphCreator {
 				StringBuilder builder = new StringBuilder();
 
 				builder.append("[项目: ").append(domainName);
-				if (!StringUtils.isEmpty(owners)) {
+				if (StringUtils.isNotEmpty(owners)) {
 					builder.append(" 负责人: ").append(owners);
 				}
-				if (!StringUtils.isEmpty(phones)) {
+				if (StringUtils.isNotEmpty(phones)) {
 					builder.append(" 手机: ").append(phones).append(" ]");
 				}
 				return builder.toString();

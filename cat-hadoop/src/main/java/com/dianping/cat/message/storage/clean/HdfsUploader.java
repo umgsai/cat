@@ -26,6 +26,7 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.hadoop.fs.FSDataOutputStream;
 import org.apache.hadoop.fs.FileSystem;
 import org.apache.hadoop.fs.Path;
@@ -76,7 +77,7 @@ public class HdfsUploader {
 	}
 
 	private String formatBytes(Number data, String pattern, String suffix) {
-		if (pattern == null || pattern.length() == 0 || data == null) {
+		if (StringUtils.isEmpty(pattern) || data == null) {
 			return "";
 		}
 

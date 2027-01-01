@@ -49,6 +49,7 @@ import com.dianping.cat.service.ProjectService;
 import com.dianping.cat.service.ProjectService.Department;
 import jakarta.annotation.Resource;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -378,7 +379,7 @@ public class SpringMvcHeartbeatController {
 		long currentHour = current - current % TimeHelper.ONE_HOUR;
 		long result = currentHour;
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				result = value.length() == 10 ? hourlyFormat.parse(value).getTime()
 						: new SimpleDateFormat("yyyyMMdd").parse(value).getTime();
@@ -391,7 +392,7 @@ public class SpringMvcHeartbeatController {
 	}
 
 	private Date dateParameter(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return value.length() == 10 ? hourlyFormat.parse(value) : dayFormat.parse(value);
 			} catch (ParseException e) {
@@ -425,7 +426,7 @@ public class SpringMvcHeartbeatController {
 	}
 
 	private String emptyToNull(String value) {
-		return value == null || value.length() == 0 ? null : value;
+		return StringUtils.defaultIfEmpty(value, null);
 	}
 
 	private List<LineChart> extensionGraphs(List<String> metrics, Map<String, double[]> graphData, Date start, int size) {
@@ -485,7 +486,7 @@ public class SpringMvcHeartbeatController {
 	private int intParameter(HttpServletRequest request, String name, int defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
@@ -531,16 +532,11 @@ public class SpringMvcHeartbeatController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		if (value == null || value.length() == 0) {
-			return defaultValue;
-		}
-		return value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private Date parseCustomDate(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				if (value.length() == 10) {
 					return hourlyFormat.parse(value);
@@ -621,7 +617,7 @@ public class SpringMvcHeartbeatController {
 	}
 
 	private String realIp(String ipAddress, List<String> ips) {
-		if ((ipAddress == null || ipAddress.length() == 0 || Constants.ALL.equals(ipAddress)) && !ips.isEmpty()) {
+		if ((StringUtils.isEmpty(ipAddress) || Constants.ALL.equals(ipAddress)) && !ips.isEmpty()) {
 			return ips.get(0);
 		}
 		return ipAddress;
@@ -646,7 +642,7 @@ public class SpringMvcHeartbeatController {
 	}
 
 	private void putIfNotEmpty(Map<String, String> result, String key, String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			result.put(key, value);
 		}
 	}

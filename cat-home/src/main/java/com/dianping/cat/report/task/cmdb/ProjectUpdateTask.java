@@ -99,7 +99,7 @@ public class ProjectUpdateTask implements Task {
 	}
 
 	private boolean checkIfValid(String source) {
-		if (source == null || "".equals(source) || "null".equals(source)) {
+		if (StringUtils.isEmpty(source) || "null".equals(source)) {
 			return false;
 		}
 		return true;

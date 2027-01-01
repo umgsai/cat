@@ -18,7 +18,7 @@
  */
 package com.dianping.cat.report.page.cache;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import com.dianping.cat.consumer.event.model.entity.EventName;
 import com.dianping.cat.consumer.event.model.entity.EventReport;
@@ -88,7 +88,7 @@ public class TransactionReportVistor extends BaseVisitor {
 	public void visitName(TransactionName transactionName) {
 		String id = transactionName.getId();
 
-		if (!StringUtils.isEmpty(m_type)) {
+		if (StringUtils.isNotEmpty(m_type)) {
 			if (StringUtils.isEmpty(m_queryName) || isFit(m_queryName, id)) {
 				com.dianping.cat.consumer.event.model.entity.Machine machine = m_eventReport.findOrCreateMachine(m_currentIp);
 				EventType eventType = machine.findOrCreateType(m_currentType);

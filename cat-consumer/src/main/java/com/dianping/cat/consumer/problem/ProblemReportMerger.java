@@ -22,7 +22,7 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.consumer.GraphTrendUtil;
 import com.dianping.cat.consumer.problem.model.entity.*;
 import com.dianping.cat.consumer.problem.model.transform.DefaultMerger;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import java.util.List;
 import java.util.Stack;

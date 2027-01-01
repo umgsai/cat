@@ -9,6 +9,7 @@ import com.dianping.cat.message.Message;
 import com.dianping.cat.message.MessageTree;
 import com.dianping.cat.message.Trace;
 import com.dianping.cat.message.Transaction;
+import com.dianping.cat.support.StringUtils;
 
 import io.netty.buffer.ByteBuf;
 
@@ -75,7 +76,7 @@ public class NativeMessageTreeEncoder implements MessageTreeEncoder {
 		}
 
 		public void writeString(ByteBuf buf, String str) {
-			if (str == null || str.length() == 0) {
+			if (StringUtils.isEmpty(str)) {
 				writeVarint(buf, 0);
 			} else {
 				byte[] data = str.getBytes(UTF8);

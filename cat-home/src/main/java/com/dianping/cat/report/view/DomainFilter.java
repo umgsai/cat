@@ -29,6 +29,8 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.Event;
 
@@ -77,7 +79,7 @@ public class DomainFilter implements Filter {
 		String domain = httpRequest.getParameter("domain");
 		boolean cookieExist = false;
 
-		if (cookies != null && cookies.length > 0 && domain != null && domain.length() > 0) {
+		if (cookies != null && cookies.length > 0 && StringUtils.isNotEmpty(domain)) {
 			for (Cookie cookie : cookies) {
 				if (DOMAIN.equals(cookie.getName())) {
 					cookieExist = true;
@@ -107,7 +109,7 @@ public class DomainFilter implements Filter {
 		String contextPath = request.getContextPath();
 
 		cookie.setMaxAge(EXPIRY);
-		cookie.setPath(contextPath == null || contextPath.length() == 0 ? "/" : contextPath);
+		cookie.setPath(StringUtils.defaultIfEmpty(contextPath, "/"));
 		response.addCookie(cookie);
 	}
 

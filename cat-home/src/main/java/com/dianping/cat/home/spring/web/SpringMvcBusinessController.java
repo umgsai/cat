@@ -116,12 +116,7 @@ public class SpringMvcBusinessController {
 	}
 
 	String action(HttpServletRequest request) {
-		String action = request.getParameter("op");
-
-		if (action == null || action.length() == 0) {
-			return "list";
-		}
-		return action;
+		return StringUtils.defaultIfEmpty(request.getParameter("op"), "list");
 	}
 
 	Map<String, Object> businessModel(HttpServletRequest request, String action) {
@@ -137,7 +132,7 @@ public class SpringMvcBusinessController {
 		if ("tagConfig".equals(action)) {
 			String tagConfig = request.getParameter("content");
 
-			if (tagConfig != null && tagConfig.length() > 0) {
+			if (StringUtils.isNotEmpty(tagConfig)) {
 				model.put("opState", businessTagConfigManager.store(tagConfig) ? "Success" : "Failure");
 			}
 			model.put("content", configHtmlParser.parse(businessTagConfigManager.getConfig().toString()));
@@ -326,7 +321,7 @@ public class SpringMvcBusinessController {
 	private boolean booleanParameter(HttpServletRequest request, String name, boolean defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value == null || value.length() == 0) {
+		if (StringUtils.isEmpty(value)) {
 			return defaultValue;
 		}
 		return Boolean.parseBoolean(value);
@@ -335,7 +330,7 @@ public class SpringMvcBusinessController {
 	private double doubleParameter(HttpServletRequest request, String name, double defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return Double.parseDouble(value);
 			} catch (NumberFormatException e) {
@@ -374,12 +369,7 @@ public class SpringMvcBusinessController {
 	}
 
 	private String domain(HttpServletRequest request) {
-		String domain = request.getParameter("domain");
-
-		if (domain == null || domain.length() == 0) {
-			return Constants.CAT;
-		}
-		return domain;
+		return StringUtils.defaultIfEmpty(request.getParameter("domain"), Constants.CAT);
 	}
 
 	private boolean isSupported(String action) {
@@ -439,7 +429,7 @@ public class SpringMvcBusinessController {
 
 		url.append(request.getRequestURI());
 
-		if (request.getQueryString() != null && request.getQueryString().length() > 0) {
+		if (StringUtils.isNotEmpty(request.getQueryString())) {
 			url.append('?').append(request.getQueryString());
 		}
 		return url.toString();
@@ -449,7 +439,7 @@ public class SpringMvcBusinessController {
 		StringBuilder url = new StringBuilder(request.getContextPath()).append("/mvc/vue/s/config?op=").append(action);
 
 		url.append("&domain=").append(URLEncoder.encode(domain, StandardCharsets.UTF_8));
-		if (opState != null && opState.length() > 0 && !"null".equals(opState)) {
+		if (StringUtils.isNotEmpty(opState) && !"null".equals(opState)) {
 			url.append("&opState=").append(URLEncoder.encode(opState, StandardCharsets.UTF_8));
 		}
 		return url.toString();
@@ -463,12 +453,7 @@ public class SpringMvcBusinessController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		if (value == null || value.length() == 0) {
-			return defaultValue;
-		}
-		return value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private boolean updateBusinessItem(HttpServletRequest request, String domain) {

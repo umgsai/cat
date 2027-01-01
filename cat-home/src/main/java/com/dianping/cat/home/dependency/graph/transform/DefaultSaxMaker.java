@@ -12,6 +12,7 @@ import static com.dianping.cat.home.dependency.graph.Constants.ATTR_TARGET;
 import static com.dianping.cat.home.dependency.graph.Constants.ATTR_TYPE;
 import static com.dianping.cat.home.dependency.graph.Constants.ATTR_WEIGHT;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.home.dependency.graph.entity.TopologyEdge;
@@ -135,7 +136,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

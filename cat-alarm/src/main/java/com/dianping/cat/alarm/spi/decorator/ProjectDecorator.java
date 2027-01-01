@@ -18,7 +18,7 @@
  */
 package com.dianping.cat.alarm.spi.decorator;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.mybatis.data.ProjectDO;
@@ -49,10 +49,10 @@ public abstract class ProjectDecorator extends Decorator {
 				String phones = project.getPhone();
 				StringBuilder builder = new StringBuilder();
 
-				if (!StringUtils.isEmpty(owners)) {
+				if (StringUtils.isNotEmpty(owners)) {
 					builder.append("[业务负责人: ").append(owners).append(" ]");
 				}
-				if (!StringUtils.isEmpty(phones)) {
+				if (StringUtils.isNotEmpty(phones)) {
 					builder.append("[负责人手机号码: ").append(phones).append(" ]");
 				}
 

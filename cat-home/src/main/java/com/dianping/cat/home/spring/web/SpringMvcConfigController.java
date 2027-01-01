@@ -63,6 +63,7 @@ import com.dianping.cat.config.sample.SampleConfigManager;
 import com.dianping.cat.system.page.router.config.RouterConfigManager;
 import com.alibaba.fastjson2.JSON;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -227,7 +228,7 @@ public class SpringMvcConfigController {
 					"exception", "from", "to")) {
 				String value = request.getParameter(key);
 
-				if (value != null && !value.isEmpty()) {
+				if (StringUtils.isNotEmpty(value)) {
 					arguments.put(key, value);
 				}
 			}
@@ -245,12 +246,7 @@ public class SpringMvcConfigController {
 	}
 
 	String action(HttpServletRequest request) {
-		String action = request.getParameter("op");
-
-		if (action == null || action.length() == 0) {
-			return "projects";
-		}
-		return action;
+		return StringUtils.defaultIfEmpty(request.getParameter("op"), "projects");
 	}
 
 	Map<String, Object> configModel(HttpServletRequest request, String action) {
@@ -348,7 +344,7 @@ public class SpringMvcConfigController {
 			ProjectDO submitted = project(request);
 
 			opState = updateProject(submitted);
-			if (submitted.getDomain() != null && submitted.getDomain().length() > 0) {
+			if (StringUtils.isNotEmpty(submitted.getDomain())) {
 				domain = submitted.getDomain();
 			}
 		} else if ("projectDelete".equals(action)) {
@@ -643,13 +639,13 @@ public class SpringMvcConfigController {
 	private List<String> split(String value) {
 		List<String> result = new ArrayList<String>();
 
-		if (value == null || value.length() == 0) {
+		if (StringUtils.isEmpty(value)) {
 			return result;
 		}
 		for (String item : value.split(",")) {
 			String trimmed = item.trim();
 
-			if (trimmed.length() > 0) {
+			if (StringUtils.isNotEmpty(trimmed)) {
 				result.add(trimmed);
 			}
 		}
@@ -739,7 +735,7 @@ public class SpringMvcConfigController {
 		if (!"vueData".equals(request.getParameter("op"))) {
 			String content = request.getParameter("content");
 
-			if (content != null && !content.isEmpty()) {
+			if (StringUtils.isNotEmpty(content)) {
 				opState = save.test(content);
 			} else if (request.getParameter("submit") != null) {
 				opState = true;
@@ -768,7 +764,7 @@ public class SpringMvcConfigController {
 		model.put("to", to);
 
 		if ("topologyGraphNodeConfigAdd".equals(action)) {
-			if (domain.length() > 0) {
+			if (StringUtils.isNotEmpty(domain)) {
 				model.put("domainConfig", topologyGraphConfigManager.queryNodeConfig(type, domain));
 			}
 			model.put("projects", projects());
@@ -795,7 +791,7 @@ public class SpringMvcConfigController {
 			model.put("edgeConfig", edgeConfig);
 			type = edgeConfig.getType();
 			model.put("type", type);
-			opState = type != null && type.length() > 0 && topologyGraphConfigManager.insertEdgeConfig(edgeConfig);
+			opState = StringUtils.isNotEmpty(type) && topologyGraphConfigManager.insertEdgeConfig(edgeConfig);
 		} else if ("topologyGraphEdgeConfigDelete".equals(action)) {
 			opState = topologyGraphConfigManager.deleteEdgeConfig(type, from, to);
 		}
@@ -922,7 +918,7 @@ public class SpringMvcConfigController {
 		Boolean available = true;
 		Rule rule = null;
 
-		if (ruleId.length() > 0) {
+		if (StringUtils.isNotEmpty(ruleId)) {
 			rule = transactionRuleConfigManager.queryRule(ruleId);
 		}
 		if (rule != null) {
@@ -954,7 +950,7 @@ public class SpringMvcConfigController {
 		Boolean available = true;
 		Rule rule = null;
 
-		if (ruleId.length() > 0) {
+		if (StringUtils.isNotEmpty(ruleId)) {
 			rule = eventRuleConfigManager.queryRule(ruleId);
 		}
 		if (rule != null) {
@@ -996,7 +992,7 @@ public class SpringMvcConfigController {
 		Boolean available = true;
 		Rule rule = null;
 
-		if (ruleId.length() > 0) {
+		if (StringUtils.isNotEmpty(ruleId)) {
 			rule = heartbeatRuleConfigManager.queryRule(ruleId);
 		}
 		if (rule != null) {
@@ -1033,7 +1029,7 @@ public class SpringMvcConfigController {
 		String exception = parameter(request, "exception", "");
 		ExceptionLimit exceptionLimit = null;
 
-		if ("exceptionThresholdUpdate".equals(action) && domain.length() > 0 && exception.length() > 0) {
+		if ("exceptionThresholdUpdate".equals(action) && StringUtils.isNotEmpty(domain) && StringUtils.isNotEmpty(exception)) {
 			exceptionLimit = exceptionRuleConfigManager.queryExceptionLimit(domain, exception);
 		}
 		if (exceptionLimit == null) {
@@ -1070,7 +1066,7 @@ public class SpringMvcConfigController {
 
 	private Domain groupDomain(String action, String domain) {
 		if ("domainGroupConfigUpdate".equals(action)) {
-			if (domain == null || domain.length() == 0) {
+			if (StringUtils.isEmpty(domain)) {
 				return new Domain();
 			}
 
@@ -1242,12 +1238,7 @@ public class SpringMvcConfigController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		if (value == null || value.length() == 0) {
-			return defaultValue;
-		}
-		return value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private ProjectDO project(HttpServletRequest request) {
@@ -1478,7 +1469,7 @@ public class SpringMvcConfigController {
 
 		url.append(request.getRequestURI());
 
-		if (request.getQueryString() != null && request.getQueryString().length() > 0) {
+		if (StringUtils.isNotEmpty(request.getQueryString())) {
 			url.append('?').append(request.getQueryString());
 		}
 		return url.toString();
@@ -1491,10 +1482,10 @@ public class SpringMvcConfigController {
 		url.append("&domain=").append(URLEncoder.encode(domain, StandardCharsets.UTF_8));
 		String type = request.getParameter("type");
 
-		if (type != null && type.length() > 0) {
+		if (StringUtils.isNotEmpty(type)) {
 			url.append("&type=").append(URLEncoder.encode(type, StandardCharsets.UTF_8));
 		}
-		if (opState != null && opState.length() > 0 && !"null".equals(opState)) {
+		if (StringUtils.isNotEmpty(opState) && !"null".equals(opState)) {
 			url.append("&opState=").append(URLEncoder.encode(opState, StandardCharsets.UTF_8));
 		}
 		return url.toString();
@@ -1503,17 +1494,17 @@ public class SpringMvcConfigController {
 	private String vueRedirectDomain(HttpServletRequest request, Map<String, Object> model) {
 		String domain = parameter(request, "project.domain", "");
 
-		if (domain.length() == 0) {
+		if (StringUtils.isEmpty(domain)) {
 			domain = parameter(request, "domain", "");
 		}
-		if (domain.length() == 0) {
+		if (StringUtils.isEmpty(domain)) {
 			Object modelDomain = model.get("domain");
 
 			if (modelDomain != null) {
 				domain = String.valueOf(modelDomain);
 			}
 		}
-		return domain.length() == 0 ? Constants.CAT : domain;
+		return StringUtils.defaultIfEmpty(domain, Constants.CAT);
 	}
 
 	private String vueConfigAction(String action) {
@@ -1553,7 +1544,7 @@ public class SpringMvcConfigController {
 	private boolean updateProject(ProjectDO project) {
 		String domain = project.getDomain();
 
-		if (domain == null || domain.length() == 0) {
+		if (StringUtils.isEmpty(domain)) {
 			return false;
 		}
 
@@ -1592,7 +1583,7 @@ public class SpringMvcConfigController {
 	private Boolean booleanParameter(HttpServletRequest request, String name, boolean defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value == null || value.length() == 0) {
+		if (StringUtils.isEmpty(value)) {
 			return defaultValue;
 		}
 		return Boolean.valueOf(value);

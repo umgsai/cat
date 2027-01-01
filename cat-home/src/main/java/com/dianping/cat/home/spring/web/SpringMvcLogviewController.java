@@ -19,6 +19,7 @@ import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 import jakarta.annotation.Resource;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -78,7 +79,7 @@ public class SpringMvcLogviewController {
 			if (checkStorageTime(msgId)) {
 				logView = logView(messageId, waterfall);
 
-				if (logView == null || logView.length() == 0) {
+				if (StringUtils.isEmpty(logView)) {
 					log.warn("Springmvc logview not found, domain={}, messageId={}, waterfall={}.", msgId.getDomain(),
 							messageId, waterfall);
 					Cat.logEvent("Logview", msgId.getDomain() + ":Fail", Event.SUCCESS, messageId);
@@ -109,7 +110,7 @@ public class SpringMvcLogviewController {
 	}
 
 	private String logView(String messageId, boolean waterfall) {
-		if (messageId == null || messageId.length() == 0) {
+		if (StringUtils.isEmpty(messageId)) {
 			return null;
 		}
 
@@ -129,7 +130,7 @@ public class SpringMvcLogviewController {
 	private boolean booleanParameter(HttpServletRequest request, String name, boolean defaultValue) {
 		String value = request.getParameter(name);
 
-		return value == null || value.length() == 0 ? defaultValue : Boolean.parseBoolean(value);
+		return StringUtils.isEmpty(value) ? defaultValue : Boolean.parseBoolean(value);
 	}
 
 	private String messageId(HttpServletRequest request) {
@@ -143,9 +144,7 @@ public class SpringMvcLogviewController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		return value == null || value.length() == 0 ? defaultValue : value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private String rewriteLogViewLinks(HttpServletRequest request, String logView) {
@@ -168,7 +167,7 @@ public class SpringMvcLogviewController {
 	}
 
 	private String rewriteVueLogViewLinks(HttpServletRequest request, String logView) {
-		if (logView == null || logView.length() == 0) {
+		if (StringUtils.isEmpty(logView)) {
 			return logView;
 		}
 		String contextPath = request.getContextPath();

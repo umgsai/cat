@@ -15,6 +15,7 @@ import com.dianping.cat.helper.JsonBuilder;
 import com.dianping.cat.service.ProjectService;
 import com.dianping.cat.system.page.project.UpdateStatus;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -42,12 +43,7 @@ public class SpringMvcProjectController {
 	}
 
 	String action(HttpServletRequest request) {
-		String action = request.getParameter("op");
-
-		if (action == null || action.length() == 0) {
-			return "domains";
-		}
-		return action;
+		return StringUtils.defaultIfEmpty(request.getParameter("op"), "domains");
 	}
 
 	String domainsJson() {
@@ -101,7 +97,7 @@ public class SpringMvcProjectController {
 	private int intParameter(HttpServletRequest request, String name, int defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
@@ -112,12 +108,7 @@ public class SpringMvcProjectController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		if (value == null || value.length() == 0) {
-			return defaultValue;
-		}
-		return value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private void writeJson(HttpServletResponse response, String content) throws IOException {

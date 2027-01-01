@@ -9,6 +9,7 @@ import static com.dianping.cat.home.alert.summary.Constants.ATTR_METRIC;
 import static com.dianping.cat.home.alert.summary.Constants.ATTR_NAME;
 import static com.dianping.cat.home.alert.summary.Constants.ATTR_TYPE;
 
+import org.apache.commons.lang3.StringUtils;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
@@ -85,7 +86,7 @@ public class DefaultDomMaker implements IMaker<Node> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 
@@ -134,7 +135,7 @@ public class DefaultDomMaker implements IMaker<Node> {
    }
 
    protected java.util.Date toDate(String str, String format, java.util.Date defaultValue) {
-      if (str == null || str.length() == 0) {
+      if (StringUtils.isEmpty(str)) {
          return defaultValue;
       }
 

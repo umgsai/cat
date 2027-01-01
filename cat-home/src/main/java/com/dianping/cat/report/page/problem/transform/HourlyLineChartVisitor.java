@@ -22,7 +22,7 @@ import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import com.dianping.cat.Constants;
 import com.dianping.cat.consumer.problem.model.entity.Entity;
@@ -61,7 +61,7 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 
 	private String buildSubTitle() {
 		String subTitle = m_type;
-		if (!StringUtils.isEmpty(m_state)) {
+		if (StringUtils.isNotEmpty(m_state)) {
 			subTitle += ":" + m_state;
 		}
 		return subTitle;

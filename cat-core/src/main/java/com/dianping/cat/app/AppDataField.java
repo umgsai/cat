@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.app;
 
+import org.apache.commons.lang3.StringUtils;
+
 public enum AppDataField {
 	OPERATOR("operator", "运营商"),
 
@@ -45,7 +47,7 @@ public enum AppDataField {
 	}
 
 	public static AppDataField getByName(String name, AppDataField defaultField) {
-		if (isNotEmpty(name)) {
+		if (StringUtils.isNotEmpty(name)) {
 			for (AppDataField field : AppDataField.values()) {
 				if (field.getName().equals(name)) {
 					return field;
@@ -56,7 +58,7 @@ public enum AppDataField {
 	}
 
 	public static AppDataField getByTitle(String title) {
-		if (isNotEmpty(title)) {
+		if (StringUtils.isNotEmpty(title)) {
 			for (AppDataField field : AppDataField.values()) {
 				if (field.getTitle().equals(title)) {
 					return field;
@@ -64,10 +66,6 @@ public enum AppDataField {
 			}
 		}
 		return null;
-	}
-
-	private static boolean isNotEmpty(String value) {
-		return value != null && value.length() > 0;
 	}
 
 	public String getName() {

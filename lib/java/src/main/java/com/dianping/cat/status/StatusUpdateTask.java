@@ -37,6 +37,7 @@ import com.dianping.cat.status.jvm.ThreadInfoWriter;
 import com.dianping.cat.status.model.entity.Extension;
 import com.dianping.cat.status.model.entity.RuntimeInfo;
 import com.dianping.cat.status.model.entity.StatusInfo;
+import com.dianping.cat.util.StringUtils;
 import com.dianping.cat.util.Threads;
 import com.dianping.cat.status.datasource.c3p0.C3P0InfoCollector;
 import com.dianping.cat.status.datasource.druid.DruidInfoCollector;
@@ -151,7 +152,7 @@ public class StatusUpdateTask implements Threads.Task {
     }
 
     private void buildClasspath(String javaClasspath, Set<String> classpath) {
-        if (javaClasspath == null || javaClasspath.length() == 0) {
+        if (StringUtils.isEmpty(javaClasspath)) {
             return;
         }
         String[] entries = javaClasspath.split(File.pathSeparator);

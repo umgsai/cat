@@ -26,6 +26,7 @@ import java.util.Map;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -242,7 +243,7 @@ public class ReportFacade {
 	}
 
 	private void putReportBuilder(Map<String, TaskBuilder> reportBuilders, String key, TaskBuilder builder) {
-		if (key == null || key.length() == 0) {
+		if (StringUtils.isEmpty(key)) {
 			return;
 		}
 		if (builder == null) {
@@ -256,7 +257,7 @@ public class ReportFacade {
 		reportBuilders.put(key, builder);
 		String reportName = getReportName(builder);
 
-		if (reportName != null && reportName.length() > 0 && !reportName.equals(key)) {
+		if (StringUtils.isNotEmpty(reportName) && !reportName.equals(key)) {
 			putReportBuilder(reportBuilders, reportName, builder);
 		}
 	}

@@ -27,6 +27,7 @@ import com.dianping.cat.service.ProjectService;
 import com.dianping.cat.system.page.business.config.BusinessTagConfigManager;
 import jakarta.annotation.Resource;
 import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -161,7 +162,7 @@ public class SpringMvcBusinessReportController {
 	private Date endDate(String value, int step) {
 		Date end = null;
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				end = minuteFormat.parse(value);
 			} catch (ParseException e) {
@@ -177,7 +178,7 @@ public class SpringMvcBusinessReportController {
 	private Date startDate(String value, Date end, int timeRange, int step) {
 		Date start = null;
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				start = minuteFormat.parse(value);
 			} catch (ParseException e) {
@@ -200,7 +201,7 @@ public class SpringMvcBusinessReportController {
 	private int intParameter(HttpServletRequest request, String name, int defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
@@ -211,12 +212,7 @@ public class SpringMvcBusinessReportController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		if (value == null || value.length() == 0) {
-			return defaultValue;
-		}
-		return value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private void writeJson(HttpServletResponse response, String body) throws IOException {

@@ -19,6 +19,7 @@ import static com.dianping.cat.configuration.server.Constants.ATTR_UPLOAD_THREAD
 import static com.dianping.cat.configuration.server.Constants.ATTR_URL_THRESHOLD;
 import static com.dianping.cat.configuration.server.Constants.ATTR_VALUE;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.configuration.server.entity.ConsumerConfig;
@@ -198,7 +199,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

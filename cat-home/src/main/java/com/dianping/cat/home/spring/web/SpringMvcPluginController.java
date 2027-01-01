@@ -15,6 +15,7 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.alibaba.fastjson2.JSON;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -112,7 +113,7 @@ public class SpringMvcPluginController {
 	}
 
 	boolean isValidDocFile(String file) {
-		if (file == null || file.length() == 0 || file.contains("/") || file.contains("\\") || file.contains("..")) {
+		if (StringUtils.isEmpty(file) || file.contains("/") || file.contains("\\") || file.contains("..")) {
 			return false;
 		}
 		return file.endsWith(".pdf");

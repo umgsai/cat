@@ -18,7 +18,7 @@
  */
 package com.dianping.cat.report.page.transaction.transform;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Constants;

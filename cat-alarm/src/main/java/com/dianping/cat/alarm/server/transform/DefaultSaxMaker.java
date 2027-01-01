@@ -9,6 +9,7 @@ import static com.dianping.cat.alarm.server.Constants.ATTR_START_TIME;
 import static com.dianping.cat.alarm.server.Constants.ATTR_TYPE;
 import static com.dianping.cat.alarm.server.Constants.ATTR_VALUE;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.alarm.server.entity.Condition;
@@ -88,7 +89,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

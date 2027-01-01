@@ -214,7 +214,7 @@ public class SpringMvcTopController {
 	}
 
 	private long date(String value) {
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				Date date = value.length() == 10 ? hourlyFormat.parse(value) : new SimpleDateFormat("yyyyMMdd").parse(value);
 
@@ -232,7 +232,7 @@ public class SpringMvcTopController {
 	private int intParameter(HttpServletRequest request, String name, int defaultValue) {
 		String value = request.getParameter(name);
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
@@ -256,7 +256,7 @@ public class SpringMvcTopController {
 	private int minute(HttpServletRequest request, long date) {
 		String value = request.getParameter("minute");
 
-		if (value != null && value.length() > 0) {
+		if (StringUtils.isNotEmpty(value)) {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
@@ -280,12 +280,7 @@ public class SpringMvcTopController {
 	}
 
 	private String parameter(HttpServletRequest request, String name, String defaultValue) {
-		String value = request.getParameter(name);
-
-		if (value == null || value.length() == 0) {
-			return defaultValue;
-		}
-		return value;
+		return StringUtils.defaultIfEmpty(request.getParameter(name), defaultValue);
 	}
 
 	private DomainInfo domainInfo(HttpServletRequest request) {
@@ -609,7 +604,7 @@ public class SpringMvcTopController {
 	}
 
 	private TransactionReport queryTransactionReport(String domain, String ipAddress, long date, String type) {
-		String ip = StringUtils.isEmpty(ipAddress) ? Constants.ALL : ipAddress;
+		String ip = StringUtils.defaultIfEmpty(ipAddress, Constants.ALL);
 		ModelRequest request = new ModelRequest(domain, date).setProperty("type", type).setProperty("name", Constants.ALL)
 				.setProperty("ip", ip);
 

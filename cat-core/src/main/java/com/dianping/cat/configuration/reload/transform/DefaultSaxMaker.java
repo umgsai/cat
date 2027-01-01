@@ -2,6 +2,7 @@ package com.dianping.cat.configuration.reload.transform;
 
 import static com.dianping.cat.configuration.reload.Constants.ATTR_ID;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.configuration.reload.entity.ReportPeriod;
@@ -39,7 +40,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

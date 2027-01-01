@@ -24,7 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 import com.dianping.cat.analysis.AbstractMessageAnalyzer;
 import com.dianping.cat.analysis.ContainerMessageAnalyzerFactory;
@@ -126,7 +126,7 @@ public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 			}
 			String type = builder.getType();
 
-			if (type == null || type.length() == 0) {
+			if (StringUtils.isEmpty(type)) {
 				log.warn("Ignore storage builder without type, builderClass={}.", builder.getClass().getName());
 				continue;
 			}

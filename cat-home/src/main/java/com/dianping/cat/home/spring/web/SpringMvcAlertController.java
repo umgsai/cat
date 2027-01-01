@@ -151,11 +151,11 @@ public class SpringMvcAlertController {
 	}
 
 	private String defaultValue(String value, String defaultValue) {
-		return StringUtils.isEmpty(value) ? defaultValue : value;
+		return StringUtils.defaultIfEmpty(value, defaultValue);
 	}
 
 	private String emptyToNull(String value) {
-		return value == null || value.length() == 0 ? null : value;
+		return StringUtils.defaultIfEmpty(value, null);
 	}
 
 	private Date endTime(String value) {
@@ -264,13 +264,13 @@ public class SpringMvcAlertController {
 	private List<String> splitNonEmpty(String value) {
 		List<String> result = new ArrayList<String>();
 
-		if (value == null || value.length() == 0) {
+		if (StringUtils.isEmpty(value)) {
 			return result;
 		}
 		String[] items = value.split(",", -1);
 
 		for (String item : items) {
-			if (item.length() > 0) {
+			if (StringUtils.isNotEmpty(item)) {
 				result.add(item);
 			}
 		}

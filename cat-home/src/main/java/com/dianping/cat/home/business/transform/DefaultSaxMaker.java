@@ -4,6 +4,7 @@ import static com.dianping.cat.home.business.Constants.ATTR_DOMAIN;
 import static com.dianping.cat.home.business.Constants.ATTR_ID;
 import static com.dianping.cat.home.business.Constants.ATTR_ITEM_ID;
 
+import org.apache.commons.lang3.StringUtils;
 import org.xml.sax.Attributes;
 
 import com.dianping.cat.home.business.entity.BusinessItem;
@@ -46,7 +47,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @SuppressWarnings("unchecked")
    protected <T> T convert(Class<T> type, String value, T defaultValue) {
-      if (value == null || value.length() == 0) {
+      if (StringUtils.isEmpty(value)) {
          return defaultValue;
       }
 

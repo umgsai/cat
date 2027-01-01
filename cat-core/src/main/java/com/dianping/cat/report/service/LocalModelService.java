@@ -22,6 +22,8 @@ import java.util.ArrayList;
 import java.util.ConcurrentModificationException;
 import java.util.List;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.dianping.cat.Constants;
 import com.dianping.cat.analysis.AbstractMessageAnalyzer;
 import com.dianping.cat.analysis.MessageAnalyzer;
@@ -72,9 +74,7 @@ public abstract class LocalModelService<T> {
 
 		List<MessageAnalyzer> analyzers = null;
 
-		if (domain == null || domain.length() == 0) {
-			domain = defaultDomain;
-		}
+		domain = StringUtils.defaultIfEmpty(domain, defaultDomain);
 
 		if (messageConsumer == null) {
 			log.warn("Message consumer is not configured for local model service, service={}, period={}, domain={}.",

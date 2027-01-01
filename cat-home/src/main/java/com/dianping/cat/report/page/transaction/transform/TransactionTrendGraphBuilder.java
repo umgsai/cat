@@ -21,6 +21,8 @@ package com.dianping.cat.report.page.transaction.transform;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.dianping.cat.Cat;
 import com.dianping.cat.consumer.GraphTrendUtil;
 import com.dianping.cat.consumer.transaction.model.entity.GraphTrend;
@@ -58,7 +60,7 @@ public class TransactionTrendGraphBuilder {
 		}
 
 		private double[] parseToDouble(String str) {
-			if (str != null && str.length() > 0) {
+			if (StringUtils.isNotEmpty(str)) {
 				String[] strs = str.split(GraphTrendUtil.GRAPH_SPLITTER);
 				double[] result = new double[strs.length];
 
@@ -105,7 +107,7 @@ public class TransactionTrendGraphBuilder {
 			String id = type.getId();
 
 			if (id.equalsIgnoreCase(m_type)) {
-				if (m_name == null || m_name.length() == 0) {
+				if (StringUtils.isEmpty(m_name)) {
 					resolveGraphTrend(type.getGraphTrend());
 				} else {
 					super.visitType(type);

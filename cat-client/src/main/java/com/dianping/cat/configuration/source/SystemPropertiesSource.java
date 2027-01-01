@@ -7,6 +7,7 @@ import com.dianping.cat.configuration.model.entity.ClientConfig;
 import com.dianping.cat.configuration.model.entity.Host;
 import com.dianping.cat.configuration.model.entity.Server;
 import com.dianping.cat.support.Splitters;
+import com.dianping.cat.support.StringUtils;
 
 public class SystemPropertiesSource implements ConfigureSource<ClientConfig> {
 	@Override
@@ -17,7 +18,7 @@ public class SystemPropertiesSource implements ConfigureSource<ClientConfig> {
 		// host section
 		String hostIp = System.getProperty("host.ip");
 
-		if (hostIp != null && hostIp.length() > 0) {
+		if (StringUtils.isNotEmpty(hostIp)) {
 			config.setHost(new Host().setIp(hostIp));
 			dirty = true;
 		}
@@ -26,7 +27,7 @@ public class SystemPropertiesSource implements ConfigureSource<ClientConfig> {
 		String serverIps = System.getProperty("server.ips");
 		String serverPort = System.getProperty("server.port");
 
-		if (serverIps != null && serverIps.length() > 0) {
+		if (StringUtils.isNotEmpty(serverIps)) {
 			List<String> ips = Splitters.by(',').trim().noEmptyItem().split(serverIps);
 			int port = toInt(serverPort, 8080);
 

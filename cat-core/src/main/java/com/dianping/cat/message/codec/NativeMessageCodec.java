@@ -23,6 +23,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Stack;
 
+import org.apache.commons.lang3.StringUtils;
+
 import com.dianping.cat.message.Event;
 import com.dianping.cat.message.Heartbeat;
 import com.dianping.cat.message.Message;
@@ -474,7 +476,7 @@ public class NativeMessageCodec implements MessageCodec {
 		}
 
 		public void writeString(ByteBuf buf, String str) {
-			if (str == null || str.length() == 0) {
+			if (StringUtils.isEmpty(str)) {
 				writeVarint(buf, 0);
 			} else {
 				byte[] data = str.getBytes(UTF8);
