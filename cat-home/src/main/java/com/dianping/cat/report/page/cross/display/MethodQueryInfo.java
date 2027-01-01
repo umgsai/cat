@@ -30,23 +30,23 @@ import lombok.experimental.Accessors;
 
 public class MethodQueryInfo {
 
-	public Map<String, Item> m_items = new HashMap<String, Item>();
+	public Map<String, Item> items = new HashMap<String, Item>();
 
 	public void add(String remoteIp, String currentRole, String domain, String method, Name name) {
 		String key = remoteIp + ":" + currentRole + ":" + method;
-		Item item = m_items.get(key);
+		Item item = items.get(key);
 
 		if (item == null) {
 			item = new Item();
 			item.setDomain(domain).setIp(remoteIp).setType(currentRole).setMethod(method);
 
-			m_items.put(key, item);
+			items.put(key, item);
 		}
 		item.mergeName(name);
 	}
 
 	public List<Item> getItems() {
-		return new ArrayList<Item>(m_items.values());
+		return new ArrayList<Item>(items.values());
 	}
 
 	@Accessors(chain = true)

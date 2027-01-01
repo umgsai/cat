@@ -448,46 +448,46 @@ public class SpringMvcCacheController {
 	}
 
 	private class HistoryDates {
-		private final long m_date;
+		private final long date;
 
-		private final Date m_displayEnd;
+		private final Date displayEnd;
 
-		private final Date m_end;
+		private final Date end;
 
-		private final String m_reportType;
+		private final String reportType;
 
-		private final Date m_start;
+		private final Date start;
 
 		private HistoryDates(long date, String reportType, Date start, Date end) {
-			m_date = date;
-			m_reportType = reportType;
-			m_start = start;
-			m_end = end;
-			m_displayEnd = new Date(end.getTime() - 1000);
+			this.date = date;
+			this.reportType = reportType;
+			this.start = start;
+			this.end = end;
+			displayEnd = new Date(end.getTime() - 1000);
 		}
 
 		private String getCustomDate() {
-			return "&startDate=" + dayFormat.format(m_start) + "&endDate=" + dayFormat.format(m_end);
+			return "&startDate=" + dayFormat.format(start) + "&endDate=" + dayFormat.format(end);
 		}
 
 		private long getDate() {
-			return m_date;
+			return date;
 		}
 
 		private Date getDisplayEnd() {
-			return m_displayEnd;
+			return displayEnd;
 		}
 
 		private Date getEnd() {
-			return m_end;
+			return end;
 		}
 
 		private String getReportType() {
-			return m_reportType;
+			return reportType;
 		}
 
 		private Date getStart() {
-			return m_start;
+			return start;
 		}
 	}
 }

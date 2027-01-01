@@ -39,11 +39,11 @@ import lombok.Setter;
 
 public class StateDisplay extends BaseVisitor {
 
-	protected String m_ip;
+	protected String ip;
 
-	protected ProcessDomain m_processDomain;
+	protected ProcessDomain processDomain;
 
-	protected StateReport m_stateReport = new StateReport();
+	protected StateReport stateReport = new StateReport();
 
 	@Setter
 	private String sortType;
@@ -51,12 +51,12 @@ public class StateDisplay extends BaseVisitor {
 	private Set<String> fakeDomains;
 
 	public StateDisplay(String ip, Set<String> fakeDomains) {
-		m_ip = ip;
+		this.ip = ip;
 		this.fakeDomains = fakeDomains;
 	}
 
 	public Machine getMachine() {
-		return m_stateReport.findOrCreateMachine(m_ip);
+		return stateReport.findOrCreateMachine(ip);
 	}
 
 	public Map<Long, Message> getMessages() {
@@ -69,7 +69,7 @@ public class StateDisplay extends BaseVisitor {
 
 	public List<ProcessDomain> getProcessDomains() {
 		List<ProcessDomain> domains = new ArrayList<ProcessDomain>(
-								m_stateReport.findMachine(m_ip).getProcessDomains().values());
+								stateReport.findMachine(ip).getProcessDomains().values());
 
 		if (sortType == null) {
 			Collections.sort(domains, new SizeCompartor());
@@ -90,7 +90,7 @@ public class StateDisplay extends BaseVisitor {
 	}
 
 	public StateReport getStateReport() {
-		return m_stateReport;
+		return stateReport;
 	}
 
 	public int getTotalSize() {
@@ -163,14 +163,14 @@ public class StateDisplay extends BaseVisitor {
 
 	@Override
 	public void visitDetail(Detail detail) {
-		mergeDetail(m_processDomain, detail);
+		mergeDetail(processDomain, detail);
 	}
 
 	@Override
 	public void visitMachine(Machine machine) {
 		String ip = machine.getIp();
 
-		if (m_ip.equals(Constants.ALL) || m_ip.equalsIgnoreCase(ip)) {
+		if (this.ip.equals(Constants.ALL) || this.ip.equalsIgnoreCase(ip)) {
 			Machine m = getMachine();
 
 			mergerMachine(m, machine);
@@ -198,11 +198,11 @@ public class StateDisplay extends BaseVisitor {
 
 	@Override
 	public void visitProcessDomain(ProcessDomain processDomain) {
-		m_processDomain = mergeProcessDomain(processDomain, processDomain.getName());
+		this.processDomain = mergeProcessDomain(processDomain, processDomain.getName());
 
 		for (String ip : processDomain.getIps()) {
 			if (!fakeDomains.contains(ip)) {
-				m_processDomain.getIps().add(ip);
+				this.processDomain.getIps().add(ip);
 			}
 		}
 		super.visitProcessDomain(processDomain);
@@ -210,7 +210,7 @@ public class StateDisplay extends BaseVisitor {
 
 	@Override
 	public void visitStateReport(StateReport stateReport) {
-		m_stateReport.setDomain(stateReport.getDomain()).setStartTime(stateReport.getStartTime())
+		this.stateReport.setDomain(stateReport.getDomain()).setStartTime(stateReport.getStartTime())
 								.setEndTime(stateReport.getEndTime());
 		super.visitStateReport(stateReport);
 	}

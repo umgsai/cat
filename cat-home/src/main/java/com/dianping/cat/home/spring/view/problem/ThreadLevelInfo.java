@@ -22,35 +22,35 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class ThreadLevelInfo {
-	private List<String> m_datas = new ArrayList<String>();
+	private List<String> datas = new ArrayList<String>();
 
-	private String m_date;
+	private String date;
 
-	private String m_domain;
+	private String domain;
 
-	private String m_groupName;
+	private String groupName;
 
-	private Map<String, GroupStatistics> m_groupStatistics = new LinkedHashMap<String, GroupStatistics>();
+	private Map<String, GroupStatistics> groupStatistics = new LinkedHashMap<String, GroupStatistics>();
 
-	private String m_ipAddress;
+	private String ipAddress;
 
-	private int m_minutes;
+	private int minutes;
 
-	private long m_longDate;
+	private long longDate;
 
-	private Map<String, TreeSet<String>> m_threadsInfo = new HashMap<String, TreeSet<String>>();
+	private Map<String, TreeSet<String>> threadsInfo = new HashMap<String, TreeSet<String>>();
 
 	public ThreadLevelInfo(String domain, String ipAddress, String date, long longDate, int lastMinute, String groupName) {
-		m_date = date;
-		m_domain = domain;
-		m_groupName = groupName;
-		m_ipAddress = ipAddress;
-		m_minutes = lastMinute;
-		m_longDate = longDate;
+		this.date = date;
+		this.domain = domain;
+		this.groupName = groupName;
+		this.ipAddress = ipAddress;
+		minutes = lastMinute;
+		this.longDate = longDate;
 	}
 
 	public ThreadLevelInfo display(ProblemReport report) {
-		Machine machine = report.getMachines().get(m_ipAddress);
+		Machine machine = report.getMachines().get(ipAddress);
 		if (machine == null) {
 			return null;
 		}
@@ -63,38 +63,38 @@ public class ThreadLevelInfo {
 				JavaThread thread = entry.getValue();
 				String groupName = thread.getGroupName();
 				String threadId = thread.getId();
-				GroupStatistics statistics = findOrCreateGroupStatistics(groupName, m_minutes);
+				GroupStatistics statistics = findOrCreateGroupStatistics(groupName, minutes);
 
-				if (groupName.equals(m_groupName)) {
-					statistics.add(threadId, thread.getSegments(), m_minutes, temp.getType());
+				if (groupName.equals(this.groupName)) {
+					statistics.add(threadId, thread.getSegments(), minutes, temp.getType());
 					findOrCreateThreadInfo(groupName, threadId);
 				} else {
-					statistics.add(groupName, thread.getSegments(), m_minutes, temp.getType());
+					statistics.add(groupName, thread.getSegments(), minutes, temp.getType());
 					findOrCreateThreadInfo(groupName, groupName);
 				}
 			}
 		}
 		long currentTimeMillis = System.currentTimeMillis();
 		long currentHours = currentTimeMillis - currentTimeMillis % (60 * 60 * 1000);
-		if (currentHours == m_longDate) {
-			for (int i = m_minutes; i >= 0; i--) {
-				m_datas.add(getShowDetailByMinute(i));
+		if (currentHours == longDate) {
+			for (int i = minutes; i >= 0; i--) {
+				datas.add(getShowDetailByMinute(i));
 			}
 		} else {
-			for (int i = 0; i <= m_minutes; i++) {
-				m_datas.add(getShowDetailByMinute(i));
+			for (int i = 0; i <= minutes; i++) {
+				datas.add(getShowDetailByMinute(i));
 			}
 		}
 		return this;
 	}
 
 	public GroupStatistics findOrCreateGroupStatistics(String groupName, int lastMinute) {
-		m_minutes = lastMinute;
+		minutes = lastMinute;
 
-		GroupStatistics value = m_groupStatistics.get(groupName);
+		GroupStatistics value = groupStatistics.get(groupName);
 		if (value == null) {
 			GroupStatistics result = new GroupStatistics();
-			m_groupStatistics.put(groupName, result);
+			groupStatistics.put(groupName, result);
 			return result;
 		} else {
 			return value;
@@ -102,13 +102,13 @@ public class ThreadLevelInfo {
 	}
 
 	public List<String> getDatas() {
-		return m_datas;
+		return datas;
 	}
 
 	public List<GroupDisplayInfo> getGroups() {
 		List<GroupDisplayInfo> result = new ArrayList<GroupDisplayInfo>();
 
-		for (java.util.Map.Entry<String, TreeSet<String>> entry : m_threadsInfo.entrySet()) {
+		for (java.util.Map.Entry<String, TreeSet<String>> entry : threadsInfo.entrySet()) {
 			result.add(new GroupDisplayInfo().setName(entry.getKey()).setNumber(entry.getValue().size()));
 		}
 		Collections.sort(result, new Comparator<GroupDisplayInfo>() {
@@ -123,7 +123,7 @@ public class ThreadLevelInfo {
 	public List<String> getThreads() {
 		List<String> result = new ArrayList<String>();
 
-		for (TreeSet<String> set : m_threadsInfo.values()) {
+		for (TreeSet<String> set : threadsInfo.values()) {
 			for (String thread : set) {
 				result.add(thread);
 			}
@@ -132,7 +132,7 @@ public class ThreadLevelInfo {
 	}
 
 	private void findOrCreateThreadInfo(String groupName, String threadName) {
-		TreeSet<String> sets = m_threadsInfo.get(groupName);
+		TreeSet<String> sets = threadsInfo.get(groupName);
 
 		if (sets != null) {
 			sets.add(threadName);
@@ -140,20 +140,20 @@ public class ThreadLevelInfo {
 			sets = new TreeSet<String>();
 
 			sets.add(threadName);
-			m_threadsInfo.put(groupName, sets);
+			threadsInfo.put(groupName, sets);
 		}
 	}
 
 	private String getDisplayHour() {
-		return m_date.substring(8, 10);
+		return date.substring(8, 10);
 	}
 
 	private String getShowDetailByMinute(int minute) {
 		Map<String, String> params = new LinkedHashMap<String, String>();
 		String baseUrl = "/cat/mvc/r/p?op=detail";
-		params.put("domain", m_domain);
-		params.put("ip", m_ipAddress);
-		params.put("date", m_date);
+		params.put("domain", domain);
+		params.put("ip", ipAddress);
+		params.put("date", date);
 		params.put("minute", Integer.toString(minute));
 
 		StringBuilder sb = new StringBuilder().append("<td>");
@@ -168,7 +168,7 @@ public class ThreadLevelInfo {
 
 		for (GroupDisplayInfo group : getGroups()) {
 			String groupName = group.getName();
-			GroupStatistics value = m_groupStatistics.get(groupName);
+			GroupStatistics value = groupStatistics.get(groupName);
 			Set<String> threads = getThreadsByGroup(groupName);
 			Map<String, ThreadStatistics> temps = value.getStatistics();
 
@@ -178,7 +178,7 @@ public class ThreadLevelInfo {
 				sb.append("<td>");
 				for (String error : errors) {
 					params.put("group", groupName);
-					if (groupName.equals(m_groupName)) {
+					if (groupName.equals(this.groupName)) {
 						params.put("thread", thread);
 					}
 					String url = ProblemReportHelper.createLinkString(baseUrl, error, params, "");
@@ -191,42 +191,41 @@ public class ThreadLevelInfo {
 	}
 
 	private TreeSet<String> getThreadsByGroup(String groupName) {
-		return m_threadsInfo.get(groupName);
+		return threadsInfo.get(groupName);
 	}
 
-	@Accessors(chain = true, prefix = "m_")
+	@Accessors(chain = true)
 	public static class GroupDisplayInfo {
 		@Setter
-		private String m_name;
+		private String name;
 
 		@Setter
-		private int m_number;
+		private int number;
 
 		public String getName() {
-			return m_name;
+			return name;
 		}
 
 		public int getNumber() {
-			return m_number;
+			return number;
 		}
 
 	}
 
 	public static class GroupStatistics {
 		@Setter
-		@Accessors(prefix = "m_")
-		private Map<String, ThreadStatistics> m_statistics = new LinkedHashMap<String, ThreadStatistics>();
+		private Map<String, ThreadStatistics> statistics = new LinkedHashMap<String, ThreadStatistics>();
 
 		public void add(String threadId, Map<Integer, Segment> segments, int minute, String type) {
 			findOrCreateThreadStatistics(threadId, minute).add(segments, type);
 		}
 
 		public ThreadStatistics findOrCreateThreadStatistics(String threadName, int minute) {
-			ThreadStatistics statistics = m_statistics.get(threadName);
+			ThreadStatistics statistics = this.statistics.get(threadName);
 			if (statistics == null) {
 				ThreadStatistics result = new ThreadStatistics(minute);
 
-				m_statistics.put(threadName, result);
+				this.statistics.put(threadName, result);
 				return result;
 			} else {
 				return statistics;
@@ -234,17 +233,17 @@ public class ThreadLevelInfo {
 		}
 
 		public Map<String, ThreadStatistics> getStatistics() {
-			return m_statistics;
+			return statistics;
 		}
 
 	}
 
 	public static class ThreadStatistics {
-		private Map<Integer, TreeSet<String>> m_statistics = new LinkedHashMap<Integer, TreeSet<String>>();
+		private Map<Integer, TreeSet<String>> statistics = new LinkedHashMap<Integer, TreeSet<String>>();
 
 		public ThreadStatistics(int lastMinute) {
 			for (int i = 0; i <= lastMinute; i++) {
-				m_statistics.put(i, new TreeSet<String>());
+				statistics.put(i, new TreeSet<String>());
 			}
 		}
 
@@ -255,16 +254,16 @@ public class ThreadLevelInfo {
 		}
 
 		public TreeSet<String> findOrCreate(Integer key) {
-			TreeSet<String> result = m_statistics.get(key);
+			TreeSet<String> result = statistics.get(key);
 			if (result == null) {
 				result = new TreeSet<String>();
-				m_statistics.put(key, result);
+				statistics.put(key, result);
 			}
 			return result;
 		}
 
 		public Map<Integer, TreeSet<String>> getStatistics() {
-			return m_statistics;
+			return statistics;
 		}
 	}
 }

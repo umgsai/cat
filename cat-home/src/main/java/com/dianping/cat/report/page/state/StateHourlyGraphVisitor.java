@@ -31,32 +31,32 @@ import com.dianping.cat.helper.TimeHelper;
 
 public class StateHourlyGraphVisitor extends StateDisplay {
 
-	protected Double[] m_data = null;
+	protected Double[] data = null;
 
-	protected int m_maxSize;
+	protected int maxSize;
 
-	protected long m_start;
+	protected long start;
 
-	protected String m_domain = "";
+	protected String domain = "";
 
-	protected String m_attribute = "";
+	protected String attribute = "";
 
 	public StateHourlyGraphVisitor(String ip, Set<String> fakeDomains, String key, int maxSize) {
 		super(ip, fakeDomains);
 
-		m_maxSize = maxSize;
+		this.maxSize = maxSize;
 		int index = key.indexOf(":");
 
 		if (index > -1) {
-			m_domain = key.substring(0, index);
-			m_attribute = key.substring(index + 1);
+			domain = key.substring(0, index);
+			attribute = key.substring(index + 1);
 		} else {
-			m_attribute = key;
+			attribute = key;
 		}
 	}
 
 	public Double[] getData() {
-		return m_data;
+		return data;
 	}
 
 	@Override
@@ -64,54 +64,54 @@ public class StateHourlyGraphVisitor extends StateDisplay {
 		super.visitDetail(detail);
 
 		long id = detail.getId();
-		Detail d = m_processDomain.findOrCreateDetail(detail.getId());
-		int minute = (int) ((id - m_start) / TimeHelper.ONE_MINUTE);
+		Detail d = processDomain.findOrCreateDetail(detail.getId());
+		int minute = (int) ((id - start) / TimeHelper.ONE_MINUTE);
 
-		if (m_attribute.equalsIgnoreCase("total")) {
-			m_data[minute] = (double) d.getTotal();
-		} else if (m_attribute.equalsIgnoreCase("totalLoss")) {
-			m_data[minute] = (double) d.getTotalLoss();
-		} else if (m_attribute.equalsIgnoreCase("size")) {
-			m_data[minute] = (double) d.getSize() / 1024 / 1024;
+		if (attribute.equalsIgnoreCase("total")) {
+			data[minute] = (double) d.getTotal();
+		} else if (attribute.equalsIgnoreCase("totalLoss")) {
+			data[minute] = (double) d.getTotalLoss();
+		} else if (attribute.equalsIgnoreCase("size")) {
+			data[minute] = (double) d.getSize() / 1024 / 1024;
 		}
 	}
 
 	@Override
 	public void visitMessage(Message message) {
-		if (StringUtils.isEmpty(m_domain)) {
+		if (StringUtils.isEmpty(domain)) {
 			super.visitMessage(message);
 
 			long id = message.getId();
 			Message msg = getMachine().findOrCreateMessage(id);
-			int minute = (int) (id - m_start) / 60000;
+			int minute = (int) (id - start) / 60000;
 
-			if (m_attribute.equalsIgnoreCase("total")) {
-				m_data[minute] = (double) msg.getTotal();
-			} else if (m_attribute.equalsIgnoreCase("totalLoss")) {
-				m_data[minute] = (double) msg.getTotalLoss();
-			} else if (m_attribute.equalsIgnoreCase("avgTps")) {
-				m_data[minute] = (double) msg.getTotal();
-			} else if (m_attribute.equalsIgnoreCase("maxTps")) {
-				m_data[minute] = (double) msg.getTotal();
-			} else if (m_attribute.equalsIgnoreCase("dump")) {
-				m_data[minute] = (double) msg.getDump();
-			} else if (m_attribute.equalsIgnoreCase("dumpLoss")) {
-				m_data[minute] = (double) msg.getDumpLoss();
-			} else if (m_attribute.equalsIgnoreCase("pigeonTimeError")) {
-				m_data[minute] = (double) msg.getPigeonTimeError();
-			} else if (m_attribute.equalsIgnoreCase("networkTimeError")) {
-				m_data[minute] = (double) msg.getNetworkTimeError();
-			} else if (m_attribute.equalsIgnoreCase("blockTotal")) {
-				m_data[minute] = (double) msg.getBlockTotal();
-			} else if (m_attribute.equalsIgnoreCase("blockLoss")) {
-				m_data[minute] = (double) msg.getBlockLoss();
-			} else if (m_attribute.equalsIgnoreCase("blockTime")) {
-				m_data[minute] = (double) msg.getBlockTime() * 1.0 / 60 / 1000;
-			} else if (m_attribute.equalsIgnoreCase("size")) {
-				m_data[minute] = (double) msg.getSize() / 1024 / 1024;
-			} else if (m_attribute.equalsIgnoreCase("delayAvg")) {
+			if (attribute.equalsIgnoreCase("total")) {
+				data[minute] = (double) msg.getTotal();
+			} else if (attribute.equalsIgnoreCase("totalLoss")) {
+				data[minute] = (double) msg.getTotalLoss();
+			} else if (attribute.equalsIgnoreCase("avgTps")) {
+				data[minute] = (double) msg.getTotal();
+			} else if (attribute.equalsIgnoreCase("maxTps")) {
+				data[minute] = (double) msg.getTotal();
+			} else if (attribute.equalsIgnoreCase("dump")) {
+				data[minute] = (double) msg.getDump();
+			} else if (attribute.equalsIgnoreCase("dumpLoss")) {
+				data[minute] = (double) msg.getDumpLoss();
+			} else if (attribute.equalsIgnoreCase("pigeonTimeError")) {
+				data[minute] = (double) msg.getPigeonTimeError();
+			} else if (attribute.equalsIgnoreCase("networkTimeError")) {
+				data[minute] = (double) msg.getNetworkTimeError();
+			} else if (attribute.equalsIgnoreCase("blockTotal")) {
+				data[minute] = (double) msg.getBlockTotal();
+			} else if (attribute.equalsIgnoreCase("blockLoss")) {
+				data[minute] = (double) msg.getBlockLoss();
+			} else if (attribute.equalsIgnoreCase("blockTime")) {
+				data[minute] = (double) msg.getBlockTime() * 1.0 / 60 / 1000;
+			} else if (attribute.equalsIgnoreCase("size")) {
+				data[minute] = (double) msg.getSize() / 1024 / 1024;
+			} else if (attribute.equalsIgnoreCase("delayAvg")) {
 				if (msg.getDelayCount() > 0) {
-					m_data[minute] = msg.getDelaySum() / msg.getDelayCount();
+					data[minute] = msg.getDelaySum() / msg.getDelayCount();
 				}
 			}
 		}
@@ -119,25 +119,25 @@ public class StateHourlyGraphVisitor extends StateDisplay {
 
 	@Override
 	public void visitProcessDomain(ProcessDomain processDomain) {
-		if (StringUtils.isNotEmpty(m_domain) && m_domain.equals(processDomain.getName())) {
+		if (StringUtils.isNotEmpty(domain) && domain.equals(processDomain.getName())) {
 			super.visitProcessDomain(processDomain);
 		}
 	}
 
 	@Override
 	public void visitStateReport(StateReport stateReport) {
-		m_data = new Double[m_maxSize];
-		m_start = stateReport.getStartTime().getTime();
+		data = new Double[maxSize];
+		start = stateReport.getStartTime().getTime();
 		long current = System.currentTimeMillis();
 		current -= current % Constants.HOUR;
-		long size = m_maxSize;
+		long size = maxSize;
 
-		if (m_start == current) {
+		if (start == current) {
 			long minute = (System.currentTimeMillis()) / 1000 / 60 % 60;
 			size = (int) minute + 1;
 		}
 		for (int i = 0; i < size; i++) {
-			m_data[i] = 0.0;
+			data[i] = 0.0;
 		}
 		super.visitStateReport(stateReport);
 	}

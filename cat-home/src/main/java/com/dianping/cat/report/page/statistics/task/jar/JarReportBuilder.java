@@ -55,7 +55,7 @@ import lombok.extern.slf4j.Slf4j;
 public class JarReportBuilder implements TaskBuilder {
 	public static final String ID = Constants.REPORT_JAR;
 
-	public static List<String> s_jars = Arrays
+	public static List<String> trackedJars = Arrays
 							.asList("cat-client", "cat-core", "dpsf-net", "lion-client",	"avatar-cache", "zebra-ds-monitor-client",
 													"zebra-api", "swallow-client", "swallow-consumerclient",	"swallow-producerclient", "platform-sdk",
 													"squirrel-client");
@@ -147,7 +147,7 @@ public class JarReportBuilder implements TaskBuilder {
 				String[] jars = classpath.split(",");
 				Map<String, String> result = new LinkedHashMap<String, String>();
 
-				for (String base : s_jars) {
+				for (String base : trackedJars) {
 					result.put(base, "-");
 				}
 

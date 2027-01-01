@@ -5,19 +5,38 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
 
+import com.dianping.cat.home.jar.entity.JarReport;
 import com.dianping.cat.home.service.client.entity.ClientReport;
 import com.dianping.cat.home.service.entity.ServiceReport;
 import com.dianping.cat.report.alert.summary.AlertSummaryExecutor;
 import com.dianping.cat.report.page.statistics.service.ClientReportService;
+import com.dianping.cat.report.page.statistics.service.JarReportService;
 import com.dianping.cat.report.page.statistics.service.ServiceReportService;
 import org.junit.Assert;
 import org.junit.Test;
 
 public class SpringMvcStatisticsControllerTest {
+	@Test
+	public void shouldExposeTrackedJarsInStatisticsModel() throws Exception {
+		SpringMvcStatisticsController controller = new SpringMvcStatisticsController();
+		JarReport report = new JarReport();
+		controller.setJarReportService(new JarReportService() {
+			@Override
+			public JarReport queryReport(String domain, Date start, Date end) {
+				return report;
+			}
+		});
+
+		Map<String, Object> model = controller.statisticsModel(request("jar"));
+		Assert.assertSame(report, model.get("jarReport"));
+		Assert.assertTrue(((List<?>) model.get("jars")).containsAll(List.of("cat-client", "cat-core")));
+	}
+
 	@Test
 	public void shouldBuildDefaultServiceReportModel() throws Exception {
 		SpringMvcStatisticsController controller = new SpringMvcStatisticsController();

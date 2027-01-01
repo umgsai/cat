@@ -23,9 +23,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import lombok.AccessLevel;
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 @Controller
 public class SpringMvcPermissionController {
 	private static final String FAIL = "Fail";
@@ -34,15 +32,15 @@ public class SpringMvcPermissionController {
 
 	@Setter(AccessLevel.PACKAGE)
 	@Resource
-	private ConfigHtmlParser m_configHtmlParser;
+	private ConfigHtmlParser configHtmlParser;
 
 	@Setter(AccessLevel.PACKAGE)
 	@Resource
-	private ResourceConfigManager m_resourceConfigManager;
+	private ResourceConfigManager resourceConfigManager;
 
 	@Setter(AccessLevel.PACKAGE)
 	@Resource
-	private UserConfigManager m_userConfigManager;
+	private UserConfigManager userConfigManager;
 
 	@RequestMapping(value = "/s/permission", method = { RequestMethod.GET, RequestMethod.POST })
 	public void permission(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -94,26 +92,26 @@ public class SpringMvcPermissionController {
 		String content = request.getParameter("content");
 
 		if (StringUtils.isNotEmpty(content)) {
-			request.setAttribute("opState", m_resourceConfigManager.insert(content) ? SUCCESS : FAIL);
+			request.setAttribute("opState", resourceConfigManager.insert(content) ? SUCCESS : FAIL);
 		}
-		request.setAttribute("content", m_configHtmlParser.parse(m_resourceConfigManager.getConfig().toString()));
+		request.setAttribute("content", configHtmlParser.parse(resourceConfigManager.getConfig().toString()));
 	}
 
 	private void prepareUser(HttpServletRequest request) {
 		String content = request.getParameter("content");
 
 		if (StringUtils.isNotEmpty(content)) {
-			request.setAttribute("opState", m_userConfigManager.insert(content) ? SUCCESS : FAIL);
+			request.setAttribute("opState", userConfigManager.insert(content) ? SUCCESS : FAIL);
 		}
-		request.setAttribute("content", m_configHtmlParser.parse(m_userConfigManager.getConfig().toString()));
+		request.setAttribute("content", configHtmlParser.parse(userConfigManager.getConfig().toString()));
 	}
 
 	private String content(String action) {
 		if ("resource".equals(action)) {
-			return m_resourceConfigManager.getConfig().toString();
+			return resourceConfigManager.getConfig().toString();
 		}
 		if ("user".equals(action)) {
-			return m_userConfigManager.getConfig().toString();
+			return userConfigManager.getConfig().toString();
 		}
 		return "";
 	}

@@ -437,53 +437,53 @@ public class SpringMvcTopController {
 	}
 
 	public static class TopItemView {
-		private final TopMetric.Item m_item;
+		private final TopMetric.Item item;
 
-		private final String m_linkStyle;
+		private final String linkStyle;
 
-		private final String m_shortDomain;
+		private final String shortDomain;
 
-		private final String m_style;
+		private final String style;
 
 		public TopItemView(TopMetric.Item item) {
-			m_item = item;
-			m_shortDomain = item == null ? "" : item.getDomain() == null ? "" : item.getDomain().length() <= 18
+			this.item = item;
+			shortDomain = item == null ? "" : item.getDomain() == null ? "" : item.getDomain().length() <= 18
 					? item.getDomain() : item.getDomain().substring(0, 18);
 
 			if (item != null && item.getAlert() == 2) {
-				m_style = "background-color:red;color:white;";
-				m_linkStyle = "color:white;";
+				style = "background-color:red;color:white;";
+				linkStyle = "color:white;";
 			} else if (item != null && item.getAlert() == 1) {
-				m_style = "background-color:#bfa22f;color:white;";
-				m_linkStyle = "color:white;";
+				style = "background-color:#bfa22f;color:white;";
+				linkStyle = "color:white;";
 			} else {
-				m_style = "";
-				m_linkStyle = "";
+				style = "";
+				linkStyle = "";
 			}
 		}
 
 		public String getDomain() {
-			return m_item.getDomain();
+			return item.getDomain();
 		}
 
 		public String getErrorInfo() {
-			return m_item.getErrorInfo();
+			return item.getErrorInfo();
 		}
 
 		public String getLinkStyle() {
-			return m_linkStyle;
+			return linkStyle;
 		}
 
 		public String getShortDomain() {
-			return m_shortDomain;
+			return shortDomain;
 		}
 
 		public String getStyle() {
-			return m_style;
+			return style;
 		}
 
 		public double getValue() {
-			return m_item.getValue();
+			return item.getValue();
 		}
 	}
 

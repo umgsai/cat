@@ -43,9 +43,9 @@ import lombok.extern.slf4j.Slf4j;
 public class ExceptionRuleConfigManager {
 	private static final String CONFIG_NAME = "exceptionRuleConfig";
 
-	public static String DEFAULT_STRING = "Default";
+	public static final String DEFAULT_STRING = "Default";
 
-	public static String TOTAL_STRING = "Total";
+	public static final String TOTAL_STRING = "Total";
 
 	@Resource
 	private ConfigRepository configRepository;

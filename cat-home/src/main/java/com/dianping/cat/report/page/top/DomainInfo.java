@@ -26,20 +26,20 @@ import lombok.experimental.Accessors;
 
 public class DomainInfo {
 
-	public Map<String, Metric> m_metrics = new LinkedHashMap<String, Metric>();
+	public Map<String, Metric> metrics = new LinkedHashMap<String, Metric>();
 
 	public Metric getMetric(String key) {
-		Metric m = m_metrics.get(key);
+		Metric m = metrics.get(key);
 
 		if (m == null) {
 			m = new Metric();
-			m_metrics.put(key, m);
+			metrics.put(key, m);
 		}
 		return m;
 	}
 
 	public Map<String, Metric> getMetrics() {
-		return m_metrics;
+		return metrics;
 	}
 
 	public static class Item {

@@ -725,32 +725,32 @@ public class SpringMvcStorageController {
 	}
 
 	private static class DateRange {
-		private final String m_customDate;
+		private final String customDate;
 
-		private final String m_dateText;
+		private final String dateText;
 
-		private final Date m_displayEnd;
+		private final Date displayEnd;
 
-		private final Date m_displayStart;
+		private final Date displayStart;
 
-		private final Date m_end;
+		private final Date end;
 
-		private final long m_queryTime;
+		private final long queryTime;
 
-		private final String m_reportType;
+		private final String reportType;
 
-		private final Date m_start;
+		private final Date start;
 
 		private DateRange(long queryTime, String reportType, Date start, Date end, Date displayStart, Date displayEnd,
 				String dateText, String customDate) {
-			m_queryTime = queryTime;
-			m_reportType = reportType;
-			m_start = start;
-			m_end = end;
-			m_displayStart = displayStart;
-			m_displayEnd = displayEnd;
-			m_dateText = dateText;
-			m_customDate = customDate;
+			this.queryTime = queryTime;
+			this.reportType = reportType;
+			this.start = start;
+			this.end = end;
+			this.displayStart = displayStart;
+			this.displayEnd = displayEnd;
+			this.dateText = dateText;
+			this.customDate = customDate;
 		}
 
 		private static DateRange history(long queryTime, String reportType, Date start, Date end,
@@ -766,35 +766,35 @@ public class SpringMvcStorageController {
 		}
 
 		private String getCustomDate() {
-			return m_customDate;
+			return customDate;
 		}
 
 		private String getDateText() {
-			return m_dateText;
+			return dateText;
 		}
 
 		private Date getDisplayEnd() {
-			return m_displayEnd;
+			return displayEnd;
 		}
 
 		private Date getDisplayStart() {
-			return m_displayStart;
+			return displayStart;
 		}
 
 		private Date getEnd() {
-			return m_end;
+			return end;
 		}
 
 		private long getQueryTime() {
-			return m_queryTime;
+			return queryTime;
 		}
 
 		private String getReportType() {
-			return m_reportType;
+			return reportType;
 		}
 
 		private Date getStart() {
-			return m_start;
+			return start;
 		}
 	}
 }

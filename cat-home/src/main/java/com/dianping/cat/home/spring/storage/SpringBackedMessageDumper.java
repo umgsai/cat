@@ -19,45 +19,43 @@ import com.dianping.cat.statistic.ServerStatisticManager;
 import com.dianping.cat.support.Threads;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Accessors(prefix = "m_")
 public class SpringBackedMessageDumper implements MessageDumper {
 	@Setter
-	private BlockDumperManager m_blockDumperManager;
+	private BlockDumperManager blockDumperManager;
 
 	@Setter
-	private BucketManager m_bucketManager;
+	private BucketManager bucketManager;
 
 	@Setter
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
 	@Setter
-	private MessageFinderManager m_finderManager;
+	private MessageFinderManager finderManager;
 
 	@Setter
-	private ServerStatisticManager m_statisticManager;
+	private ServerStatisticManager statisticManager;
 
-	private final List<BlockingQueue<MessageTree>> m_queues = new ArrayList<BlockingQueue<MessageTree>>();
+	private final List<BlockingQueue<MessageTree>> queues = new ArrayList<BlockingQueue<MessageTree>>();
 
-	private final List<MessageProcessor> m_processors = new ArrayList<MessageProcessor>();
+	private final List<MessageProcessor> processors = new ArrayList<MessageProcessor>();
 
-	private int m_processThreads;
+	private int processThreads;
 
 	@Override
 	public void awaitTermination(int hour) throws InterruptedException {
 		closeMessageProcessor();
-		m_blockDumperManager.close(hour);
-		m_bucketManager.closeBuckets(hour);
+		blockDumperManager.close(hour);
+		bucketManager.closeBuckets(hour);
 	}
 
 	private void closeMessageProcessor() throws InterruptedException {
 		while (true) {
 			boolean allEmpty = true;
 
-			for (BlockingQueue<MessageTree> queue : m_queues) {
+			for (BlockingQueue<MessageTree> queue : queues) {
 				if (!queue.isEmpty()) {
 					allEmpty = false;
 					break;
@@ -70,21 +68,21 @@ public class SpringBackedMessageDumper implements MessageDumper {
 			Thread.sleep(1);
 		}
 
-		for (MessageProcessor processor : m_processors) {
+		for (MessageProcessor processor : processors) {
 			processor.shutdown();
 		}
 	}
 
 	@Override
 	public void initialize(int hour) {
-		m_processThreads = m_configManager.getMessageProcessorThreads();
+		processThreads = configManager.getMessageProcessorThreads();
 
-		for (int i = 0; i < m_processThreads; i++) {
+		for (int i = 0; i < processThreads; i++) {
 			BlockingQueue<MessageTree> queue = new ArrayBlockingQueue<MessageTree>(10000);
 			MessageProcessor processor = newProcessor();
 
-			m_queues.add(queue);
-			m_processors.add(processor);
+			queues.add(queue);
+			processors.add(processor);
 
 			processor.initialize(hour, i, queue);
 			Threads.forGroup("Cat").start(processor);
@@ -92,14 +90,14 @@ public class SpringBackedMessageDumper implements MessageDumper {
 	}
 
 	private int getIndex(String key) {
-		return Math.abs(key.hashCode()) % m_processThreads;
+		return Math.abs(key.hashCode()) % processThreads;
 	}
 
 	private MessageProcessor newProcessor() {
 		SpringBackedMessageProcessor processor = new SpringBackedMessageProcessor();
 
-		processor.setBlockDumperManager(m_blockDumperManager);
-		processor.setFinderManager(m_finderManager);
+		processor.setBlockDumperManager(blockDumperManager);
+		processor.setFinderManager(finderManager);
 		return processor;
 	}
 
@@ -109,15 +107,15 @@ public class SpringBackedMessageDumper implements MessageDumper {
 		String domain = id.getDomain();
 		int index = getIndex(id.getIpAddressInHex());
 		int size = tree.getBuffer().readableBytes();
-		BlockingQueue<MessageTree> queue = m_queues.get(index);
+		BlockingQueue<MessageTree> queue = queues.get(index);
 		boolean success = queue.offer(tree);
 
 		if (!success) {
-			m_statisticManager.addMessageDumpLoss(1);
+			statisticManager.addMessageDumpLoss(1);
 			log.warn("Message tree queue is full, index={}.", index);
 			BufReleaseHelper.release(tree.getBuffer());
 		} else {
-			m_statisticManager.addMessageSize(domain, size);
+			statisticManager.addMessageSize(domain, size);
 		}
 	}
 }

@@ -43,9 +43,9 @@ import lombok.extern.slf4j.Slf4j;
 public class ExceptionDecorator extends ProjectDecorator {
 	public static final String ID = AlertType.Exception.getName();
 
-	public Configuration m_configuration;
+	public Configuration configuration;
 
-	protected DateFormat m_linkFormat = new SimpleDateFormat("yyyyMMddHH");
+	protected DateFormat linkFormat = new SimpleDateFormat("yyyyMMddHH");
 
 	@Resource
 	private AlertSummaryExecutor alertSummaryExecutor;
@@ -96,7 +96,7 @@ public class ExceptionDecorator extends ProjectDecorator {
 		map.put("domain", domain);
 		map.put("content", alert.getContent());
 		map.put("date", m_format.format(alert.getDate()));
-		map.put("linkDate", m_linkFormat.format(alert.getDate()));
+		map.put("linkDate", linkFormat.format(alert.getDate()));
 		map.put("contactInfo", contactInfo);
 
 		return map;
@@ -115,21 +115,21 @@ public class ExceptionDecorator extends ProjectDecorator {
 	}
 
 	private Configuration getConfiguration() {
-		if (m_configuration == null) {
+		if (configuration == null) {
 			initialize();
 		}
-		return m_configuration;
+		return configuration;
 	}
 
 	@PostConstruct
 	public void initialize() {
-		if (m_configuration != null) {
+		if (configuration != null) {
 			return;
 		}
-		m_configuration = new Configuration();
-		m_configuration.setDefaultEncoding("UTF-8");
+		configuration = new Configuration();
+		configuration.setDefaultEncoding("UTF-8");
 		try {
-			m_configuration.setClassForTemplateLoading(this.getClass(), "/freemaker");
+			configuration.setClassForTemplateLoading(this.getClass(), "/freemaker");
 		} catch (Exception e) {
 			log.error("Unable to initialize exception alert decorator template loading.", e);
 			Cat.logError(e);

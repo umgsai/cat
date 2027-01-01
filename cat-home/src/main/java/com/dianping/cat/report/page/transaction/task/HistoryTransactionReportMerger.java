@@ -29,8 +29,8 @@ import lombok.experimental.Accessors;
 public class HistoryTransactionReportMerger extends TransactionReportMerger {
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	public double m_duration = 1;
+	@Accessors(chain = true)
+	public double duration = 1;
 
 	public HistoryTransactionReportMerger(TransactionReport transactionReport) {
 		super(transactionReport);
@@ -44,13 +44,13 @@ public class HistoryTransactionReportMerger extends TransactionReportMerger {
 		other.getDurations().clear();
 		other.getRanges().clear();
 		super.mergeName(old, other);
-		old.setTps(old.getTotalCount() / (m_duration * 24 * 3600));
+		old.setTps(old.getTotalCount() / (duration * 24 * 3600));
 	}
 
 	@Override
 	public void mergeType(TransactionType old, TransactionType other) {
 		super.mergeType(old, other);
-		old.setTps(old.getTotalCount() / (m_duration * 24 * 3600));
+		old.setTps(old.getTotalCount() / (duration * 24 * 3600));
 	}
 
 	@Override

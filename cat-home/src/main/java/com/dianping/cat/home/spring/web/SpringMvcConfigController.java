@@ -70,7 +70,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import lombok.AccessLevel;
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -1590,92 +1589,91 @@ public class SpringMvcConfigController {
 	}
 
 	public static class DomainGroupRow {
-		private final String m_domain;
+		private final String domain;
 
-		private final String m_groups;
+		private final String groups;
 
 		public DomainGroupRow(String domain, String groups) {
-			m_domain = domain;
-			m_groups = groups;
+			this.domain = domain;
+			this.groups = groups;
 		}
 
 		public String getDomain() {
-			return m_domain;
+			return domain;
 		}
 
 		public String getGroups() {
-			return m_groups;
+			return groups;
 		}
 	}
 
 	public static class GroupRow {
-		private final String m_id;
+		private final String id;
 
-		private final String m_ips;
+		private final String ips;
 
 		public GroupRow(String id, String ips) {
-			m_id = id;
-			m_ips = ips;
+			this.id = id;
+			this.ips = ips;
 		}
 
 		public String getId() {
-			return m_id;
+			return id;
 		}
 
 		public String getIps() {
-			return m_ips;
+			return ips;
 		}
 	}
 
 	public static class EdgeGroup {
-		private final List<EdgeConfig> m_edgeConfigs = new ArrayList<EdgeConfig>();
+		private final List<EdgeConfig> edgeConfigs = new ArrayList<EdgeConfig>();
 
-		private final NodeConfig m_nodeConfig;
+		private final NodeConfig nodeConfig;
 
 		public EdgeGroup(NodeConfig nodeConfig) {
-			m_nodeConfig = nodeConfig == null ? new NodeConfig() : nodeConfig;
+			this.nodeConfig = nodeConfig == null ? new NodeConfig() : nodeConfig;
 		}
 
 		public List<EdgeConfig> getEdgeConfigs() {
-			return m_edgeConfigs;
+			return edgeConfigs;
 		}
 
 		public NodeConfig getNodeConfig() {
-			return m_nodeConfig;
+			return nodeConfig;
 		}
 	}
 
 	public static class HeartbeatRuleItem {
-		private final String m_id;
+		private final String id;
 
-		private final String m_productlineText;
+		private final String productlineText;
 
-		private final String m_metricText;
+		private final String metricText;
 
 		@Setter
-		@Accessors(prefix = "m_")
-		private Boolean m_available = true;
+		private Boolean available = true;
 
 		public HeartbeatRuleItem(String id, String productlineText, String metricText) {
-			m_id = id;
-			m_productlineText = productlineText;
-			m_metricText = metricText;
+			this.id = id;
+			this.productlineText = productlineText;
+			this.metricText = metricText;
 		}
 
 		public Boolean getAvailable() {
-			return m_available;
+			return available;
 		}
 
 		public String getId() {
-			return m_id;
+			return id;
 		}
 
 		public String getMetricText() {
-			return m_metricText;
+			return metricText;
 		}
 
 		public String getProductlineText() {
-			return m_productlineText;
+			return productlineText;
 		}
 	}
 }

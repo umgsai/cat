@@ -47,7 +47,7 @@ public class LineGraphBuilder extends BaseVisitor {
 
 	private static final int SIZE = 60;
 
-	public Map<String, Map<String, Item>> m_dependencies = new HashMap<String, Map<String, Item>>();
+	public Map<String, Map<String, Item>> dependencies = new HashMap<String, Map<String, Item>>();
 
 	private Set<String> types = new TreeSet<String>();
 
@@ -96,11 +96,11 @@ public class LineGraphBuilder extends BaseVisitor {
 	}
 
 	public Item findOrCreateItem(String type, String id) {
-		Map<String, Item> items = m_dependencies.get(type);
+		Map<String, Item> items = dependencies.get(type);
 
 		if (items == null) {
 			items = new HashMap<String, Item>();
-			m_dependencies.put(type, items);
+			dependencies.put(type, items);
 		}
 
 		Item result = items.get(id);
@@ -135,9 +135,9 @@ public class LineGraphBuilder extends BaseVisitor {
 		Map<String, List<LineChart>> allCharts = new HashMap<String, List<LineChart>>();
 		for (String type : types) {
 			List<LineChart> charts = new ArrayList<LineChart>();
-			Map<String, Item> totalItems = m_dependencies.get(appendStr(type, TOTAL_COUNT));
-			Map<String, Item> errorItems = m_dependencies.get(appendStr(type, ERROR_COUNT));
-			Map<String, Item> avgItems = m_dependencies.get(appendStr(type, AVG));
+			Map<String, Item> totalItems = dependencies.get(appendStr(type, TOTAL_COUNT));
+			Map<String, Item> errorItems = dependencies.get(appendStr(type, ERROR_COUNT));
+			Map<String, Item> avgItems = dependencies.get(appendStr(type, AVG));
 
 			charts.add(buildLineChart(TOTAL_COUNT, totalItems));
 			charts.add(buildLineChart(ERROR_COUNT, errorItems));

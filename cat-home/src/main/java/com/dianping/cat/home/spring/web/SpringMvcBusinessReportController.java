@@ -284,21 +284,21 @@ public class SpringMvcBusinessReportController {
 	}
 
 	public static class RangeOption {
-		private final String m_title;
+		private final String title;
 
-		private final int m_duration;
+		private final int duration;
 
 		public RangeOption(String title, int duration) {
-			m_title = title;
-			m_duration = duration;
+			this.title = title;
+			this.duration = duration;
 		}
 
 		public int getDuration() {
-			return m_duration;
+			return duration;
 		}
 
 		public String getTitle() {
-			return m_title;
+			return title;
 		}
 	}
 }

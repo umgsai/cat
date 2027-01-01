@@ -17,24 +17,22 @@ import com.dianping.cat.statistic.ServerStatisticManager;
 import com.dianping.cat.support.Threads;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Accessors(prefix = "m_")
 public class SpringBackedBlockDumper implements BlockDumper {
 	@Setter
-	private BucketManager m_bucketManager;
+	private BucketManager bucketManager;
 
 	@Setter
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
 	@Setter
-	private ServerStatisticManager m_statisticManager;
+	private ServerStatisticManager statisticManager;
 
-	private final List<BlockingQueue<Block>> m_queues = new ArrayList<BlockingQueue<Block>>();
+	private final List<BlockingQueue<Block>> queues = new ArrayList<BlockingQueue<Block>>();
 
-	private final List<BlockWriter> m_writers = new ArrayList<BlockWriter>();
+	private final List<BlockWriter> writers = new ArrayList<BlockWriter>();
 
 	@Override
 	public void awaitTermination() throws InterruptedException {
@@ -43,7 +41,7 @@ public class SpringBackedBlockDumper implements BlockDumper {
 		while (index < 100) {
 			boolean allEmpty = true;
 
-			for (BlockingQueue<Block> queue : m_queues) {
+			for (BlockingQueue<Block> queue : queues) {
 				if (!queue.isEmpty()) {
 					allEmpty = false;
 					break;
@@ -57,7 +55,7 @@ public class SpringBackedBlockDumper implements BlockDumper {
 			index++;
 		}
 
-		for (BlockWriter writer : m_writers) {
+		for (BlockWriter writer : writers) {
 			writer.shutdown();
 		}
 	}
@@ -65,29 +63,29 @@ public class SpringBackedBlockDumper implements BlockDumper {
 	@Override
 	public void dump(Block block) throws IOException {
 		int hash = Math.abs(block.getDomain().hashCode());
-		int index = hash % m_writers.size();
-		BlockingQueue<Block> queue = m_queues.get(index);
+		int index = hash % writers.size();
+		BlockingQueue<Block> queue = queues.get(index);
 		boolean success = queue.offer(block);
 
 		if (!success) {
-			m_statisticManager.addBlockLoss(1);
+			statisticManager.addBlockLoss(1);
 			log.warn("Block dump queue is full, index={}.", index);
 			Cat.logError(new IllegalStateException("Block dump queue is full, index=" + index));
 		} else {
-			m_statisticManager.addBlockTotal(1);
+			statisticManager.addBlockTotal(1);
 		}
 	}
 
 	@Override
 	public void initialize(int hour) {
-		int threads = m_configManager.getMessageDumpThreads();
+		int threads = configManager.getMessageDumpThreads();
 
 		for (int i = 0; i < threads; i++) {
 			BlockingQueue<Block> queue = new ArrayBlockingQueue<Block>(10000);
 			BlockWriter writer = newWriter();
 
-			m_queues.add(queue);
-			m_writers.add(writer);
+			queues.add(queue);
+			writers.add(writer);
 
 			writer.initialize(hour, i, queue);
 			Threads.forGroup("Cat").start(writer);
@@ -97,8 +95,8 @@ public class SpringBackedBlockDumper implements BlockDumper {
 	private BlockWriter newWriter() {
 		SpringBackedBlockWriter writer = new SpringBackedBlockWriter();
 
-		writer.setBucketManager(m_bucketManager);
-		writer.setStatisticManager(m_statisticManager);
+		writer.setBucketManager(bucketManager);
+		writer.setStatisticManager(statisticManager);
 		return writer;
 	}
 }

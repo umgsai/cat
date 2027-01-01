@@ -41,9 +41,9 @@ import lombok.extern.slf4j.Slf4j;
 public class EventDecorator extends Decorator {
 	public static final String ID = AlertType.Event.getName();
 
-	public Configuration m_configuration;
+	public Configuration configuration;
 
-	protected DateFormat m_linkFormat = new SimpleDateFormat("yyyyMMddHH");
+	protected DateFormat linkFormat = new SimpleDateFormat("yyyyMMddHH");
 
 	@Override
 	public String generateContent(AlertEntity alert) {
@@ -55,7 +55,7 @@ public class EventDecorator extends Decorator {
 		datas.put("name", fields[1]);
 		datas.put("content", alert.getContent());
 		datas.put("date", m_format.format(alert.getDate()));
-		datas.put("linkDate", m_linkFormat.format(alert.getDate()));
+		datas.put("linkDate", linkFormat.format(alert.getDate()));
 
 		StringWriter sw = new StringWriter(5000);
 
@@ -85,21 +85,21 @@ public class EventDecorator extends Decorator {
 	}
 
 	private Configuration getConfiguration() {
-		if (m_configuration == null) {
+		if (configuration == null) {
 			initialize();
 		}
-		return m_configuration;
+		return configuration;
 	}
 
 	@PostConstruct
 	public void initialize() {
-		if (m_configuration != null) {
+		if (configuration != null) {
 			return;
 		}
-		m_configuration = new Configuration();
-		m_configuration.setDefaultEncoding("UTF-8");
+		configuration = new Configuration();
+		configuration.setDefaultEncoding("UTF-8");
 		try {
-			m_configuration.setClassForTemplateLoading(this.getClass(), "/freemaker");
+			configuration.setClassForTemplateLoading(this.getClass(), "/freemaker");
 		} catch (Exception e) {
 			log.error("Unable to initialize event alert decorator template loading.", e);
 			Cat.logError(e);

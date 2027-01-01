@@ -975,78 +975,78 @@ public class SpringMvcProblemController {
 	}
 
 	private class HistoryDates {
-		private final long m_date;
+		private final long date;
 
-		private final Date m_displayEnd;
+		private final Date displayEnd;
 
-		private final Date m_end;
+		private final Date end;
 
-		private final String m_reportType;
+		private final String reportType;
 
-		private final Date m_start;
+		private final Date start;
 
 		private HistoryDates(long date, String reportType, Date start, Date end) {
-			m_date = date;
-			m_reportType = reportType;
-			m_start = start;
-			m_end = end;
-			m_displayEnd = new Date(end.getTime() - 1000);
+			this.date = date;
+			this.reportType = reportType;
+			this.start = start;
+			this.end = end;
+			displayEnd = new Date(end.getTime() - 1000);
 		}
 
 		private String getCustomDate() {
-			return "&startDate=" + dayFormat.format(m_start) + "&endDate=" + dayFormat.format(m_end);
+			return "&startDate=" + dayFormat.format(start) + "&endDate=" + dayFormat.format(end);
 		}
 
 		private long getDate() {
-			return m_date;
+			return date;
 		}
 
 		private Date getDisplayEnd() {
-			return m_displayEnd;
+			return displayEnd;
 		}
 
 		private Date getEnd() {
-			return m_end;
+			return end;
 		}
 
 		private String getReportType() {
-			return m_reportType;
+			return reportType;
 		}
 
 		private Date getStart() {
-			return m_start;
+			return start;
 		}
 	}
 
 	private class TrendData {
-		private int m_duration = 1;
+		private int duration = 1;
 
-		private double[] m_values = new double[0];
+		private double[] values = new double[0];
 
 		private void add(GraphTrend graphTrend) {
 			if (graphTrend == null) {
 				return;
 			}
-			m_duration = graphTrend.getDuration() <= 0 ? 1 : graphTrend.getDuration();
+			duration = graphTrend.getDuration() <= 0 ? 1 : graphTrend.getDuration();
 			double[] values = parseDoubles(graphTrend.getFails());
 
-			if (values.length > m_values.length) {
+			if (values.length > this.values.length) {
 				double[] result = new double[values.length];
 
-				System.arraycopy(m_values, 0, result, 0, m_values.length);
-				m_values = result;
+				System.arraycopy(this.values, 0, result, 0, this.values.length);
+				this.values = result;
 			}
 			for (int i = 0; i < values.length; i++) {
-				m_values[i] += values[i];
+				this.values[i] += values[i];
 			}
 		}
 
 		private int getDuration() {
-			return m_duration;
+			return duration;
 		}
 
 		private double[] getValues() {
-			return m_values;
+			return values;
 		}
 	}
 }

@@ -31,12 +31,12 @@ public class GraphConstrant {
 
 	public static final String LINE = "###############################################";
 
-	public static int OK = 1;
+	public static final int OK = 1;
 
-	public static int WARN = 2;
+	public static final int WARN = 2;
 
-	public static int ERROR = 3;
+	public static final int ERROR = 3;
 
-	public static int OP_ERROR = 4;
+	public static final int OP_ERROR = 4;
 
 }

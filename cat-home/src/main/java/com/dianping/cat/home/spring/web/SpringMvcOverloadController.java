@@ -25,18 +25,16 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import lombok.AccessLevel;
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Controller
 public class SpringMvcOverloadController {
-	private final DateFormat m_format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+	private final DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
 	@Setter(AccessLevel.PACKAGE)
-	@Accessors(prefix = "m_")
 	@Resource
-	private TableCapacityService m_tableCapacityService;
+	private TableCapacityService tableCapacityService;
 
 	@GetMapping("/mvc/r/overload")
 	public void overload(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
@@ -58,7 +56,7 @@ public class SpringMvcOverloadController {
 		List<OverloadReport> reports;
 
 		try {
-			reports = m_tableCapacityService.queryOverloadReports(startTime, endTime);
+			reports = tableCapacityService.queryOverloadReports(startTime, endTime);
 		} catch (RuntimeException e) {
 			log.error("Unable to query overload reports, startTime={}, endTime={}.", startTime, endTime, e);
 			Cat.logError(e);
@@ -104,8 +102,8 @@ public class SpringMvcOverloadController {
 		if (StringUtils.isEmpty(value)) {
 			throw new ParseException("empty date", 0);
 		}
-		synchronized (m_format) {
-			return m_format.parse(value);
+		synchronized (dateFormat) {
+			return dateFormat.parse(value);
 		}
 	}
 

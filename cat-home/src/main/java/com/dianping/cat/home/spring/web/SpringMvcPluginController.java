@@ -21,20 +21,20 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 @Controller
 public class SpringMvcPluginController {
-	private final Map<String, String> m_serverMapping = new LinkedHashMap<String, String>();
+	private final Map<String, String> serverMapping = new LinkedHashMap<String, String>();
 
 	public SpringMvcPluginController() {
 		// Production
-		m_serverMapping.put("10.1.6.37:8080", "cat.dianpingoa.com");
-		m_serverMapping.put("10.1.8.64:8080", "cat.dianpingoa.com");
-		m_serverMapping.put("10.1.6.102:8080", "cat.dianpingoa.com");
-		m_serverMapping.put("10.1.6.108:8080", "cat.dianpingoa.com");
-		m_serverMapping.put("10.1.6.126:8080", "cat.dianpingoa.com");
-		m_serverMapping.put("10.1.6.128:8080", "cat.dianpingoa.com");
-		m_serverMapping.put("10.1.6.145:8080", "cat.dianpingoa.com");
+		serverMapping.put("10.1.6.37:8080", "cat.dianpingoa.com");
+		serverMapping.put("10.1.8.64:8080", "cat.dianpingoa.com");
+		serverMapping.put("10.1.6.102:8080", "cat.dianpingoa.com");
+		serverMapping.put("10.1.6.108:8080", "cat.dianpingoa.com");
+		serverMapping.put("10.1.6.126:8080", "cat.dianpingoa.com");
+		serverMapping.put("10.1.6.128:8080", "cat.dianpingoa.com");
+		serverMapping.put("10.1.6.145:8080", "cat.dianpingoa.com");
 
 		// QATE
-		m_serverMapping.put("192.168.7.70:8080", "cat.qa.dianpingoa.com");
+		serverMapping.put("192.168.7.70:8080", "cat.qa.dianpingoa.com");
 	}
 
 	@GetMapping("/s/plugin/chrome")
@@ -120,7 +120,7 @@ public class SpringMvcPluginController {
 	}
 
 	String serverMappingJson() {
-		return JSON.toJSONString(m_serverMapping);
+		return JSON.toJSONString(serverMapping);
 	}
 
 	private void writeChromeSource(HttpServletResponse response) throws IOException {

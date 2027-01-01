@@ -188,28 +188,28 @@ public class SpringMvcModelController {
 	}
 
 	static class PathParts {
-		private final String m_domain;
+		private final String domain;
 
-		private final ModelPeriod m_period;
+		private final ModelPeriod period;
 
-		private final String m_report;
+		private final String report;
 
 		PathParts(String report, String domain, String period) {
-			m_report = report;
-			m_domain = domain;
-			m_period = period == null ? ModelPeriod.CURRENT : ModelPeriod.getByName(period, ModelPeriod.CURRENT);
+			this.report = report;
+			this.domain = domain;
+			this.period = period == null ? ModelPeriod.CURRENT : ModelPeriod.getByName(period, ModelPeriod.CURRENT);
 		}
 
 		public String getDomain() {
-			return m_domain;
+			return domain;
 		}
 
 		public ModelPeriod getPeriod() {
-			return m_period;
+			return period;
 		}
 
 		public String getReport() {
-			return m_report;
+			return report;
 		}
 	}
 }

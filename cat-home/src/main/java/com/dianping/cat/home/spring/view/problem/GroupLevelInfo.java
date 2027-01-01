@@ -16,30 +16,30 @@ import com.dianping.cat.helper.SortHelper;
 import com.dianping.cat.report.view.ProblemReportHelper;
 
 public class GroupLevelInfo {
-	private List<String> m_datas = new ArrayList<String>();
+	private List<String> datas = new ArrayList<String>();
 
-	private String m_date;
+	private String date;
 
-	private String m_domain;
+	private String domain;
 
-	private Map<String, GroupStatistics> m_groupStatistics = new LinkedHashMap<String, GroupStatistics>();
+	private Map<String, GroupStatistics> groupStatistics = new LinkedHashMap<String, GroupStatistics>();
 
-	private String m_ipAddress;
+	private String ipAddress;
 
-	private int m_minutes;
+	private int minutes;
 
-	private long m_longDate;
+	private long longDate;
 
 	public GroupLevelInfo(String domain, String ipAddress, String date, long longDate, int lastMinute) {
-		m_date = date;
-		m_domain = domain;
-		m_ipAddress = ipAddress;
-		m_minutes = lastMinute;
-		m_longDate = longDate;
+		this.date = date;
+		this.domain = domain;
+		this.ipAddress = ipAddress;
+		minutes = lastMinute;
+		this.longDate = longDate;
 	}
 
 	public GroupLevelInfo display(ProblemReport report) {
-		Machine machine = report.getMachines().get(m_ipAddress);
+		Machine machine = report.getMachines().get(ipAddress);
 		if (machine == null) {
 			return null;
 		}
@@ -52,33 +52,33 @@ public class GroupLevelInfo {
 				JavaThread thread = entry.getValue();
 
 				String groupName = thread.getGroupName();
-				GroupStatistics statistics = findOrCreateGroupStatistics(groupName, m_minutes);
+				GroupStatistics statistics = findOrCreateGroupStatistics(groupName, minutes);
 				statistics.add(thread.getSegments(), entity.getType());
 			}
 		}
 		long currentTimeMillis = System.currentTimeMillis();
 		long currentHours = currentTimeMillis - currentTimeMillis % (60 * 60 * 1000);
 
-		if (currentHours == m_longDate) {
-			for (int i = m_minutes; i >= 0; i--) {
-				m_datas.add(getShowDetailByMinute(i));
+		if (currentHours == longDate) {
+			for (int i = minutes; i >= 0; i--) {
+				datas.add(getShowDetailByMinute(i));
 			}
 		} else {
-			for (int i = 0; i <= m_minutes; i++) {
-				m_datas.add(getShowDetailByMinute(i));
+			for (int i = 0; i <= minutes; i++) {
+				datas.add(getShowDetailByMinute(i));
 			}
 		}
 		return this;
 	}
 
 	public GroupStatistics findOrCreateGroupStatistics(String groupName, int lastMinute) {
-		m_minutes = lastMinute;
+		minutes = lastMinute;
 
-		GroupStatistics value = m_groupStatistics.get(groupName);
+		GroupStatistics value = groupStatistics.get(groupName);
 		if (value == null) {
 			GroupStatistics result = new GroupStatistics(lastMinute);
 
-			m_groupStatistics.put(groupName, result);
+			groupStatistics.put(groupName, result);
 			return result;
 		} else {
 			return value;
@@ -86,23 +86,23 @@ public class GroupLevelInfo {
 	}
 
 	public List<String> getDatas() {
-		return m_datas;
+		return datas;
 	}
 
 	public List<String> getGroups() {
-		return SortHelper.sortDomain(m_groupStatistics.keySet());
+		return SortHelper.sortDomain(groupStatistics.keySet());
 	}
 
 	private String getDisplayHour() {
-		return m_date.substring(8, 10);
+		return date.substring(8, 10);
 	}
 
 	private String getShowDetailByMinute(int minute) {
 		Map<String, String> params = new LinkedHashMap<String, String>();
 		String baseUrl = "/cat/mvc/r/p?op=detail";
-		params.put("domain", m_domain);
-		params.put("ip", m_ipAddress);
-		params.put("date", m_date);
+		params.put("domain", domain);
+		params.put("ip", ipAddress);
+		params.put("date", date);
 		params.put("minute", Integer.toString(minute));
 
 		StringBuilder sb = new StringBuilder().append("<td>");
@@ -119,7 +119,7 @@ public class GroupLevelInfo {
 		for (String group : getGroups()) {
 			sb.append("<td>");
 			params.put("group", group);
-			GroupStatistics value = m_groupStatistics.get(group);
+			GroupStatistics value = groupStatistics.get(group);
 			for (String temp : value.getStatistics().get(minute)) {
 				String url = ProblemReportHelper.createLinkString(baseUrl, temp, params, "");
 				sb.append(url);
@@ -130,11 +130,11 @@ public class GroupLevelInfo {
 	}
 
 	public static class GroupStatistics {
-		private Map<Integer, TreeSet<String>> m_statistics = new LinkedHashMap<Integer, TreeSet<String>>();
+		private Map<Integer, TreeSet<String>> statistics = new LinkedHashMap<Integer, TreeSet<String>>();
 
 		public GroupStatistics(int lastMinute) {
 			for (int i = 0; i <= lastMinute; i++) {
-				m_statistics.put(i, new TreeSet<String>());
+				statistics.put(i, new TreeSet<String>());
 			}
 		}
 
@@ -145,20 +145,20 @@ public class GroupLevelInfo {
 		}
 
 		public TreeSet<String> findOrCreate(Integer key) {
-			TreeSet<String> result = m_statistics.get(key);
+			TreeSet<String> result = statistics.get(key);
 			if (result == null) {
 				result = new TreeSet<String>();
-				m_statistics.put(key, result);
+				statistics.put(key, result);
 			}
 			return result;
 		}
 
 		public Map<Integer, TreeSet<String>> getStatistics() {
-			return m_statistics;
+			return statistics;
 		}
 
 		public TreeSet<String> getTag(int minutes) {
-			return m_statistics.get(minutes);
+			return statistics.get(minutes);
 		}
 	}
 }

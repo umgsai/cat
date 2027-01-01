@@ -18,14 +18,38 @@
  */
 package com.dianping.cat.report.page.state;
 
+import java.util.Date;
+import java.util.Set;
+
 import org.junit.Assert;
 import org.junit.Test;
 
+import com.dianping.cat.Constants;
 import com.dianping.cat.consumer.state.model.entity.StateReport;
 import com.dianping.cat.consumer.state.model.transform.DefaultSaxParser;
+import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.page.state.task.HistoryStateReportMerger;
 
 public class StateReportMergerTest {
+	@Test
+	public void shouldAggregateOnlySelectedDomainAndMachinesIntoHourlyGraph() {
+		StateReport report = new StateReport("cat").setStartTime(new Date(0)).setEndTime(new Date(Constants.HOUR));
+		long minute = TimeHelper.ONE_MINUTE;
+		var first = report.findOrCreateMachine("10.0.0.1");
+		first.findOrCreateProcessDomain("orders").findOrCreateDetail(minute).setTotal(7);
+		first.findOrCreateProcessDomain("other").findOrCreateDetail(minute).setTotal(99);
+		report.findOrCreateMachine("10.0.0.2").findOrCreateProcessDomain("orders").findOrCreateDetail(minute).setTotal(5);
+
+		StateHourlyGraphVisitor all = new StateHourlyGraphVisitor(Constants.ALL, Set.of(), "orders:total", 3);
+		report.accept(all);
+		Assert.assertArrayEquals(new Double[] { 0.0, 12.0, 0.0 }, all.getData());
+		Assert.assertEquals("cat", all.getStateReport().getDomain());
+		Assert.assertEquals(12, all.getProcessDomain("orders").findDetail(minute).getTotal());
+
+		StateHourlyGraphVisitor selected = new StateHourlyGraphVisitor("10.0.0.2", Set.of(), "orders:total", 3);
+		report.accept(selected);
+		Assert.assertArrayEquals(new Double[] { 0.0, 5.0, 0.0 }, selected.getData());
+	}
 
 	@Test
 	public void testHistoryStateReportMerge() throws Exception {
