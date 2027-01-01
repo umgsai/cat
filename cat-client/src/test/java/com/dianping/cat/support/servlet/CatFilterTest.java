@@ -59,14 +59,14 @@ import com.github.netty.protocol.HttpServletProtocol;
 import com.github.netty.protocol.servlet.ServletContext;
 
 public class CatFilterTest extends CatClientTestSupport {
-	private HttpServer m_server;
+	private HttpServer server;
 
-	private int m_port;
+	private int port;
 
 	@After
 	public void after() {
-		if (m_server != null) {
-			m_server.stop();
+		if (server != null) {
+			server.stop();
 		}
 
 		MessageAssert.reset();
@@ -79,17 +79,17 @@ public class CatFilterTest extends CatClientTestSupport {
 		Cat.getBootstrap().initializeByDomain("mockApp");
 
 		try (ServerSocket socket = new ServerSocket(0)) {
-			m_port = socket.getLocalPort();
+			port = socket.getLocalPort();
 		} catch (IOException e) {
 			throw new IllegalStateException("Unable to allocate a free port", e);
 		}
 
-		m_server = new HttpServer(m_port);
-		m_server.start();
+		server = new HttpServer(port);
+		server.start();
 	}
 
 	private String httpCall(String uri, PropertyContext ctx) throws IOException {
-		String url = "http://localhost:" + m_port + uri;
+		String url = "http://localhost:" + port + uri;
 		final UrlIO u = Urls.forIO().connectTimeout(1000);
 		Map<String, List<String>> responseHeaders = new HashMap<String, List<String>>();
 

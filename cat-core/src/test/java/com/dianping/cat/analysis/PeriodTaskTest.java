@@ -48,7 +48,7 @@ public class PeriodTaskTest {
 		}
 		task.run();
 
-		Assert.assertEquals(size, analyzer.m_count);
+		Assert.assertEquals(size, analyzer.count);
 		Assert.assertEquals(analyzer, task.getAnalyzer());
 		Assert.assertEquals(true, task.getName().startsWith("MockAnalyzer"));
 		task.shutdown();
@@ -56,10 +56,10 @@ public class PeriodTaskTest {
 
 	public static class MockAnalyzer extends AbstractMessageAnalyzer<Object> {
 
-		public int m_count;
+		public int count;
 
 		public int getCount() {
-			return m_count;
+			return count;
 		}
 
 		@Override
@@ -73,8 +73,8 @@ public class PeriodTaskTest {
 
 		@Override
 		protected void process(MessageTree tree) {
-			m_count++;
-			if (m_count % 10 == 0) {
+			count++;
+			if (count % 10 == 0) {
 				throw new RuntimeException("this is for test, Please ignore it");
 			}
 		}

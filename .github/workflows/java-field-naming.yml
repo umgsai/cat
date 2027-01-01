@@ -1,0 +1,27 @@
+name: Java field naming
+
+on:
+  push:
+    paths:
+      - '**/*.java'
+      - '.github/workflows/java-field-naming.yml'
+  pull_request:
+    paths:
+      - '**/*.java'
+      - '.github/workflows/java-field-naming.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  field-naming:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+      - name: Check Java fields and Lombok prefixes
+        run: java script/CheckFieldMigration.java lint

@@ -29,19 +29,19 @@ import com.dianping.cat.report.page.heartbeat.task.HeartbeatDailyMerger;
 
 public class HeartbeatDailyMergerTest {
 
-	private SimpleDateFormat m_sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
 	@Test
 	public void test() throws Exception {
 		String oldXml = new String(getClass().getResourceAsStream("heartbeat.xml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 		HeartbeatReport report1 = DefaultSaxParser.parse(oldXml);
-		report1.setStartTime(m_sdf.parse("2015-02-26 00:00:00"));
+		report1.setStartTime(dateFormat.parse("2015-02-26 00:00:00"));
 		HeartbeatReport report2 = DefaultSaxParser.parse(oldXml);
-		report2.setStartTime(m_sdf.parse("2015-02-26 05:00:00"));
+		report2.setStartTime(dateFormat.parse("2015-02-26 05:00:00"));
 		String result = new String(getClass().getResourceAsStream("dailyReport.xml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 
 		HeartbeatDailyMerger merger = new HeartbeatDailyMerger(new HeartbeatReport("cat"),
-								m_sdf.parse("2015-02-26 00:00:00").getTime());
+								dateFormat.parse("2015-02-26 00:00:00").getTime());
 
 		merger.visitHeartbeatReport(report1);
 		merger.visitHeartbeatReport(report2);

@@ -37,9 +37,9 @@ import com.dianping.cat.statistic.ServerStatisticManager;
 
 public class StateAnalyzerTest {
 
-	private StateAnalyzer m_analyzer;
+	private StateAnalyzer analyzer;
 
-	private String m_domain = "group";
+	private String domain = "group";
 
 	@Before
 	public void setUp() throws Exception {
@@ -48,13 +48,13 @@ public class StateAnalyzerTest {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd HH:mm:ss:SS");
 		Date date = sdf.parse("20120101 00:00:00:00");
 
-		m_analyzer = createAnalyzer();
-		m_analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
+		analyzer = createAnalyzer();
+		analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
 	}
 
 	@Test
 	public void testProcess() throws Exception {
-		StateReport report = m_analyzer.getReport(m_domain);
+		StateReport report = analyzer.getReport(domain);
 
 		String expected = new String(getClass().getResourceAsStream("state_analyzer.xml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 
@@ -94,17 +94,17 @@ public class StateAnalyzerTest {
 	}
 
 	private static class MockStateReportManager extends MockReportManager<StateReport> {
-		private final ReportDelegate<StateReport> m_delegate = new StateDelegate();
+		private final ReportDelegate<StateReport> delegate = new StateDelegate();
 
-		private StateReport m_report;
+		private StateReport report;
 
 		@Override
 		public StateReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			if (m_report == null) {
-				m_report = m_delegate.makeReport(domain, startTime, Constants.HOUR);
+			if (report == null) {
+				report = delegate.makeReport(domain, startTime, Constants.HOUR);
 			}
 
-			return m_report;
+			return report;
 		}
 
 		@Override

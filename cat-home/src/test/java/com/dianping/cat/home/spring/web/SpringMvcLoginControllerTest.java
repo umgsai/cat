@@ -17,24 +17,24 @@ import com.dianping.cat.system.page.login.service.SigninService;
 public class SpringMvcLoginControllerTest {
 
 	private static class StubSigninService extends SigninService {
-		private Session m_session;
+		private Session session;
 
-		private Credential m_credential;
+		private Credential credential;
 
-		private int m_signinCount;
+		private int signinCount;
 
-		private int m_signoutCount;
+		private int signoutCount;
 
 		@Override
 		public Session signin(SigninContext ctx, Credential credential) {
-			m_signinCount++;
-			m_credential = credential;
-			return m_session;
+			signinCount++;
+			this.credential = credential;
+			return session;
 		}
 
 		@Override
 		public void signout(SigninContext ctx) {
-			m_signoutCount++;
+			signoutCount++;
 		}
 	}
 
@@ -84,7 +84,7 @@ public class SpringMvcLoginControllerTest {
 		Assert.assertEquals("/cat/mvc/r/e?op=view", fixture.attributes.get("rtnUrl"));
 		Assert.assertNull(fixture.attributes.get("loginError"));
 		Assert.assertNull(fixture.state.redirect);
-		Assert.assertEquals(0, fixture.signinService.m_signinCount);
+		Assert.assertEquals(0, fixture.signinService.signinCount);
 	}
 
 	@Test
@@ -103,7 +103,7 @@ public class SpringMvcLoginControllerTest {
 
 		fixture.callGet(SpringMvcControllerTestSupport.params("op", "logout"));
 
-		Assert.assertEquals(1, fixture.signinService.m_signoutCount);
+		Assert.assertEquals(1, fixture.signinService.signoutCount);
 		Assert.assertEquals("/cat/mvc/vue/s/config?op=projects", fixture.state.redirect);
 		Assert.assertEquals(0, fixture.dispatcher.forwardCount);
 	}
@@ -112,12 +112,12 @@ public class SpringMvcLoginControllerTest {
 	public void shouldRedirectToDefaultPageAfterSuccessfulLogin() throws Exception {
 		Fixture fixture = new Fixture();
 
-		fixture.signinService.m_session = session();
+		fixture.signinService.session = session();
 		fixture.callPost(SpringMvcControllerTestSupport.params("account", "admin", "password", "secret"));
 
-		Assert.assertEquals(1, fixture.signinService.m_signinCount);
-		Assert.assertEquals("admin", fixture.signinService.m_credential.getAccount());
-		Assert.assertEquals("secret", fixture.signinService.m_credential.getPassword());
+		Assert.assertEquals(1, fixture.signinService.signinCount);
+		Assert.assertEquals("admin", fixture.signinService.credential.getAccount());
+		Assert.assertEquals("secret", fixture.signinService.credential.getPassword());
 		Assert.assertEquals("/cat/mvc/vue/s/config?op=projects", fixture.state.redirect);
 	}
 
@@ -125,7 +125,7 @@ public class SpringMvcLoginControllerTest {
 	public void shouldRedirectToRequestedReturnUrlAfterSuccessfulLogin() throws Exception {
 		Fixture fixture = new Fixture();
 
-		fixture.signinService.m_session = session();
+		fixture.signinService.session = session();
 		fixture.callPost(SpringMvcControllerTestSupport.params("account", "admin", "password", "secret", "rtnUrl",
 		      "/cat/mvc/r/e?op=view"));
 
@@ -155,7 +155,7 @@ public class SpringMvcLoginControllerTest {
 
 	private String loginRedirect(String context, String target) throws Exception {
 		Fixture fixture = new Fixture();
-		fixture.signinService.m_session = session();
+		fixture.signinService.session = session();
 		var params = Map.of("account", "admin", "password", "secret", "rtnUrl", target);
 		fixture.controller.submit(SpringMvcControllerTestSupport.request(context, context + "/mvc/s/login", params,
 				fixture.attributes, fixture.dispatcher), SpringMvcControllerTestSupport.response(fixture.state));
@@ -166,7 +166,7 @@ public class SpringMvcLoginControllerTest {
 	public void shouldRejectLoginLoopReturnUrl() throws Exception {
 		Fixture fixture = new Fixture();
 
-		fixture.signinService.m_session = session();
+		fixture.signinService.session = session();
 		fixture.callPost(SpringMvcControllerTestSupport.params("account", "admin", "password", "secret", "rtnUrl",
 		      "/cat/s/login?op=logout"));
 
@@ -174,7 +174,7 @@ public class SpringMvcLoginControllerTest {
 
 		Fixture vueLogin = new Fixture();
 
-		vueLogin.signinService.m_session = session();
+		vueLogin.signinService.session = session();
 		vueLogin.callPost(SpringMvcControllerTestSupport.params("account", "admin", "password", "secret", "rtnUrl",
 		      "/cat/mvc/vue/s/login"));
 
@@ -189,7 +189,7 @@ public class SpringMvcLoginControllerTest {
 		fixture.callPost(SpringMvcControllerTestSupport.params("account", "admin", "password", "wrong", "rtnUrl",
 		      rtnUrl));
 
-		Assert.assertEquals(1, fixture.signinService.m_signinCount);
+		Assert.assertEquals(1, fixture.signinService.signinCount);
 		String expected = "/cat/mvc/vue/s/login?error=biz.login&rtnUrl="
 		      + URLEncoder.encode(rtnUrl, StandardCharsets.UTF_8);
 
@@ -214,19 +214,19 @@ public class SpringMvcLoginControllerTest {
 		Fixture fixture1 = new Fixture();
 
 		fixture1.callPost(missingAccount);
-		Assert.assertEquals(0, fixture1.signinService.m_signinCount);
+		Assert.assertEquals(0, fixture1.signinService.signinCount);
 		Assert.assertEquals("/cat/mvc/vue/s/login?error=biz.login", fixture1.state.redirect);
 
 		Fixture fixture2 = new Fixture();
 
 		fixture2.callPost(SpringMvcControllerTestSupport.params("account", "", "password", "secret"));
-		Assert.assertEquals(0, fixture2.signinService.m_signinCount);
+		Assert.assertEquals(0, fixture2.signinService.signinCount);
 		Assert.assertEquals("/cat/mvc/vue/s/login?error=biz.login", fixture2.state.redirect);
 
 		Fixture fixture3 = new Fixture();
 
 		fixture3.callPost(SpringMvcControllerTestSupport.params("account", "admin"));
-		Assert.assertEquals(0, fixture3.signinService.m_signinCount);
+		Assert.assertEquals(0, fixture3.signinService.signinCount);
 		Assert.assertEquals("/cat/mvc/vue/s/login?error=biz.login", fixture3.state.redirect);
 	}
 }

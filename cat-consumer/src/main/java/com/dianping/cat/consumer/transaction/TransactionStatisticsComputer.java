@@ -49,20 +49,19 @@ public class TransactionStatisticsComputer extends BaseVisitor {
 	public final static double PERCENT_9999 = 99.99;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private double m_duration = 3600;
+	@Accessors(chain = true)
+	private double duration = 3600;
 
-	private boolean m_clearAll = false;
+	private boolean clearAll = false;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private int m_maxDurationMinute = 1;
+	private int maxDurationMinute = 1;
 
 	public TransactionStatisticsComputer() {
 	}
 
 	public TransactionStatisticsComputer(boolean clearAll) {
-		m_clearAll = clearAll;
+		this.clearAll = clearAll;
 	}
 
 	public Map<Double, Integer> computeLineValue(Map<Integer, AllDuration> sorted, double[] percents) {
@@ -108,7 +107,7 @@ public class TransactionStatisticsComputer extends BaseVisitor {
 	}
 
 	public int getMaxDurationMinute() {
-		return m_maxDurationMinute;
+		return maxDurationMinute;
 	}
 
 	public Map<Integer, AllDuration> sortMap(Map<Integer, AllDuration> durations) {
@@ -162,11 +161,11 @@ public class TransactionStatisticsComputer extends BaseVisitor {
 				name.setLine9999Value(lineValues.get(PERCENT_9999));
 			}
 		}
-		if (m_duration > 0) {
-			name.setTps(name.getTotalCount() * 1.0 / m_duration);
+		if (duration > 0) {
+			name.setTps(name.getTotalCount() * 1.0 / duration);
 		}
 
-		if (m_clearAll) {
+		if (clearAll) {
 			name.getAllDurations().clear();
 		}
 	}
@@ -196,12 +195,12 @@ public class TransactionStatisticsComputer extends BaseVisitor {
 		long current = System.currentTimeMillis() / 1000 / 60;
 		int min = (int) (current % (60));
 
-		if (!allDurations.isEmpty() && range.getValue() + m_maxDurationMinute < min) {
+		if (!allDurations.isEmpty() && range.getValue() + maxDurationMinute < min) {
 			range.getAllDurations().clear();
 			range.setClearDuration(true);
 		}
 
-		if (m_clearAll) {
+		if (clearAll) {
 			range.getAllDurations().clear();
 		}
 	}
@@ -231,12 +230,12 @@ public class TransactionStatisticsComputer extends BaseVisitor {
 		long current = System.currentTimeMillis() / 1000 / 60;
 		int min = (int) (current % (60));
 
-		if (!allDurations.isEmpty() && range2.getValue() + m_maxDurationMinute < min) {
+		if (!allDurations.isEmpty() && range2.getValue() + maxDurationMinute < min) {
 			range2.getAllDurations().clear();
 			range2.setClearDuration(true);
 		}
 
-		if (m_clearAll) {
+		if (clearAll) {
 			range2.getAllDurations().clear();
 		}
 	}
@@ -272,11 +271,11 @@ public class TransactionStatisticsComputer extends BaseVisitor {
 				type.setLine9999Value(lineValues.get(PERCENT_9999));
 			}
 
-			if (m_duration > 0) {
-				type.setTps(type.getTotalCount() * 1.0 / m_duration);
+			if (duration > 0) {
+				type.setTps(type.getTotalCount() * 1.0 / duration);
 			}
 		}
-		if (m_clearAll) {
+		if (clearAll) {
 			type.getAllDurations().clear();
 		}
 	}

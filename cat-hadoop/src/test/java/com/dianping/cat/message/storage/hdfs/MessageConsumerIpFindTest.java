@@ -28,7 +28,7 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.tree.MessageId;
 
 public class MessageConsumerIpFindTest {
-	private MessageConsumerFinder m_finder;
+	private MessageConsumerFinder finder;
 
 	@Before
 	public void before() throws Exception {
@@ -40,13 +40,13 @@ public class MessageConsumerIpFindTest {
 		fileSystemManager.setConfigManager(config);
 		fileSystemManager.initialize();
 		finder.setFileSystemManager(fileSystemManager);
-		m_finder = finder;
+		this.finder = finder;
 	}
 
 	@Test
 	public void test() {
 		MessageId id = MessageId.parse("shop-web-0a420d56-405915-16");
-		Set<String> ips = m_finder.findConsumerIps(id.getDomain(), id.getHour());
+		Set<String> ips = finder.findConsumerIps(id.getDomain(), id.getHour());
 
 		System.err.println(ips);
 	}

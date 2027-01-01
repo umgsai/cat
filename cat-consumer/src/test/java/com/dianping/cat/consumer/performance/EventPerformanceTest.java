@@ -118,17 +118,17 @@ public class EventPerformanceTest {
 	}
 
 	private static class MockEventReportManager extends MockReportManager<EventReport> {
-		private final ReportDelegate<EventReport> m_delegate = new EventDelegate();
+		private final ReportDelegate<EventReport> delegate = new EventDelegate();
 
-		private EventReport m_report;
+		private EventReport report;
 
 		@Override
 		public EventReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			if (m_report == null) {
-				m_report = m_delegate.makeReport(domain, startTime, Constants.HOUR);
+			if (report == null) {
+				report = delegate.makeReport(domain, startTime, Constants.HOUR);
 			}
 
-			return m_report;
+			return report;
 		}
 
 		@Override

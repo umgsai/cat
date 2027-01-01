@@ -210,7 +210,7 @@ public class SpringMvcProblemControllerTest {
 	}
 
 	private class RecordingProblemModelService implements ModelService<ProblemReport> {
-		private String m_lastQueryType;
+		private String lastQueryType;
 
 		@Override
 		public String getName() {
@@ -221,7 +221,7 @@ public class SpringMvcProblemControllerTest {
 		public ModelResponse<ProblemReport> invoke(ModelRequest request) {
 			ModelResponse<ProblemReport> response = new ModelResponse<ProblemReport>();
 
-			m_lastQueryType = request.getProperty("queryType");
+			lastQueryType = request.getProperty("queryType");
 			response.setModel(report(request.getDomain(), request.getStartTime()));
 			return response;
 		}
@@ -232,7 +232,7 @@ public class SpringMvcProblemControllerTest {
 		}
 
 		private String getLastQueryType() {
-			return m_lastQueryType;
+			return lastQueryType;
 		}
 	}
 }

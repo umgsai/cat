@@ -38,7 +38,7 @@ import com.dianping.cat.alarm.spi.rule.DefaultDataChecker;
 
 public class AlertConfigTest {
 
-	private DataChecker m_checker = new DefaultDataChecker();
+	private DataChecker checker = new DefaultDataChecker();
 
 	private Map<String, List<com.dianping.cat.alarm.rule.entity.Config>> buildConfigMap(MonitorRules monitorRules) {
 		if (monitorRules == null || monitorRules.getRules().size() == 0) {
@@ -84,7 +84,7 @@ public class AlertConfigTest {
 		double baseline[] = { 50, 200, 200 };
 		double value[] = { 50, 100, 100 };
 		DataCheckEntity result = extractError(
-								m_checker.checkData(value, baseline,	buildConditions(configMap.get("two-minute"))));
+								checker.checkData(value, baseline,	buildConditions(configMap.get("two-minute"))));
 		Assert.assertEquals(result.isTriggered(), true);
 	}
 
@@ -98,43 +98,43 @@ public class AlertConfigTest {
 		double baseline[] = { 200, 200 };
 		double value[] = { 100, 100 };
 		DataCheckEntity result = extractError(
-								m_checker.checkData(value, baseline,	buildConditions(configMap.get("decreasePercentage"))));
+								checker.checkData(value, baseline,	buildConditions(configMap.get("decreasePercentage"))));
 		Assert.assertEquals(result.isTriggered(), true);
 
 		double[] baseline2 = { 200, 300 };
 		double[] value2 = { 100, 100 };
-		result = extractError(m_checker.checkData(value2, baseline2, buildConditions(configMap.get("decreaseValue"))));
+		result = extractError(checker.checkData(value2, baseline2, buildConditions(configMap.get("decreaseValue"))));
 		Assert.assertEquals(result.isTriggered(), true);
 
 		double[] baseline3 = { 200, 50 };
 		double[] value3 = { 400, 100 };
-		result = extractError(m_checker.checkData(value3, baseline3, buildConditions(configMap.get("increasePercentage"))));
+		result = extractError(checker.checkData(value3, baseline3, buildConditions(configMap.get("increasePercentage"))));
 		Assert.assertEquals(result.isTriggered(), true);
 
 		double[] baseline4 = { 200, 50 };
 		double[] value4 = { 400, 100 };
-		result = extractError(m_checker.checkData(value4, baseline4, buildConditions(configMap.get("increaseValue"))));
+		result = extractError(checker.checkData(value4, baseline4, buildConditions(configMap.get("increaseValue"))));
 		Assert.assertEquals(result.isTriggered(), true);
 
 		double[] baseline5 = { 200, 200 };
 		double[] value5 = { 500, 600 };
-		result = extractError(m_checker.checkData(value5, baseline5, buildConditions(configMap.get("absoluteMaxValue"))));
+		result = extractError(checker.checkData(value5, baseline5, buildConditions(configMap.get("absoluteMaxValue"))));
 		Assert.assertEquals(result.isTriggered(), true);
 
 		double[] baseline6 = { 200, 200 };
 		double[] value6 = { 50, 40 };
-		result = extractError(m_checker.checkData(value6, baseline6, buildConditions(configMap.get("absoluteMinValue"))));
+		result = extractError(checker.checkData(value6, baseline6, buildConditions(configMap.get("absoluteMinValue"))));
 		Assert.assertEquals(result.isTriggered(), true);
 
 		double[] baseline7 = { 200, 200 };
 		double[] value7 = { 100, 100 };
-		result = extractError(m_checker.checkData(value7, baseline7,	buildConditions(configMap.get("conditionCombination"))));
+		result = extractError(checker.checkData(value7, baseline7,	buildConditions(configMap.get("conditionCombination"))));
 		Assert.assertEquals(result.isTriggered(), true);
 
 		double[] baseline8 = { 200, 200 };
 		double[] value8 = { 100, 100 };
 		result = extractError(
-								m_checker.checkData(value8, baseline8,	buildConditions(configMap.get("subconditionCombination"))));
+								checker.checkData(value8, baseline8,	buildConditions(configMap.get("subconditionCombination"))));
 		Assert.assertNull(result);
 	}
 

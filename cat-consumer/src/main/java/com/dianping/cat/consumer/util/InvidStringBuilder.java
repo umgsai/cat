@@ -22,13 +22,13 @@ import com.dianping.cat.consumer.util.base.BASE64Encoder;
 
 public class InvidStringBuilder {
 
-	public static final int s_lengthLimit = 256;
+	public static final int LENGTH_LIMIT = 256;
 
 	public static String getValidString(String key) {
 		String result = null;
 
-		if (key.length() > s_lengthLimit) {
-			result = key.substring(0, s_lengthLimit);
+		if (key.length() > LENGTH_LIMIT) {
+			result = key.substring(0, LENGTH_LIMIT);
 		} else {
 			result = key;
 		}

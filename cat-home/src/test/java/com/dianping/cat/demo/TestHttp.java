@@ -48,20 +48,20 @@ public class TestHttp {
 
 	public static class SendEvent implements Task {
 
-		private int m_index;
+		private int index;
 
-		private CountDownLatch m_latch;
+		private CountDownLatch latch;
 
 		public SendEvent(int index, CountDownLatch latch) {
-			m_index = index;
-			m_latch = latch;
+			this.index = index;
+			this.latch = latch;
 		}
 
 		@Override
 		public void run() {
 			try {
-				m_latch.countDown();
-				m_latch.await();
+				latch.countDown();
+				latch.await();
 
 				for (int i = 0; i < 1000000000; i++) {
 					try {
@@ -74,7 +74,7 @@ public class TestHttp {
 						try (InputStream in = connection.getInputStream()) {
 							content = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 						}
-						System.out.println(" id:" + m_index + " seq" + i + " length:" + content.length());
+						System.out.println(" id:" + index + " seq" + i + " length:" + content.length());
 					} catch (Exception e) {
 						e.printStackTrace();
 					}
@@ -88,7 +88,7 @@ public class TestHttp {
 
 		@Override
 		public String getName() {
-			return "index:" + m_index;
+			return "index:" + index;
 		}
 
 		@Override

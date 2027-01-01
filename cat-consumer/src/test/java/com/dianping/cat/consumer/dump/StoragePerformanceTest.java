@@ -41,15 +41,15 @@ import com.dianping.cat.message.tree.MessageId;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
 public class StoragePerformanceTest {
-	private MessageCodec m_codec = new PlainTextMessageCodec();
+	private MessageCodec codec = new PlainTextMessageCodec();
 
-	private File m_baseDir;
+	private File baseDir;
 
 	@Before
 	public void before() throws IOException {
-		m_baseDir = new File(Cat.getCatHome(),"bucket/dump/20160415");
+		baseDir = new File(Cat.getCatHome(),"bucket/dump/20160415");
 
-		deleteDirectory(new File(m_baseDir, "dump").toPath());
+		deleteDirectory(new File(baseDir, "dump").toPath());
 	}
 
 	private void deleteDirectory(Path path) throws IOException {
@@ -64,7 +64,7 @@ public class StoragePerformanceTest {
 
 	@Test
 	public void testManyDomainIpWrite() throws Exception {
-		TreeHelper.init(m_codec);
+		TreeHelper.init(codec);
 		long start = System.currentTimeMillis();
 		MessageBucketManager manager = createLocalMessageBucketManager();
 		int hour = 405746;
@@ -78,7 +78,7 @@ public class StoragePerformanceTest {
 				for (int ipIndex = 0; ipIndex < 10; ipIndex++) {
 					String ip = "0a01020" + ipIndex;
 					MessageId id = new MessageId(domain, ip, hour, i * 10 + ipIndex);
-					MessageTree tree = TreeHelper.cacheTree(m_codec, id);
+					MessageTree tree = TreeHelper.cacheTree(codec, id);
 
 					((DefaultMessageTree) tree).setMessageId(id.toString());
 					tree.setFormatMessageId(id);
@@ -126,7 +126,7 @@ public class StoragePerformanceTest {
 
 		@Override
 		public String getHdfsLocalBaseDir(String id) {
-			return new File(m_baseDir, id).getPath();
+			return new File(baseDir, id).getPath();
 		}
 
 		@Override

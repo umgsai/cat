@@ -29,7 +29,7 @@ import com.dianping.cat.message.tree.MessageId;
 
 public class TreeHelper {
 
-	public static Message m_message = new MockMessageBuilder() {
+	public static Message message = new MockMessageBuilder() {
 		@Override
 		public MessageHolder define() {
 			TransactionHolder t = t("WEBCLUSTER", "GET", "This&123123&1231&3&\n\n\n\n&\t\t\t\n\n\n\n\n\n is test data\t\t\n\n",
@@ -63,7 +63,7 @@ public class TreeHelper {
 		}
 	}.build();
 
-	private static byte[] m_data;
+	private static byte[] data;
 
 	public static void init(MessageCodec codec) {
 		MessageId id = MessageId.parse("domain0-0a010200-405746-0");
@@ -83,7 +83,7 @@ public class TreeHelper {
 			ByteBuf buf = codec.encode(tree);
 			tree.setBuffer(buf);
 
-			m_data = buf.array();
+			data = buf.array();
 		}
 	}
 
@@ -97,7 +97,7 @@ public class TreeHelper {
 		tree.setThreadGroupName("test");
 		tree.setThreadId("test");
 		tree.setThreadName("test");
-		tree.setMessage(m_message);
+		tree.setMessage(message);
 		tree.setMessageId(id.toString());
 		// test for rpc index
 		tree.setSessionToken(id.toString());
@@ -119,13 +119,13 @@ public class TreeHelper {
 		tree.setThreadGroupName("test");
 		tree.setThreadId("test");
 		tree.setThreadName("test");
-		tree.setMessage(m_message);
+		tree.setMessage(message);
 		tree.setMessageId(id.toString());
 		// test for rpc index
 		tree.setSessionToken(id.toString());
 
 		if (codec != null) {
-			ByteBuf buf = Unpooled.copiedBuffer(m_data);
+			ByteBuf buf = Unpooled.copiedBuffer(data);
 
 			tree.setBuffer(buf);
 		}

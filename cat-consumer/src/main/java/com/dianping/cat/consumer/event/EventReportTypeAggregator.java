@@ -27,17 +27,17 @@ import com.dianping.cat.consumer.event.model.transform.BaseVisitor;
 
 public class EventReportTypeAggregator extends BaseVisitor {
 
-	public String m_currentDomain;
+	public String currentDomain;
 
-	private EventReport m_report;
+	private EventReport report;
 
-	private String m_currentType;
+	private String currentType;
 
-	private AllReportConfigManager m_configManager;
+	private AllReportConfigManager configManager;
 
 	public EventReportTypeAggregator(EventReport report, AllReportConfigManager configManager) {
-		m_report = report;
-		m_configManager = configManager;
+		this.report = report;
+		this.configManager = configManager;
 	}
 
 	private void mergeName(EventName old, EventName other) {
@@ -75,18 +75,18 @@ public class EventReportTypeAggregator extends BaseVisitor {
 	}
 
 	private boolean validateName(String type, String name) {
-		return m_configManager.validate(EventAnalyzer.ID, type, name);
+		return configManager.validate(EventAnalyzer.ID, type, name);
 	}
 
 	private boolean validateType(String type) {
-		return m_configManager.validate(EventAnalyzer.ID, type);
+		return configManager.validate(EventAnalyzer.ID, type);
 	}
 
 	@Override
 	public void visitName(EventName name) {
-		if (validateName(m_currentType, name.getId())) {
-			Machine machine = m_report.findOrCreateMachine(m_currentDomain);
-			EventType curentType = machine.findOrCreateType(m_currentType);
+		if (validateName(currentType, name.getId())) {
+			Machine machine = report.findOrCreateMachine(currentDomain);
+			EventType curentType = machine.findOrCreateType(currentType);
 			EventName currentName = curentType.findOrCreateName(name.getId());
 
 			mergeName(currentName, name);
@@ -95,9 +95,9 @@ public class EventReportTypeAggregator extends BaseVisitor {
 
 	@Override
 	public void visitEventReport(EventReport eventReport) {
-		m_currentDomain = eventReport.getDomain();
-		m_report.setStartTime(eventReport.getStartTime());
-		m_report.setEndTime(eventReport.getEndTime());
+		currentDomain = eventReport.getDomain();
+		report.setStartTime(eventReport.getStartTime());
+		report.setEndTime(eventReport.getEndTime());
 		super.visitEventReport(eventReport);
 	}
 
@@ -106,10 +106,10 @@ public class EventReportTypeAggregator extends BaseVisitor {
 		String typeName = type.getId();
 
 		if (validateType(typeName)) {
-			Machine machine = m_report.findOrCreateMachine(m_currentDomain);
+			Machine machine = report.findOrCreateMachine(currentDomain);
 			EventType result = machine.findOrCreateType(typeName);
 
-			m_currentType = typeName;
+			currentType = typeName;
 			mergeType(result, type);
 
 			super.visitType(type);

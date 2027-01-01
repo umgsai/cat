@@ -64,7 +64,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 
 	public static final String ID = "transaction";
 
-	private static final int m_statusCodeCountLimit = 100;
+	private static final int STATUS_CODE_COUNT_LIMIT = 100;
 
 	@Setter
 	@Resource(name = TransactionAnalyzer.ID + "ReportManager")
@@ -82,13 +82,13 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 	@Resource(name = "atomicMessageConfigManager")
 	private AtomicMessageConfigManager atomicMessageConfigManager;
 
-	private final TransactionStatisticsComputer m_computer = new TransactionStatisticsComputer();
+	private final TransactionStatisticsComputer computer = new TransactionStatisticsComputer();
 
-	private int m_typeCountLimit = 100;
+	private int typeCountLimit = 100;
 
-	private long m_nextClearTime;
+	private long nextClearTime;
 
-	private final DurationMeta m_durationMeta = new DurationMeta();
+	private final DurationMeta durationMeta = new DurationMeta();
 
 	private boolean checkForTruncatedMessage(MessageTree tree, Transaction t) {
 		List<Message> children = t.getChildren();
@@ -115,7 +115,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 		try {
 			Set<String> domains = transactionReportManager.getDomains(startTime);
 
-			m_computer.setMaxDurationMinute(serverConfigManager.getTpValueExpireMinute());
+			computer.setMaxDurationMinute(serverConfigManager.getTpValueExpireMinute());
 
 			for (String domain : domains) {
 				Transaction tran = Cat.newTransaction("CleanUpTransaction", minute);
@@ -128,14 +128,14 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 				try {
 					TransactionReport transactionReport = transactionReportManager.getHourlyReport(startTime, domain, false);
 
-					m_computer.visitTransactionReport(transactionReport);
+					computer.visitTransactionReport(transactionReport);
 					visitor.visitTransactionReport(transactionReport);
 					tran.success();
 				} catch (Exception e) {
 					try {
 						TransactionReport transactionReport = transactionReportManager.getHourlyReport(startTime, domain, false);
 
-						m_computer.visitTransactionReport(transactionReport);
+						computer.visitTransactionReport(transactionReport);
 						visitor.visitTransactionReport(transactionReport);
 						tran.success();
 					} catch (Exception re) {
@@ -158,9 +158,9 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 							TransactionName transactionName, String domain) {
 		if (tabs.length >= 4) {
 			String duration = tabs[3];
-			parseDurations(m_durationMeta, duration);
+			parseDurations(durationMeta, duration);
 
-			Map<Integer, Integer> durations = m_durationMeta.getDurations();
+			Map<Integer, Integer> durations = durationMeta.getDurations();
 			Map<Integer, AllDuration> allTypeDurations = transactionType.getAllDurations();
 			Map<Integer, AllDuration> allNameDurations = transactionName.getAllDurations();
 			long current = t.getTimestamp() / 1000 / 60;
@@ -168,8 +168,8 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 			Range2 typeRange = transactionType.findOrCreateRange2(min);
 			Range nameRange = transactionName.findOrCreateRange(min);
 
-			int maxValue = (int) m_durationMeta.getMax();
-			int minValue = (int) m_durationMeta.getMin();
+			int maxValue = (int) durationMeta.getMax();
+			int minValue = (int) durationMeta.getMin();
 
 			transactionType.setMax(Math.max(maxValue, transactionType.getMax()));
 			transactionType.setMin(Math.min(minValue, transactionType.getMin()));
@@ -190,7 +190,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 				mergeMap(nameRange.getAllDurations(), durations);
 			}
 
-			return m_durationMeta;
+			return durationMeta;
 		}
 		return null;
 	}
@@ -255,7 +255,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 		if (code == null) {
 			int size = name.getStatusCodes().size();
 
-			if (size > m_statusCodeCountLimit) {
+			if (size > STATUS_CODE_COUNT_LIMIT) {
 				code = name.findOrCreateStatusCode(CatConstants.OTHERS);
 			} else {
 				code = name.findOrCreateStatusCode(codeName);
@@ -270,7 +270,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 		if (transactionType == null) {
 			int size = machine.getTypes().size();
 
-			if (size > m_typeCountLimit) {
+			if (size > typeCountLimit) {
 				transactionType = machine.findOrCreateType(CatConstants.OTHERS);
 			} else {
 				transactionType = machine.findOrCreateType(type);
@@ -333,14 +333,14 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 	public void initialize(long startTime, long duration, long extraTime) {
 		super.initialize(startTime, duration, extraTime);
 
-		m_typeCountLimit = serverConfigManager.getMaxTypeThreshold();
+		typeCountLimit = serverConfigManager.getMaxTypeThreshold();
 
 		final long current = System.currentTimeMillis();
 
 		if (startTime < current) {
-			m_nextClearTime = TimeHelper.getCurrentMinute().getTime() + TimeHelper.ONE_MINUTE * 2;
+			nextClearTime = TimeHelper.getCurrentMinute().getTime() + TimeHelper.ONE_MINUTE * 2;
 		} else {
-			m_nextClearTime = startTime + TimeHelper.ONE_MINUTE * 2;
+			nextClearTime = startTime + TimeHelper.ONE_MINUTE * 2;
 		}
 	}
 
@@ -401,8 +401,8 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 			}
 		}
 
-		if (System.currentTimeMillis() > m_nextClearTime) {
-			m_nextClearTime = m_nextClearTime + TimeHelper.ONE_MINUTE;
+		if (System.currentTimeMillis() > nextClearTime) {
+			nextClearTime = nextClearTime + TimeHelper.ONE_MINUTE;
 
 			Threads.forGroup("cat").start(new Runnable() {
 
@@ -607,50 +607,50 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 
 		TransactionReport report = transactionReportManager.getHourlyReport(period, domain, false);
 
-		m_computer.setMaxDurationMinute(serverConfigManager.getTpValueExpireMinute());
+		computer.setMaxDurationMinute(serverConfigManager.getTpValueExpireMinute());
 
 		if (period == current) {
-			report.accept(m_computer.setDuration(remainder / 1000.0));
+			report.accept(computer.setDuration(remainder / 1000.0));
 		} else if (period < current) {
-			report.accept(m_computer.setDuration(3600));
+			report.accept(computer.setDuration(3600));
 		}
 		return report;
 	}
 
 	public static class DurationMeta {
-		private Map<Integer, Integer> m_durations = new LinkedHashMap<Integer, Integer>();
+		private Map<Integer, Integer> durations = new LinkedHashMap<Integer, Integer>();
 
-		private double m_min = Integer.MAX_VALUE;
+		private double min = Integer.MAX_VALUE;
 
-		private double m_max = -1;
+		private double max = -1;
 
 		public void add(Integer key, Integer value) {
-			m_durations.put(key, value);
+			durations.put(key, value);
 
-			if (m_min > key) {
-				m_min = key;
+			if (min > key) {
+				min = key;
 			}
-			if (m_max < key) {
-				m_max = key;
+			if (max < key) {
+				max = key;
 			}
 		}
 
 		public void clear() {
-			m_min = Integer.MAX_VALUE;
-			m_max = -1;
-			m_durations.clear();
+			min = Integer.MAX_VALUE;
+			max = -1;
+			durations.clear();
 		}
 
 		public Map<Integer, Integer> getDurations() {
-			return m_durations;
+			return durations;
 		}
 
 		public double getMax() {
-			return m_max;
+			return max;
 		}
 
 		public double getMin() {
-			return m_min;
+			return min;
 		}
 	}
 

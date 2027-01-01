@@ -36,7 +36,7 @@ import org.mortbay.servlet.GzipFilter;
 
 @RunWith(JUnit4.class)
 public class TestServer {
-	private Server m_server;
+	private Server server;
 
 	public static void main(String[] args) throws Exception {
 		TestServer server = new TestServer();
@@ -81,13 +81,13 @@ public class TestServer {
 		server.addHandler(context);
 		server.start();
 
-		m_server = server;
+		this.server = server;
 	}
 
 	protected void stopServer() throws Exception {
-		if (m_server != null) {
-			m_server.stop();
-			m_server = null;
+		if (server != null) {
+			server.stop();
+			server = null;
 		}
 	}
 

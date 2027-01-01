@@ -35,10 +35,10 @@ public enum ProblemType {
 
 	LONG_CACHE("long-cache");
 
-	private String m_name;
+	private String name;
 
 	private ProblemType(String name) {
-		m_name = name;
+		this.name = name;
 	}
 
 	public static ProblemType getByName(String name, ProblemType defaultValue) {
@@ -52,6 +52,6 @@ public enum ProblemType {
 	}
 
 	public String getName() {
-		return m_name;
+		return name;
 	}
 }

@@ -30,15 +30,13 @@ import com.dianping.cat.consumer.matrix.model.entity.MatrixReport;
 import com.dianping.cat.consumer.matrix.model.transform.DefaultXmlBuilder;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class MatrixReportFilter extends DefaultXmlBuilder {
 
 	private static final String OTHERS = "OTHERS";
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private int m_maxSize = 400;
+	private int maxSize = 400;
 
 	@Override
 	public void visitMatrixReport(MatrixReport matrixReport) {
@@ -46,18 +44,18 @@ public class MatrixReportFilter extends DefaultXmlBuilder {
 		Collection<Matrix> matrix = matrixs.values();
 		int size = matrix.size();
 
-		if (size > m_maxSize) {
+		if (size > maxSize) {
 			List<Matrix> matrixList = new ArrayList<Matrix>(matrix);
 			Collections.sort(matrixList, new MeatricCompartor());
 
 			matrixs.clear();
-			for (int i = 0; i < m_maxSize; i++) {
+			for (int i = 0; i < maxSize; i++) {
 				Matrix temp = matrixList.get(i);
 				matrixs.put(temp.getName(), temp);
 			}
 
 			Matrix value = new Matrix(OTHERS);
-			for (int i = m_maxSize; i < size; i++) {
+			for (int i = maxSize; i < size; i++) {
 				Matrix item = matrixList.get(i);
 
 				value.setType(item.getType());

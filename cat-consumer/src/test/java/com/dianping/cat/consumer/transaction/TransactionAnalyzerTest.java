@@ -40,11 +40,11 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.report.ReportDelegate;
 
 public class TransactionAnalyzerTest {
-	private long m_timestamp;
+	private long timestamp;
 
-	private TransactionAnalyzer m_analyzer;
+	private TransactionAnalyzer analyzer;
 
-	private String m_domain = "group";
+	private String domain = "group";
 	
 	public static void main(String[] args) {
 		try {
@@ -62,12 +62,12 @@ public class TransactionAnalyzerTest {
 
 	@Before
 	public void setUp() throws Exception {
-		m_timestamp = System.currentTimeMillis() - System.currentTimeMillis() % (3600 * 1000);
-		m_analyzer = createAnalyzer();
+		timestamp = System.currentTimeMillis() - System.currentTimeMillis() % (3600 * 1000);
+		analyzer = createAnalyzer();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd HH:mm");
 		Date date = sdf.parse("20120101 00:00");
 
-		m_analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
+		analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
 	}
 
 	@Test
@@ -75,10 +75,10 @@ public class TransactionAnalyzerTest {
 		for (int i = 1; i <= 1000; i++) {
 			MessageTree tree = ((DefaultMessageTree) generateMessageTree(i)).copyForTest();
 
-			m_analyzer.process(tree);
+			analyzer.process(tree);
 		}
 
-		TransactionReport report = m_analyzer.getReport(m_domain);
+		TransactionReport report = analyzer.getReport(domain);
 
 		report.accept(new TransactionStatisticsComputer());
 
@@ -90,7 +90,7 @@ public class TransactionAnalyzerTest {
 		MessageTree tree = new DefaultMessageTree();
 
 		tree.setMessageId("" + i);
-		tree.setDomain(m_domain);
+		tree.setDomain(domain);
 		tree.setHostName("group001");
 		tree.setIpAddress("192.168.1.1");
 
@@ -116,8 +116,8 @@ public class TransactionAnalyzerTest {
 
 		t.setCompleted();
 		t.setDurationInMillis(i * 2);
-		t.setTimestamp(m_timestamp + 1000);
-		t2.setTimestamp(m_timestamp + 2000);
+		t.setTimestamp(timestamp + 1000);
+		t2.setTimestamp(timestamp + 2000);
 		tree.setMessage(t);
 
 		return tree;
@@ -177,17 +177,17 @@ public class TransactionAnalyzerTest {
 	}
 
 	private static class MockTransactionReportManager extends MockReportManager<TransactionReport> {
-		private final ReportDelegate<TransactionReport> m_delegate = new TransactionDelegate();
+		private final ReportDelegate<TransactionReport> delegate = new TransactionDelegate();
 
-		private TransactionReport m_report;
+		private TransactionReport report;
 
 		@Override
 		public TransactionReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			if (m_report == null) {
-				m_report = m_delegate.makeReport(domain, startTime, Constants.HOUR);
+			if (report == null) {
+				report = delegate.makeReport(domain, startTime, Constants.HOUR);
 			}
 
-			return m_report;
+			return report;
 		}
 
 		@Override

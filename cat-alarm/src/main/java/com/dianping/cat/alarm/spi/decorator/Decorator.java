@@ -25,7 +25,7 @@ import com.dianping.cat.alarm.spi.AlertEntity;
 
 public abstract class Decorator {
 
-	protected DateFormat m_format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+	protected DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
 	public String generateContent(AlertEntity alert) {
 		return alert.getContent();

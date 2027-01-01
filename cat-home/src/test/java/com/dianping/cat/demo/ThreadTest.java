@@ -45,10 +45,10 @@ public class ThreadTest {
 
 	public static class Task implements Runnable {
 
-		private String m_messageId;
+		private String messageId;
 
 		public Task(String id) {
-			m_messageId = id;
+			messageId = id;
 		}
 
 		@Override
@@ -56,7 +56,7 @@ public class ThreadTest {
 
 			Transaction t = Cat.newTransaction("test2", "test2");
 
-			TraceContextHelper.threadLocal().getMessageTree().setMessageId(m_messageId);
+			TraceContextHelper.threadLocal().getMessageTree().setMessageId(messageId);
 
 			t.complete();
 		}

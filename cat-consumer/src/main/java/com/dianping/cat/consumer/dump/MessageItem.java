@@ -22,27 +22,25 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class MessageItem {
 	@Setter
-	private MessageTree m_tree;
+	private MessageTree tree;
 
 	@Setter
-	private MessageId m_messageId;
+	private MessageId messageId;
 
 	public MessageItem(MessageTree tree, MessageId messageId) {
-		m_tree = tree;
-		m_messageId = messageId;
+		this.tree = tree;
+		this.messageId = messageId;
 	}
 
 	public MessageId getMessageId() {
-		return m_messageId;
+		return messageId;
 	}
 
 	public MessageTree getTree() {
-		return m_tree;
+		return tree;
 	}
 
 }

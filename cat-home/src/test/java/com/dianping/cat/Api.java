@@ -28,9 +28,9 @@ import com.alibaba.fastjson2.JSONObject;
 
 public class Api {
 
-	private static String BU_API = "http://api.cmdb.dp/api/v0.1/bu";
+	private static final String BU_API = "http://api.cmdb.dp/api/v0.1/bu";
 
-	private static String PROJECT_API = "http://api.cmdb.dp/api/v0.1/bu/%s/products?page=%s";
+	private static final String PROJECT_API = "http://api.cmdb.dp/api/v0.1/bu/%s/products?page=%s";
 
 	public static void main(String args[]) throws Exception {
 		String content = fetchContent(BU_API);

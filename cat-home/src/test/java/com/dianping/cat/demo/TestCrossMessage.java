@@ -121,15 +121,15 @@ public class TestCrossMessage {
 
 	public static class TestThread implements Task {
 
-		public Map<String, String> m_map;
+		public Map<String, String> map;
 
 		public TestThread(Map<String, String> map) {
-			m_map = map;
+			this.map = map;
 		}
 
 		@Override
 		public void run() {
-			for (Entry<String, String> entry : m_map.entrySet()) {
+			for (Entry<String, String> entry : map.entrySet()) {
 				System.out.println(entry.getKey() + " " + entry.getValue());
 				try {
 					Thread.sleep(10);

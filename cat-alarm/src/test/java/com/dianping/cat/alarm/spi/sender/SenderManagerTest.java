@@ -38,42 +38,42 @@ import com.dianping.cat.config.server.ServerConfigManager;
 public class SenderManagerTest {
 
 	private static class RecordingSender implements Sender {
-		private final String m_id;
+		private final String id;
 
-		private boolean m_result;
+		private boolean result;
 
-		private SendMessageEntity m_last;
+		private SendMessageEntity lastMessage;
 
-		private int m_count;
+		private int count;
 
 		RecordingSender(String id, boolean result) {
-			m_id = id;
-			m_result = result;
+			this.id = id;
+			this.result = result;
 		}
 
 		@Override
 		public String getId() {
-			return m_id;
+			return id;
 		}
 
 		@Override
 		public boolean send(SendMessageEntity message) {
-			m_last = message;
-			m_count++;
-			return m_result;
+			lastMessage = message;
+			count++;
+			return result;
 		}
 	}
 
 	private static class FixedConfigManager extends ServerConfigManager {
-		private final boolean m_sendMachine;
+		private final boolean sendMachine;
 
 		FixedConfigManager(boolean sendMachine) {
-			m_sendMachine = sendMachine;
+			this.sendMachine = sendMachine;
 		}
 
 		@Override
 		public boolean isSendMachine() {
-			return m_sendMachine;
+			return sendMachine;
 		}
 	}
 
@@ -94,8 +94,8 @@ public class SenderManagerTest {
 		SendMessageEntity message = buildMessage();
 
 		assertTrue(manager.sendAlert(AlertChannel.MAIL, message));
-		assertEquals(1, mail.m_count);
-		assertSame(message, mail.m_last);
+		assertEquals(1, mail.count);
+		assertSame(message, mail.lastMessage);
 	}
 
 	@Test
@@ -109,7 +109,7 @@ public class SenderManagerTest {
 		manager.setConfigManager(new FixedConfigManager(true));
 
 		assertFalse(manager.sendAlert(AlertChannel.MAIL, buildMessage()));
-		assertEquals(1, mail.m_count);
+		assertEquals(1, mail.count);
 	}
 
 	@Test
@@ -123,7 +123,7 @@ public class SenderManagerTest {
 		manager.setConfigManager(new FixedConfigManager(false));
 
 		assertFalse(manager.sendAlert(AlertChannel.MAIL, buildMessage()));
-		assertEquals(0, mail.m_count);
+		assertEquals(0, mail.count);
 	}
 
 	@Test
@@ -136,7 +136,7 @@ public class SenderManagerTest {
 		manager.setSenders(senders);
 
 		assertFalse(manager.sendAlert(AlertChannel.MAIL, buildMessage()));
-		assertEquals(0, mail.m_count);
+		assertEquals(0, mail.count);
 	}
 
 	@Test

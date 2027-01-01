@@ -201,54 +201,54 @@ public class SpringMvcBusinessControllerTest {
 	}
 
 	private static class StubProjectService extends ProjectService {
-		private final Set<String> m_domains;
+		private final Set<String> domains;
 
 		StubProjectService(String... domains) {
-			m_domains = new HashSet<String>(Arrays.asList(domains));
+			this.domains = new HashSet<String>(Arrays.asList(domains));
 		}
 
 		@Override
 		public Set<String> findAllDomains() {
-			return m_domains;
+			return domains;
 		}
 	}
 
 	private static class StubBusinessConfigManager extends BusinessConfigManager {
-		private final BusinessReportConfig m_config;
+		private final BusinessReportConfig config;
 
-		private String m_insertedKey;
+		private String insertedKey;
 
-		private ConfigItem m_insertedItem;
+		private ConfigItem insertedItem;
 
 		StubBusinessConfigManager(BusinessReportConfig config) {
-			m_config = config;
+			this.config = config;
 		}
 
 		@Override
 		public boolean deleteBusinessItem(String domain, String key) {
-			m_config.removeBusinessItemConfig(key);
+			config.removeBusinessItemConfig(key);
 			return true;
 		}
 
 		@Override
 		public boolean deleteCustomItem(String domain, String key) {
-			m_config.removeCustomConfig(key);
+			config.removeCustomConfig(key);
 			return true;
 		}
 
 		String getInsertedKey() {
-			return m_insertedKey;
+			return insertedKey;
 		}
 
 		ConfigItem getInsertedItem() {
-			return m_insertedItem;
+			return insertedItem;
 		}
 
 		@Override
 		public boolean insertBusinessConfigIfNotExist(String domain, String key, ConfigItem item) {
-			m_insertedKey = key;
-			m_insertedItem = item;
-			m_config.addBusinessItemConfig(new BusinessItemConfig(key).setTitle(item.getTitle())
+			insertedKey = key;
+			insertedItem = item;
+			config.addBusinessItemConfig(new BusinessItemConfig(key).setTitle(item.getTitle())
 					.setShowAvg(item.isShowAvg()).setShowCount(item.isShowCount()).setShowSum(item.isShowSum())
 					.setViewOrder(item.getViewOrder()));
 			return true;
@@ -256,7 +256,7 @@ public class SpringMvcBusinessControllerTest {
 
 		@Override
 		public BusinessReportConfig queryConfigByDomain(String domain) {
-			return m_config;
+			return config;
 		}
 
 		@Override
@@ -266,7 +266,7 @@ public class SpringMvcBusinessControllerTest {
 	}
 
 	private static class StubBusinessTagConfigManager extends BusinessTagConfigManager {
-		private String m_stored;
+		private String stored;
 
 		@Override
 		public Map<String, Set<String>> findTagByDomain(String domain) {
@@ -280,38 +280,38 @@ public class SpringMvcBusinessControllerTest {
 
 		@Override
 		public boolean store(String xml) {
-			m_stored = xml;
+			stored = xml;
 			return true;
 		}
 
 		String getStored() {
-			return m_stored;
+			return stored;
 		}
 	}
 
 	private static class StubBusinessRuleConfigManager extends BusinessRuleConfigManager {
-		private String m_configs;
+		private String configs;
 
-		private String m_domain;
+		private String domain;
 
-		private String m_key;
+		private String key;
 
-		private String m_type;
+		private String type;
 
 		String getConfigs() {
-			return m_configs;
+			return configs;
 		}
 
 		String getDomain() {
-			return m_domain;
+			return domain;
 		}
 
 		String getKey() {
-			return m_key;
+			return key;
 		}
 
 		String getType() {
-			return m_type;
+			return type;
 		}
 
 		@Override
@@ -321,10 +321,10 @@ public class SpringMvcBusinessControllerTest {
 
 		@Override
 		public void updateRule(String domain, String key, String configsStr, String type) {
-			m_domain = domain;
-			m_key = key;
-			m_configs = configsStr;
-			m_type = type;
+			this.domain = domain;
+			this.key = key;
+			configs = configsStr;
+			this.type = type;
 		}
 	}
 

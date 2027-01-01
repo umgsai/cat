@@ -17,26 +17,26 @@ import org.junit.runners.Parameterized.Parameters;
  */
 @RunWith(Parameterized.class)
 public class MapperCrudSqlTest extends MyBatisSqlTestSupport {
-	private final String m_mapperName;
+	private final String mapperName;
 
-	private final boolean m_generatedId;
+	private final boolean generatedId;
 
-	private final String m_pkProperty;
+	private final String primaryKeyProperty;
 
-	private final String m_findStatement;
+	private final String findStatement;
 
-	private final String m_updateStatement;
+	private final String updateStatement;
 
-	private final String m_deleteStatement;
+	private final String deleteStatement;
 
 	public MapperCrudSqlTest(String mapperName, boolean generatedId, String pkProperty, String findStatement,
 	      String updateStatement, String deleteStatement) {
-		m_mapperName = mapperName;
-		m_generatedId = generatedId;
-		m_pkProperty = pkProperty;
-		m_findStatement = findStatement;
-		m_updateStatement = updateStatement;
-		m_deleteStatement = deleteStatement;
+		this.mapperName = mapperName;
+		this.generatedId = generatedId;
+		primaryKeyProperty = pkProperty;
+		this.findStatement = findStatement;
+		this.updateStatement = updateStatement;
+		this.deleteStatement = deleteStatement;
 	}
 
 	@Parameters(name = "{0}")
@@ -72,18 +72,18 @@ public class MapperCrudSqlTest extends MyBatisSqlTestSupport {
 
 	@Test
 	public void testCrudRoundTrip() throws Exception {
-		String namespace = MAPPER_PACKAGE + m_mapperName;
-		Class<?> doClass = Class.forName(DO_PACKAGE + m_mapperName.replace("Mapper", "DO"));
-		List<String> properties = persistedProperties(m_mapperName);
-		boolean hasQueryAll = readMapperXml(m_mapperName).contains("id=\"queryAll\"");
+		String namespace = MAPPER_PACKAGE + mapperName;
+		Class<?> doClass = Class.forName(DO_PACKAGE + mapperName.replace("Mapper", "DO"));
+		List<String> properties = persistedProperties(mapperName);
+		boolean hasQueryAll = readMapperXml(mapperName).contains("id=\"queryAll\"");
 
-		Assert.assertTrue(m_mapperName + " should persist its primary key " + m_pkProperty,
-		      properties.contains(m_pkProperty));
+		Assert.assertTrue(mapperName + " should persist its primary key " + primaryKeyProperty,
+		      properties.contains(primaryKeyProperty));
 
 		Object proto = newInstance(doClass);
 
 		for (String property : properties) {
-			if (m_generatedId && property.equals(m_pkProperty)) {
+			if (generatedId && property.equals(primaryKeyProperty)) {
 				continue; // let the database generate it
 			}
 
@@ -92,64 +92,64 @@ public class MapperCrudSqlTest extends MyBatisSqlTestSupport {
 
 		try (SqlSession session = openSession()) {
 			// insert
-			Assert.assertEquals(m_mapperName + " insert", 1, session.insert(namespace + ".insert", proto));
+			Assert.assertEquals(mapperName + " insert", 1, session.insert(namespace + ".insert", proto));
 
-			Long pkValue = (Long) get(proto, m_pkProperty);
+			Long pkValue = (Long) get(proto, primaryKeyProperty);
 
-			Assert.assertNotNull(m_mapperName + " generated primary key", pkValue);
+			Assert.assertNotNull(mapperName + " generated primary key", pkValue);
 
 			// findByPrimaryKey / findById
-			Object loaded = session.selectOne(namespace + "." + m_findStatement, pkValue);
+			Object loaded = session.selectOne(namespace + "." + findStatement, pkValue);
 
-			Assert.assertNotNull(m_mapperName + " " + m_findStatement, loaded);
-			Assert.assertEquals(m_mapperName + " primary key", pkValue, get(loaded, m_pkProperty));
+			Assert.assertNotNull(mapperName + " " + findStatement, loaded);
+			Assert.assertEquals(mapperName + " primary key", pkValue, get(loaded, primaryKeyProperty));
 
 			for (String property : properties) {
-				assertSameValue(m_mapperName + " select " + property, get(proto, property), get(loaded, property));
+				assertSameValue(mapperName + " select " + property, get(proto, property), get(loaded, property));
 			}
 
 			// queryAll (DailyReportMapper does not declare one)
 			if (hasQueryAll) {
 				List<Object> all = session.selectList(namespace + ".queryAll");
 
-				Assert.assertEquals(m_mapperName + " queryAll size", 1, all.size());
-				Assert.assertEquals(m_mapperName + " queryAll primary key", pkValue, get(all.get(0), m_pkProperty));
+				Assert.assertEquals(mapperName + " queryAll size", 1, all.size());
+				Assert.assertEquals(mapperName + " queryAll primary key", pkValue, get(all.get(0), primaryKeyProperty));
 			}
 
 			// update
 			Object update = newInstance(doClass);
 
-			set(update, m_pkProperty, pkValue);
+			set(update, primaryKeyProperty, pkValue);
 
 			for (String property : properties) {
-				if (property.equals(m_pkProperty)) {
+				if (property.equals(primaryKeyProperty)) {
 					continue;
 				}
 
 				set(update, property, sampleValue(fieldType(doClass, property), property, 1));
 			}
 
-			Assert.assertEquals(m_mapperName + " update", 1, session.update(namespace + "." + m_updateStatement, update));
+			Assert.assertEquals(mapperName + " update", 1, session.update(namespace + "." + updateStatement, update));
 
-			Object reloaded = session.selectOne(namespace + "." + m_findStatement, pkValue);
+			Object reloaded = session.selectOne(namespace + "." + findStatement, pkValue);
 
-			Assert.assertNotNull(m_mapperName + " after update", reloaded);
-			Assert.assertEquals(m_mapperName + " updated primary key", pkValue, get(reloaded, m_pkProperty));
+			Assert.assertNotNull(mapperName + " after update", reloaded);
+			Assert.assertEquals(mapperName + " updated primary key", pkValue, get(reloaded, primaryKeyProperty));
 
 			for (String property : properties) {
-				if (property.equals(m_pkProperty)) {
+				if (property.equals(primaryKeyProperty)) {
 					continue;
 				}
 
-				assertSameValue(m_mapperName + " updated " + property, get(update, property), get(reloaded, property));
+				assertSameValue(mapperName + " updated " + property, get(update, property), get(reloaded, property));
 			}
 
 			// delete
-			Assert.assertEquals(m_mapperName + " delete", 1, session.delete(namespace + "." + m_deleteStatement, pkValue));
-			Assert.assertNull(m_mapperName + " after delete", session.selectOne(namespace + "." + m_findStatement, pkValue));
+			Assert.assertEquals(mapperName + " delete", 1, session.delete(namespace + "." + deleteStatement, pkValue));
+			Assert.assertNull(mapperName + " after delete", session.selectOne(namespace + "." + findStatement, pkValue));
 
 			if (hasQueryAll) {
-				Assert.assertTrue(m_mapperName + " queryAll after delete", session.selectList(namespace + ".queryAll").isEmpty());
+				Assert.assertTrue(mapperName + " queryAll after delete", session.selectList(namespace + ".queryAll").isEmpty());
 			}
 		}
 	}

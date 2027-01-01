@@ -34,7 +34,7 @@ import com.dianping.cat.alarm.rule.entity.SubCondition;
 
 public class DefaultDataCheckerTest {
 
-	private final DefaultDataChecker m_checker = new DefaultDataChecker();
+	private final DefaultDataChecker checker = new DefaultDataChecker();
 
 	private Condition buildCondition(int minute, String alertType, String... typeAndTexts) {
 		Condition condition = new Condition();
@@ -51,7 +51,7 @@ public class DefaultDataCheckerTest {
 	@Test
 	public void testCheckDataWithBaseline() {
 		Condition condition = buildCondition(1, "error", "DescVal", "10");
-		List<DataCheckEntity> alerts = m_checker.checkData(new double[] { 100, 100, 5 }, new double[] { 100, 100, 100 },
+		List<DataCheckEntity> alerts = checker.checkData(new double[] { 100, 100, 5 }, new double[] { 100, 100, 100 },
 		      Collections.singletonList(condition));
 
 		assertEquals(1, alerts.size());
@@ -67,7 +67,7 @@ public class DefaultDataCheckerTest {
 	@Test
 	public void testNoAlertWhenThresholdNotReached() {
 		Condition condition = buildCondition(1, "warning", "DescVal", "10");
-		List<DataCheckEntity> alerts = m_checker.checkData(new double[] { 100, 100, 95 }, new double[] { 100, 100, 100 },
+		List<DataCheckEntity> alerts = checker.checkData(new double[] { 100, 100, 95 }, new double[] { 100, 100, 100 },
 		      Collections.singletonList(condition));
 
 		assertTrue(alerts.isEmpty());
@@ -80,16 +80,16 @@ public class DefaultDataCheckerTest {
 		double[] values = { 100, 100, 5 };
 		double[] baseline = { 100, 100, 100 };
 
-		assertEquals(1, m_checker.checkData(values, baseline, Collections.singletonList(minuteOne)).size());
+		assertEquals(1, checker.checkData(values, baseline, Collections.singletonList(minuteOne)).size());
 		// with a 3 minute window the two unchanged minutes fail the condition
-		assertTrue(m_checker.checkData(values, baseline, Collections.singletonList(minuteThree)).isEmpty());
+		assertTrue(checker.checkData(values, baseline, Collections.singletonList(minuteThree)).isEmpty());
 	}
 
 	@Test
 	public void testMultipleConditionsAndSubConditions() {
 		Condition error = buildCondition(2, "error", "DescVal", "10", "MaxVal", "300");
 		Condition warning = buildCondition(2, "warning", "DescVal", "1000");
-		List<DataCheckEntity> alerts = m_checker.checkData(new double[] { 500, 500 }, new double[] { 1000, 1000 },
+		List<DataCheckEntity> alerts = checker.checkData(new double[] { 500, 500 }, new double[] { 1000, 1000 },
 		      Arrays.asList(error, warning));
 
 		assertEquals(1, alerts.size());
@@ -105,7 +105,7 @@ public class DefaultDataCheckerTest {
 	@Test
 	public void testCheckDataWithoutBaseline() {
 		Condition condition = buildCondition(2, "error", "MaxVal", "55");
-		List<DataCheckEntity> alerts = m_checker.checkData(new double[] { 50, 60, 60 },
+		List<DataCheckEntity> alerts = checker.checkData(new double[] { 50, 60, 60 },
 		      Collections.singletonList(condition));
 
 		assertEquals(1, alerts.size());
@@ -118,16 +118,16 @@ public class DefaultDataCheckerTest {
 		Condition three = buildCondition(3, "error", "MaxVal", "0.05");
 		List<Condition> conditions = List.of(three, one);
 
-		assertTrue(m_checker.checkData(new double[0], conditions).isEmpty());
-		assertTrue(m_checker.checkData(new double[] { 0.06 }, List.of(buildCondition(0, "error", "MaxVal", "0.05")))
+		assertTrue(checker.checkData(new double[0], conditions).isEmpty());
+		assertTrue(checker.checkData(new double[] { 0.06 }, List.of(buildCondition(0, "error", "MaxVal", "0.05")))
 		      .isEmpty());
 		for (double[] values : List.of(new double[] { 0.06 }, new double[] { 0.06, 0.06 })) {
-			List<DataCheckEntity> results = m_checker.checkData(values, conditions);
+			List<DataCheckEntity> results = checker.checkData(values, conditions);
 
 			assertEquals(1, results.size());
 			assertEquals("warning", results.get(0).getAlertLevel());
 		}
-		assertEquals(2, m_checker.checkData(new double[] { 0.05, 0.05, 0.05 }, conditions).size());
+		assertEquals(2, checker.checkData(new double[] { 0.05, 0.05, 0.05 }, conditions).size());
 	}
 
 	@Test
@@ -135,8 +135,8 @@ public class DefaultDataCheckerTest {
 		List<Condition> conditions = List.of(buildCondition(3, "error", "DescVal", "10"));
 		double[] baseline = { 100, 100 };
 
-		assertEquals(1, m_checker.checkData(new double[] { 5, 5 }, baseline, conditions).size());
-		assertTrue(m_checker.checkData(new double[] { 95, 5 }, baseline, conditions).isEmpty());
+		assertEquals(1, checker.checkData(new double[] { 5, 5 }, baseline, conditions).size());
+		assertTrue(checker.checkData(new double[] { 95, 5 }, baseline, conditions).isEmpty());
 	}
 
 	@Test
@@ -145,10 +145,10 @@ public class DefaultDataCheckerTest {
 		double above = Math.nextUp(0.05);
 		List<Condition> conditions = List.of(buildCondition(3, "error", "MaxVal", Double.toString(above)));
 
-		assertTrue(m_checker.checkData(new double[] { 0.05, 0.06, 0.06 }, conditions).isEmpty());
-		assertTrue(m_checker.checkData(new double[] { 0.06, Double.NaN, 0.06 }, conditions).isEmpty());
-		assertTrue(m_checker.checkData(new double[] { 0.06, Double.POSITIVE_INFINITY, 0.06 }, conditions).isEmpty());
-		assertEquals(1, m_checker.checkData(new double[] { above, above, above }, conditions).size());
+		assertTrue(checker.checkData(new double[] { 0.05, 0.06, 0.06 }, conditions).isEmpty());
+		assertTrue(checker.checkData(new double[] { 0.06, Double.NaN, 0.06 }, conditions).isEmpty());
+		assertTrue(checker.checkData(new double[] { 0.06, Double.POSITIVE_INFINITY, 0.06 }, conditions).isEmpty());
+		assertEquals(1, checker.checkData(new double[] { above, above, above }, conditions).size());
 	}
 
 	@Test
@@ -156,9 +156,9 @@ public class DefaultDataCheckerTest {
 		Condition unknownRule = buildCondition(1, "error", "NoSuchRule", "10");
 		Condition invalidNumber = buildCondition(1, "error", "MaxVal", "not-a-number");
 
-		assertTrue(m_checker.checkData(new double[] { 100 }, new double[] { 100 },
+		assertTrue(checker.checkData(new double[] { 100 }, new double[] { 100 },
 		      Collections.singletonList(unknownRule)).isEmpty());
-		assertTrue(m_checker.checkData(new double[] { 100 }, new double[] { 100 },
+		assertTrue(checker.checkData(new double[] { 100 }, new double[] { 100 },
 		      Collections.singletonList(invalidNumber)).isEmpty());
 	}
 
@@ -166,13 +166,13 @@ public class DefaultDataCheckerTest {
 	public void testCheckDataForApp() {
 		Condition condition = buildCondition(1, "error", "MaxVal", "10");
 
-		List<DataCheckEntity> triggered = m_checker.checkDataForApp(new double[] { 20 },
+		List<DataCheckEntity> triggered = checker.checkDataForApp(new double[] { 20 },
 		      Collections.singletonList(condition));
 
 		assertEquals(1, triggered.size());
 		assertEquals("error", triggered.get(0).getAlertLevel());
 
-		assertTrue(m_checker.checkDataForApp(new double[] { 5 }, Collections.singletonList(condition)).isEmpty());
+		assertTrue(checker.checkDataForApp(new double[] { 5 }, Collections.singletonList(condition)).isEmpty());
 	}
 
 	@Test

@@ -61,7 +61,7 @@ public enum RuleType {
 			sb.append("[基线值:").append(convertDoublesToString(baselines)).append("] ");
 			sb.append("[实际值:").append(convertDoublesToString(values)).append("] ");
 			sb.append("[下降比:").append(convertPercentsToString(buildDescPers(values, baselines))).append("]");
-			sb.append("[下降百分比阈值: ").append(m_df.format(ruleValue)).append("% ]");
+			sb.append("[下降百分比阈值: ").append(decimalFormat.format(ruleValue)).append("% ]");
 			sb.append("[告警时间:").append(sdf.format(new Date())).append("]");
 			sb.append("[下降比为实际值与基线值相比下降的百分比]");
 
@@ -156,7 +156,7 @@ public enum RuleType {
 			sb.append("[基线值:").append(convertDoublesToString(baselines)).append("] ");
 			sb.append("[实际值:").append(convertDoublesToString(values)).append("] ");
 			sb.append("[上升比:").append(convertPercentsToString(buildAscPers(values, baselines))).append("]");
-			sb.append("[上升百分比阈值: ").append(m_df.format(ruleValue)).append("% ]");
+			sb.append("[上升百分比阈值: ").append(decimalFormat.format(ruleValue)).append("% ]");
 			sb.append("[告警时间:").append(sdf.format(new Date())).append("]");
 			sb.append("[上升比为实际值与基线值相比上升的百分比]");
 
@@ -318,7 +318,7 @@ public enum RuleType {
 
 			sb.append("[实际值:").append(convertDoublesToString(values)).append("] ");
 			sb.append("[波动上升百分比:").append(convertPercentsToString(buildFlucAscPers(values))).append("] ");
-			sb.append("[波动上升百分比阈值: ").append(m_df.format(ruleValue)).append("% ]");
+			sb.append("[波动上升百分比阈值: ").append(decimalFormat.format(ruleValue)).append("% ]");
 			sb.append("[告警时间:").append(sdf.format(new Date())).append("]");
 			sb.append("[波动上升百分比为以最后一分钟的数据为基准，前面每分钟的值比基准值上升的百分比]");
 
@@ -371,7 +371,7 @@ public enum RuleType {
 
 			sb.append("[实际值:").append(convertDoublesToString(values)).append("] ");
 			sb.append("[波动下降百分比:").append(convertPercentsToString(buildFlucDescPers(values))).append("] ");
-			sb.append("[波动下降百分比阈值: ").append(m_df.format(ruleValue)).append("% ]");
+			sb.append("[波动下降百分比阈值: ").append(decimalFormat.format(ruleValue)).append("% ]");
 			sb.append("[告警时间:").append(sdf.format(new Date())).append("]");
 			sb.append("[波动下降百分比为以最后一分钟的数据为基准，前面每分钟的值比基准值下降的百分比]");
 
@@ -543,7 +543,7 @@ public enum RuleType {
 		}
 	}
 
-	protected DecimalFormat m_df = new DecimalFormat("0.###");
+	protected DecimalFormat decimalFormat = new DecimalFormat("0.###");
 
 	public static RuleType getByTypeId(String typeId) {
 		return rulesById.get(typeId);
@@ -572,11 +572,11 @@ public enum RuleType {
 
 	protected String convertDoubleToString(double value) {
 		if (value < MbS) {
-			return m_df.format(value);
+			return decimalFormat.format(value);
 		} else if (value < GbS) {
-			return m_df.format(value / MbS / 8) + "MB/s";
+			return decimalFormat.format(value / MbS / 8) + "MB/s";
 		} else {
-			return m_df.format(value / GbS / 8) + "GB/s";
+			return decimalFormat.format(value / GbS / 8) + "GB/s";
 		}
 	}
 
@@ -584,7 +584,7 @@ public enum RuleType {
 		StringBuilder builder = new StringBuilder();
 
 		for (double value : values) {
-			builder.append(m_df.format(value)).append("% ");
+			builder.append(decimalFormat.format(value)).append("% ");
 		}
 
 		return builder.toString();

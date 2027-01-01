@@ -30,40 +30,40 @@ import com.dianping.cat.message.storage.local.LocalTokenMapping;
 import com.dianping.cat.message.storage.local.LocalTokenMappingManager;
 
 public class LocalStorageTestSupport {
-	private final DefaultByteBufCache m_byteBufCache;
+	private final DefaultByteBufCache byteBufCache;
 
-	private final DefaultStorageConfiguration m_config;
+	private final DefaultStorageConfiguration config;
 
-	private final LocalIndexManager m_indexManager;
+	private final LocalIndexManager indexManager;
 
-	private final LocalFileBuilder m_pathBuilder;
+	private final LocalFileBuilder pathBuilder;
 
-	private final LocalTokenMappingManager m_tokenMappingManager;
+	private final LocalTokenMappingManager tokenMappingManager;
 
 	public LocalStorageTestSupport(File baseDir) {
-		m_config = new DefaultStorageConfiguration();
-		m_config.setBaseDataDir(baseDir);
+		config = new DefaultStorageConfiguration();
+		config.setBaseDataDir(baseDir);
 
-		m_pathBuilder = new LocalFileBuilder();
-		m_pathBuilder.setConfig(m_config);
+		pathBuilder = new LocalFileBuilder();
+		pathBuilder.setConfig(config);
 
-		m_byteBufCache = new DefaultByteBufCache();
-		m_byteBufCache.initialize();
+		byteBufCache = new DefaultByteBufCache();
+		byteBufCache.initialize();
 
-		m_tokenMappingManager = new LocalTokenMappingManager();
-		m_tokenMappingManager.setTokenMappingFactory(this::createTokenMapping);
+		tokenMappingManager = new LocalTokenMappingManager();
+		tokenMappingManager.setTokenMappingFactory(this::createTokenMapping);
 
-		m_indexManager = new LocalIndexManager();
-		m_indexManager.setPathBuilder(m_pathBuilder);
-		m_indexManager.setIndexFactory(this::createIndex);
+		indexManager = new LocalIndexManager();
+		indexManager.setPathBuilder(pathBuilder);
+		indexManager.setIndexFactory(this::createIndex);
 	}
 
 	private Index createIndex(String domain, String ip, int hour) throws IOException {
 		LocalIndex index = new LocalIndex();
 
-		index.setPathBuilder(m_pathBuilder);
-		index.setBufCache(m_byteBufCache);
-		index.setTokenMappingManager(m_tokenMappingManager);
+		index.setPathBuilder(pathBuilder);
+		index.setBufCache(byteBufCache);
+		index.setTokenMappingManager(tokenMappingManager);
 		index.initialize(domain, ip, hour);
 		return index;
 	}
@@ -71,20 +71,20 @@ public class LocalStorageTestSupport {
 	public TokenMapping createTokenMapping(int hour, String ip) throws IOException {
 		LocalTokenMapping mapping = new LocalTokenMapping();
 
-		mapping.setPathBuilder(m_pathBuilder);
+		mapping.setPathBuilder(pathBuilder);
 		mapping.open(hour, ip);
 		return mapping;
 	}
 
 	PathBuilder getPathBuilder() {
-		return m_pathBuilder;
+		return pathBuilder;
 	}
 
 	public IndexManager getIndexManager() {
-		return m_indexManager;
+		return indexManager;
 	}
 
 	public TokenMappingManager getTokenMappingManager() {
-		return m_tokenMappingManager;
+		return tokenMappingManager;
 	}
 }

@@ -37,10 +37,10 @@ import io.netty.buffer.ByteBuf;
 
 public class DumpPerformanceTest {
 
-	private MessageIdFactory m_factory = new MessageIdFactory();
+	private MessageIdFactory factory = new MessageIdFactory();
 
 	public void setUp() throws Exception {
-		m_factory.initialize("test");
+		factory.initialize("test");
 	}
 
 	@Test
@@ -114,7 +114,7 @@ public class DumpPerformanceTest {
 		tree.setThreadName("test");
 		tree.setMessage(message);
 
-		tree.setMessageId(m_factory.getNextId());
+		tree.setMessageId(factory.getNextId());
 		return tree;
 	}
 
@@ -144,7 +144,7 @@ public class DumpPerformanceTest {
 	}
 
 	private static class MockMessageDumperManager implements MessageDumperManager {
-		private final MessageDumper m_dumper = new MockMessageDumper();
+		private final MessageDumper dumper = new MockMessageDumper();
 
 		@Override
 		public void close(int hour) {
@@ -152,12 +152,12 @@ public class DumpPerformanceTest {
 
 		@Override
 		public MessageDumper find(int hour) {
-			return m_dumper;
+			return dumper;
 		}
 
 		@Override
 		public MessageDumper findOrCreate(int hour) {
-			return m_dumper;
+			return dumper;
 		}
 	}
 

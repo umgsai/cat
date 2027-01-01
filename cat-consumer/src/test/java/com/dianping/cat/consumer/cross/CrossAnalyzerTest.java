@@ -41,24 +41,24 @@ import com.dianping.cat.report.ReportDelegate;
 
 public class CrossAnalyzerTest {
 
-	private long m_timestamp;
+	private long timestamp;
 
-	private CrossAnalyzer m_analyzer;
+	private CrossAnalyzer analyzer;
 
-	private String m_domain = "group";
+	private String domain = "group";
 
 	@Before
 	public void setUp() throws Exception {
 		TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
 		long currentTimeMillis = System.currentTimeMillis();
 
-		m_timestamp = currentTimeMillis - currentTimeMillis % (3600 * 1000);
+		timestamp = currentTimeMillis - currentTimeMillis % (3600 * 1000);
 
-		m_analyzer = createAnalyzer();
+		analyzer = createAnalyzer();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd HH:mm");
 		Date date = sdf.parse("20120101 00:00");
 
-		m_analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
+		analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
 	}
 
 	@Test
@@ -66,14 +66,14 @@ public class CrossAnalyzerTest {
 		for (int i = 1; i <= 100; i++) {
 			MessageTree tree = ((DefaultMessageTree) generateMessageTree(i)).copyForTest();
 
-			m_analyzer.process(tree);
+			analyzer.process(tree);
 		}
 
-		CrossReport report = m_analyzer.getReport(m_domain);
+		CrossReport report = analyzer.getReport(domain);
 		String expected = new String(getClass().getResourceAsStream("cross_analyzer.xml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 		Assert.assertEquals(expected.replaceAll("\r", ""), report.toString().replaceAll("\r", ""));
 
-		CrossReport reportCaller = m_analyzer.getReport("server");
+		CrossReport reportCaller = analyzer.getReport("server");
 		String expectedCaller = new String(getClass().getResourceAsStream("cross_analyzer_caller.xml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 		Assert.assertEquals(expectedCaller.replaceAll("\r", ""), reportCaller.toString().replaceAll("\r", ""));
 	}
@@ -82,7 +82,7 @@ public class CrossAnalyzerTest {
 		MessageTree tree = new DefaultMessageTree();
 
 		tree.setMessageId("" + i);
-		tree.setDomain(m_domain);
+		tree.setDomain(domain);
 		tree.setHostName("group001");
 		tree.setIpAddress("192.168.1.1");
 
@@ -92,33 +92,33 @@ public class CrossAnalyzerTest {
 			t = new DefaultTransaction("PigeonCall", "Cat-Test-Call");
 			DefaultEvent event = new DefaultEvent("PigeonCall.server", "192.168.1.0:3000:class:method1");
 
-			event.setTimestamp(m_timestamp + 5 * 60 * 1000);
+			event.setTimestamp(timestamp + 5 * 60 * 1000);
 			event.setStatus(Message.SUCCESS);
 			t.addChild(event);
 
 			DefaultEvent eventApp = new DefaultEvent("PigeonCall.app", "server");
 
-			eventApp.setTimestamp(m_timestamp + 5 * 60 * 1000 + 100);
+			eventApp.setTimestamp(timestamp + 5 * 60 * 1000 + 100);
 			eventApp.setStatus(Message.SUCCESS);
 			t.addChild(eventApp);
 		} else {
 			t = new DefaultTransaction("PigeonService", "Cat-Test-Service");
 			DefaultEvent event = new DefaultEvent("PigeonService.client", "192.168.1.2:3000:class:method2");
 
-			event.setTimestamp(m_timestamp + 5 * 60 * 1000);
+			event.setTimestamp(timestamp + 5 * 60 * 1000);
 			event.setStatus(Message.SUCCESS);
 			t.addChild(event);
 
 			DefaultEvent eventApp = new DefaultEvent("PigeonService.app", "client");
 
-			eventApp.setTimestamp(m_timestamp + 5 * 60 * 1000 + 100);
+			eventApp.setTimestamp(timestamp + 5 * 60 * 1000 + 100);
 			eventApp.setStatus(Message.SUCCESS);
 			t.addChild(eventApp);
 		}
 
 		t.setCompleted();
 		t.setDurationInMillis(i * 2);
-		t.setTimestamp(m_timestamp + 1000);
+		t.setTimestamp(timestamp + 1000);
 		tree.setMessage(t);
 
 		return tree;
@@ -146,23 +146,23 @@ public class CrossAnalyzerTest {
 	}
 
 	private static class MockCrossReportManager extends MockReportManager<CrossReport> {
-		private final ReportDelegate<CrossReport> m_delegate = new CrossDelegate();
+		private final ReportDelegate<CrossReport> delegate = new CrossDelegate();
 
-		private Map<Long, Map<String, CrossReport>> m_reports = new ConcurrentHashMap<Long, Map<String, CrossReport>>();
+		private Map<Long, Map<String, CrossReport>> reports = new ConcurrentHashMap<Long, Map<String, CrossReport>>();
 
 		@Override
 		public CrossReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			Map<String, CrossReport> reports = m_reports.get(startTime);
+			Map<String, CrossReport> reports = this.reports.get(startTime);
 
 			if (reports == null && createIfNotExist) {
 				reports = new ConcurrentHashMap<String, CrossReport>();
-				m_reports.put(startTime, reports);
+				this.reports.put(startTime, reports);
 			}
 
 			CrossReport report = reports.get(domain);
 
 			if (report == null && createIfNotExist) {
-				report = m_delegate.makeReport(domain, startTime, Constants.HOUR);
+				report = delegate.makeReport(domain, startTime, Constants.HOUR);
 				reports.put(domain, report);
 			}
 			return report;

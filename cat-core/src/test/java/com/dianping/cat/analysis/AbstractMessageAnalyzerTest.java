@@ -60,7 +60,7 @@ public class AbstractMessageAnalyzerTest {
 
 		analyzer.analyze(queue);
 
-		Assert.assertEquals(Math.min(queueSize, count), analyzer.m_count);
+		Assert.assertEquals(Math.min(queueSize, count), analyzer.count);
 		Assert.assertEquals(true, analyzer.isActive());
 		Assert.assertEquals(true, analyzer.isTimeout());
 
@@ -90,7 +90,7 @@ public class AbstractMessageAnalyzerTest {
 
 		analyzer.analyze(queue);
 
-		Assert.assertEquals(count, analyzer.m_count);
+		Assert.assertEquals(count, analyzer.count);
 		Assert.assertEquals(false, analyzer.isTimeout());
 
 		Thread.sleep(2000);
@@ -98,10 +98,10 @@ public class AbstractMessageAnalyzerTest {
 	}
 
 	public static class ShutDown implements Runnable {
-		private MockAnalyzer m_analyzer;
+		private MockAnalyzer analyzer;
 
 		public ShutDown(MockAnalyzer analyzer) {
-			m_analyzer = analyzer;
+			this.analyzer = analyzer;
 		}
 
 		@Override
@@ -110,15 +110,15 @@ public class AbstractMessageAnalyzerTest {
 				Thread.sleep(1000);
 			} catch (InterruptedException e) {
 			}
-			m_analyzer.shutdown();
-			Assert.assertEquals(true, m_analyzer.isActive());
+			analyzer.shutdown();
+			Assert.assertEquals(true, analyzer.isActive());
 		}
 
 	}
 
 	public static class MockAnalyzer extends AbstractMessageAnalyzer<Object> {
 
-		public int m_count;
+		public int count;
 
 		@Override
 		public void doCheckpoint(boolean atEnd) {
@@ -131,7 +131,7 @@ public class AbstractMessageAnalyzerTest {
 
 		@Override
 		protected void process(MessageTree tree) {
-			m_count++;
+			count++;
 			throw new RuntimeException("this is for test, Please ignore it");
 		}
 

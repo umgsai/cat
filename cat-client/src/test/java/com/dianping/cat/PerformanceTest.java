@@ -33,11 +33,11 @@ import com.dianping.cat.support.Threads;
 import com.dianping.cat.support.Threads.Task;
 
 public class PerformanceTest {
-	private AtomicLong m_allTime = new AtomicLong();
+	private AtomicLong allTime = new AtomicLong();
 
-	private AtomicLong m_bizTime = new AtomicLong();
+	private AtomicLong bizTime = new AtomicLong();
 
-	private AtomicLong m_totalMessages = new AtomicLong();
+	private AtomicLong totalMessages = new AtomicLong();
 
 	public static void main(String args[]) throws IOException, InterruptedException {
 		PerformanceTest test = new PerformanceTest();
@@ -65,12 +65,12 @@ public class PerformanceTest {
 		}
 
 		long cost = System.currentTimeMillis() - start;
-		System.out.println(String.format("Total messages(%s) sent in %s ms", m_totalMessages.get(), cost));
+		System.out.println(String.format("Total messages(%s) sent in %s ms", totalMessages.get(), cost));
 	}
 
 	private void testThreads(int threadCount, int duration) throws InterruptedException {
-		m_allTime.set(0);
-		m_bizTime.set(0);
+		allTime.set(0);
+		bizTime.set(0);
 
 		System.out.println("Start threads(" + threadCount + ") with duration(" + duration + " ms) ...");
 
@@ -84,10 +84,10 @@ public class PerformanceTest {
 		latch.await();
 		pool.shutdown();
 
-		double percentage = 1 - m_bizTime.get() * 1.0 / m_allTime.get();
+		double percentage = 1 - bizTime.get() * 1.0 / allTime.get();
 
-		System.out.println("All time used: " + m_allTime.get() + " ms, biz time used:" + m_bizTime
-		      + " ms, CAT time used: " + (m_allTime.get() - m_bizTime.get()) + " ms, percentage: "
+		System.out.println("All time used: " + allTime.get() + " ms, biz time used:" + bizTime
+		      + " ms, CAT time used: " + (allTime.get() - bizTime.get()) + " ms, percentage: "
 		      + new DecimalFormat("0.00%").format(percentage));
 		System.out.println();
 	}
@@ -99,27 +99,27 @@ public class PerformanceTest {
 	}
 
 	private class TestThread implements Task {
-		private int m_id;
+		private int id;
 
-		private int m_duration;
+		private int duration;
 
-		private AtomicBoolean m_enabled = new AtomicBoolean(true);
+		private AtomicBoolean enabled = new AtomicBoolean(true);
 
-		private CountDownLatch m_latch;
+		private CountDownLatch latch;
 
 		public TestThread(int id, int duration, CountDownLatch latch) {
-			m_id = id;
-			m_duration = duration;
-			m_latch = latch;
+			this.id = id;
+			this.duration = duration;
+			this.latch = latch;
 		}
 
 		private void doBiz() throws InterruptedException {
-			Threads.sleep(m_enabled, m_duration);
+			Threads.sleep(enabled, duration);
 		}
 
 		private void doBizWithCat() throws InterruptedException {
 			long allStart = System.nanoTime();
-			String name = "Test-" + m_id;
+			String name = "Test-" + id;
 
 			Transaction t0 = Cat.newTransaction(name, "Test0");
 			Transaction t1 = Cat.newTransaction(name, "Test1");
@@ -151,8 +151,8 @@ public class PerformanceTest {
 
 			long allTime = System.nanoTime() - allStart;
 
-			m_allTime.addAndGet(allTime / 1000000L);
-			m_bizTime.addAndGet(bizTime / 1000000L);
+			PerformanceTest.this.allTime.addAndGet(allTime / 1000000L);
+			PerformanceTest.this.bizTime.addAndGet(bizTime / 1000000L);
 		}
 
 		@Override
@@ -164,21 +164,21 @@ public class PerformanceTest {
 		public void run() {
 			try {
 				for (int i = 0; i < 1000; i++) {
-					if (m_enabled.get()) {
+					if (enabled.get()) {
 						doBizWithCat();
-						m_totalMessages.addAndGet(1);
+						totalMessages.addAndGet(1);
 					}
 				}
 			} catch (Exception e) {
 				e.printStackTrace();
 			} finally {
-				m_latch.countDown();
+				latch.countDown();
 			}
 		}
 
 		@Override
 		public void shutdown() {
-			m_enabled.set(false);
+			enabled.set(false);
 		}
 	}
 }

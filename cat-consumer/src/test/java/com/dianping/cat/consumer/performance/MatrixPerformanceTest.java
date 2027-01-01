@@ -110,17 +110,17 @@ public class MatrixPerformanceTest {
 	}
 
 	private static class MockMatrixReportManager extends MockReportManager<MatrixReport> {
-		private final ReportDelegate<MatrixReport> m_delegate = new MatrixDelegate();
+		private final ReportDelegate<MatrixReport> delegate = new MatrixDelegate();
 
-		private MatrixReport m_report;
+		private MatrixReport report;
 
 		@Override
 		public MatrixReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			if (m_report == null) {
-				m_report = m_delegate.makeReport(domain, startTime, Constants.HOUR);
+			if (report == null) {
+				report = delegate.makeReport(domain, startTime, Constants.HOUR);
 			}
 
-			return m_report;
+			return report;
 		}
 
 		@Override

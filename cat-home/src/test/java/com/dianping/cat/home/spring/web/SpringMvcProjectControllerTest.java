@@ -16,7 +16,6 @@ import com.dianping.cat.service.ProjectService;
 
 import lombok.AccessLevel;
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class SpringMvcProjectControllerTest {
 	@Test
@@ -134,38 +133,37 @@ public class SpringMvcProjectControllerTest {
 	}
 
 	private static class StubProjectService extends ProjectService {
-		private final ConcurrentHashMap<String, String> m_domains = new ConcurrentHashMap<String, String>();
+		private final ConcurrentHashMap<String, String> domains = new ConcurrentHashMap<String, String>();
 
 		@Setter(AccessLevel.PACKAGE)
-		@Accessors(prefix = "m_")
-		private boolean m_failInsert;
+		private boolean failInsert;
 
-		private ProjectDO m_inserted;
+		private ProjectDO inserted;
 
-		private ProjectDO m_updated;
+		private ProjectDO updated;
 
 		StubProjectService(String... domains) {
 			for (String domain : Arrays.asList(domains)) {
-				m_domains.put(domain, domain);
+				this.domains.put(domain, domain);
 			}
 		}
 
 		ProjectDO getInserted() {
-			return m_inserted;
+			return inserted;
 		}
 
 		ProjectDO getUpdated() {
-			return m_updated;
+			return updated;
 		}
 
 		@Override
 		public java.util.Set<String> findAllDomains() {
-			return m_domains.keySet();
+			return domains.keySet();
 		}
 
 		@Override
 		public ProjectDO findByDomain(String domainName) {
-			if (!m_domains.containsKey(domainName)) {
+			if (!domains.containsKey(domainName)) {
 				return null;
 			}
 
@@ -178,17 +176,17 @@ public class SpringMvcProjectControllerTest {
 
 		@Override
 		public boolean insert(ProjectDO project) {
-			if (m_failInsert) {
+			if (failInsert) {
 				throw new RuntimeException("insert failed");
 			}
-			m_inserted = project;
-			m_domains.put(project.getDomain(), project.getDomain());
+			inserted = project;
+			domains.put(project.getDomain(), project.getDomain());
 			return true;
 		}
 
 		@Override
 		public boolean update(ProjectDO project) {
-			m_updated = project;
+			updated = project;
 			return true;
 		}
 	}

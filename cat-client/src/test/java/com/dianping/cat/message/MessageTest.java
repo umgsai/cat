@@ -26,14 +26,14 @@ import com.dianping.cat.message.internal.DefaultForkedTransaction;
 import com.dianping.cat.message.internal.DefaultTransaction;
 
 public class MessageTest extends CatClientTestSupport {
-	private static AtomicInteger s_index = new AtomicInteger();
+	private static AtomicInteger index = new AtomicInteger();
 
-	private static AtomicInteger s_count = new AtomicInteger();
+	private static AtomicInteger count = new AtomicInteger();
 
 	@After
 	public void after() {
-		s_count.set(0);
-		s_index.set(0);
+		count.set(0);
+		index.set(0);
 		MessageAssert.reset();
 	}
 
@@ -49,14 +49,14 @@ public class MessageTest extends CatClientTestSupport {
 	private void checkMessageIdUsed(int expected) throws InterruptedException {
 		int count = 100;
 
-		while (count > 0 && expected != s_count.get()) {
+		while (count > 0 && expected != MessageTest.count.get()) {
 			TimeUnit.MILLISECONDS.sleep(5);
 			count--;
 			Thread.yield();
 		}
 
-		if (expected != s_count.get()) {
-			Assert.fail(String.format("%s message ids should be used, but was %s!", expected, s_count.get()));
+		if (expected != MessageTest.count.get()) {
+			Assert.fail(String.format("%s message ids should be used, but was %s!", expected, MessageTest.count.get()));
 		}
 	}
 
@@ -1049,9 +1049,9 @@ public class MessageTest extends CatClientTestSupport {
 			sb.append('-');
 			sb.append(412057);
 			sb.append('-');
-			sb.append(s_index.getAndIncrement());
+			sb.append(index.getAndIncrement());
 
-			s_count.incrementAndGet();
+			count.incrementAndGet();
 			return sb.toString();
 		}
 	}

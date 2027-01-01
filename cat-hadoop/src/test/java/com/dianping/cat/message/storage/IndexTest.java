@@ -36,20 +36,20 @@ public class IndexTest {
 	@Rule
 	public TemporaryFolder directory = new TemporaryFolder();
 
-	private String m_ip;
+	private String ip;
 
-	private LocalStorageTestSupport m_storage;
+	private LocalStorageTestSupport storage;
 
 	@Before
 	public void before() throws Exception {
-		m_storage = new LocalStorageTestSupport(directory.getRoot());
-		m_ip = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
+		storage = new LocalStorageTestSupport(directory.getRoot());
+		ip = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
 	}
 
 	@After
 	public void closeStorage() {
-		m_storage.getIndexManager().close(Integer.MAX_VALUE);
-		m_storage.getTokenMappingManager().close(Integer.MAX_VALUE);
+		storage.getIndexManager().close(Integer.MAX_VALUE);
+		storage.getTokenMappingManager().close(Integer.MAX_VALUE);
 	}
 
 	@Test
@@ -57,12 +57,12 @@ public class IndexTest {
 		int hour = 403899;
 		MessageId from = MessageId.parse("from-0a260014-403899-4097");
 		MessageId to = MessageId.parse("to-0a260015-403899-7");
-		Index index = m_storage.getIndexManager().getIndex("from", m_ip, hour, true);
+		Index index = storage.getIndexManager().getIndex("from", ip, hour, true);
 		index.map(from, to);
 		closeStorage();
 
 		// Legacy entries store the sequence first, followed by the packed token IDs, both little-endian.
-		String path = m_storage.getPathBuilder().getPath("from", new Date(hour * 3600000L), m_ip, FileType.MAPPING);
+		String path = storage.getPathBuilder().getPath("from", new Date(hour * 3600000L), ip, FileType.MAPPING);
 		try (RandomAccessFile file = new RandomAccessFile(path, "r")) {
 			Assert.assertEquals(-1L, file.readLong());
 			Assert.assertEquals(0x0a260014, file.readInt());
@@ -73,16 +73,16 @@ public class IndexTest {
 			Assert.assertArrayEquals(new byte[] { 7, 0, 0, 0, 8, 0, 2, 0 }, entry);
 		}
 
-		m_storage = new LocalStorageTestSupport(directory.getRoot());
-		Index reopened = m_storage.getIndexManager().getIndex("from", m_ip, hour, false);
+		storage = new LocalStorageTestSupport(directory.getRoot());
+		Index reopened = storage.getIndexManager().getIndex("from", ip, hour, false);
 		Assert.assertEquals(to, reopened.find(from));
 	}
 
 	@Test
 	public void testMapAndLookups() throws Exception {
 		int total = 15000;
-		IndexManager manager = m_storage.getIndexManager();
-		Index index = manager.getIndex("from", m_ip, 403899, true);
+		IndexManager manager = storage.getIndexManager();
+		Index index = manager.getIndex("from", ip, 403899, true);
 
 		for (int i = 1; i < total; i++) {
 			MessageId from = MessageId.parse("from-0a260014-403899-" + i);
@@ -91,7 +91,7 @@ public class IndexTest {
 			index.map(from, to);
 		}
 
-		index = manager.getIndex("from", m_ip, 403899, true);
+		index = manager.getIndex("from", ip, 403899, true);
 		for (int i = 1; i < total; i++) {
 			MessageId from = MessageId.parse("from-0a260014-403899-" + i);
 			MessageId expected = MessageId.parse("to-0a260015-403899-" + i);
@@ -103,8 +103,8 @@ public class IndexTest {
 
 	@Test
 	public void testMapAndLookupManyIps() throws Exception {
-		IndexManager manager = m_storage.getIndexManager();
-		Index index = manager.getIndex("from", m_ip, 403899, true);
+		IndexManager manager = storage.getIndexManager();
+		Index index = manager.getIndex("from", this.ip, 403899, true);
 
 		for (int i = 1; i < 150000; i++) {
 			for (int ip = 0; ip < 10; ip++) {
@@ -115,7 +115,7 @@ public class IndexTest {
 			}
 		}
 
-		index = manager.getIndex("from", m_ip, 403899, true);
+		index = manager.getIndex("from", this.ip, 403899, true);
 		for (int i = 1; i < 150000; i++) {
 
 			for (int ip = 0; ip < 10; ip++) {

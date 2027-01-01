@@ -121,17 +121,17 @@ public class ProblemPerformanceTest {
 	}
 
 	private static class MockProblemReportManager extends MockReportManager<ProblemReport> {
-		private final ReportDelegate<ProblemReport> m_delegate = new ProblemDelegate();
+		private final ReportDelegate<ProblemReport> delegate = new ProblemDelegate();
 
-		private ProblemReport m_report;
+		private ProblemReport report;
 
 		@Override
 		public ProblemReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			if (m_report == null) {
-				m_report = m_delegate.makeReport(domain, startTime, Constants.HOUR);
+			if (report == null) {
+				report = delegate.makeReport(domain, startTime, Constants.HOUR);
 			}
 
-			return m_report;
+			return report;
 		}
 
 		@Override

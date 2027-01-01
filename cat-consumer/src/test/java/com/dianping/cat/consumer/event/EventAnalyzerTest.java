@@ -40,23 +40,23 @@ import com.dianping.cat.report.ReportDelegate;
 
 public class EventAnalyzerTest {
 
-	private long m_timestamp;
+	private long timestamp;
 
-	private EventAnalyzer m_analyzer;
+	private EventAnalyzer analyzer;
 
-	private String m_domain = "group";
+	private String domain = "group";
 
 	@Before
 	public void setUp() throws Exception {
 		long currentTimeMillis = System.currentTimeMillis();
 
-		m_timestamp = currentTimeMillis - currentTimeMillis % (3600 * 1000);
+		timestamp = currentTimeMillis - currentTimeMillis % (3600 * 1000);
 
-		m_analyzer = createAnalyzer();
+		analyzer = createAnalyzer();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd HH:mm");
 		Date date = sdf.parse("20120101 00:00");
 
-		m_analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
+		analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
 	}
 
 	@Test
@@ -64,10 +64,10 @@ public class EventAnalyzerTest {
 		for (int i = 1; i <= 1000; i++) {
 			MessageTree tree = ((DefaultMessageTree) generateMessageTree(i)).copyForTest();
 
-			m_analyzer.process(tree);
+			analyzer.process(tree);
 		}
 
-		EventReport report = m_analyzer.getReport(m_domain);
+		EventReport report = analyzer.getReport(domain);
 
 		String expected = new String(getClass().getResourceAsStream("event_analyzer.xml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 		
@@ -80,7 +80,7 @@ public class EventAnalyzerTest {
 		MessageTree tree = new DefaultMessageTree();
 
 		tree.setMessageId("" + i);
-		tree.setDomain(m_domain);
+		tree.setDomain(domain);
 		tree.setHostName("group001");
 		tree.setIpAddress("192.168.1.1");
 
@@ -94,7 +94,7 @@ public class EventAnalyzerTest {
 		}
 
 		DefaultEvent event1 = new DefaultEvent("test2", "fail");
-		event1.setTimestamp(m_timestamp + 5 * 60 * 1000);
+		event1.setTimestamp(timestamp + 5 * 60 * 1000);
 
 		t2.addChild(event1);
 		t2.setCompleted();
@@ -109,14 +109,14 @@ public class EventAnalyzerTest {
 		}
 
 		DefaultEvent event = new DefaultEvent("test1", "success");
-		event.setTimestamp(m_timestamp + 5 * 60 * 1000);
+		event.setTimestamp(timestamp + 5 * 60 * 1000);
 		event.setStatus(Message.SUCCESS);
 		t.addChild(event);
 
 		t.setCompleted();
 		t.setDurationInMillis(i * 2);
-		t.setTimestamp(m_timestamp + 1000);
-		t2.setTimestamp(m_timestamp + 2000);
+		t.setTimestamp(timestamp + 1000);
+		t2.setTimestamp(timestamp + 2000);
 		tree.setMessage(t);
 
 		return tree;
@@ -151,17 +151,17 @@ public class EventAnalyzerTest {
 	}
 
 	private static class MockEventReportManager extends MockReportManager<EventReport> {
-		private final ReportDelegate<EventReport> m_delegate = new EventDelegate();
+		private final ReportDelegate<EventReport> delegate = new EventDelegate();
 
-		private EventReport m_report;
+		private EventReport report;
 
 		@Override
 		public EventReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			if (m_report == null) {
-				m_report = m_delegate.makeReport(domain, startTime, Constants.HOUR);
+			if (report == null) {
+				report = delegate.makeReport(domain, startTime, Constants.HOUR);
 			}
 
-			return m_report;
+			return report;
 		}
 
 		@Override

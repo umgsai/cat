@@ -40,24 +40,24 @@ import org.junit.Assert;
 
 public class MatrixAnalyzerTest {
 
-	private long m_timestamp;
+	private long timestamp;
 
-	private MatrixAnalyzer m_analyzer;
+	private MatrixAnalyzer analyzer;
 
-	private String m_domain = "group";
+	private String domain = "group";
 
 	@Before
 	public void setUp() throws Exception {
 		TimeZone.setDefault(TimeZone.getTimeZone("Asia/Shanghai"));
 		long currentTimeMillis = System.currentTimeMillis();
 
-		m_timestamp = currentTimeMillis - currentTimeMillis % (3600 * 1000);
+		timestamp = currentTimeMillis - currentTimeMillis % (3600 * 1000);
 
-		m_analyzer = createAnalyzer();
+		analyzer = createAnalyzer();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd HH:mm");
 		Date date = sdf.parse("20120101 00:00");
 
-		m_analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
+		analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
 	}
 
 	@Test
@@ -65,10 +65,10 @@ public class MatrixAnalyzerTest {
 		for (int i = 1; i <= 100; i++) {
 			MessageTree tree = generateMessageTree(i);
 
-			m_analyzer.process(tree);
+			analyzer.process(tree);
 		}
 
-		MatrixReport report = m_analyzer.getReport(m_domain);
+		MatrixReport report = analyzer.getReport(domain);
 
 		String expected = new String(getClass().getResourceAsStream("matrix_analyzer.xml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 		//Assert.assertEquals(expected.replaceAll("\r", ""), report.toString().replaceAll("\r", ""));
@@ -81,7 +81,7 @@ public class MatrixAnalyzerTest {
 		MessageTree tree = new DefaultMessageTree();
 
 		tree.setMessageId("" + i);
-		tree.setDomain(m_domain);
+		tree.setDomain(domain);
 		tree.setHostName("group001");
 		tree.setIpAddress("192.168.1.1");
 
@@ -99,7 +99,7 @@ public class MatrixAnalyzerTest {
 			event = new DefaultTransaction("Cache.CatTest", "192.168.1.2:3000:class:method2");
 		}
 
-		event.setTimestamp(m_timestamp + 5 * 60 * 1000);
+		event.setTimestamp(timestamp + 5 * 60 * 1000);
 		event.setDurationInMillis(i);
 		event.setStatus(Message.SUCCESS);
 		event.setCompleted();
@@ -107,7 +107,7 @@ public class MatrixAnalyzerTest {
 
 		t.setCompleted();
 		t.setDurationInMillis(i * 2);
-		t.setTimestamp(m_timestamp + 1000);
+		t.setTimestamp(timestamp + 1000);
 		tree.setMessage(t);
 
 		return tree;
@@ -122,17 +122,17 @@ public class MatrixAnalyzerTest {
 	}
 
 	private static class MockMatrixReportManager extends MockReportManager<MatrixReport> {
-		private final ReportDelegate<MatrixReport> m_delegate = new MatrixDelegate();
+		private final ReportDelegate<MatrixReport> delegate = new MatrixDelegate();
 
-		private MatrixReport m_report;
+		private MatrixReport report;
 
 		@Override
 		public MatrixReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			if (m_report == null) {
-				m_report = m_delegate.makeReport(domain, startTime, Constants.HOUR);
+			if (report == null) {
+				report = delegate.makeReport(domain, startTime, Constants.HOUR);
 			}
 
-			return m_report;
+			return report;
 		}
 
 		@Override

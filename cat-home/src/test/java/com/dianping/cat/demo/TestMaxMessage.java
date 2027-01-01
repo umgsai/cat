@@ -149,16 +149,16 @@ public class TestMaxMessage {
 
 	public class ThreadTest implements Task {
 
-		ConcurrentHashMap<String, String> m_map;
+		ConcurrentHashMap<String, String> map;
 
 		public ThreadTest(ConcurrentHashMap<String, String> map) {
-			m_map = map;
+			this.map = map;
 		}
 
 		@Override
 		public void run() {
 			for (int i = 0; i < 1000; i++) {
-				m_map.put(String.valueOf(i), String.valueOf(i));
+				map.put(String.valueOf(i), String.valueOf(i));
 				try {
 					Thread.sleep(10);
 				} catch (InterruptedException e) {

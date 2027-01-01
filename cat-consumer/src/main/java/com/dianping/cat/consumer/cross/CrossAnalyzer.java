@@ -36,7 +36,6 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -55,9 +54,9 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 	@Resource(name = "ipConvertManager")
 	protected IpConvertManager ipConvertManager;
 
-	private int m_discardLogs = 0;
+	private int discardedLogCount = 0;
 
-	private int m_errorAppName;
+	private int invalidAppNameCount;
 
 	public CrossInfo convertCrossInfo(String client, CrossInfo crossInfo) {
 		String localAddress = crossInfo.getLocalAddress();
@@ -91,7 +90,7 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 		if (atEnd && !isLocalMode()) {
 			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, index);
 
-			log.info("discard server logview count {}, errorAppName {}", m_discardLogs, m_errorAppName);
+			log.info("discard server logview count {}, errorAppName {}", discardedLogCount, invalidAppNameCount);
 		} else {
 			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 		}
@@ -215,7 +214,7 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 					updateCrossReport(serverReport, t, serverCrossInfo);
 				}
 			} else {
-				m_errorAppName++;
+				invalidAppNameCount++;
 			}
 		}
 	}
@@ -273,56 +272,55 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 		}
 	}
 
-	@Accessors(prefix = "m_")
 	public static class CrossInfo {
 		@Setter
-		private String m_remoteRole;
+		private String remoteRole;
 
 		@Setter
-		private String m_localAddress;
+		private String localAddress;
 
 		@Setter
-		private String m_remoteAddress;
+		private String remoteAddress;
 
 		@Setter
-		private String m_detailType;
+		private String detailType;
 
 		@Setter
-		private String m_app;
+		private String app;
 
 		@Setter
-		private String m_clientPort;
+		private String clientPort;
 
 		public String getApp() {
-			if (StringUtils.isEmpty(m_app)) {
+			if (StringUtils.isEmpty(app)) {
 				return DEFAULT;
 			} else {
-				return m_app;
+				return app;
 			}
 		}
 
 		public String getClientPort() {
-			return m_clientPort;
+			return clientPort;
 		}
 
 		public String getDetailType() {
-			return m_detailType;
+			return detailType;
 		}
 
 		public String getLocalAddress() {
-			return m_localAddress;
+			return localAddress;
 		}
 
 		public String getRemoteAddress() {
-			return m_remoteAddress;
+			return remoteAddress;
 		}
 
 		public String getRemoteRole() {
-			return m_remoteRole;
+			return remoteRole;
 		}
 
 		public boolean validate() {
-			if (m_localAddress != null && m_remoteAddress != null) {
+			if (localAddress != null && remoteAddress != null) {
 				return true;
 			} else {
 				return false;

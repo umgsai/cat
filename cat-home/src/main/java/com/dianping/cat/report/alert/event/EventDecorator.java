@@ -54,7 +54,7 @@ public class EventDecorator extends Decorator {
 		datas.put("type", fields[0]);
 		datas.put("name", fields[1]);
 		datas.put("content", alert.getContent());
-		datas.put("date", m_format.format(alert.getDate()));
+		datas.put("date", dateFormat.format(alert.getDate()));
 		datas.put("linkDate", linkFormat.format(alert.getDate()));
 
 		StringWriter sw = new StringWriter(5000);

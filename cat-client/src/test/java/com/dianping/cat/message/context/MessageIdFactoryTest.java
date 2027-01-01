@@ -181,10 +181,10 @@ public class MessageIdFactoryTest {
 	}
 
 	public static class MockApplication {
-		private File m_baseDir = new File("target/mark");
+		private File baseDir = new File("target/mark");
 
 		public void handleMaster(int size) throws Exception {
-			Files.forDir().delete(new File(m_baseDir, "multiple.mark"));
+			Files.forDir().delete(new File(baseDir, "multiple.mark"));
 
 			final AtomicBoolean enabled = new AtomicBoolean(true);
 			final ConcurrentMap<String, String> set = new ConcurrentHashMap<String, String>(1024);
@@ -244,7 +244,7 @@ public class MessageIdFactoryTest {
 
 		public void handleSlave() throws Exception {
 			int threads = 10;
-			final MockMessageIdFactory builder = new MockMessageIdFactory(m_baseDir, "multiple");
+			final MockMessageIdFactory builder = new MockMessageIdFactory(baseDir, "multiple");
 			final AtomicBoolean enabled = new AtomicBoolean(true);
 			ExecutorService pool = Threads.forPool().getFixedThreadPool("cat", threads);
 

@@ -44,20 +44,20 @@ import org.junit.Assert;
 
 public class ProblemAnalyzerTest {
 
-	private long m_timestamp;
+	private long timestamp;
 
-	private ProblemAnalyzer m_analyzer;
+	private ProblemAnalyzer analyzer;
 
-	private String m_domain = "group";
+	private String domain = "group";
 
 	@Before
 	public void setUp() throws Exception {
-		m_timestamp = 1385470800000L;
-		m_analyzer = createAnalyzer();
+		timestamp = 1385470800000L;
+		analyzer = createAnalyzer();
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd HH:mm");
 		Date date = sdf.parse("20120101 00:00");
 
-		m_analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
+		analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
 	}
 
 	@Test
@@ -65,10 +65,10 @@ public class ProblemAnalyzerTest {
 		for (int i = 1; i <= 100; i++) {
 			MessageTree tree = generateMessageTree(i);
 
-			m_analyzer.process(tree);
+			analyzer.process(tree);
 		}
 
-		ProblemReport report = m_analyzer.getReport(m_domain);
+		ProblemReport report = analyzer.getReport(domain);
 
 		String expected = new String(getClass().getResourceAsStream("problem_analyzer.xml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 		ProblemReport expected4report =  com.dianping.cat.consumer.problem.model.transform.DefaultSaxParser.parse(expected);
@@ -80,7 +80,7 @@ public class ProblemAnalyzerTest {
 		MessageTree tree = new DefaultMessageTree();
 
 		tree.setMessageId("" + i);
-		tree.setDomain(m_domain);
+		tree.setDomain(domain);
 		tree.setHostName("group001");
 		tree.setIpAddress("192.168.1.1");
 		tree.setThreadGroupName("cat");
@@ -88,18 +88,18 @@ public class ProblemAnalyzerTest {
 		if (i < 10) {
 			DefaultEvent error = new DefaultEvent("Error", "Error");
 
-			error.setTimestamp(m_timestamp);
+			error.setTimestamp(timestamp);
 			tree.setMessage(error);
 		} else if (i < 20) {
 			DefaultHeartbeat heartbeat = new DefaultHeartbeat("heartbeat", "heartbeat");
 
-			heartbeat.setTimestamp(m_timestamp);
+			heartbeat.setTimestamp(timestamp);
 			tree.setMessage(heartbeat);
 		} else {
 
 			DefaultTransaction t = new DefaultTransaction("A", "n" + i % 2);
 
-			t.setTimestamp(m_timestamp);
+			t.setTimestamp(timestamp);
 			t.setDurationInMillis(i * 50);
 
 			switch (i % 7) {
@@ -158,17 +158,17 @@ public class ProblemAnalyzerTest {
 	}
 
 	private static class MockProblemReportManager extends MockReportManager<ProblemReport> {
-		private final ReportDelegate<ProblemReport> m_delegate = new ProblemDelegate();
+		private final ReportDelegate<ProblemReport> delegate = new ProblemDelegate();
 
-		private ProblemReport m_report;
+		private ProblemReport report;
 
 		@Override
 		public ProblemReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			if (m_report == null) {
-				m_report = m_delegate.makeReport(domain, startTime, Constants.HOUR);
+			if (report == null) {
+				report = delegate.makeReport(domain, startTime, Constants.HOUR);
 			}
 
-			return m_report;
+			return report;
 		}
 
 		@Override

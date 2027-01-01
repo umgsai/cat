@@ -74,7 +74,7 @@ public class TaskManagerTest {
 	}
 
 	public static class MockTaskManager extends TaskManager {
-		private Map<Integer, Set<String>> m_results = new HashMap<Integer, Set<String>>();
+		private Map<Integer, Set<String>> results = new HashMap<Integer, Set<String>>();
 
 		private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
@@ -84,18 +84,18 @@ public class TaskManagerTest {
 
 		@Override
 		protected void insertToDatabase(Date period, String ip, String domain, int reportType) {
-			Set<String> lists = m_results.get(reportType);
+			Set<String> lists = results.get(reportType);
 
 			if (lists == null) {
 				lists = new HashSet<String>();
-				m_results.put(reportType, lists);
+				results.put(reportType, lists);
 			}
 
 			lists.add(sdf.format(period));
 		}
 
 		public Map<Integer, Set<String>> getResults() {
-			return m_results;
+			return results;
 		}
 
 	}

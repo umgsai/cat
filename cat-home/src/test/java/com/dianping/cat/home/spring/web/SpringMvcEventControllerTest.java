@@ -50,11 +50,11 @@ import com.google.gson.reflect.TypeToken;
 public class SpringMvcEventControllerTest {
 
 	private static class StubGraphBuilder implements GraphBuilder {
-		private final List<String> m_titles = new ArrayList<String>();
+		private final List<String> titles = new ArrayList<String>();
 
 		@Override
 		public String build(GraphPayload payload) {
-			m_titles.add(payload.getTitle());
+			titles.add(payload.getTitle());
 			return "svg:" + payload.getTitle();
 		}
 
@@ -64,13 +64,13 @@ public class SpringMvcEventControllerTest {
 	}
 
 	private static class StubEventModelService implements ModelService<EventReport> {
-		private boolean m_eligible = true;
+		private boolean eligible = true;
 
-		private EventReport m_report;
+		private EventReport report;
 
-		private ModelRequest m_lastRequest;
+		private ModelRequest lastRequest;
 
-		private int m_invocations;
+		private int invocations;
 
 		@Override
 		public String getName() {
@@ -79,72 +79,72 @@ public class SpringMvcEventControllerTest {
 
 		@Override
 		public ModelResponse<EventReport> invoke(ModelRequest request) {
-			m_invocations++;
-			m_lastRequest = request;
+			invocations++;
+			lastRequest = request;
 			ModelResponse<EventReport> response = new ModelResponse<EventReport>();
 
-			response.setModel(m_report);
+			response.setModel(report);
 			return response;
 		}
 
 		@Override
 		public boolean isEligible(ModelRequest request) {
-			return m_eligible;
+			return eligible;
 		}
 	}
 
 	private static class StubEventReportService extends EventReportService {
-		private EventReport m_report;
+		private EventReport report;
 
-		private String m_lastDomain;
+		private String lastDomain;
 
-		private Date m_lastStart;
+		private Date lastStart;
 
-		private Date m_lastEnd;
+		private Date lastEnd;
 
-		private int m_invocations;
+		private int invocations;
 
 		@Override
 		public EventReport queryReport(String domain, Date start, Date end) {
-			m_invocations++;
-			m_lastDomain = domain;
-			m_lastStart = start;
-			m_lastEnd = end;
-			return m_report;
+			invocations++;
+			lastDomain = domain;
+			lastStart = start;
+			lastEnd = end;
+			return report;
 		}
 	}
 
 	private static class StubEventMergeHelper extends EventMergeHelper {
-		private String m_lastIp;
+		private String lastIp;
 
-		private String m_lastAllName;
+		private String lastAllName;
 
-		private int m_mergeAllIpsCount;
+		private int mergeAllIpsCount;
 
-		private int m_mergeAllNamesCount;
+		private int mergeAllNamesCount;
 
 		@Override
 		public EventReport mergeAllIps(EventReport report, String ipAddress) {
-			m_mergeAllIpsCount++;
-			m_lastIp = ipAddress;
+			mergeAllIpsCount++;
+			lastIp = ipAddress;
 			return report;
 		}
 
 		@Override
 		public EventReport mergeAllNames(EventReport report, String ipAddress, String allName) {
-			m_mergeAllNamesCount++;
-			m_lastIp = ipAddress;
-			m_lastAllName = allName;
+			mergeAllNamesCount++;
+			lastIp = ipAddress;
+			lastAllName = allName;
 			return report;
 		}
 	}
 
 	private static class StubDomainGroupConfigManager extends DomainGroupConfigManager {
-		private final Map<String, List<String>> m_groupIps = new LinkedHashMap<String, List<String>>();
+		private final Map<String, List<String>> groupIps = new LinkedHashMap<String, List<String>>();
 
 		StubDomainGroupConfigManager() {
-			m_groupIps.put("default-group", Collections.singletonList("10.0.0.1"));
-			m_groupIps.put("group1", Collections.singletonList("10.0.0.1"));
+			groupIps.put("default-group", Collections.singletonList("10.0.0.1"));
+			groupIps.put("group1", Collections.singletonList("10.0.0.1"));
 		}
 
 		@Override
@@ -159,7 +159,7 @@ public class SpringMvcEventControllerTest {
 
 		@Override
 		public List<String> queryIpByDomainAndGroup(String domain, String group) {
-			List<String> ips = m_groupIps.get(group);
+			List<String> ips = groupIps.get(group);
 
 			return ips == null ? new ArrayList<String>() : ips;
 		}
@@ -194,15 +194,15 @@ public class SpringMvcEventControllerTest {
 	}
 
 	private static class StubSampleConfigManager extends SampleConfigManager {
-		private final SampleConfig m_config;
+		private final SampleConfig config;
 
 		StubSampleConfigManager(SampleConfig config) {
-			m_config = config;
+			this.config = config;
 		}
 
 		@Override
 		public SampleConfig getConfig() {
-			return m_config;
+			return config;
 		}
 	}
 
@@ -224,8 +224,8 @@ public class SpringMvcEventControllerTest {
 		private final Map<String, Object> attributes = new LinkedHashMap<String, Object>();
 
 		Fixture(SampleConfig sampleConfig, EventReport modelReport) {
-			modelService.m_report = modelReport;
-			reportService.m_report = modelReport;
+			modelService.report = modelReport;
+			reportService.report = modelReport;
 			SpringMvcControllerTestSupport.inject(controller, "domainGroupConfigManager", domainGroupConfigManager);
 			SpringMvcControllerTestSupport.inject(controller, "graphBuilder", graphBuilder);
 			SpringMvcControllerTestSupport.inject(controller, "hostinfoService", new StubHostinfoService());
@@ -359,7 +359,7 @@ public class SpringMvcEventControllerTest {
 		Assert.assertNull(model.get("sortBy"));
 		Assert.assertEquals("2024010105", model.get("date"));
 		Assert.assertEquals(Long.valueOf(millis("2024010105", "yyyyMMddHH")), model.get("longDate"));
-		Assert.assertSame(fixture.modelService.m_report, model.get("report"));
+		Assert.assertSame(fixture.modelService.report, model.get("report"));
 		Assert.assertEquals("2024-01-01 05:00:00", model.get("reportStart"));
 		Assert.assertEquals("2024-01-01 06:00:00", model.get("reportEnd"));
 		Assert.assertEquals(Collections.singletonList("10.0.0.1"), model.get("ips"));
@@ -385,11 +385,11 @@ public class SpringMvcEventControllerTest {
 		Assert.assertNotNull(types);
 		Assert.assertEquals(1, types.getResults().size());
 		Assert.assertEquals("URL", types.getResults().get(0).getDetail().getId());
-		Assert.assertEquals("cat", fixture.modelService.m_lastRequest.getDomain());
-		Assert.assertEquals(millis("2024010105", "yyyyMMddHH"), fixture.modelService.m_lastRequest.getStartTime());
-		Assert.assertEquals("10.0.0.1", fixture.modelService.m_lastRequest.getProperty("ip"));
-		Assert.assertEquals(1, fixture.mergeHelper.m_mergeAllIpsCount);
-		Assert.assertEquals("10.0.0.1", fixture.mergeHelper.m_lastIp);
+		Assert.assertEquals("cat", fixture.modelService.lastRequest.getDomain());
+		Assert.assertEquals(millis("2024010105", "yyyyMMddHH"), fixture.modelService.lastRequest.getStartTime());
+		Assert.assertEquals("10.0.0.1", fixture.modelService.lastRequest.getProperty("ip"));
+		Assert.assertEquals(1, fixture.mergeHelper.mergeAllIpsCount);
+		Assert.assertEquals("10.0.0.1", fixture.mergeHelper.lastIp);
 	}
 
 	@Test
@@ -487,7 +487,7 @@ public class SpringMvcEventControllerTest {
 		Assert.assertEquals(Boolean.FALSE, body.get("historyMode"));
 		Assert.assertEquals("svg:Hits Over Time", body.get("graph1"));
 		Assert.assertEquals("svg:Failures Over Time", body.get("graph2"));
-		Assert.assertEquals(Arrays.asList("Hits Over Time", "Failures Over Time"), fixture.graphBuilder.m_titles);
+		Assert.assertEquals(Arrays.asList("Hits Over Time", "Failures Over Time"), fixture.graphBuilder.titles);
 		Assert.assertTrue(((String) body.get("distributionChart")).contains("10.0.0.1"));
 
 		List<?> details = (List<?>) body.get("distributionDetails");
@@ -501,11 +501,11 @@ public class SpringMvcEventControllerTest {
 		Assert.assertEquals(Double.valueOf(25), ((Number) detail.get("failPercent")).doubleValue(), 0.0001);
 		Assert.assertTrue(((String) body.get("hitTrend")).contains("\"title\":\"Hits Over Time\""));
 		Assert.assertTrue(((String) body.get("failureTrend")).contains("\"title\":\"Failures Over Time\""));
-		Assert.assertEquals("cat", fixture.modelService.m_lastRequest.getDomain());
-		Assert.assertEquals("URL", fixture.modelService.m_lastRequest.getProperty("type"));
-		Assert.assertEquals("home", fixture.modelService.m_lastRequest.getProperty("name"));
-		Assert.assertEquals("ALL", fixture.modelService.m_lastRequest.getProperty("ip"));
-		Assert.assertEquals(0, fixture.mergeHelper.m_mergeAllNamesCount);
+		Assert.assertEquals("cat", fixture.modelService.lastRequest.getDomain());
+		Assert.assertEquals("URL", fixture.modelService.lastRequest.getProperty("type"));
+		Assert.assertEquals("home", fixture.modelService.lastRequest.getProperty("name"));
+		Assert.assertEquals("ALL", fixture.modelService.lastRequest.getProperty("ip"));
+		Assert.assertEquals(0, fixture.mergeHelper.mergeAllNamesCount);
 	}
 
 	@Test
@@ -557,20 +557,20 @@ public class SpringMvcEventControllerTest {
 	public void shouldUseReportServiceWhenModelServiceIsNotEligible() throws Exception {
 		Fixture fixture = new Fixture(sampleWithCat(0.5), reportWithData());
 
-		fixture.modelService.m_eligible = false;
-		fixture.modelService.m_report = null;
-		fixture.reportService.m_report = reportWithData();
+		fixture.modelService.eligible = false;
+		fixture.modelService.report = null;
+		fixture.reportService.report = reportWithData();
 
 		Map<String, Object> model = fixture.model(SpringMvcControllerTestSupport.params("domain", "cat", "ip",
 		      "10.0.0.1", "date", "2024010105"));
 
-		Assert.assertSame(fixture.reportService.m_report, model.get("report"));
-		Assert.assertEquals(1, fixture.reportService.m_invocations);
-		Assert.assertEquals("cat", fixture.reportService.m_lastDomain);
-		Assert.assertEquals(new Date(millis("2024010105", "yyyyMMddHH")), fixture.reportService.m_lastStart);
+		Assert.assertSame(fixture.reportService.report, model.get("report"));
+		Assert.assertEquals(1, fixture.reportService.invocations);
+		Assert.assertEquals("cat", fixture.reportService.lastDomain);
+		Assert.assertEquals(new Date(millis("2024010105", "yyyyMMddHH")), fixture.reportService.lastStart);
 		Assert.assertEquals(new Date(millis("2024010105", "yyyyMMddHH") + TimeHelper.ONE_HOUR),
-		      fixture.reportService.m_lastEnd);
-		Assert.assertEquals(0, fixture.modelService.m_invocations);
+		      fixture.reportService.lastEnd);
+		Assert.assertEquals(0, fixture.modelService.invocations);
 	}
 
 	@Test
@@ -618,8 +618,8 @@ public class SpringMvcEventControllerTest {
 		Assert.assertEquals("&startDate=20240101&endDate=20240131", model.get("customDate"));
 		Assert.assertEquals(HistoryNav.MONTH, model.get("currentNav"));
 		Assert.assertNotNull(model.get("displayNameReport"));
-		Assert.assertEquals(new Date(millis("20240101", "yyyyMMdd")), fixture.reportService.m_lastStart);
-		Assert.assertEquals(new Date(millis("20240131", "yyyyMMdd")), fixture.reportService.m_lastEnd);
+		Assert.assertEquals(new Date(millis("20240101", "yyyyMMdd")), fixture.reportService.lastStart);
+		Assert.assertEquals(new Date(millis("20240131", "yyyyMMdd")), fixture.reportService.lastEnd);
 	}
 
 	@Test

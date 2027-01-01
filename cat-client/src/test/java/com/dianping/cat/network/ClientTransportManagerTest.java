@@ -31,7 +31,7 @@ import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 
 public class ClientTransportManagerTest extends CatClientTestSupport {
-	private volatile List<Integer> m_ports = List.of();
+	private volatile List<Integer> ports = List.of();
 
 	@Test(timeout = 5000)
 	public void shutdownReleasesDisconnectedFrames() throws Exception {
@@ -70,12 +70,12 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 		try {
 			fallback.start();
 			replacement.start();
-			m_ports = List.of(ports[0], ports[1]); // The primary has no listener.
+			this.ports = List.of(ports[0], ports[1]); // The primary has no listener.
 			manager.start();
 			fallback.matches(manager);
 
 			Assert.assertTrue(manager.getFailedConnectCount() > 0);
-			m_ports = List.of(ports[2]);
+			this.ports = List.of(ports[2]);
 			replacement.matches(manager);
 		} finally {
 			manager.stop();
@@ -96,20 +96,20 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 			s1.start();
 			s2.start();
 			s3.start();
-			m_ports = List.of(ports[0]);
+			this.ports = List.of(ports[0]);
 			manager.start();
 			s1.matches(manager);
 
-			m_ports = List.of(ports[0], ports[1], ports[2]);
+			this.ports = List.of(ports[0], ports[1], ports[2]);
 			s1.matches(manager);
 			s1.stop();
 			s2.matches(manager);
 			s1.start();
 			s1.matches(manager);
 
-			m_ports = List.of(ports[1], ports[2]);
+			this.ports = List.of(ports[1], ports[2]);
 			s2.matches(manager);
-			m_ports = List.of(ports[2]);
+			this.ports = List.of(ports[2]);
 			s3.matches(manager);
 		} finally {
 			manager.stop();
@@ -153,7 +153,7 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 			if (ConfigureProperty.ROUTERS.equals(name)) {
 				StringBuilder sb = new StringBuilder();
 
-				for (int port : m_ports) {
+				for (int port : ports) {
 					sb.append("127.0.0.1").append(':').append(port).append(';');
 				}
 
@@ -167,12 +167,12 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 	}
 
 	private class Server {
-		private int m_port;
+		private int port;
 
-		private ServerBootstrap m_bootstrap;
+		private ServerBootstrap bootstrap;
 
 		public Server(int port) {
-			m_port = port;
+			this.port = port;
 		}
 
 		private ServerBootstrap makeBootstrap() {
@@ -204,26 +204,26 @@ public class ClientTransportManagerTest extends CatClientTestSupport {
 					remote = (InetSocketAddress) channel.remoteAddress();
 					break;
 				}
-			} while (times-- > 0 && (remote == null || m_port != remote.getPort()));
+			} while (times-- > 0 && (remote == null || port != remote.getPort()));
 
 			if (remote != null) {
-				if (remote.getPort() != m_port) {
-					Assert.fail(String.format("Expect connection to %s, but was %s", m_port, remote.getPort()));
+				if (remote.getPort() != port) {
+					Assert.fail(String.format("Expect connection to %s, but was %s", port, remote.getPort()));
 				}
 			} else {
-				Assert.fail(String.format("Expected connection to %s, but no active channels there!", m_port));
+				Assert.fail(String.format("Expected connection to %s, but no active channels there!", port));
 			}
 		}
 
 		public void start() throws InterruptedException {
-			m_bootstrap = makeBootstrap();
-			m_bootstrap.bind("127.0.0.1", m_port).sync();
+			bootstrap = makeBootstrap();
+			bootstrap.bind("127.0.0.1", port).sync();
 		}
 
 		public void stop() {
-			if (m_bootstrap != null) {
-				m_bootstrap.config().group().shutdownGracefully(0, 2, TimeUnit.SECONDS).syncUninterruptibly();
-				m_bootstrap = null;
+			if (bootstrap != null) {
+				bootstrap.config().group().shutdownGracefully(0, 2, TimeUnit.SECONDS).syncUninterruptibly();
+				bootstrap = null;
 			}
 		}
 	}

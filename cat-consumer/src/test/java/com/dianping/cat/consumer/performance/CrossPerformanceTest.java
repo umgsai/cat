@@ -107,17 +107,17 @@ public class CrossPerformanceTest {
 
 	public static class MockCrossReportManager extends MockReportManager<CrossReport> {
 
-		private Map<Long, Map<String, CrossReport>> m_reports = new ConcurrentHashMap<Long, Map<String, CrossReport>>();
+		private Map<Long, Map<String, CrossReport>> reports = new ConcurrentHashMap<Long, Map<String, CrossReport>>();
 
 		;
 
 		@Override
 		public CrossReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			Map<String, CrossReport> reports = m_reports.get(startTime);
+			Map<String, CrossReport> reports = this.reports.get(startTime);
 
 			if (reports == null && createIfNotExist) {
 				reports = new ConcurrentHashMap<String, CrossReport>();
-				m_reports.put(startTime, reports);
+				this.reports.put(startTime, reports);
 			}
 
 			CrossReport report = reports.get(domain);

@@ -95,7 +95,7 @@ public class ExceptionDecorator extends ProjectDecorator {
 
 		map.put("domain", domain);
 		map.put("content", alert.getContent());
-		map.put("date", m_format.format(alert.getDate()));
+		map.put("date", dateFormat.format(alert.getDate()));
 		map.put("linkDate", linkFormat.format(alert.getDate()));
 		map.put("contactInfo", contactInfo);
 

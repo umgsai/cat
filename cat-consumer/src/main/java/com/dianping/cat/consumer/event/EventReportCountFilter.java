@@ -37,18 +37,18 @@ import com.dianping.cat.consumer.util.InvidStringBuilder;
 
 public class EventReportCountFilter extends BaseVisitor {
 
-	private int m_maxTypeLimit;
+	private int maxTypeLimit;
 
-	private int m_maxNameLimit;
+	private int maxNameLimit;
 
-	private String m_domain;
+	private String domain;
 
-	private int m_lengthLimit;
+	private int lengthLimit;
 
 	public EventReportCountFilter(int typeLimit, int nameLimit, int lengthLimimt) {
-		m_maxTypeLimit = typeLimit;
-		m_maxNameLimit = nameLimit;
-		m_lengthLimit = lengthLimimt;
+		maxTypeLimit = typeLimit;
+		maxNameLimit = nameLimit;
+		lengthLimit = lengthLimimt;
 	}
 
 	private void mergeName(EventName old, EventName other) {
@@ -83,7 +83,7 @@ public class EventReportCountFilter extends BaseVisitor {
 
 	@Override
 	public void visitEventReport(EventReport eventReport) {
-		m_domain = eventReport.getDomain();
+		domain = eventReport.getDomain();
 		super.visitEventReport(eventReport);
 	}
 
@@ -92,20 +92,20 @@ public class EventReportCountFilter extends BaseVisitor {
 		final Map<String, EventType> types = machine.getTypes();
 		int size = types.size();
 
-		if (size > m_maxTypeLimit) {
-			Cat.logEvent("TooManyEventType", m_domain);
+		if (size > maxTypeLimit) {
+			Cat.logEvent("TooManyEventType", domain);
 			List<EventType> all = new ArrayList<EventType>(types.values());
 			Collections.sort(all, new EventTypeCompator());
 
 			machine.getTypes().clear();
 
-			for (int i = 0; i < m_maxTypeLimit; i++) {
+			for (int i = 0; i < maxTypeLimit; i++) {
 				machine.addType(all.get(i));
 			}
 
 			EventType other = machine.findOrCreateType(CatConstants.OTHERS);
 
-			for (int i = m_maxTypeLimit; i < size; i++) {
+			for (int i = maxTypeLimit; i < size; i++) {
 				mergeType(other, all.get(i));
 			}
 		}
@@ -122,7 +122,7 @@ public class EventReportCountFilter extends BaseVisitor {
 		for (String temp : names) {
 			int length = temp.length();
 
-			if (length > m_lengthLimit) {
+			if (length > lengthLimit) {
 				invalidates.add(temp);
 			} else {
 				for (int i = 0; i < length; i++) {
@@ -145,20 +145,20 @@ public class EventReportCountFilter extends BaseVisitor {
 		}
 		int size = eventNames.size();
 
-		if (size > m_maxNameLimit) {
-			Cat.logEvent("TooManyEventItem", m_domain + ":" + type.getId());
+		if (size > maxNameLimit) {
+			Cat.logEvent("TooManyEventItem", domain + ":" + type.getId());
 			List<EventName> all = new ArrayList<EventName>(eventNames.values());
 
 			Collections.sort(all, new EventNameCompator());
 			type.getNames().clear();
 
-			for (int i = 0; i < m_maxNameLimit; i++) {
+			for (int i = 0; i < maxNameLimit; i++) {
 				type.addName(all.get(i));
 			}
 
 			EventName other = type.findOrCreateName(CatConstants.OTHERS);
 
-			for (int i = m_maxNameLimit; i < size; i++) {
+			for (int i = maxNameLimit; i < size; i++) {
 				mergeName(other, all.get(i));
 			}
 		}

@@ -36,7 +36,7 @@ public class MessagePipelineTest extends CatClientTestSupport {
 	private static final int FRAMES_PER_PRODUCER = 2048;
 	private static final int FRAME_COUNT = PRODUCERS * FRAMES_PER_PRODUCER;
 
-	private int m_count;
+	private int count;
 
 	private ByteBufQueue configureQueue(int capacity) {
 		componentContext().registerComponent(ConfigureManager.class, new DefaultConfigureManager() {
@@ -171,14 +171,14 @@ public class MessagePipelineTest extends CatClientTestSupport {
 					Assert.assertEquals("4e54310473686f70046e6f6465093132372e302e302e31000000"
 					      + "1673686f702d37663030303030312d3438323135352d37000000"
 					      + "458ed9839ac232054361636865066c6f6f6b7570013006e591bde4b8ad", ByteBufUtil.hexDump(frame));
-					m_count++;
+					count++;
 				} finally {
 					frame.release();
 				}
 			}
 		});
 		pipeline.headContext(tree).fireMessage(tree);
-		Assert.assertEquals(1, m_count);
+		Assert.assertEquals(1, count);
 	}
 
 	@Test
@@ -192,7 +192,7 @@ public class MessagePipelineTest extends CatClientTestSupport {
 		ctx.fireMessage(tree);
 		ctx.fireMessage(tree);
 
-		Assert.assertEquals(2, m_count);
+		Assert.assertEquals(2, count);
 	}
 
 	private class CounterHandler implements MessageHandler {
@@ -203,7 +203,7 @@ public class MessagePipelineTest extends CatClientTestSupport {
 
 		@Override
 		public void handleMessage(MessageHandlerContext ctx, Object msg) {
-			m_count++;
+			count++;
 		}
 	}
 }

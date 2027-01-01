@@ -60,70 +60,68 @@ import com.dianping.cat.statistic.ServerStatisticManager;
 import io.netty.buffer.ByteBuf;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Accessors(prefix = "m_")
 public class LocalMessageBucketManager implements MessageBucketManager {
 	public static final String ID = "local";
 
 	@Setter
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
 	@Setter
-	private ServerStatisticManager m_serverStateManager;
+	private ServerStatisticManager serverStateManager;
 
 	@Setter
-	private PathBuilder m_pathBuilder;
+	private PathBuilder pathBuilder;
 
 	@Setter
-	private MessageBucketFactory m_bucketFactory;
+	private MessageBucketFactory bucketFactory;
 
-	private ConcurrentHashMap<String, LocalMessageBucket> m_buckets = new ConcurrentHashMap<String, LocalMessageBucket>();
+	private ConcurrentHashMap<String, LocalMessageBucket> buckets = new ConcurrentHashMap<String, LocalMessageBucket>();
 
-	private Set<LocalMessageBucket> m_factoryBuckets = Collections.synchronizedSet(
+	private Set<LocalMessageBucket> factoryBuckets = Collections.synchronizedSet(
 	      Collections.newSetFromMap(new IdentityHashMap<LocalMessageBucket, Boolean>()));
 
 	@Setter
-	private File m_baseDir;
+	private File baseDir;
 
 	@Setter
-	private String m_localIp = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
+	private String localIp = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
 
-	private long m_total;
+	private long total;
 
-	private int m_gzipThreads = 20;
+	private int gzipThreads = 20;
 
-	private int m_gzipMessageSize = 5000;
+	private int gzipMessageSize = 5000;
 
-	private int m_messageBlockSize = 5000;
+	private int messageBlockSize = 5000;
 
-	private BlockingQueue<MessageBlock> m_messageBlocks = new LinkedBlockingQueue<MessageBlock>(m_messageBlockSize);
+	private BlockingQueue<MessageBlock> messageBlocks = new LinkedBlockingQueue<MessageBlock>(messageBlockSize);
 
-	private List<BlockingQueue<MessageItem>> m_messageQueues = new ArrayList<BlockingQueue<MessageItem>>();
+	private List<BlockingQueue<MessageItem>> messageQueues = new ArrayList<BlockingQueue<MessageItem>>();
 
-	private BlockingQueue<MessageItem> m_last;
+	private BlockingQueue<MessageItem> fallbackQueue;
 
 	@Override
 	public void archive(long startTime) {
 		ensureInitialized();
 
-		String path = m_pathBuilder.getLogviewPath(new Date(startTime), "");
+		String path = pathBuilder.getLogviewPath(new Date(startTime), "");
 		List<String> keys = new ArrayList<String>();
 
-		for (String key : m_buckets.keySet()) {
+		for (String key : buckets.keySet()) {
 			if (key.startsWith(path)) {
 				keys.add(key);
 			}
 		}
 		for (String key : keys) {
 			try {
-				LocalMessageBucket bucket = m_buckets.get(key);
+				LocalMessageBucket bucket = buckets.get(key);
 				MessageBlock block = bucket.flushBlock();
 
 				if (block != null) {
-					m_messageBlocks.put(block);
+					messageBlocks.put(block);
 				}
 			} catch (Exception e) {
 				Cat.logError(e);
@@ -136,7 +134,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 
 		final Set<String> paths = new HashSet<String>();
 
-		for (String path : listRelativeFiles(m_baseDir)) {
+		for (String path : listRelativeFiles(baseDir)) {
 			if (shouldUpload(path)) {
 				int index = path.indexOf(".idx");
 
@@ -151,49 +149,49 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 	}
 
 	private void ensureInitialized() {
-		if (!m_initialized) {
+		if (!initialized) {
 			initialize();
 		}
 	}
 
-	private volatile boolean m_initialized;
+	private volatile boolean initialized;
 
 	public synchronized void initialize() {
-		if (m_initialized) {
+		if (initialized) {
 			return;
 		}
-		if (m_configManager == null) {
+		if (configManager == null) {
 			throw new IllegalStateException("ServerConfigManager is required for local message bucket manager.");
 		}
-		if (m_serverStateManager == null) {
+		if (serverStateManager == null) {
 			throw new IllegalStateException("ServerStatisticManager is required for local message bucket manager.");
 		}
-		if (m_pathBuilder == null) {
+		if (pathBuilder == null) {
 			throw new IllegalStateException("PathBuilder is required for local message bucket manager.");
 		}
-		if (m_bucketFactory == null) {
+		if (bucketFactory == null) {
 			throw new IllegalStateException("MessageBucketFactory is required for local message bucket manager.");
 		}
 
-		if (!m_configManager.isUseNewStorage()) {
-			m_baseDir = new File(m_configManager.getHdfsLocalBaseDir(ServerConfigManager.DUMP_DIR));
+		if (!configManager.isUseNewStorage()) {
+			baseDir = new File(configManager.getHdfsLocalBaseDir(ServerConfigManager.DUMP_DIR));
 
-			Threads.forGroup("cat").start(new BlockDumper(m_buckets, m_messageBlocks, m_serverStateManager, m_configManager));
+			Threads.forGroup("cat").start(new BlockDumper(buckets, messageBlocks, serverStateManager, configManager));
 			Threads.forGroup("cat").start(new CloseBucketChecker());
 
-			if (m_configManager.isLocalMode()) {
-				m_gzipThreads = 2;
+			if (configManager.isLocalMode()) {
+				gzipThreads = 2;
 			}
 
-			for (int i = 0; i < m_gzipThreads; i++) {
-				LinkedBlockingQueue<MessageItem> messageQueue = new LinkedBlockingQueue<MessageItem>(m_gzipMessageSize);
+			for (int i = 0; i < gzipThreads; i++) {
+				LinkedBlockingQueue<MessageItem> messageQueue = new LinkedBlockingQueue<MessageItem>(gzipMessageSize);
 
-				m_messageQueues.add(messageQueue);
+				messageQueues.add(messageQueue);
 				Threads.forGroup("cat").start(new MessageGzip(messageQueue, i));
 			}
-			m_last = m_messageQueues.get(m_gzipThreads - 1);
+			fallbackQueue = messageQueues.get(gzipThreads - 1);
 		}
-		m_initialized = true;
+		initialized = true;
 	}
 
 	@Override
@@ -206,8 +204,8 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 
 		try {
 			MessageId id = MessageId.parse(messageId);
-			final String path = m_pathBuilder.getLogviewPath(new Date(id.getTimestamp()), "");
-			final File dir = new File(m_baseDir, path);
+			final String path = pathBuilder.getLogviewPath(new Date(id.getTimestamp()), "");
+			final File dir = new File(baseDir, path);
 			final String key = id.getDomain() + '-' + id.getIpAddress();
 			final List<String> paths = new ArrayList<String>();
 
@@ -218,18 +216,18 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 			}
 
 			for (String dataFile : paths) {
-				LocalMessageBucket bucket = m_buckets.get(dataFile);
+				LocalMessageBucket bucket = buckets.get(dataFile);
 
 				if (bucket != null) {
 					MessageBlock block = bucket.flushBlock();
 
 					if (block != null) {
-						boolean first = m_messageBlocks.offer(block);
+						boolean first = messageBlocks.offer(block);
 
 						LockSupport.parkNanos(200 * 1000 * 1000L); // wait 200 ms
 
 						if (!first) {
-							boolean retry = m_messageBlocks.offer(block);
+							boolean retry = messageBlocks.offer(block);
 
 							if (!retry) {
 								Cat.logError(new RuntimeException("error flush block when read logview"));
@@ -245,7 +243,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 						return tree;
 					}
 				} else {
-					File file = new File(m_baseDir, dataFile);
+					File file = new File(baseDir, dataFile);
 
 					if (file.exists()) {
 						try {
@@ -282,9 +280,9 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 		String domain = tree.getDomain();
 		int size = tree.getBuffer().readableBytes();
 
-		m_serverStateManager.addMessageSize(domain, size);
-		if ((++m_total) % CatConstants.SUCCESS_COUNT == 0) {
-			m_serverStateManager.addMessageDump(CatConstants.SUCCESS_COUNT);
+		serverStateManager.addMessageSize(domain, size);
+		if ((++total) % CatConstants.SUCCESS_COUNT == 0) {
+			serverStateManager.addMessageDump(CatConstants.SUCCESS_COUNT);
 		}
 	}
 
@@ -335,21 +333,21 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 
 		boolean errorFlag = true;
 		int hash = Math.abs((id.getDomain() + '-' + id.getIpAddress()).hashCode());
-		int index = (int) (hash % m_gzipThreads);
+		int index = (int) (hash % gzipThreads);
 		MessageItem item = new MessageItem(tree, id);
-		BlockingQueue<MessageItem> queue = m_messageQueues.get(index % (m_gzipThreads - 1));
+		BlockingQueue<MessageItem> queue = messageQueues.get(index % (gzipThreads - 1));
 		boolean result = queue.offer(item);
 
 		if (result) {
 			errorFlag = false;
 		} else {
-			if (m_last.offer(item)) {
+			if (fallbackQueue.offer(item)) {
 				errorFlag = false;
 			}
 		}
 
 		if (errorFlag) {
-			m_serverStateManager.addMessageDumpLoss(1);
+			serverStateManager.addMessageDumpLoss(1);
 		}
 		logStorageState(tree);
 	}
@@ -360,7 +358,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 			String ip = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
 
 			for (String path : paths) {
-				LocalMessageBucket bucket = m_buckets.remove(path);
+				LocalMessageBucket bucket = buckets.remove(path);
 
 				if (bucket != null) {
 					try {
@@ -369,7 +367,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 					} catch (Exception e) {
 						Cat.logError(e);
 					} finally {
-						m_buckets.remove(path);
+						buckets.remove(path);
 						releaseBucket(bucket);
 					}
 				}
@@ -407,36 +405,36 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 
 	public class MessageGzip implements Task {
 
-		public BlockingQueue<MessageItem> m_messageQueue;
+		public BlockingQueue<MessageItem> messageQueue;
 
-		private int m_index;
+		private int index;
 
-		private int m_count = -1;
+		private int count = -1;
 
 		public MessageGzip(BlockingQueue<MessageItem> messageQueue, int index) {
-			m_messageQueue = messageQueue;
-			m_index = index;
+			this.messageQueue = messageQueue;
+			this.index = index;
 		}
 
 		@Override
 		public String getName() {
-			return "Message-Gzip-" + m_index;
+			return "Message-Gzip-" + index;
 		}
 
 		private void gzipMessage(MessageItem item) {
 			try {
 				MessageId id = item.getMessageId();
-				String name = id.getDomain() + '-' + id.getIpAddress() + '-' + m_localIp;
-				String path = m_pathBuilder.getLogviewPath(new Date(id.getTimestamp()), name);
-				LocalMessageBucket bucket = m_buckets.get(path);
+				String name = id.getDomain() + '-' + id.getIpAddress() + '-' + localIp;
+				String path = pathBuilder.getLogviewPath(new Date(id.getTimestamp()), name);
+				LocalMessageBucket bucket = buckets.get(path);
 
 				if (bucket == null) {
-					synchronized (m_buckets) {
-						bucket = m_buckets.get(path);
+					synchronized (buckets) {
+						bucket = buckets.get(path);
 						if (bucket == null) {
 							bucket = createBucket(path);
 
-							m_buckets.put(path, bucket);
+							buckets.put(path, bucket);
 						}
 					}
 				}
@@ -446,8 +444,8 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 				MessageBlock bolck = bucket.storeMessage(buf, id);
 
 				if (bolck != null) {
-					if (!m_messageBlocks.offer(bolck)) {
-						m_serverStateManager.addBlockLoss(1);
+					if (!messageBlocks.offer(bolck)) {
+						serverStateManager.addBlockLoss(1);
 						Cat.logEvent("DumpError", tree.getDomain());
 					}
 				}
@@ -457,7 +455,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 		}
 
 		private void gzipMessageWithMonitor(MessageItem item) {
-			Transaction t = Cat.newTransaction("Gzip", "Thread-" + m_index);
+			Transaction t = Cat.newTransaction("Gzip", "Thread-" + index);
 			t.setStatus(Transaction.SUCCESS);
 
 			gzipMessage(item);
@@ -468,11 +466,11 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 		public void run() {
 			try {
 				while (true) {
-					MessageItem item = m_messageQueue.poll(5, TimeUnit.MILLISECONDS);
+					MessageItem item = messageQueue.poll(5, TimeUnit.MILLISECONDS);
 
 					if (item != null) {
-						m_count++;
-						if (m_count % (10000) == 0) {
+						count++;
+						if (count % (10000) == 0) {
 							gzipMessageWithMonitor(item);
 						} else {
 							gzipMessage(item);
@@ -490,17 +488,17 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 	}
 
 	private LocalMessageBucket createBucket(String dataFile) throws Exception {
-		if (m_bucketFactory == null) {
+		if (bucketFactory == null) {
 			throw new IllegalStateException("MessageBucketFactory is required for local message storage.");
 		}
-		LocalMessageBucket bucket = m_bucketFactory.createBucket(m_baseDir, dataFile);
+		LocalMessageBucket bucket = bucketFactory.createBucket(baseDir, dataFile);
 
-		m_factoryBuckets.add(bucket);
+		factoryBuckets.add(bucket);
 		return bucket;
 	}
 
 	private void releaseBucket(LocalMessageBucket bucket) {
-		if (m_factoryBuckets.remove(bucket)) {
+		if (factoryBuckets.remove(bucket)) {
 			log.debug("Closed Spring-created local message storage bucket, bucket={}.", bucket);
 		} else {
 			log.debug("Closed externally-created local message storage bucket, bucket={}.", bucket);

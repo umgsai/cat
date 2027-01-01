@@ -12,9 +12,9 @@ import com.dianping.cat.message.MetricBag;
 import com.dianping.cat.message.context.MetricContext;
 
 public class MetricAggregatorTest extends CatClientTestSupport {
-	private AtomicInteger m_count = new AtomicInteger();
+	private AtomicInteger count = new AtomicInteger();
 
-	private StringBuilder m_sb = new StringBuilder();
+	private StringBuilder metricOutput = new StringBuilder();
 
 	@Before
 	public void before() throws Exception {
@@ -33,9 +33,9 @@ public class MetricAggregatorTest extends CatClientTestSupport {
 		// trigger metric aggregation
 		componentContext().lookup(MessagePipeline.class).headContext(MetricContext.TICK).fireMessage(MetricContext.TICK);
 
-		Assert.assertEquals(1, m_count.get());
+		Assert.assertEquals(1, count.get());
 
-		Assert.assertEquals(true, m_sb.length() > 150);
+		Assert.assertEquals(true, metricOutput.length() > 150);
 	}
 
 	private class CounterHandler implements MessageHandler {
@@ -47,8 +47,8 @@ public class MetricAggregatorTest extends CatClientTestSupport {
 		@Override
 		public void handleMessage(MessageHandlerContext ctx, Object msg) {
 			if (msg instanceof MetricBag) {
-				m_count.incrementAndGet();
-				m_sb.append(msg);
+				count.incrementAndGet();
+				metricOutput.append(msg);
 			}
 		}
 	}

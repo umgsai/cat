@@ -42,10 +42,10 @@ public class ConfigsBackupTest extends SpringTaskTestSupport {
 
 		private static final String BASE_DIR_PATH = "src/main/resources/config/";
 
-		private ConfigRepository m_dao;
+		private ConfigRepository dao;
 
 		public ConfigBackupTask(ConfigRepository dao) {
-			m_dao = dao;
+			this.dao = dao;
 		}
 
 		private boolean backupConfig(String name, String context) {
@@ -64,7 +64,7 @@ public class ConfigsBackupTest extends SpringTaskTestSupport {
 			boolean result = true;
 
 			try {
-				List<ConfigDO> configs = m_dao.findAllConfig();
+				List<ConfigDO> configs = dao.findAllConfig();
 
 				for (ConfigDO config : configs) {
 					boolean tmpResult = backupConfig(config.getName(), config.getContent());

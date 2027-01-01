@@ -32,7 +32,6 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class TestApi {
 
@@ -88,30 +87,29 @@ public class TestApi {
 		}
 	}
 
-	@Accessors(prefix = "m_")
 	private class Item {
 		@Setter
-		private int m_id;
+		private int id;
 
 		@Setter
-		private long m_count1;
+		private long count1;
 
 		@Setter
-		private double m_avg1;
+		private double avg1;
 
 		@Setter
-		private long m_count2;
+		private long count2;
 
 		@Setter
-		private double m_avg2;
+		private double avg2;
 
 		@Override
 		public String toString() {
 			StringBuffer sb = new StringBuffer();
 
-			sb.append(m_id).append("\t");
-			sb.append(m_count1).append("\t").append(m_avg1).append("\t");
-			sb.append(m_count2).append("\t").append(m_avg2).append("\n");
+			sb.append(id).append("\t");
+			sb.append(count1).append("\t").append(avg1).append("\t");
+			sb.append(count2).append("\t").append(avg2).append("\n");
 			return sb.toString();
 		}
 	}

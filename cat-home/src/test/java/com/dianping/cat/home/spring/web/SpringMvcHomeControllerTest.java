@@ -108,15 +108,15 @@ public class SpringMvcHomeControllerTest {
 	}
 
 	private static class StubHomeController extends SpringMvcHomeController {
-		private boolean m_checkpointCalled;
+		private boolean checkpointCalled;
 
 		@Override
 		void checkpoint() {
-			m_checkpointCalled = true;
+			checkpointCalled = true;
 		}
 
 		boolean isCheckpointCalled() {
-			return m_checkpointCalled;
+			return checkpointCalled;
 		}
 	}
 }

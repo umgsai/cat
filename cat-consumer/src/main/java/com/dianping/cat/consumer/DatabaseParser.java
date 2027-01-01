@@ -106,26 +106,26 @@ public class DatabaseParser {
 
 	public static class Database {
 
-		private String m_name;
+		private String name;
 
-		private String m_ip;
+		private String ip;
 
 		public Database(String name, String ip) {
-			m_name = name;
-			m_ip = ip;
+			this.name = name;
+			this.ip = ip;
 		}
 
 		public String getIp() {
-			return m_ip;
+			return ip;
 		}
 
 		public String getName() {
-			return m_name;
+			return name;
 		}
 
 		@Override
 		public String toString() {
-			return "Database [m_name=" + m_name + ", m_ip=" + m_ip + "]";
+			return "Database [m_name=" + name + ", m_ip=" + ip + "]";
 		}
 	}
 }

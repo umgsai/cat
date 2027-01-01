@@ -92,23 +92,23 @@ public class TestChildrenMany {
 
 	public static class SendEvent implements Task {
 
-		private int m_index;
+		private int index;
 
-		private CountDownLatch m_latch;
+		private CountDownLatch latch;
 
 		public SendEvent(int index, CountDownLatch latch) {
-			m_index = index;
-			m_latch = latch;
+			this.index = index;
+			this.latch = latch;
 		}
 
 		@Override
 		public void run() {
 			try {
-				m_latch.countDown();
-				m_latch.await();
+				latch.countDown();
+				latch.await();
 
 				for (int i = 0; i < 10000; i++) {
-					Cat.logEvent("BEvent" + m_index, "Event" + m_index, Event.SUCCESS, null);
+					Cat.logEvent("BEvent" + index, "Event" + index, Event.SUCCESS, null);
 					Cat.logMetricForCount("test");
 				}
 
@@ -120,7 +120,7 @@ public class TestChildrenMany {
 
 		@Override
 		public String getName() {
-			return "index:" + m_index;
+			return "index:" + index;
 		}
 
 		@Override

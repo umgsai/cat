@@ -28,13 +28,13 @@ import com.dianping.cat.consumer.problem.model.transform.BaseVisitor;
 
 public class ProblemReportFilter extends BaseVisitor {
 
-	private int m_maxUrlSize = 100;
+	private int maxUrlSize = 100;
 
 	public ProblemReportFilter() {
 	}
 
 	public ProblemReportFilter(int size) {
-		m_maxUrlSize = size;
+		maxUrlSize = size;
 	}
 
 	@Override
@@ -69,8 +69,8 @@ public class ProblemReportFilter extends BaseVisitor {
 
 		int size = longUrls.size();
 
-		if (size > m_maxUrlSize) {
-			for (int i = m_maxUrlSize; i < size; i++) {
+		if (size > maxUrlSize) {
+			for (int i = maxUrlSize; i < size; i++) {
 				entities.remove(longUrls.get(i));
 			}
 		}

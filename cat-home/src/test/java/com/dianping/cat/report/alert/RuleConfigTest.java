@@ -38,7 +38,7 @@ import com.dianping.cat.alarm.spi.rule.DefaultDataChecker;
 
 public class RuleConfigTest {
 
-	private DataChecker m_check = new DefaultDataChecker();
+	private DataChecker check = new DefaultDataChecker();
 
 	private List<Condition> buildConditions(List<Config> configs) {
 		List<Condition> conditions = new ArrayList<Condition>();
@@ -92,12 +92,12 @@ public class RuleConfigTest {
 
 		double[] baseline7 = { 200, 200 };
 		double[] value7 = { 100, 100 };
-		result = extractError(m_check.checkData(value7, baseline7, conditionsMap.get("conditionCombination")));
+		result = extractError(check.checkData(value7, baseline7, conditionsMap.get("conditionCombination")));
 		Assert.assertEquals(result.isTriggered(), true);
 
 		double[] baseline8 = { 200, 200 };
 		double[] value8 = { 100, 100 };
-		result = extractError(m_check.checkData(value8, baseline8, conditionsMap.get("subconditionCombination")));
+		result = extractError(check.checkData(value8, baseline8, conditionsMap.get("subconditionCombination")));
 		Assert.assertNull(result);
 	}
 
@@ -109,7 +109,7 @@ public class RuleConfigTest {
 
 		double baseline[] = { 50, 200, 200 };
 		double value[] = { 50, 100, 100 };
-		DataCheckEntity result = extractError(m_check.checkData(value, baseline, configMap.get("two-minute")));
+		DataCheckEntity result = extractError(check.checkData(value, baseline, configMap.get("two-minute")));
 		Assert.assertEquals(result.isTriggered(), true);
 	}
 
@@ -121,7 +121,7 @@ public class RuleConfigTest {
 
 		double baseline[] = { 200, 350 };
 		double value[] = { 100, 50 };
-		DataCheckEntity result = extractError(m_check.checkData(value, baseline, configMap.get("demo1")));
+		DataCheckEntity result = extractError(check.checkData(value, baseline, configMap.get("demo1")));
 		Assert.assertEquals(result.isTriggered(), true);
 	}
 

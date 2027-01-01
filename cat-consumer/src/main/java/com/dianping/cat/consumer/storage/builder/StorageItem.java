@@ -20,46 +20,46 @@ package com.dianping.cat.consumer.storage.builder;
 
 public class StorageItem {
 
-	private String m_id;
+	private String id;
 
-	private String m_type;
+	private String type;
 
-	private String m_method;
+	private String method;
 
-	private String m_ip;
+	private String ip;
 
-	private int m_threshold;
+	private int threshold;
 
 	public StorageItem(String id, String type, String method, String ip, int threshold) {
-		m_id = id;
-		m_type = type;
-		m_method = method;
-		m_ip = ip;
-		m_threshold = threshold;
+		this.id = id;
+		this.type = type;
+		this.method = method;
+		this.ip = ip;
+		this.threshold = threshold;
 	}
 
 	public String getId() {
-		return m_id;
+		return id;
 	}
 
 	public String getIp() {
-		return m_ip;
+		return ip;
 	}
 
 	public String getMethod() {
-		return m_method;
+		return method;
 	}
 
 	public String getReportId() {
-		return m_id + "-" + m_type;
+		return id + "-" + type;
 	}
 
 	public int getThreshold() {
-		return m_threshold;
+		return threshold;
 	}
 
 	public String getType() {
-		return m_type;
+		return type;
 	}
 
 }

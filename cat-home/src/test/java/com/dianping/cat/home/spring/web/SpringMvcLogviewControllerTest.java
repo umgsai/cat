@@ -15,13 +15,13 @@ import com.dianping.cat.report.service.ModelService;
 public class SpringMvcLogviewControllerTest {
 
 	private static class RecordingStringService implements ModelService<String> {
-		private boolean m_eligible = true;
+		private boolean eligible = true;
 
-		private int m_invokeCount;
+		private int invokeCount;
 
-		private ModelRequest m_lastRequest;
+		private ModelRequest lastRequest;
 
-		private String m_model;
+		private String model;
 
 		@Override
 		public String getName() {
@@ -30,17 +30,17 @@ public class SpringMvcLogviewControllerTest {
 
 		@Override
 		public ModelResponse<String> invoke(ModelRequest request) {
-			m_invokeCount++;
-			m_lastRequest = request;
+			invokeCount++;
+			lastRequest = request;
 			ModelResponse<String> response = new ModelResponse<String>();
 
-			response.setModel(m_model);
+			response.setModel(model);
 			return response;
 		}
 
 		@Override
 		public boolean isEligible(ModelRequest request) {
-			return m_eligible;
+			return eligible;
 		}
 	}
 
@@ -74,14 +74,14 @@ public class SpringMvcLogviewControllerTest {
 		String messageId = currentMessageId();
 		Map<String, String> params = SpringMvcControllerTestSupport.params("domain", "cat");
 
-		fixture.service.m_model = "detail /cat/r/m/abc and /cat/r/m/def";
+		fixture.service.model = "detail /cat/r/m/abc and /cat/r/m/def";
 
 		fixture.controller.logview(
 		      SpringMvcControllerTestSupport.request("/cat", "/cat/mvc/r/m/" + messageId, params, fixture.attributes,
 		            fixture.dispatcher),
 		      SpringMvcControllerTestSupport.response(fixture.state));
 
-		Assert.assertEquals(1, fixture.service.m_invokeCount);
+		Assert.assertEquals(1, fixture.service.invokeCount);
 		Assert.assertEquals("/jsp/spring/report/logview/logview.jsp", fixture.dispatcher.target);
 		Assert.assertEquals(1, fixture.dispatcher.forwardCount);
 		Assert.assertEquals("/cat", fixture.attributes.get("contextPath"));
@@ -93,9 +93,9 @@ public class SpringMvcLogviewControllerTest {
 		Assert.assertEquals(Boolean.FALSE, fixture.attributes.get("waterfall"));
 		Assert.assertEquals(Boolean.TRUE, fixture.attributes.get("showHeader"));
 		Assert.assertEquals("detail /cat/mvc/r/m/abc and /cat/mvc/r/m/def", fixture.attributes.get("logView"));
-		Assert.assertEquals(messageId, fixture.service.m_lastRequest.getProperty("messageId"));
-		Assert.assertEquals("false", fixture.service.m_lastRequest.getProperty("waterfall"));
-		Assert.assertEquals("cat", fixture.service.m_lastRequest.getDomain());
+		Assert.assertEquals(messageId, fixture.service.lastRequest.getProperty("messageId"));
+		Assert.assertEquals("false", fixture.service.lastRequest.getProperty("waterfall"));
+		Assert.assertEquals("cat", fixture.service.lastRequest.getDomain());
 	}
 
 	@Test
@@ -103,11 +103,11 @@ public class SpringMvcLogviewControllerTest {
 		String messageId = currentMessageId();
 		for (String action : new String[] { "view", "vueData" }) {
 			Fixture fixture = new Fixture();
-			fixture.service.m_model = "linked /cat/r/m/child";
+			fixture.service.model = "linked /cat/r/m/child";
 			fixture.controller.logview(SpringMvcControllerTestSupport.request("/monitor", "/monitor/r/m/" + messageId,
 					Map.of("op", action), fixture.attributes, fixture.dispatcher),
 					SpringMvcControllerTestSupport.response(fixture.state));
-			Assert.assertEquals(messageId, fixture.service.m_lastRequest.getProperty("messageId"));
+			Assert.assertEquals(messageId, fixture.service.lastRequest.getProperty("messageId"));
 			if ("view".equals(action)) {
 				Assert.assertEquals("linked /monitor/mvc/r/m/child", fixture.attributes.get("logView"));
 			} else {
@@ -121,7 +121,7 @@ public class SpringMvcLogviewControllerTest {
 		Fixture fixture = new Fixture();
 		String messageId = currentMessageId();
 
-		fixture.service.m_model = "plain log";
+		fixture.service.model = "plain log";
 		fixture.controller.logview(
 		      SpringMvcControllerTestSupport.request("/cat", "/cat/mvc/r/m/" + messageId,
 		            SpringMvcControllerTestSupport.params("header", "no", "waterfall", "true", "domain", "mobile"),
@@ -132,7 +132,7 @@ public class SpringMvcLogviewControllerTest {
 		Assert.assertEquals("mobile", fixture.attributes.get("domain"));
 		Assert.assertEquals(Boolean.TRUE, fixture.attributes.get("waterfall"));
 		Assert.assertEquals(Boolean.FALSE, fixture.attributes.get("showHeader"));
-		Assert.assertEquals("true", fixture.service.m_lastRequest.getProperty("waterfall"));
+		Assert.assertEquals("true", fixture.service.lastRequest.getProperty("waterfall"));
 	}
 
 	@Test
@@ -140,13 +140,13 @@ public class SpringMvcLogviewControllerTest {
 		Fixture fixture = new Fixture();
 		String messageId = "cat-7f000001-1-1";
 
-		fixture.service.m_model = "should not be loaded";
+		fixture.service.model = "should not be loaded";
 		fixture.controller.logview(
 		      SpringMvcControllerTestSupport.request("/cat", "/cat/mvc/r/m/" + messageId, new HashMap<String, String>(),
 		            fixture.attributes, fixture.dispatcher),
 		      SpringMvcControllerTestSupport.response(fixture.state));
 
-		Assert.assertEquals(0, fixture.service.m_invokeCount);
+		Assert.assertEquals(0, fixture.service.invokeCount);
 		Assert.assertNull(fixture.attributes.get("logView"));
 		Assert.assertEquals("/jsp/spring/report/logview/logview.jsp", fixture.dispatcher.target);
 	}
@@ -156,14 +156,14 @@ public class SpringMvcLogviewControllerTest {
 		Fixture fixture = new Fixture();
 		String messageId = currentMessageId();
 
-		fixture.service.m_eligible = false;
-		fixture.service.m_model = "ignored";
+		fixture.service.eligible = false;
+		fixture.service.model = "ignored";
 		fixture.controller.logview(
 		      SpringMvcControllerTestSupport.request("/cat", "/cat/mvc/r/m/" + messageId, new HashMap<String, String>(),
 		            fixture.attributes, fixture.dispatcher),
 		      SpringMvcControllerTestSupport.response(fixture.state));
 
-		Assert.assertEquals(0, fixture.service.m_invokeCount);
+		Assert.assertEquals(0, fixture.service.invokeCount);
 		Assert.assertNull(fixture.attributes.get("logView"));
 	}
 
@@ -171,26 +171,26 @@ public class SpringMvcLogviewControllerTest {
 	public void shouldHandleMalformedAndMissingMessageId() throws Exception {
 		Fixture malformed = new Fixture();
 
-		malformed.service.m_model = "ignored";
+		malformed.service.model = "ignored";
 		malformed.controller.logview(
 		      SpringMvcControllerTestSupport.request("/cat", "/cat/mvc/r/m/bad-id",
 		            new HashMap<String, String>(), malformed.attributes, malformed.dispatcher),
 		      SpringMvcControllerTestSupport.response(malformed.state));
 
-		Assert.assertEquals(0, malformed.service.m_invokeCount);
+		Assert.assertEquals(0, malformed.service.invokeCount);
 		Assert.assertNull(malformed.attributes.get("logView"));
 		Assert.assertEquals("bad-id", malformed.attributes.get("messageId"));
 
 		Fixture missing = new Fixture();
 		String messageId = currentMessageId();
 
-		missing.service.m_model = "ignored";
+		missing.service.model = "ignored";
 		missing.controller.logview(
 		      SpringMvcControllerTestSupport.request("/cat", "/other/path",
 		            new HashMap<String, String>(), missing.attributes, missing.dispatcher),
 		      SpringMvcControllerTestSupport.response(missing.state));
 
-		Assert.assertEquals(0, missing.service.m_invokeCount);
+		Assert.assertEquals(0, missing.service.invokeCount);
 		Assert.assertNull(missing.attributes.get("logView"));
 		Assert.assertEquals("", missing.attributes.get("messageId"));
 		Assert.assertNotNull(messageId);
@@ -201,7 +201,7 @@ public class SpringMvcLogviewControllerTest {
 		Fixture fixture = new Fixture();
 		String messageId = currentMessageId();
 
-		fixture.service.m_model = "see /cat/mvc/r/m/id1 and /cat/r/m/id2";
+		fixture.service.model = "see /cat/mvc/r/m/id1 and /cat/r/m/id2";
 		fixture.controller.logview(
 		      SpringMvcControllerTestSupport.request("/cat", "/cat/mvc/r/m/" + messageId,
 		            SpringMvcControllerTestSupport.params("op", "vueData", "waterfall", "true"),

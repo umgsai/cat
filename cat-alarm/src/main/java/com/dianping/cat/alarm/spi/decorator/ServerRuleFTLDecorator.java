@@ -31,7 +31,7 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class ServerRuleFTLDecorator {
-	public volatile Configuration m_configuration;
+	public volatile Configuration configuration;
 
 	public String generateConfigsHtml(String templateValue) {
 		Map<Object, Object> dataMap = new HashMap<Object, Object>();
@@ -49,14 +49,14 @@ public class ServerRuleFTLDecorator {
 	}
 
 	private Configuration getConfiguration() {
-		if (m_configuration == null) {
+		if (configuration == null) {
 			initialize();
 		}
-		return m_configuration;
+		return configuration;
 	}
 
 	public void initialize() {
-		if (m_configuration != null) {
+		if (this.configuration != null) {
 			return;
 		}
 
@@ -65,7 +65,7 @@ public class ServerRuleFTLDecorator {
 		configuration.setDefaultEncoding("UTF-8");
 		try {
 			configuration.setClassForTemplateLoading(this.getClass(), "/freemaker");
-			m_configuration = configuration;
+			this.configuration = configuration;
 		} catch (Exception e) {
 			log.error("Unable to initialize server alert rule FTL decorator template loading.", e);
 			Cat.logError(e);

@@ -33,24 +33,24 @@ import com.dianping.cat.message.storage.MessageBlock;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
 public class BlockDumper implements Task {
-	private int m_errors;
+	private int errors;
 
-	private ConcurrentHashMap<String, LocalMessageBucket> m_buckets;
+	private ConcurrentHashMap<String, LocalMessageBucket> buckets;
 
-	private BlockingQueue<MessageBlock> m_messageBlocks;
+	private BlockingQueue<MessageBlock> messageBlocks;
 
-	private ServerStatisticManager m_serverStateManager;
+	private ServerStatisticManager serverStateManager;
 
-	private ThreadPoolExecutor m_executors;
+	private ThreadPoolExecutor executors;
 
 	public BlockDumper(ConcurrentHashMap<String, LocalMessageBucket> buckets, BlockingQueue<MessageBlock> messageBlock,
 							ServerStatisticManager stateManager, ServerConfigManager configManager) {
 		int thread = configManager.getBlockDumpThread();
 
-		m_buckets = buckets;
-		m_messageBlocks = messageBlock;
-		m_serverStateManager = stateManager;
-		m_executors = new ThreadPoolExecutor(thread, thread, 10, TimeUnit.SECONDS,	new ArrayBlockingQueue<Runnable>(5000),
+		this.buckets = buckets;
+		messageBlocks = messageBlock;
+		serverStateManager = stateManager;
+		executors = new ThreadPoolExecutor(thread, thread, 10, TimeUnit.SECONDS,	new ArrayBlockingQueue<Runnable>(5000),
 								new ThreadPoolExecutor.CallerRunsPolicy());
 	}
 
@@ -63,10 +63,10 @@ public class BlockDumper implements Task {
 	public void run() {
 		try {
 			while (true) {
-				MessageBlock block = m_messageBlocks.poll(5, TimeUnit.MILLISECONDS);
+				MessageBlock block = messageBlocks.poll(5, TimeUnit.MILLISECONDS);
 
 				if (block != null) {
-					m_executors.submit(new FlushBlockTask(block));
+					executors.submit(new FlushBlockTask(block));
 				}
 			}
 		} catch (InterruptedException e) {
@@ -77,20 +77,20 @@ public class BlockDumper implements Task {
 	private void flushBlock(MessageBlock block) {
 		long time = System.currentTimeMillis();
 		String dataFile = block.getDataFile();
-		LocalMessageBucket bucket = m_buckets.get(dataFile);
+		LocalMessageBucket bucket = buckets.get(dataFile);
 
 		try {
 			bucket.getWriter().writeBlock(block);
 		} catch (Throwable e) {
-			m_errors++;
+			errors++;
 
-			if (m_errors == 1 || m_errors % 100 == 0) {
+			if (errors == 1 || errors % 100 == 0) {
 				Cat.logError(new RuntimeException("Error when dumping for bucket: " + dataFile + ".", e));
 			}
 		}
-		m_serverStateManager.addBlockTotal(1);
+		serverStateManager.addBlockTotal(1);
 		long duration = System.currentTimeMillis() - time;
-		m_serverStateManager.addBlockTime(duration);
+		serverStateManager.addBlockTime(duration);
 	}
 
 	@Override
@@ -99,15 +99,15 @@ public class BlockDumper implements Task {
 
 	public class FlushBlockTask implements Task {
 
-		private MessageBlock m_block;
+		private MessageBlock block;
 
 		public FlushBlockTask(MessageBlock block) {
-			m_block = block;
+			this.block = block;
 		}
 
 		@Override
 		public void run() {
-			flushBlock(m_block);
+			flushBlock(block);
 		}
 
 		@Override

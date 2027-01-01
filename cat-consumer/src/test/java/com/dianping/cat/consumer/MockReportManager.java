@@ -27,7 +27,7 @@ import com.dianping.cat.report.ReportManager;
 
 public abstract class MockReportManager<T> implements ReportManager<T> {
 
-	private Set<String> m_set;
+	private Set<String> domains;
 
 	@Override
 	public void initialize() {
@@ -35,13 +35,13 @@ public abstract class MockReportManager<T> implements ReportManager<T> {
 
 	@Override
 	public Set<String> getDomains(long startTime) {
-		if (m_set == null) {
-			m_set = new HashSet<String>();
+		if (domains == null) {
+			domains = new HashSet<String>();
 
-			m_set.add("group");
+			domains.add("group");
 		}
 
-		return m_set;
+		return domains;
 	}
 
 	@Override

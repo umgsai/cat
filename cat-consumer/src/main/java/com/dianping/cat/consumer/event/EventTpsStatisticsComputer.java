@@ -28,20 +28,20 @@ import lombok.experimental.Accessors;
 public class EventTpsStatisticsComputer extends BaseVisitor {
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	public double m_duration = 3600;
+	@Accessors(chain = true)
+	public double duration = 3600;
 
 	@Override
 	public void visitName(EventName name) {
-		if (m_duration > 0) {
-			name.setTps(name.getTotalCount() * 1.0 / m_duration);
+		if (duration > 0) {
+			name.setTps(name.getTotalCount() * 1.0 / duration);
 		}
 	}
 
 	@Override
 	public void visitType(EventType type) {
-		if (m_duration > 0) {
-			type.setTps(type.getTotalCount() * 1.0 / m_duration);
+		if (duration > 0) {
+			type.setTps(type.getTotalCount() * 1.0 / duration);
 			super.visitType(type);
 		}
 	}

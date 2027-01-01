@@ -48,11 +48,11 @@ import com.google.gson.reflect.TypeToken;
 public class SpringMvcHeartbeatControllerTest {
 
 	private static class StubGraphBuilder implements GraphBuilder {
-		private final List<String> m_titles = new ArrayList<String>();
+		private final List<String> titles = new ArrayList<String>();
 
 		@Override
 		public String build(GraphPayload payload) {
-			m_titles.add(payload.getTitle());
+			titles.add(payload.getTitle());
 			return "svg:" + payload.getTitle();
 		}
 
@@ -62,13 +62,13 @@ public class SpringMvcHeartbeatControllerTest {
 	}
 
 	private static class StubHeartbeatModelService implements ModelService<HeartbeatReport> {
-		private boolean m_eligible = true;
+		private boolean eligible = true;
 
-		private HeartbeatReport m_report;
+		private HeartbeatReport report;
 
-		private ModelRequest m_lastRequest;
+		private ModelRequest lastRequest;
 
-		private int m_invocations;
+		private int invocations;
 
 		@Override
 		public String getName() {
@@ -77,38 +77,38 @@ public class SpringMvcHeartbeatControllerTest {
 
 		@Override
 		public ModelResponse<HeartbeatReport> invoke(ModelRequest request) {
-			m_invocations++;
-			m_lastRequest = request;
+			invocations++;
+			lastRequest = request;
 			ModelResponse<HeartbeatReport> response = new ModelResponse<HeartbeatReport>();
 
-			response.setModel(m_report);
+			response.setModel(report);
 			return response;
 		}
 
 		@Override
 		public boolean isEligible(ModelRequest request) {
-			return m_eligible;
+			return eligible;
 		}
 	}
 
 	private static class StubHeartbeatReportService extends HeartbeatReportService {
-		private HeartbeatReport m_report;
+		private HeartbeatReport report;
 
-		private String m_lastDomain;
+		private String lastDomain;
 
-		private Date m_lastStart;
+		private Date lastStart;
 
-		private Date m_lastEnd;
+		private Date lastEnd;
 
-		private int m_invocations;
+		private int invocations;
 
 		@Override
 		public HeartbeatReport queryReport(String domain, Date start, Date end) {
-			m_invocations++;
-			m_lastDomain = domain;
-			m_lastStart = start;
-			m_lastEnd = end;
-			return m_report;
+			invocations++;
+			lastDomain = domain;
+			lastStart = start;
+			lastEnd = end;
+			return report;
 		}
 	}
 
@@ -180,15 +180,15 @@ public class SpringMvcHeartbeatControllerTest {
 	}
 
 	private static class StubSampleConfigManager extends SampleConfigManager {
-		private final SampleConfig m_config;
+		private final SampleConfig config;
 
 		StubSampleConfigManager(SampleConfig config) {
-			m_config = config;
+			this.config = config;
 		}
 
 		@Override
 		public SampleConfig getConfig() {
-			return m_config;
+			return config;
 		}
 	}
 
@@ -206,8 +206,8 @@ public class SpringMvcHeartbeatControllerTest {
 		private final Map<String, Object> attributes = new LinkedHashMap<String, Object>();
 
 		Fixture(SampleConfig sampleConfig, HeartbeatReport modelReport) {
-			modelService.m_report = modelReport;
-			reportService.m_report = modelReport;
+			modelService.report = modelReport;
+			reportService.report = modelReport;
 			SpringMvcControllerTestSupport.inject(controller, "domainGroupConfigManager",
 			      new StubDomainGroupConfigManager());
 			SpringMvcControllerTestSupport.inject(controller, "graphBuilder", graphBuilder);
@@ -309,7 +309,7 @@ public class SpringMvcHeartbeatControllerTest {
 		Assert.assertNull(model.get("extensionType"));
 		Assert.assertEquals("2024010105", model.get("date"));
 		Assert.assertEquals(Long.valueOf(millis("2024010105", "yyyyMMddHH")), model.get("longDate"));
-		Assert.assertSame(fixture.modelService.m_report, model.get("report"));
+		Assert.assertSame(fixture.modelService.report, model.get("report"));
 		Assert.assertEquals("2024-01-01 05:00:00", model.get("reportStart"));
 		Assert.assertEquals("2024-01-01 06:00:00", model.get("reportEnd"));
 		Assert.assertEquals(Collections.singletonList("10.0.0.1"), model.get("ips"));
@@ -337,16 +337,16 @@ public class SpringMvcHeartbeatControllerTest {
 
 		Assert.assertNotNull(extensionGraph);
 		Assert.assertTrue(extensionGraph.containsKey("frameworkThread"));
-		Assert.assertEquals(Arrays.asList("ThreadCount"), fixture.graphBuilder.m_titles);
+		Assert.assertEquals(Arrays.asList("ThreadCount"), fixture.graphBuilder.titles);
 
 		Map<String, ?> extensionChartGraph = (Map<String, ?>) model.get("extensionChartGraph");
 
 		Assert.assertNotNull(extensionChartGraph);
 		Assert.assertTrue(extensionChartGraph.containsKey("frameworkThread"));
 		Assert.assertNull(model.get("extensionGroups"));
-		Assert.assertEquals("cat", fixture.modelService.m_lastRequest.getDomain());
-		Assert.assertEquals(millis("2024010105", "yyyyMMddHH"), fixture.modelService.m_lastRequest.getStartTime());
-		Assert.assertEquals("10.0.0.1", fixture.modelService.m_lastRequest.getProperty("ip"));
+		Assert.assertEquals("cat", fixture.modelService.lastRequest.getDomain());
+		Assert.assertEquals(millis("2024010105", "yyyyMMddHH"), fixture.modelService.lastRequest.getStartTime());
+		Assert.assertEquals("10.0.0.1", fixture.modelService.lastRequest.getProperty("ip"));
 	}
 
 	@Test
@@ -469,12 +469,12 @@ public class SpringMvcHeartbeatControllerTest {
 		Assert.assertNull(model.get("extensionGraph"));
 		Assert.assertNull(model.get("extensionChartGraph"));
 		Assert.assertNotNull(model.get("staticInfo"));
-		Assert.assertEquals(1, fixture.reportService.m_invocations);
-		Assert.assertEquals("cat", fixture.reportService.m_lastDomain);
+		Assert.assertEquals(1, fixture.reportService.invocations);
+		Assert.assertEquals("cat", fixture.reportService.lastDomain);
 		Assert.assertEquals(new Date(millis("20240101", "yyyyMMdd") + 23 * TimeHelper.ONE_HOUR),
-		      fixture.reportService.m_lastStart);
+		      fixture.reportService.lastStart);
 		Assert.assertEquals(new Date(millis("20240101", "yyyyMMdd") + 24 * TimeHelper.ONE_HOUR),
-		      fixture.reportService.m_lastEnd);
+		      fixture.reportService.lastEnd);
 	}
 
 	@Test
@@ -488,9 +488,9 @@ public class SpringMvcHeartbeatControllerTest {
 		Assert.assertEquals("frameworkThread", model.get("extensionType"));
 		Assert.assertEquals(Arrays.asList("frameworkThread"), model.get("extensionGroups"));
 		Assert.assertEquals(1, model.get("extensionCount"));
-		Assert.assertEquals(2, fixture.reportService.m_invocations);
-		Assert.assertEquals(new Date(millis("20240101", "yyyyMMdd")), fixture.reportService.m_lastStart);
-		Assert.assertEquals(new Date(millis("20240102", "yyyyMMdd")), fixture.reportService.m_lastEnd);
+		Assert.assertEquals(2, fixture.reportService.invocations);
+		Assert.assertEquals(new Date(millis("20240101", "yyyyMMdd")), fixture.reportService.lastStart);
+		Assert.assertEquals(new Date(millis("20240102", "yyyyMMdd")), fixture.reportService.lastEnd);
 
 		String historyGraphs = (String) model.get("extensionHistoryGraphs");
 
@@ -520,16 +520,16 @@ public class SpringMvcHeartbeatControllerTest {
 		Assert.assertEquals("2024-01-09 23:59:59", model.get("reportEnd"));
 		Assert.assertEquals("&startDate=20240101&endDate=20240110", model.get("customDate"));
 		Assert.assertEquals(new Date(millis("20240101", "yyyyMMdd") + 23 * TimeHelper.ONE_HOUR),
-		      fixture.reportService.m_lastStart);
+		      fixture.reportService.lastStart);
 		Assert.assertEquals(new Date(millis("20240101", "yyyyMMdd") + 24 * TimeHelper.ONE_HOUR),
-		      fixture.reportService.m_lastEnd);
+		      fixture.reportService.lastEnd);
 	}
 
 	@Test
 	public void shouldFallbackToEmptyReportWhenModelServiceIsNotEligible() throws Exception {
 		Fixture fixture = new Fixture(new SampleConfig(), null);
 
-		fixture.modelService.m_eligible = false;
+		fixture.modelService.eligible = false;
 
 		Map<String, Object> model = fixture.model(SpringMvcControllerTestSupport.params("domain", "cat", "date",
 		      "2024010105"));
@@ -548,7 +548,7 @@ public class SpringMvcHeartbeatControllerTest {
 		Assert.assertTrue(((Map<?, ?>) model.get("extensionGraph")).isEmpty());
 		Assert.assertTrue(((Map<?, ?>) model.get("extensionChartGraph")).isEmpty());
 		Assert.assertEquals(Double.valueOf(1.0), model.get("sample"));
-		Assert.assertEquals(0, fixture.modelService.m_invocations);
+		Assert.assertEquals(0, fixture.modelService.invocations);
 	}
 
 	@Test

@@ -35,7 +35,7 @@ import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask.Curre
 
 public class CachedReportBuilerTest extends SpringTaskTestSupport {
 
-	private int m_index = 0;
+	private int index = 0;
 
 	@Test
 	public void test() throws Exception {
@@ -53,12 +53,12 @@ public class CachedReportBuilerTest extends SpringTaskTestSupport {
 
 			@Override
 			public void buildCurrentWeeklyTask(String name, String domain, Date start) {
-				m_index++;
+				index++;
 			}
 
 			@Override
 			public void buildCurrentMonthlyTask(String name, String domain, Date start) {
-				m_index++;
+				index++;
 			}
 		});
 
@@ -66,7 +66,7 @@ public class CachedReportBuilerTest extends SpringTaskTestSupport {
 
 		Thread.sleep(1000 * 5);
 
-		Assert.assertEquals(true, m_index > 0);
+		Assert.assertEquals(true, index > 0);
 	}
 
 }

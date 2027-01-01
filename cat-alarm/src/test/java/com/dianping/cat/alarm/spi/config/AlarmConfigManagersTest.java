@@ -49,20 +49,20 @@ import com.dianping.cat.mybatis.data.ConfigDO;
 public class AlarmConfigManagersTest {
 
 	private static class StubConfigRepository extends ConfigRepository {
-		private final Map<String, String> m_contents = new HashMap<String, String>();
+		private final Map<String, String> contents = new HashMap<String, String>();
 
-		private final List<ConfigDO> m_inserted = new ArrayList<ConfigDO>();
+		private final List<ConfigDO> inserted = new ArrayList<ConfigDO>();
 
-		private ConfigDO m_updated;
+		private ConfigDO updated;
 
 		StubConfigRepository put(String name, String content) {
-			m_contents.put(name, content);
+			contents.put(name, content);
 			return this;
 		}
 
 		@Override
 		public ConfigDO findByName(String name) {
-			String content = m_contents.get(name);
+			String content = contents.get(name);
 
 			if (content == null) {
 				throw new EmptyResultDataAccessException(1);
@@ -83,7 +83,7 @@ public class AlarmConfigManagersTest {
 
 		@Override
 		public int insert(ConfigDO proto) {
-			m_inserted.add(proto);
+			inserted.add(proto);
 
 			if (proto.getId() == null) {
 				proto.setId(Long.valueOf(11L));
@@ -93,7 +93,7 @@ public class AlarmConfigManagersTest {
 
 		@Override
 		public int updateByPK(ConfigDO proto) {
-			m_updated = proto;
+			updated = proto;
 			return 1;
 		}
 	}
@@ -172,7 +172,7 @@ public class AlarmConfigManagersTest {
 		assertEquals(0, manager.querySuspendMinute("Transaction", "cat", "error"));
 		assertEquals(0, manager.queryRecoverMinute("Transaction", "cat", "fatal"));
 		assertEquals(0, manager.querySuspendMinute("Transaction", "cat", "fatal"));
-		assertNull(repository.m_updated);
+		assertNull(repository.updated);
 	}
 
 	@Test
@@ -195,15 +195,15 @@ public class AlarmConfigManagersTest {
 		      manager.queryChannels("Business", "default", "warning"));
 
 		assertFalse(manager.insert("not-a-valid-xml"));
-		assertNull(repository.m_updated);
+		assertNull(repository.updated);
 
 		String updatedXml = "<alert-policy><type id=\"Event\"><group id=\"default\">"
 		      + "<level id=\"error\" send=\"sms\"/></group></type></alert-policy>";
 
 		assertTrue(manager.insert(updatedXml));
-		assertNotNull(repository.m_updated);
-		assertEquals("alertPolicy", repository.m_updated.getName());
-		assertEquals(Long.valueOf(10L), repository.m_updated.getId());
+		assertNotNull(repository.updated);
+		assertEquals("alertPolicy", repository.updated.getName());
+		assertEquals(Long.valueOf(10L), repository.updated.getId());
 		assertEquals(Arrays.asList(AlertChannel.SMS), manager.queryChannels("Event", "default", "error"));
 		assertEquals("Event", manager.getAlertPolicy().findType("Event").getId());
 	}
@@ -224,8 +224,8 @@ public class AlarmConfigManagersTest {
 		});
 
 		assertNotNull(manager.getAlertPolicy());
-		assertEquals(1, repository.m_inserted.size());
-		assertEquals("alertPolicy", repository.m_inserted.get(0).getName());
+		assertEquals(1, repository.inserted.size());
+		assertEquals("alertPolicy", repository.inserted.get(0).getName());
 		assertEquals(Arrays.asList(AlertChannel.MAIL), manager.queryChannels("Missing", "default", "warning"));
 	}
 
@@ -289,8 +289,8 @@ public class AlarmConfigManagersTest {
 
 		assertFalse(manager.insert("<not-xml"));
 		assertTrue(manager.insert(updatedXml));
-		assertNotNull(repository.m_updated);
-		assertEquals("alertConfig", repository.m_updated.getName());
+		assertNotNull(repository.updated);
+		assertEquals("alertConfig", repository.updated.getName());
 		assertNotNull(manager.queryReceiverById("Only"));
 		assertNull(manager.queryReceiverById("Business"));
 
@@ -307,8 +307,8 @@ public class AlarmConfigManagersTest {
 		});
 
 		assertNotNull(fallbackManager.queryReceiverById("Fallback"));
-		assertEquals(1, emptyRepository.m_inserted.size());
-		assertEquals("alertConfig", emptyRepository.m_inserted.get(0).getName());
+		assertEquals(1, emptyRepository.inserted.size());
+		assertEquals("alertConfig", emptyRepository.inserted.get(0).getName());
 	}
 
 	@Test
@@ -341,7 +341,7 @@ public class AlarmConfigManagersTest {
 
 		assertTrue(manager.insert(added));
 		assertNotNull(manager.querySender("custom"));
-		assertEquals(Long.valueOf(10L), repository.m_updated.getId());
+		assertEquals(Long.valueOf(10L), repository.updated.getId());
 
 		assertTrue(manager.remove("sms"));
 		assertNull(manager.querySender("sms"));

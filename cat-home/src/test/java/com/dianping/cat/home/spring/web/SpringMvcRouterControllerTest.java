@@ -147,22 +147,22 @@ public class SpringMvcRouterControllerTest {
 	}
 
 	private static class StubRouterConfigHandler extends RouterConfigHandler {
-		private final boolean m_result;
+		private final boolean result;
 
-		private Date m_period;
+		private Date period;
 
 		StubRouterConfigHandler(boolean result) {
-			m_result = result;
+			this.result = result;
 		}
 
 		Date getPeriod() {
-			return m_period;
+			return period;
 		}
 
 		@Override
 		public boolean updateRouterConfig(Date period) {
-			m_period = period;
-			return m_result;
+			this.period = period;
+			return result;
 		}
 	}
 }

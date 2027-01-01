@@ -58,17 +58,17 @@ public abstract class MyBatisSqlTestSupport {
 
 	private static final Object INIT_LOCK = new Object();
 
-	private static volatile boolean s_initialized;
+	private static volatile boolean initialized;
 
-	private static volatile SqlSessionFactory s_sqlSessionFactory;
+	private static volatile SqlSessionFactory sqlSessionFactory;
 
 	@Before
 	public void resetTables() throws Exception {
 		try (Connection conn = DriverManager.getConnection(JDBC_URL, "sa", "")) {
 			synchronized (INIT_LOCK) {
-				if (!s_initialized) {
+				if (!initialized) {
 					initSchema(conn);
-					s_initialized = true;
+					initialized = true;
 				}
 			}
 
@@ -85,15 +85,15 @@ public abstract class MyBatisSqlTestSupport {
 	}
 
 	protected static SqlSessionFactory sqlSessionFactory() {
-		if (s_sqlSessionFactory == null) {
+		if (sqlSessionFactory == null) {
 			synchronized (INIT_LOCK) {
-				if (s_sqlSessionFactory == null) {
-					s_sqlSessionFactory = createSqlSessionFactory();
+				if (sqlSessionFactory == null) {
+					sqlSessionFactory = createSqlSessionFactory();
 				}
 			}
 		}
 
-		return s_sqlSessionFactory;
+		return sqlSessionFactory;
 	}
 
 	private static SqlSessionFactory createSqlSessionFactory() {

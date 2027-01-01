@@ -51,11 +51,11 @@ import com.google.gson.reflect.TypeToken;
 public class SpringMvcTransactionControllerTest {
 
 	private static class StubGraphBuilder implements GraphBuilder {
-		private final List<String> m_titles = new ArrayList<String>();
+		private final List<String> titles = new ArrayList<String>();
 
 		@Override
 		public String build(GraphPayload payload) {
-			m_titles.add(payload.getTitle());
+			titles.add(payload.getTitle());
 			return "svg:" + payload.getTitle();
 		}
 
@@ -65,13 +65,13 @@ public class SpringMvcTransactionControllerTest {
 	}
 
 	private static class StubTransactionModelService implements ModelService<TransactionReport> {
-		private boolean m_eligible = true;
+		private boolean eligible = true;
 
-		private TransactionReport m_report;
+		private TransactionReport report;
 
-		private ModelRequest m_lastRequest;
+		private ModelRequest lastRequest;
 
-		private int m_invocations;
+		private int invocations;
 
 		@Override
 		public String getName() {
@@ -80,72 +80,72 @@ public class SpringMvcTransactionControllerTest {
 
 		@Override
 		public ModelResponse<TransactionReport> invoke(ModelRequest request) {
-			m_invocations++;
-			m_lastRequest = request;
+			invocations++;
+			lastRequest = request;
 			ModelResponse<TransactionReport> response = new ModelResponse<TransactionReport>();
 
-			response.setModel(m_report);
+			response.setModel(report);
 			return response;
 		}
 
 		@Override
 		public boolean isEligible(ModelRequest request) {
-			return m_eligible;
+			return eligible;
 		}
 	}
 
 	private static class StubTransactionReportService extends TransactionReportService {
-		private TransactionReport m_report;
+		private TransactionReport report;
 
-		private String m_lastDomain;
+		private String lastDomain;
 
-		private Date m_lastStart;
+		private Date lastStart;
 
-		private Date m_lastEnd;
+		private Date lastEnd;
 
-		private int m_invocations;
+		private int invocations;
 
 		@Override
 		public TransactionReport queryReport(String domain, Date start, Date end) {
-			m_invocations++;
-			m_lastDomain = domain;
-			m_lastStart = start;
-			m_lastEnd = end;
-			return m_report;
+			invocations++;
+			lastDomain = domain;
+			lastStart = start;
+			lastEnd = end;
+			return report;
 		}
 	}
 
 	private static class StubTransactionMergeHelper extends TransactionMergeHelper {
-		private String m_lastIp;
+		private String lastIp;
 
-		private String m_lastAllName;
+		private String lastAllName;
 
-		private int m_mergeAllMachinesCount;
+		private int mergeAllMachinesCount;
 
-		private int m_mergeAllNamesCount;
+		private int mergeAllNamesCount;
 
 		@Override
 		public TransactionReport mergeAllMachines(TransactionReport report, String ipAddress) {
-			m_mergeAllMachinesCount++;
-			m_lastIp = ipAddress;
+			mergeAllMachinesCount++;
+			lastIp = ipAddress;
 			return report;
 		}
 
 		@Override
 		public TransactionReport mergeAllNames(TransactionReport report, String ipAddress, String allName) {
-			m_mergeAllNamesCount++;
-			m_lastIp = ipAddress;
-			m_lastAllName = allName;
+			mergeAllNamesCount++;
+			lastIp = ipAddress;
+			lastAllName = allName;
 			return report;
 		}
 	}
 
 	private static class StubDomainGroupConfigManager extends DomainGroupConfigManager {
-		private final Map<String, List<String>> m_groupIps = new LinkedHashMap<String, List<String>>();
+		private final Map<String, List<String>> groupIps = new LinkedHashMap<String, List<String>>();
 
 		StubDomainGroupConfigManager() {
-			m_groupIps.put("default-group", Collections.singletonList("10.0.0.1"));
-			m_groupIps.put("group1", Collections.singletonList("10.0.0.1"));
+			groupIps.put("default-group", Collections.singletonList("10.0.0.1"));
+			groupIps.put("group1", Collections.singletonList("10.0.0.1"));
 		}
 
 		@Override
@@ -160,7 +160,7 @@ public class SpringMvcTransactionControllerTest {
 
 		@Override
 		public List<String> queryIpByDomainAndGroup(String domain, String group) {
-			List<String> ips = m_groupIps.get(group);
+			List<String> ips = groupIps.get(group);
 
 			return ips == null ? new ArrayList<String>() : ips;
 		}
@@ -195,15 +195,15 @@ public class SpringMvcTransactionControllerTest {
 	}
 
 	private static class StubSampleConfigManager extends SampleConfigManager {
-		private final SampleConfig m_config;
+		private final SampleConfig config;
 
 		StubSampleConfigManager(SampleConfig config) {
-			m_config = config;
+			this.config = config;
 		}
 
 		@Override
 		public SampleConfig getConfig() {
-			return m_config;
+			return config;
 		}
 	}
 
@@ -225,8 +225,8 @@ public class SpringMvcTransactionControllerTest {
 		private final Map<String, Object> attributes = new LinkedHashMap<String, Object>();
 
 		Fixture(SampleConfig sampleConfig, TransactionReport modelReport) {
-			modelService.m_report = modelReport;
-			reportService.m_report = modelReport;
+			modelService.report = modelReport;
+			reportService.report = modelReport;
 			SpringMvcControllerTestSupport.inject(controller, "domainGroupConfigManager", domainGroupConfigManager);
 			SpringMvcControllerTestSupport.inject(controller, "graphBuilder", graphBuilder);
 			SpringMvcControllerTestSupport.inject(controller, "hostinfoService", new StubHostinfoService());
@@ -362,8 +362,8 @@ public class SpringMvcTransactionControllerTest {
 		      period, "date", date, "step", String.valueOf(step)));
 
 		Assert.assertEquals(start, model.get("date"));
-		Assert.assertEquals(new Date(millis(start, "yyyyMMdd")), fixture.reportService.m_lastStart);
-		Assert.assertEquals(new Date(millis(end, "yyyyMMdd")), fixture.reportService.m_lastEnd);
+		Assert.assertEquals(new Date(millis(start, "yyyyMMdd")), fixture.reportService.lastStart);
+		Assert.assertEquals(new Date(millis(end, "yyyyMMdd")), fixture.reportService.lastEnd);
 	}
 
 	@Test
@@ -414,7 +414,7 @@ public class SpringMvcTransactionControllerTest {
 		Assert.assertEquals("", model.get("encodedQueryName"));
 		Assert.assertEquals("2024010105", model.get("date"));
 		Assert.assertEquals(Long.valueOf(millis("2024010105", "yyyyMMddHH")), model.get("longDate"));
-		Assert.assertSame(fixture.modelService.m_report, model.get("report"));
+		Assert.assertSame(fixture.modelService.report, model.get("report"));
 		Assert.assertEquals("2024-01-01 05:00:00", model.get("reportStart"));
 		Assert.assertEquals("2024-01-01 06:00:00", model.get("reportEnd"));
 		Assert.assertEquals(Collections.singletonList("10.0.0.1"), model.get("ips"));
@@ -440,11 +440,11 @@ public class SpringMvcTransactionControllerTest {
 		Assert.assertNotNull(types);
 		Assert.assertEquals(1, types.getResults().size());
 		Assert.assertEquals("RPC", types.getResults().get(0).getDetail().getId());
-		Assert.assertEquals("cat", fixture.modelService.m_lastRequest.getDomain());
-		Assert.assertEquals(millis("2024010105", "yyyyMMddHH"), fixture.modelService.m_lastRequest.getStartTime());
-		Assert.assertEquals("10.0.0.1", fixture.modelService.m_lastRequest.getProperty("ip"));
-		Assert.assertEquals(1, fixture.mergeHelper.m_mergeAllMachinesCount);
-		Assert.assertEquals("10.0.0.1", fixture.mergeHelper.m_lastIp);
+		Assert.assertEquals("cat", fixture.modelService.lastRequest.getDomain());
+		Assert.assertEquals(millis("2024010105", "yyyyMMddHH"), fixture.modelService.lastRequest.getStartTime());
+		Assert.assertEquals("10.0.0.1", fixture.modelService.lastRequest.getProperty("ip"));
+		Assert.assertEquals(1, fixture.mergeHelper.mergeAllMachinesCount);
+		Assert.assertEquals("10.0.0.1", fixture.mergeHelper.lastIp);
 	}
 
 	@Test
@@ -558,7 +558,7 @@ public class SpringMvcTransactionControllerTest {
 		Assert.assertEquals("svg:Average Duration Over Time", body.get("graph3"));
 		Assert.assertEquals("svg:Failures Over Time", body.get("graph4"));
 		Assert.assertEquals(Arrays.asList("Duration Distribution", "Hits Over Time", "Average Duration Over Time",
-		      "Failures Over Time"), fixture.graphBuilder.m_titles);
+		      "Failures Over Time"), fixture.graphBuilder.titles);
 		Assert.assertTrue(((String) body.get("distributionChart")).contains("10.0.0.1"));
 
 		Map<String, Object> durationDistribution = json((String) body.get("durationDistribution"));
@@ -584,9 +584,9 @@ public class SpringMvcTransactionControllerTest {
 		Assert.assertTrue(((String) body.get("responseTrend")).contains(
 		      "\"title\":\"Average Duration Over Time\""));
 		Assert.assertTrue(((String) body.get("errorTrend")).contains("\"title\":\"Failures Over Time\""));
-		Assert.assertEquals("RPC", fixture.modelService.m_lastRequest.getProperty("type"));
-		Assert.assertEquals("home", fixture.modelService.m_lastRequest.getProperty("name"));
-		Assert.assertEquals("ALL", fixture.modelService.m_lastRequest.getProperty("ip"));
+		Assert.assertEquals("RPC", fixture.modelService.lastRequest.getProperty("type"));
+		Assert.assertEquals("home", fixture.modelService.lastRequest.getProperty("name"));
+		Assert.assertEquals("ALL", fixture.modelService.lastRequest.getProperty("ip"));
 	}
 
 	@Test
@@ -680,20 +680,20 @@ public class SpringMvcTransactionControllerTest {
 	public void shouldUseReportServiceWhenModelServiceIsNotEligible() throws Exception {
 		Fixture fixture = new Fixture(sampleWithCat(0.5), reportWithData());
 
-		fixture.modelService.m_eligible = false;
-		fixture.modelService.m_report = null;
-		fixture.reportService.m_report = reportWithData();
+		fixture.modelService.eligible = false;
+		fixture.modelService.report = null;
+		fixture.reportService.report = reportWithData();
 
 		Map<String, Object> model = fixture.model(SpringMvcControllerTestSupport.params("domain", "cat", "ip",
 		      "10.0.0.1", "date", "2024010105"));
 
-		Assert.assertSame(fixture.reportService.m_report, model.get("report"));
-		Assert.assertEquals(1, fixture.reportService.m_invocations);
-		Assert.assertEquals("cat", fixture.reportService.m_lastDomain);
-		Assert.assertEquals(new Date(millis("2024010105", "yyyyMMddHH")), fixture.reportService.m_lastStart);
+		Assert.assertSame(fixture.reportService.report, model.get("report"));
+		Assert.assertEquals(1, fixture.reportService.invocations);
+		Assert.assertEquals("cat", fixture.reportService.lastDomain);
+		Assert.assertEquals(new Date(millis("2024010105", "yyyyMMddHH")), fixture.reportService.lastStart);
 		Assert.assertEquals(new Date(millis("2024010105", "yyyyMMddHH") + TimeHelper.ONE_HOUR),
-		      fixture.reportService.m_lastEnd);
-		Assert.assertEquals(0, fixture.modelService.m_invocations);
+		      fixture.reportService.lastEnd);
+		Assert.assertEquals(0, fixture.modelService.invocations);
 	}
 
 	@Test
@@ -742,8 +742,8 @@ public class SpringMvcTransactionControllerTest {
 		Assert.assertEquals("&startDate=20240101&endDate=20240131", model.get("customDate"));
 		Assert.assertEquals(HistoryNav.MONTH, model.get("currentNav"));
 		Assert.assertNotNull(model.get("displayNameReport"));
-		Assert.assertEquals(new Date(millis("20240101", "yyyyMMdd")), fixture.reportService.m_lastStart);
-		Assert.assertEquals(new Date(millis("20240131", "yyyyMMdd")), fixture.reportService.m_lastEnd);
+		Assert.assertEquals(new Date(millis("20240101", "yyyyMMdd")), fixture.reportService.lastStart);
+		Assert.assertEquals(new Date(millis("20240131", "yyyyMMdd")), fixture.reportService.lastEnd);
 	}
 
 	@Test

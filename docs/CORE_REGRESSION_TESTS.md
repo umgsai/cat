@@ -27,7 +27,15 @@ mvn -B -ntp -pl cat-alarm -am '-Dtest=DefaultDataCheckerTest,AlertManagerTest,Ru
 
 ## 字段命名重构
 
-在仓库根目录使用 JDK 25。改名前先构建待迁移模块，记录编译后的字段和 API 基线。改名后重新构建相同模块，再执行对比。基线文件放在 `target` 之外，供两次构建共用。
+在仓库根目录使用 JDK 25 执行源码检查。涉及 Java 文件或检查工作流的推送和拉取请求会触发 `Java field naming`，也可手动触发。
+
+```powershell
+& "$env:JAVA_HOME\bin\java.exe" script/CheckFieldMigration.java lint
+```
+
+`lint` 直接解析 `cat-*/src`、`lib/java/src` 和 `integration` 中的 Java 声明，覆盖生产代码、测试和接入示例。普通字段使用小驼峰，常量允许大写下划线。字段和 Lombok `@Accessors` 前缀配置均禁止使用 `m_`、`s_`。为兼容已发布的独立客户端，保留 `MetricTagAggregator.MAX_KEY_SIZE` 这个可写字段。检查失败时输出文件、行号和原因。
+
+检查编译后的 API 时，改名前先构建待迁移模块，记录字段和 API 基线。改名后重新构建相同模块，再执行对比。基线文件放在 `target` 之外，供两次构建共用。
 
 ```powershell
 $baseline = Join-Path $env:TEMP 'cat-field-baseline.txt'

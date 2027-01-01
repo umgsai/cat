@@ -497,7 +497,7 @@ public class SpringMvcConfigControllerTest {
 	}
 
 	private static class StubDisplayPolicyManager extends HeartbeatDisplayPolicyManager {
-		private String m_inserted;
+		private String inserted;
 
 		@Override
 		public HeartbeatDisplayPolicy getHeartbeatDisplayPolicy() {
@@ -506,7 +506,7 @@ public class SpringMvcConfigControllerTest {
 
 		@Override
 		public boolean insert(String xml) {
-			m_inserted = xml;
+			inserted = xml;
 			return true;
 		}
 
@@ -519,12 +519,12 @@ public class SpringMvcConfigControllerTest {
 		}
 
 		String getInserted() {
-			return m_inserted;
+			return inserted;
 		}
 	}
 
 	private static class StubStorageGroupConfigManager extends StorageGroupConfigManager {
-		private String m_inserted;
+		private String inserted;
 
 		@Override
 		public StorageGroupConfig getConfig() {
@@ -533,17 +533,17 @@ public class SpringMvcConfigControllerTest {
 
 		@Override
 		public boolean insert(String xml) {
-			m_inserted = xml;
+			inserted = xml;
 			return true;
 		}
 
 		String getInserted() {
-			return m_inserted;
+			return inserted;
 		}
 	}
 
 	private static class StubServerFilterConfigManager extends ServerFilterConfigManager {
-		private String m_inserted;
+		private String inserted;
 
 		@Override
 		public ServerFilterConfig getConfig() {
@@ -552,17 +552,17 @@ public class SpringMvcConfigControllerTest {
 
 		@Override
 		public boolean insert(String xml) {
-			m_inserted = xml;
+			inserted = xml;
 			return true;
 		}
 
 		String getInserted() {
-			return m_inserted;
+			return inserted;
 		}
 	}
 
 	private static class StubAllReportConfigManager extends AllReportConfigManager {
-		private String m_inserted;
+		private String inserted;
 
 		@Override
 		public AllConfig getConfig() {
@@ -571,17 +571,17 @@ public class SpringMvcConfigControllerTest {
 
 		@Override
 		public boolean insert(String xml) {
-			m_inserted = xml;
+			inserted = xml;
 			return true;
 		}
 
 		String getInserted() {
-			return m_inserted;
+			return inserted;
 		}
 	}
 
 	private static class StubReportReloadConfigManager extends ReportReloadConfigManager {
-		private String m_inserted;
+		private String inserted;
 
 		@Override
 		public ReportReloadConfig getConfig() {
@@ -590,17 +590,17 @@ public class SpringMvcConfigControllerTest {
 
 		@Override
 		public boolean insert(String xml) {
-			m_inserted = xml;
+			inserted = xml;
 			return true;
 		}
 
 		String getInserted() {
-			return m_inserted;
+			return inserted;
 		}
 	}
 
 	private static class StubTopoGraphFormatConfigManager extends TopoGraphFormatConfigManager {
-		private String m_inserted;
+		private String inserted;
 
 		@Override
 		public TopoGraphFormatConfig getConfig() {
@@ -609,66 +609,66 @@ public class SpringMvcConfigControllerTest {
 
 		@Override
 		public boolean insert(String xml) {
-			m_inserted = xml;
+			inserted = xml;
 			return true;
 		}
 
 		String getInserted() {
-			return m_inserted;
+			return inserted;
 		}
 	}
 
 	private static class StubTopologyGraphConfigManager extends TopologyGraphConfigManager {
-		private final TopologyGraphConfig m_config = new TopologyGraphConfig();
+		private final TopologyGraphConfig config = new TopologyGraphConfig();
 
-		private String m_insertedDomainType;
+		private String insertedDomainType;
 
-		private EdgeConfig m_insertedEdge;
+		private EdgeConfig insertedEdge;
 
 		StubTopologyGraphConfigManager() {
-			m_config.addNodeConfig(new NodeConfig("URL").setDefaultMinCountThreshold(100)
+			config.addNodeConfig(new NodeConfig("URL").setDefaultMinCountThreshold(100)
 					.setDefaultWarningThreshold(1).setDefaultErrorThreshold(2).setDefaultWarningResponseTime(100.0)
 					.setDefaultErrorResponseTime(200.0));
-			m_config.addNodeConfig(new NodeConfig("PigeonCall").setDefaultMinCountThreshold(100)
+			config.addNodeConfig(new NodeConfig("PigeonCall").setDefaultMinCountThreshold(100)
 					.setDefaultWarningThreshold(1).setDefaultErrorThreshold(2).setDefaultWarningResponseTime(100.0)
 					.setDefaultErrorResponseTime(200.0));
-			m_config.addNodeConfig(new NodeConfig("Database").setDefaultMinCountThreshold(100)
+			config.addNodeConfig(new NodeConfig("Database").setDefaultMinCountThreshold(100)
 					.setDefaultWarningThreshold(1).setDefaultErrorThreshold(2).setDefaultWarningResponseTime(100.0)
 					.setDefaultErrorResponseTime(200.0));
-			m_config.addEdgeConfig(new EdgeConfig().setKey("PigeonCall:cat:service").setType("PigeonCall")
+			config.addEdgeConfig(new EdgeConfig().setKey("PigeonCall:cat:service").setType("PigeonCall")
 					.setFrom("cat").setTo("service").setMinCountThreshold(100).setWarningThreshold(1)
 					.setErrorThreshold(2).setWarningResponseTime(100.0).setErrorResponseTime(200.0));
 		}
 
 		@Override
 		public boolean deleteDomainConfig(String type, String domain) {
-			m_config.findOrCreateNodeConfig(type).removeDomainConfig(domain);
+			config.findOrCreateNodeConfig(type).removeDomainConfig(domain);
 			return true;
 		}
 
 		@Override
 		public boolean deleteEdgeConfig(String type, String from, String to) {
-			m_config.removeEdgeConfig(type + ":" + from + ":" + to);
+			config.removeEdgeConfig(type + ":" + from + ":" + to);
 			return true;
 		}
 
 		@Override
 		public synchronized TopologyGraphConfig getConfig() {
-			return m_config;
+			return config;
 		}
 
 		@Override
 		public boolean insertDomainConfig(String type, DomainConfig domainConfig) {
-			m_insertedDomainType = type;
-			m_config.findOrCreateNodeConfig(type).addDomainConfig(domainConfig);
+			insertedDomainType = type;
+			config.findOrCreateNodeConfig(type).addDomainConfig(domainConfig);
 			return true;
 		}
 
 		@Override
 		public boolean insertDomainDefaultConfig(String type, DomainConfig domainConfig) {
-			NodeConfig node = m_config.findOrCreateNodeConfig(type);
+			NodeConfig node = config.findOrCreateNodeConfig(type);
 
-			m_insertedDomainType = type;
+			insertedDomainType = type;
 			node.setDefaultMinCountThreshold(domainConfig.getMinCountThreshold());
 			node.setDefaultWarningThreshold(domainConfig.getWarningThreshold());
 			node.setDefaultErrorThreshold(domainConfig.getErrorThreshold());
@@ -679,15 +679,15 @@ public class SpringMvcConfigControllerTest {
 
 		@Override
 		public boolean insertEdgeConfig(EdgeConfig edgeConfig) {
-			m_insertedEdge = edgeConfig;
+			insertedEdge = edgeConfig;
 			edgeConfig.setKey(edgeConfig.getType() + ":" + edgeConfig.getFrom() + ":" + edgeConfig.getTo());
-			m_config.addEdgeConfig(edgeConfig);
+			config.addEdgeConfig(edgeConfig);
 			return true;
 		}
 
 		@Override
 		public EdgeConfig queryEdgeConfig(String type, String from, String to) {
-			EdgeConfig edgeConfig = m_config.findEdgeConfig(type + ":" + from + ":" + to);
+			EdgeConfig edgeConfig = config.findEdgeConfig(type + ":" + from + ":" + to);
 
 			if (edgeConfig != null) {
 				return edgeConfig;
@@ -707,7 +707,7 @@ public class SpringMvcConfigControllerTest {
 
 		@Override
 		public DomainConfig queryNodeConfig(String type, String domain) {
-			NodeConfig node = m_config.findNodeConfig(type);
+			NodeConfig node = this.config.findNodeConfig(type);
 
 			if (node == null) {
 				return null;
@@ -726,53 +726,53 @@ public class SpringMvcConfigControllerTest {
 		}
 
 		EdgeConfig getInsertedEdge() {
-			return m_insertedEdge;
+			return insertedEdge;
 		}
 
 		String getInsertedDomainType() {
-			return m_insertedDomainType;
+			return insertedDomainType;
 		}
 	}
 
 	private static class StubHeartbeatRuleConfigManager extends HeartbeatRuleConfigManager {
-		private final MonitorRules m_rules = new MonitorRules();
+		private final MonitorRules rules = new MonitorRules();
 
-		private String m_updatedId;
+		private String updatedId;
 
-		private String m_updatedMetrics;
+		private String updatedMetrics;
 
-		private String m_updatedConfigs;
+		private String updatedConfigs;
 
-		private Boolean m_updatedAvailable;
+		private Boolean updatedAvailable;
 
 		void addRule(Rule rule) {
-			m_rules.addRule(rule);
+			rules.addRule(rule);
 		}
 
 		@Override
 		public MonitorRules getMonitorRules() {
-			return m_rules;
+			return rules;
 		}
 
 		@Override
 		public Rule queryRule(String key) {
-			return m_rules.findRule(key);
+			return rules.findRule(key);
 		}
 
 		@Override
 		public String updateRule(String id, String metricsStr, String configsStr, Boolean available) {
-			m_updatedId = id;
-			m_updatedMetrics = metricsStr;
-			m_updatedConfigs = configsStr;
-			m_updatedAvailable = available;
-			m_rules.addRule(new Rule(id).setAvailable(available));
-			return m_rules.toString();
+			updatedId = id;
+			updatedMetrics = metricsStr;
+			updatedConfigs = configsStr;
+			updatedAvailable = available;
+			rules.addRule(new Rule(id).setAvailable(available));
+			return rules.toString();
 		}
 
 		@Override
 		public String deleteRule(String key) {
-			m_rules.removeRule(key);
-			return m_rules.toString();
+			rules.removeRule(key);
+			return rules.toString();
 		}
 
 		@Override
@@ -781,19 +781,19 @@ public class SpringMvcConfigControllerTest {
 		}
 
 		String getUpdatedId() {
-			return m_updatedId;
+			return updatedId;
 		}
 
 		String getUpdatedMetrics() {
-			return m_updatedMetrics;
+			return updatedMetrics;
 		}
 
 		String getUpdatedConfigs() {
-			return m_updatedConfigs;
+			return updatedConfigs;
 		}
 
 		Boolean getUpdatedAvailable() {
-			return m_updatedAvailable;
+			return updatedAvailable;
 		}
 	}
 
@@ -805,41 +805,41 @@ public class SpringMvcConfigControllerTest {
 	}
 
 	private static class StubTransactionRuleConfigManager extends TransactionRuleConfigManager {
-		private final MonitorRules m_rules = new MonitorRules();
+		private final MonitorRules rules = new MonitorRules();
 
-		private String m_updatedId;
+		private String updatedId;
 
-		private String m_updatedConfigs;
+		private String updatedConfigs;
 
-		private Boolean m_updatedAvailable;
+		private Boolean updatedAvailable;
 
 		void addRule(Rule rule) {
-			m_rules.addRule(rule);
+			rules.addRule(rule);
 		}
 
 		@Override
 		public MonitorRules getMonitorRules() {
-			return m_rules;
+			return rules;
 		}
 
 		@Override
 		public Rule queryRule(String key) {
-			return m_rules.findRule(key);
+			return rules.findRule(key);
 		}
 
 		@Override
 		public String updateRule(String id, String metricsStr, String configsStr, Boolean available) {
-			m_updatedId = id;
-			m_updatedConfigs = configsStr;
-			m_updatedAvailable = available;
-			m_rules.addRule(new Rule(id).setAvailable(available));
-			return m_rules.toString();
+			updatedId = id;
+			updatedConfigs = configsStr;
+			updatedAvailable = available;
+			rules.addRule(new Rule(id).setAvailable(available));
+			return rules.toString();
 		}
 
 		@Override
 		public String deleteRule(String key) {
-			m_rules.removeRule(key);
-			return m_rules.toString();
+			rules.removeRule(key);
+			return rules.toString();
 		}
 
 		@Override
@@ -848,54 +848,54 @@ public class SpringMvcConfigControllerTest {
 		}
 
 		String getUpdatedId() {
-			return m_updatedId;
+			return updatedId;
 		}
 
 		String getUpdatedConfigs() {
-			return m_updatedConfigs;
+			return updatedConfigs;
 		}
 
 		Boolean getUpdatedAvailable() {
-			return m_updatedAvailable;
+			return updatedAvailable;
 		}
 	}
 
 	private static class StubEventRuleConfigManager extends EventRuleConfigManager {
-		private final MonitorRules m_rules = new MonitorRules();
+		private final MonitorRules rules = new MonitorRules();
 
-		private String m_updatedId;
+		private String updatedId;
 
-		private String m_updatedConfigs;
+		private String updatedConfigs;
 
-		private Boolean m_updatedAvailable;
+		private Boolean updatedAvailable;
 
 		void addRule(Rule rule) {
-			m_rules.addRule(rule);
+			rules.addRule(rule);
 		}
 
 		@Override
 		public MonitorRules getMonitorRules() {
-			return m_rules;
+			return rules;
 		}
 
 		@Override
 		public Rule queryRule(String key) {
-			return m_rules.findRule(key);
+			return rules.findRule(key);
 		}
 
 		@Override
 		public String updateRule(String id, String metricsStr, String configsStr, Boolean available) {
-			m_updatedId = id;
-			m_updatedConfigs = configsStr;
-			m_updatedAvailable = available;
-			m_rules.addRule(new Rule(id).setAvailable(available));
-			return m_rules.toString();
+			updatedId = id;
+			updatedConfigs = configsStr;
+			updatedAvailable = available;
+			rules.addRule(new Rule(id).setAvailable(available));
+			return rules.toString();
 		}
 
 		@Override
 		public String deleteRule(String key) {
-			m_rules.removeRule(key);
-			return m_rules.toString();
+			rules.removeRule(key);
+			return rules.toString();
 		}
 
 		@Override
@@ -904,15 +904,15 @@ public class SpringMvcConfigControllerTest {
 		}
 
 		String getUpdatedId() {
-			return m_updatedId;
+			return updatedId;
 		}
 
 		String getUpdatedConfigs() {
-			return m_updatedConfigs;
+			return updatedConfigs;
 		}
 
 		Boolean getUpdatedAvailable() {
-			return m_updatedAvailable;
+			return updatedAvailable;
 		}
 	}
 
@@ -929,53 +929,53 @@ public class SpringMvcConfigControllerTest {
 	}
 
 	private static class StubExceptionRuleConfigManager extends ExceptionRuleConfigManager {
-		private final Map<String, ExceptionLimit> m_limits = new HashMap<String, ExceptionLimit>();
-		private final Map<String, ExceptionExclude> m_excludes = new HashMap<String, ExceptionExclude>();
+		private final Map<String, ExceptionLimit> limits = new HashMap<String, ExceptionLimit>();
+		private final Map<String, ExceptionExclude> excludes = new HashMap<String, ExceptionExclude>();
 
 		void addLimit(ExceptionLimit limit) {
-			m_limits.put(limit.getDomain() + ":" + limit.getName(), limit);
+			limits.put(limit.getDomain() + ":" + limit.getName(), limit);
 		}
 
 		void addExclude(ExceptionExclude exclude) {
-			m_excludes.put(exclude.getDomain() + ":" + exclude.getName(), exclude);
+			excludes.put(exclude.getDomain() + ":" + exclude.getName(), exclude);
 		}
 
 		@Override
 		public List<ExceptionLimit> queryAllExceptionLimits() {
-			return new java.util.ArrayList<ExceptionLimit>(m_limits.values());
+			return new java.util.ArrayList<ExceptionLimit>(limits.values());
 		}
 
 		@Override
 		public List<ExceptionExclude> queryAllExceptionExcludes() {
-			return new java.util.ArrayList<ExceptionExclude>(m_excludes.values());
+			return new java.util.ArrayList<ExceptionExclude>(excludes.values());
 		}
 
 		@Override
 		public ExceptionLimit queryExceptionLimit(String domain, String exceptionName) {
-			return m_limits.get(domain + ":" + exceptionName);
+			return limits.get(domain + ":" + exceptionName);
 		}
 
 		@Override
 		public boolean insertExceptionLimit(ExceptionLimit limit) {
-			m_limits.put(limit.getDomain() + ":" + limit.getName(), limit);
+			limits.put(limit.getDomain() + ":" + limit.getName(), limit);
 			return true;
 		}
 
 		@Override
 		public boolean insertExceptionExclude(ExceptionExclude exclude) {
-			m_excludes.put(exclude.getDomain() + ":" + exclude.getName(), exclude);
+			excludes.put(exclude.getDomain() + ":" + exclude.getName(), exclude);
 			return true;
 		}
 
 		@Override
 		public boolean deleteExceptionLimit(String domain, String exceptionName) {
-			m_limits.remove(domain + ":" + exceptionName);
+			limits.remove(domain + ":" + exceptionName);
 			return true;
 		}
 
 		@Override
 		public boolean deleteExceptionExclude(String domain, String exceptionName) {
-			m_excludes.remove(domain + ":" + exceptionName);
+			excludes.remove(domain + ":" + exceptionName);
 			return true;
 		}
 	}

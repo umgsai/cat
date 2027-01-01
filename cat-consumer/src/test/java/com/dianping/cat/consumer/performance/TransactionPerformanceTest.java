@@ -144,17 +144,17 @@ public class TransactionPerformanceTest {
 	}
 
 	private static class MockTransactionReportManager extends MockReportManager<TransactionReport> {
-		private final ReportDelegate<TransactionReport> m_delegate = new TransactionDelegate();
+		private final ReportDelegate<TransactionReport> delegate = new TransactionDelegate();
 
-		private TransactionReport m_report;
+		private TransactionReport report;
 
 		@Override
 		public TransactionReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			if (m_report == null) {
-				m_report = m_delegate.makeReport(domain, startTime, Constants.HOUR);
+			if (report == null) {
+				report = delegate.makeReport(domain, startTime, Constants.HOUR);
 			}
 
-			return m_report;
+			return report;
 		}
 
 		@Override

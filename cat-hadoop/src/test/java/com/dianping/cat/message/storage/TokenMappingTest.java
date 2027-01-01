@@ -33,14 +33,14 @@ import com.dianping.cat.support.Threads;
 import com.dianping.cat.support.Threads.Task;
 
 public class TokenMappingTest {
-	private LocalStorageTestSupport m_storage;
+	private LocalStorageTestSupport storage;
 
 	@Before
 	public void before() throws IOException {
 		File baseDir = new File("target");
 
 		deleteDirectory(new File(baseDir, "dump").toPath());
-		m_storage = new LocalStorageTestSupport(baseDir);
+		storage = new LocalStorageTestSupport(baseDir);
 	}
 
 	private void deleteDirectory(Path path) throws IOException {
@@ -58,7 +58,7 @@ public class TokenMappingTest {
 		int hour = 405845;
 
 		for (int times = 0; times < 3; times++) {
-			TokenMapping mapping = m_storage.createTokenMapping(hour, "127.0.0.1");
+			TokenMapping mapping = storage.createTokenMapping(hour, "127.0.0.1");
 
 			for (int i = 0; i < 64 * 1024; i++) {
 				String expected = "token-mapping-" + i;
@@ -78,7 +78,7 @@ public class TokenMappingTest {
 		int hour = 405845;
 
 		for (int times = 0; times < 3; times++) {
-			TokenMapping mapping = m_storage.createTokenMapping(hour, "127.0.0.1");
+			TokenMapping mapping = storage.createTokenMapping(hour, "127.0.0.1");
 
 			for (int i = 0; i < 64 * 1024 * 10; i++) {
 				String expected = "token-mapping-" + i;
@@ -107,25 +107,25 @@ public class TokenMappingTest {
 
 	public class MapThread implements Task {
 
-		private CountDownLatch m_latch;
+		private CountDownLatch latch;
 
-		private int m_index;
+		private int index;
 
 		public MapThread(CountDownLatch latch, int index) {
-			m_latch = latch;
-			m_index = index;
+			this.latch = latch;
+			this.index = index;
 		}
 
 		@Override
 		public void run() {
 			try {
-				m_latch.await();
+				latch.await();
 			} catch (InterruptedException e) {
 				e.printStackTrace();
 			}
 
 			try {
-				TokenMappingManager mappingManager = m_storage.getTokenMappingManager();
+				TokenMappingManager mappingManager = storage.getTokenMappingManager();
 				int hour = 405845;
 				TokenMapping mapping = mappingManager.getTokenMapping(hour, "127.0.0.1");
 
@@ -145,7 +145,7 @@ public class TokenMappingTest {
 
 		@Override
 		public String getName() {
-			return "map-thread " + m_index;
+			return "map-thread " + index;
 		}
 
 		@Override

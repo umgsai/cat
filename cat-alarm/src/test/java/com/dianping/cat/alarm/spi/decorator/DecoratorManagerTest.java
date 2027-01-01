@@ -37,10 +37,10 @@ import com.dianping.cat.alarm.spi.AlertType;
 public class DecoratorManagerTest {
 
 	private static class FakeDecorator extends Decorator {
-		private final String m_id;
+		private final String id;
 
 		FakeDecorator(String id) {
-			m_id = id;
+			this.id = id;
 		}
 
 		@Override
@@ -50,7 +50,7 @@ public class DecoratorManagerTest {
 
 		@Override
 		public String getId() {
-			return m_id;
+			return id;
 		}
 	}
 

@@ -48,44 +48,44 @@ public class ComponentLifecycleTest {
 	}
 
 	private static class DefaultFirst implements First, LogEnabled {
-		private Logger m_logger;
+		private Logger logger;
 
 		@Override
 		public Logger getLogger() {
-			return m_logger;
+			return logger;
 		}
 
 		@Override
 		public void enableLogging(Logger logger) {
-			m_logger = logger;
+			this.logger = logger;
 		}
 	}
 
 	private static class DefaultThird implements Third, Disposable {
-		private AtomicBoolean m_disposed = new AtomicBoolean();
+		private AtomicBoolean disposed = new AtomicBoolean();
 
 		@Override
 		public void dispose() {
-			m_disposed.set(true);
+			disposed.set(true);
 		}
 
 		@Override
 		public boolean isDisposed() {
-			return m_disposed.get();
+			return disposed.get();
 		}
 	}
 
 	private static class DefaultSecond implements Second, Initializable {
-		private AtomicBoolean m_initialized = new AtomicBoolean();
+		private AtomicBoolean initialized = new AtomicBoolean();
 
 		@Override
 		public void initialize(ComponentContext ctx) {
-			m_initialized.set(true);
+			initialized.set(true);
 		}
 
 		@Override
 		public boolean isInitialized() {
-			return m_initialized.get();
+			return initialized.get();
 		}
 	}
 

@@ -22,32 +22,32 @@ import com.dianping.cat.system.page.business.config.BusinessTagConfigManager;
 public class SpringMvcBusinessReportControllerTest {
 
 	private static class RecordingBusinessGraphCreator extends BusinessGraphCreator {
-		private final Map<String, LineChart> m_charts = new LinkedHashMap<String, LineChart>();
+		private final Map<String, LineChart> charts = new LinkedHashMap<String, LineChart>();
 
-		private String m_mode;
+		private String mode;
 
-		private String m_name;
+		private String name;
 
-		private Date m_start;
+		private Date start;
 
-		private Date m_end;
+		private Date end;
 
 		@Override
 		public Map<String, LineChart> buildGraphByDomain(Date start, Date end, String domain) {
-			m_mode = "domain";
-			m_name = domain;
-			m_start = start;
-			m_end = end;
-			return m_charts;
+			mode = "domain";
+			name = domain;
+			this.start = start;
+			this.end = end;
+			return charts;
 		}
 
 		@Override
 		public Map<String, LineChart> buildGraphByTag(Date start, Date end, String tag) {
-			m_mode = "tag";
-			m_name = tag;
-			m_start = start;
-			m_end = end;
-			return m_charts;
+			mode = "tag";
+			name = tag;
+			this.start = start;
+			this.end = end;
+			return charts;
 		}
 	}
 
@@ -107,13 +107,13 @@ public class SpringMvcBusinessReportControllerTest {
 		Fixture fixture = new Fixture();
 		LineChart chart = chart();
 
-		fixture.creator.m_charts.put("cpu", chart);
+		fixture.creator.charts.put("cpu", chart);
 
 		Map<String, Object> model = fixture.model(Collections.<String, String>emptyMap());
 
-		Assert.assertEquals("domain", fixture.creator.m_mode);
-		Assert.assertEquals("cat", fixture.creator.m_name);
-		Assert.assertEquals(TimeHelper.ONE_HOUR * 4, fixture.creator.m_end.getTime() - fixture.creator.m_start.getTime());
+		Assert.assertEquals("domain", fixture.creator.mode);
+		Assert.assertEquals("cat", fixture.creator.name);
+		Assert.assertEquals(TimeHelper.ONE_HOUR * 4, fixture.creator.end.getTime() - fixture.creator.start.getTime());
 		Assert.assertEquals("/cat", model.get("contextPath"));
 		Assert.assertEquals("cat", model.get("name"));
 		Assert.assertEquals("cat", model.get("domain"));
@@ -135,13 +135,13 @@ public class SpringMvcBusinessReportControllerTest {
 	public void shouldBuildTagModelWithExplicitDatesAndStep() {
 		Fixture fixture = new Fixture();
 
-		fixture.creator.m_charts.put("cpu", chart());
+		fixture.creator.charts.put("cpu", chart());
 
 		Map<String, Object> model = fixture.model(SpringMvcControllerTestSupport.params("type", "tag", "name", "my-tag",
 		      "timeRange", "6", "step", "2", "endDate", "2026-06-27 10:30", "startDate", "2026-06-27 08:15"));
 
-		Assert.assertEquals("tag", fixture.creator.m_mode);
-		Assert.assertEquals("my-tag", fixture.creator.m_name);
+		Assert.assertEquals("tag", fixture.creator.mode);
+		Assert.assertEquals("my-tag", fixture.creator.name);
 		Assert.assertEquals("tag", model.get("type"));
 		Assert.assertEquals("cat", model.get("domain"));
 		Assert.assertEquals("cat", model.get("displayDomain"));
@@ -158,8 +158,8 @@ public class SpringMvcBusinessReportControllerTest {
 		Map<String, Object> model = fixture.model(SpringMvcControllerTestSupport.params("type", "domain", "name", "api",
 		      "step", "2", "endDate", "2026-06-27 10:30", "startDate", "2026-06-27 08:15"));
 
-		Assert.assertEquals("domain", fixture.creator.m_mode);
-		Assert.assertEquals("api", fixture.creator.m_name);
+		Assert.assertEquals("domain", fixture.creator.mode);
+		Assert.assertEquals("api", fixture.creator.name);
 		Assert.assertEquals("2026-06-27 10:00", model.get("startTime"));
 		Assert.assertEquals("2026-06-27 12:00", model.get("endTime"));
 	}
@@ -170,7 +170,7 @@ public class SpringMvcBusinessReportControllerTest {
 		Map<String, Object> model = fixture.model(SpringMvcControllerTestSupport.params("type", "unknown", "name", "",
 		      "timeRange", "bad", "step", "bad", "endDate", "bad", "startDate", "worse"));
 
-		Assert.assertEquals("domain", fixture.creator.m_mode);
+		Assert.assertEquals("domain", fixture.creator.mode);
 		Assert.assertEquals("domain", model.get("type"));
 		Assert.assertEquals("cat", model.get("name"));
 		Assert.assertEquals(Integer.valueOf(4), model.get("timeRange"));
@@ -207,7 +207,7 @@ public class SpringMvcBusinessReportControllerTest {
 		Fixture fixture = new Fixture();
 		LineChart chart = chart();
 
-		fixture.creator.m_charts.put("cpu", chart);
+		fixture.creator.charts.put("cpu", chart);
 		fixture.controller.business(
 		      SpringMvcControllerTestSupport.request(
 		            SpringMvcControllerTestSupport.params("op", "vueData", "type", "domain", "name", "cat", "timeRange",

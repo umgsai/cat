@@ -35,7 +35,7 @@ public class MetricIdAndRuleMappingTest {
 							"switch-SH-HM-C3750G:metric:GigabitEthernet2/0/1-in", "f5-2400-1-dianping-com:metric:1/1-2-out",
 							"f5-2400-1-dianping-com:metric:1/1-1-out", "f5-2400-1-dianping-com:metric:1/1-8-out" };
 
-	private BaseRuleConfigManager m_manager = new BaseRuleConfigManager() {
+	private BaseRuleConfigManager manager = new BaseRuleConfigManager() {
 		@Override
 		protected String getConfigName() {
 			return null;
@@ -55,7 +55,7 @@ public class MetricIdAndRuleMappingTest {
 		int tmpResult = 0;
 
 		for (String pattern : patterns) {
-			tmpResult = m_manager.validate(null, pattern, null, text);
+			tmpResult = manager.validate(null, pattern, null, text);
 
 			if (tmpResult > 0) {
 				return tmpResult;

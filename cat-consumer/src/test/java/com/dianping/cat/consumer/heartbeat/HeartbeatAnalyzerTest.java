@@ -39,23 +39,23 @@ import com.dianping.cat.report.ReportDelegate;
 
 public class HeartbeatAnalyzerTest {
 
-	private long m_timestamp;
+	private long timestamp;
 
-	private HeartbeatAnalyzer m_analyzer;
+	private HeartbeatAnalyzer analyzer;
 
-	private String m_domain = "group";
+	private String domain = "group";
 
-	private String m_status;
+	private String status;
 
 	@Before
 	public void setUp() throws Exception {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd HH:mm");
 		Date date = sdf.parse("20120101 00:00");
 
-		m_timestamp = date.getTime();
+		timestamp = date.getTime();
 
-		m_analyzer = createAnalyzer();
-		m_analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
+		analyzer = createAnalyzer();
+		analyzer.initialize(date.getTime(), Constants.HOUR, Constants.MINUTE * 5);
 	}
 
 	@Test
@@ -63,10 +63,10 @@ public class HeartbeatAnalyzerTest {
 		for (int i = 1; i <= 10; i++) {
 			MessageTree tree = ((DefaultMessageTree) generateMessageTree(i)).copyForTest();
 
-			m_analyzer.process(tree);
+			analyzer.process(tree);
 		}
 
-		HeartbeatReport report = m_analyzer.getReport(m_domain);
+		HeartbeatReport report = analyzer.getReport(domain);
 
 		String expected = new String(getClass().getResourceAsStream("heartbeat_analyzer.xml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 		Assert.assertEquals(expected.replaceAll("\r", ""), report.toString().replaceAll("\r", ""));
@@ -76,19 +76,19 @@ public class HeartbeatAnalyzerTest {
 		MessageTree tree = new DefaultMessageTree();
 
 		tree.setMessageId("" + i);
-		tree.setDomain(m_domain);
+		tree.setDomain(domain);
 		tree.setHostName("group001");
 		tree.setIpAddress("192.168.1.1");
 
 		DefaultTransaction t = new DefaultTransaction("A", "n" + i % 2);
 
-		Heartbeat heartbeat = newHeartbeat("heartbeat", "fail", m_timestamp + i * 1000 * 60, "0");
+		Heartbeat heartbeat = newHeartbeat("heartbeat", "fail", timestamp + i * 1000 * 60, "0");
 
 		t.addChild(heartbeat);
 
 		t.setCompleted();
 		t.setDurationInMillis(i * 2);
-		t.setTimestamp(m_timestamp + 1000);
+		t.setTimestamp(timestamp + 1000);
 		tree.setMessage(t);
 
 		return tree;
@@ -100,11 +100,11 @@ public class HeartbeatAnalyzerTest {
 		heartbeat.setStatus(status);
 		heartbeat.setTimestamp(timestamp);
 
-		if (m_status == null) {
-			m_status = new String(getClass().getResourceAsStream("status_info.xml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+		if (this.status == null) {
+			this.status = new String(getClass().getResourceAsStream("status_info.xml").readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 		}
 
-		heartbeat.addData(m_status);
+		heartbeat.addData(this.status);
 
 		return heartbeat;
 	}
@@ -118,17 +118,17 @@ public class HeartbeatAnalyzerTest {
 	}
 
 	private static class MockHeartbeatReportManager extends MockReportManager<HeartbeatReport> {
-		private final ReportDelegate<HeartbeatReport> m_delegate = new HeartbeatDelegate();
+		private final ReportDelegate<HeartbeatReport> delegate = new HeartbeatDelegate();
 
-		private HeartbeatReport m_report;
+		private HeartbeatReport report;
 
 		@Override
 		public HeartbeatReport getHourlyReport(long startTime, String domain, boolean createIfNotExist) {
-			if (m_report == null) {
-				m_report = m_delegate.makeReport(domain, startTime, Constants.HOUR);
+			if (report == null) {
+				report = delegate.makeReport(domain, startTime, Constants.HOUR);
 			}
 
-			return m_report;
+			return report;
 		}
 
 		@Override

@@ -37,45 +37,44 @@ import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.page.transaction.service.TransactionReportService;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 
-	private String m_start = "2013-08-23 16:00";
+	private String start = "2013-08-23 16:00";
 
-	private String m_end = "2013-11-01 00:00";
+	private String end = "2013-11-01 00:00";
 
-	private SimpleDateFormat m_sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
+	private SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
-	private TransactionReportService m_reportService;
+	private TransactionReportService reportService;
 
-	private Map<String, DomainInfo> m_infos = new LinkedHashMap<String, DomainInfo>();
+	private Map<String, DomainInfo> infos = new LinkedHashMap<String, DomainInfo>();
 
 	private DomainInfo findOrCreate(String domain) {
-		DomainInfo info = m_infos.get(domain);
+		DomainInfo info = infos.get(domain);
 
 		if (info == null) {
 			info = new DomainInfo();
-			m_infos.put(domain, info);
+			infos.put(domain, info);
 		}
 		return info;
 	}
 
 	@Test
 	public void test() throws Exception {
-		m_reportService = lookup(TransactionReportService.class);
+		reportService = lookup(TransactionReportService.class);
 
-		long start = m_sdf.parse(m_start).getTime();
-		long end = m_sdf.parse(m_end).getTime();
+		long start = dateFormat.parse(this.start).getTime();
+		long end = dateFormat.parse(this.end).getTime();
 
 		for (; start < end; start = start + TimeHelper.ONE_DAY) {
 			Date current = new Date(start);
 			Date next = new Date(current.getTime() + TimeHelper.ONE_HOUR);
 			Set<String> domains = queryDomains(current);
-			System.out.println("Process " + m_sdf.format(current));
+			System.out.println("Process " + dateFormat.format(current));
 
 			for (String domain : domains) {
-				TransactionReport report = m_reportService.queryReport(domain, current, next);
+				TransactionReport report = reportService.queryReport(domain, current, next);
 				ReportVisitor visitor = new ReportVisitor();
 
 				visitor.visitTransactionReport(report);
@@ -98,7 +97,7 @@ public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 	}
 
 	private void printCount() throws Exception {
-		Set<String> domains = m_infos.keySet();
+		Set<String> domains = infos.keySet();
 		String month1 = "2013-08-01 00:00";
 		String month2 = "2013-09-01 00:00";
 		String month3 = "2013-10-01 00:00";
@@ -108,9 +107,9 @@ public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 								.append("\t\n");
 		for (String domain : domains) {
 			sb.append(domain).append("\t");
-			printDomain(sb, m_sdf.parse(month1).getTime(), domain);
-			printDomain(sb, m_sdf.parse(month2).getTime(), domain);
-			printDomain(sb, m_sdf.parse(month3).getTime(), domain);
+			printDomain(sb, dateFormat.parse(month1).getTime(), domain);
+			printDomain(sb, dateFormat.parse(month2).getTime(), domain);
+			printDomain(sb, dateFormat.parse(month3).getTime(), domain);
 			sb.append("\n");
 		}
 
@@ -118,7 +117,7 @@ public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 	}
 
 	private void printMachine() throws Exception {
-		Set<String> domains = m_infos.keySet();
+		Set<String> domains = infos.keySet();
 		String month1 = "2013-08-01 00:00";
 		String month2 = "2013-09-01 00:00";
 		String month3 = "2013-10-01 00:00";
@@ -128,16 +127,16 @@ public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 								.append("\t\n");
 		for (String domain : domains) {
 			sb.append(domain).append("\t");
-			printMachine(sb, m_sdf.parse(month1).getTime(), domain);
-			printMachine(sb, m_sdf.parse(month2).getTime(), domain);
-			printMachine(sb, m_sdf.parse(month3).getTime(), domain);
+			printMachine(sb, dateFormat.parse(month1).getTime(), domain);
+			printMachine(sb, dateFormat.parse(month2).getTime(), domain);
+			printMachine(sb, dateFormat.parse(month3).getTime(), domain);
 			sb.append("\n");
 		}
 		System.out.println(sb.toString());
 	}
 
 	private void printDomain(StringBuilder sb, long start, String domain) {
-		DomainInfo info = m_infos.get(domain);
+		DomainInfo info = infos.get(domain);
 		Index index = info.getIndexs().get(start);
 		if (index != null) {
 			sb.append(index.getCount()).append("\t");
@@ -147,7 +146,7 @@ public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 	}
 
 	private void printMachine(StringBuilder sb, long start, String domain) {
-		DomainInfo info = m_infos.get(domain);
+		DomainInfo info = infos.get(domain);
 		Index index = info.getIndexs().get(start);
 		if (index != null) {
 			sb.append(index.getMachineNumber()).append("\t");
@@ -157,19 +156,19 @@ public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 	}
 
 	private Set<String> queryDomains(Date date) {
-		return m_reportService
+		return reportService
 								.queryAllDomainNames(date, new Date(date.getTime() + TimeHelper.ONE_HOUR),	TransactionAnalyzer.ID);
 	}
 
 	public static class ReportVisitor extends BaseVisitor {
 
-		private int m_machineNumber;
+		private int machineNumber;
 
-		private long m_count;
+		private long count;
 
 		@Override
 		public void visitMachine(Machine machine) {
-			m_machineNumber++;
+			machineNumber++;
 			super.visitMachine(machine);
 		}
 
@@ -178,42 +177,41 @@ public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 			String id = type.getId();
 
 			if ("URL".equals(id) || "Service".equals(id) || "PigeonService".equals(id)) {
-				m_count = m_count + type.getTotalCount();
+				count = count + type.getTotalCount();
 			}
 		}
 
 		public Index getIndex() {
 			Index index = new Index();
 
-			index.setCount(m_count);
-			index.setMachineNumber(m_machineNumber);
+			index.setCount(count);
+			index.setMachineNumber(machineNumber);
 			return index;
 		}
 
 		public int getMachineNumber() {
-			return m_machineNumber;
+			return machineNumber;
 		}
 
 		public long getCount() {
-			return m_count;
+			return count;
 		}
 	}
 
 	public static class DomainInfo {
 
 		@Setter
-		@Accessors(prefix = "m_")
-		private Map<Long, Index> m_indexs = new LinkedHashMap<Long, Index>();
+		private Map<Long, Index> indexs = new LinkedHashMap<Long, Index>();
 
 		public Map<Long, Index> getIndexs() {
-			return m_indexs;
+			return indexs;
 		}
 
 		public void add(long time, Index index) {
-			Index temp = m_indexs.get(time);
+			Index temp = indexs.get(time);
 
 			if (temp == null) {
-				m_indexs.put(time, index);
+				indexs.put(time, index);
 			} else {
 				if (index.getMachineNumber() > temp.getMachineNumber()) {
 					temp.setMachineNumber(index.getMachineNumber());
@@ -225,21 +223,20 @@ public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 		}
 	}
 
-	@Accessors(prefix = "m_")
 	public static class Index {
 
 		@Setter
-		private int m_machineNumber;
+		private int machineNumber;
 
 		@Setter
-		private long m_count;
+		private long count;
 
 		public int getMachineNumber() {
-			return m_machineNumber;
+			return machineNumber;
 		}
 
 		public long getCount() {
-			return m_count;
+			return count;
 		}
 
 	}

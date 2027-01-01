@@ -52,60 +52,60 @@ public class DefaultReportManagerTest {
 
 	private static final String DOMAIN3 = "domain3";
 
-	private static int m_bucketInsertCount;
+	private static int bucketInsertCount;
 
-	private DefaultReportManager<String> m_manager = new DefaultReportManager<String>();
+	private DefaultReportManager<String> manager = new DefaultReportManager<String>();
 
-	private MockReportContentDao m_reportContentDao = new MockReportContentDao();
+	private MockReportContentDao reportContentDao = new MockReportContentDao();
 
-	private MockHourlyReportDao m_hourlyReportDao = new MockHourlyReportDao();
+	private MockHourlyReportDao hourlyReportDao = new MockHourlyReportDao();
 
-	private MockBucketManager m_bucketManager = new MockBucketManager();
+	private MockBucketManager bucketManager = new MockBucketManager();
 
-	private long m_start;
+	private long start;
 
 	@Before
 	public void setUp() {
-		m_manager.setBucketManager(m_bucketManager);
-		m_manager.setName("manager");
-		m_manager.setReportContentDao(m_reportContentDao);
-		m_manager.setReportDao(m_hourlyReportDao);
-		m_manager.setReportDelegate(new MockReportDeletegate());
-		m_manager.setValidator(new DomainValidator());
+		manager.setBucketManager(bucketManager);
+		manager.setName("manager");
+		manager.setReportContentDao(reportContentDao);
+		manager.setReportDao(hourlyReportDao);
+		manager.setReportDelegate(new MockReportDeletegate());
+		manager.setValidator(new DomainValidator());
 
 		long time = System.currentTimeMillis();
-		m_start = time - time % (3600 * 1000L);
+		start = time - time % (3600 * 1000L);
 	}
 
 	@Test
 	public void testClean() {
 		long hour = 3600 * 1000L;
-		m_manager.getHourlyReport(m_start - 3 * hour, DOMAIN1, true);
-		m_manager.getHourlyReport(m_start - 4 * hour, DOMAIN2, true);
-		m_manager.getHourlyReport(m_start, DOMAIN3, true);
-		m_manager.cleanup(m_start);
+		manager.getHourlyReport(start - 3 * hour, DOMAIN1, true);
+		manager.getHourlyReport(start - 4 * hour, DOMAIN2, true);
+		manager.getHourlyReport(start, DOMAIN3, true);
+		manager.cleanup(start);
 
-		Map<String, String> reports = m_manager.getHourlyReports(m_start);
+		Map<String, String> reports = manager.getHourlyReports(start);
 		Assert.assertEquals(0, reports.size());
 	}
 
 	@Test
 	public void testCreateReport() {
-		Assert.assertEquals(0, m_manager.getDomains(m_start).size());
+		Assert.assertEquals(0, manager.getDomains(start).size());
 
-		String report1 = m_manager.getHourlyReport(m_start, DOMAIN1, true);
-		String report2 = m_manager.getHourlyReport(m_start, DOMAIN2, false);
+		String report1 = manager.getHourlyReport(start, DOMAIN1, true);
+		String report2 = manager.getHourlyReport(start, DOMAIN2, false);
 
 		Assert.assertEquals(MOCK, report1);
 		Assert.assertEquals(MOCK, report2);
-		Set<String> domains = m_manager.getDomains(m_start);
+		Set<String> domains = manager.getDomains(start);
 		Assert.assertEquals("[domain1]", domains.toString());
 
-		m_manager.getHourlyReport(m_start, DOMAIN3, true);
-		domains = m_manager.getDomains(m_start);
+		manager.getHourlyReport(start, DOMAIN3, true);
+		domains = manager.getDomains(start);
 		Assert.assertEquals("[domain3, domain1]", domains.toString());
 
-		Map<String, String> reports = m_manager.getHourlyReports(m_start);
+		Map<String, String> reports = manager.getHourlyReports(start);
 		Assert.assertEquals(2, reports.size());
 
 		for (Entry<String, String> entry : reports.entrySet()) {
@@ -115,9 +115,9 @@ public class DefaultReportManagerTest {
 
 	@Test
 	public void testLoadReport() {
-		m_manager.loadHourlyReports(m_start, null, 0);
+		manager.loadHourlyReports(start, null, 0);
 
-		Map<String, String> reports = m_manager.getHourlyReports(m_start);
+		Map<String, String> reports = manager.getHourlyReports(start);
 		Assert.assertEquals(3, reports.size());
 
 		for (Entry<String, String> entry : reports.entrySet()) {
@@ -127,16 +127,16 @@ public class DefaultReportManagerTest {
 
 	@Test
 	public void testStoreReport() {
-		m_manager.getHourlyReport(m_start, DOMAIN1, true);
-		m_manager.getHourlyReport(m_start, DOMAIN2, true);
-		m_manager.getHourlyReport(m_start, DOMAIN3, true);
-		m_manager.storeHourlyReports(m_start, StoragePolicy.FILE_AND_DB, 0);
+		manager.getHourlyReport(start, DOMAIN1, true);
+		manager.getHourlyReport(start, DOMAIN2, true);
+		manager.getHourlyReport(start, DOMAIN3, true);
+		manager.storeHourlyReports(start, StoragePolicy.FILE_AND_DB, 0);
 
-		Assert.assertEquals(3, m_reportContentDao.count);
-		Assert.assertEquals(3, m_hourlyReportDao.count);
-		Assert.assertEquals(3, m_bucketInsertCount);
-		Assert.assertNotNull(m_hourlyReportDao.creationDate);
-		Assert.assertNotNull(m_reportContentDao.creationDate);
+		Assert.assertEquals(3, reportContentDao.count);
+		Assert.assertEquals(3, hourlyReportDao.count);
+		Assert.assertEquals(3, bucketInsertCount);
+		Assert.assertNotNull(hourlyReportDao.creationDate);
+		Assert.assertNotNull(reportContentDao.creationDate);
 	}
 
 	public class MockBucketManager implements ReportBucketManager {
@@ -270,7 +270,7 @@ public class DefaultReportManagerTest {
 
 		@Override
 		public boolean storeById(String id, String data) throws IOException {
-			m_bucketInsertCount++;
+			bucketInsertCount++;
 			return true;
 		}
 	}

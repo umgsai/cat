@@ -37,18 +37,18 @@ import com.dianping.cat.consumer.util.InvidStringBuilder;
 
 public class TransactionReportCountFilter extends BaseVisitor {
 
-	private int m_maxTypeLimit;
+	private int maxTypeLimit;
 
-	private int m_maxNameLimit;
+	private int maxNameLimit;
 
-	private String m_domain;
+	private String domain;
 
-	private int m_lengthLimit = 256;
+	private int lengthLimit = 256;
 
 	public TransactionReportCountFilter(int typeLimit, int nameLimit, int lengthLimit) {
-		m_maxNameLimit = nameLimit;
-		m_maxTypeLimit = typeLimit;
-		m_lengthLimit = lengthLimit;
+		maxNameLimit = nameLimit;
+		maxTypeLimit = typeLimit;
+		this.lengthLimit = lengthLimit;
 	}
 
 	private void mergeName(TransactionName old, TransactionName other) {
@@ -105,7 +105,7 @@ public class TransactionReportCountFilter extends BaseVisitor {
 	}
 
 	public void setMaxItems(int item) {
-		m_maxNameLimit = item;
+		maxNameLimit = item;
 	}
 
 	@Override
@@ -113,20 +113,20 @@ public class TransactionReportCountFilter extends BaseVisitor {
 		final Map<String, TransactionType> types = machine.getTypes();
 		int size = types.size();
 
-		if (size > m_maxTypeLimit) {
-			Cat.logEvent("TooManyTransactionType", m_domain);
+		if (size > maxTypeLimit) {
+			Cat.logEvent("TooManyTransactionType", domain);
 			List<TransactionType> all = new ArrayList<TransactionType>(types.values());
 			Collections.sort(all, new TransactionTypeComparator());
 
 			machine.getTypes().clear();
 
-			for (int i = 0; i < m_maxTypeLimit; i++) {
+			for (int i = 0; i < maxTypeLimit; i++) {
 				machine.addType(all.get(i));
 			}
 
 			TransactionType other = machine.findOrCreateType(CatConstants.OTHERS);
 
-			for (int i = m_maxTypeLimit; i < size; i++) {
+			for (int i = maxTypeLimit; i < size; i++) {
 				mergeType(other, all.get(i));
 			}
 		}
@@ -136,7 +136,7 @@ public class TransactionReportCountFilter extends BaseVisitor {
 
 	@Override
 	public void visitTransactionReport(TransactionReport transactionReport) {
-		m_domain = transactionReport.getDomain();
+		domain = transactionReport.getDomain();
 		super.visitTransactionReport(transactionReport);
 	}
 
@@ -151,7 +151,7 @@ public class TransactionReportCountFilter extends BaseVisitor {
 		for (String temp : names) {
 			int length = temp.length();
 
-			if (length > m_lengthLimit) {
+			if (length > lengthLimit) {
 				invalidates.add(temp);
 			} else {
 				for (int i = 0; i < length; i++) {
@@ -174,20 +174,20 @@ public class TransactionReportCountFilter extends BaseVisitor {
 
 		int size = transactionNames.size();
 
-		if (size > m_maxNameLimit) {
-			Cat.logEvent("TooManyTransactionName", m_domain + ":" + type.getId());
+		if (size > maxNameLimit) {
+			Cat.logEvent("TooManyTransactionName", domain + ":" + type.getId());
 			List<TransactionName> all = new ArrayList<TransactionName>(transactionNames.values());
 
 			Collections.sort(all, new TransactionNameComparator());
 			type.getNames().clear();
 
-			for (int i = 0; i < m_maxNameLimit; i++) {
+			for (int i = 0; i < maxNameLimit; i++) {
 				type.addName(all.get(i));
 			}
 
 			TransactionName other = type.findOrCreateName(CatConstants.OTHERS);
 
-			for (int i = m_maxNameLimit; i < size; i++) {
+			for (int i = maxNameLimit; i < size; i++) {
 				mergeName(other, all.get(i));
 			}
 		}

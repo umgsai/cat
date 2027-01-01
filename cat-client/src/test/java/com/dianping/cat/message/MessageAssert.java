@@ -15,10 +15,10 @@ import com.dianping.cat.message.pipeline.MessageHandlerAdaptor;
 import com.dianping.cat.message.pipeline.MessageHandlerContext;
 
 public class MessageAssert {
-	private static Stack<MessageTree> s_trees = new Stack<MessageTree>();
+	private static Stack<MessageTree> trees = new Stack<MessageTree>();
 
 	public static EventAssert event() {
-		MessageTree tree = s_trees.peek();
+		MessageTree tree = trees.peek();
 		Message message = tree.getMessage();
 
 		if (message == null) {
@@ -33,7 +33,7 @@ public class MessageAssert {
 	public static EventAssert eventBy(String type) {
 		List<String> types = new ArrayList<String>();
 
-		for (MessageTree tree : new ArrayList<MessageTree>(s_trees)) {
+		for (MessageTree tree : new ArrayList<MessageTree>(trees)) {
 			Message message = tree.getMessage();
 
 			if (message instanceof Event) {
@@ -51,7 +51,7 @@ public class MessageAssert {
 	}
 
 	public static HeaderAssert header() {
-		MessageTree tree = s_trees.peek();
+		MessageTree tree = trees.peek();
 
 		return new HeaderAssert(tree);
 	}
@@ -59,7 +59,7 @@ public class MessageAssert {
 	public static HeaderAssert headerByTransaction(String type) {
 		List<String> types = new ArrayList<String>();
 
-		for (MessageTree tree : new ArrayList<MessageTree>(s_trees)) {
+		for (MessageTree tree : new ArrayList<MessageTree>(trees)) {
 			Message message = tree.getMessage();
 
 			if (message instanceof Transaction) {
@@ -77,7 +77,7 @@ public class MessageAssert {
 	}
 
 	public static HeartbeatAssert heartbeat() {
-		MessageTree tree = s_trees.peek();
+		MessageTree tree = trees.peek();
 		Message message = tree.getMessage();
 
 		if (message == null) {
@@ -95,18 +95,18 @@ public class MessageAssert {
 
 	private static void newTree(MessageTree tree) {
 		if (tree instanceof DefaultMessageTree) {
-			s_trees.push(((DefaultMessageTree) tree).copy());
+			trees.push(((DefaultMessageTree) tree).copy());
 		} else {
 			throw new IllegalStateException("Unknown message tree implementation: " + tree.getClass());
 		}
 	}
 
 	public static void reset() {
-		s_trees.clear();
+		trees.clear();
 	}
 
 	public static TransactionAssert transaction() {
-		MessageTree tree = s_trees.peek();
+		MessageTree tree = trees.peek();
 		Message message = tree.getMessage();
 
 		if (message == null) {
@@ -121,7 +121,7 @@ public class MessageAssert {
 	public static TransactionAssert transactionBy(String type) {
 		List<String> types = new ArrayList<String>();
 
-		for (MessageTree tree : new ArrayList<MessageTree>(s_trees)) {
+		for (MessageTree tree : new ArrayList<MessageTree>(trees)) {
 			Message message = tree.getMessage();
 
 			if (message instanceof Transaction) {
@@ -141,7 +141,7 @@ public class MessageAssert {
 	public static MessageTreeAssert tree(String messageId) {
 		List<String> messageIds = new ArrayList<String>();
 
-		for (MessageTree tree : new ArrayList<MessageTree>(s_trees)) {
+		for (MessageTree tree : new ArrayList<MessageTree>(trees)) {
 			messageIds.add(tree.getMessageId());
 
 			if (tree.getMessageId().equals(messageId)) {
@@ -157,7 +157,7 @@ public class MessageAssert {
 	public static MessageTreeAssert treeByTransaction(String type) {
 		List<String> types = new ArrayList<String>();
 
-		for (MessageTree tree : new ArrayList<MessageTree>(s_trees)) {
+		for (MessageTree tree : new ArrayList<MessageTree>(trees)) {
 			Message message = tree.getMessage();
 
 			if (message instanceof Transaction) {
@@ -176,22 +176,22 @@ public class MessageAssert {
 
 	@SuppressWarnings("unchecked")
 	public static abstract class AssertSupport<R extends Message, T extends AssertSupport<R, T>> {
-		private Message m_message;
+		private Message message;
 
-		private String m_class;
+		private String messageClass;
 
 		public AssertSupport(Message message, String clazz) {
-			m_message = message;
-			m_class = clazz;
+			this.message = message;
+			messageClass = clazz;
 		}
 
 		public T complete() {
-			Assert.assertEquals(format("%s is not completed!", m_class), true, m_message.isCompleted());
+			Assert.assertEquals(format("%s is not completed!", messageClass), true, message.isCompleted());
 			return (T) this;
 		}
 
 		public T data(String keyValuePairs) {
-			Object data = m_message.getData();
+			Object data = message.getData();
 
 			if (data instanceof String) {
 				Assert.assertEquals("Data property mismatched!", keyValuePairs, (String) data);
@@ -201,7 +201,7 @@ public class MessageAssert {
 		}
 
 		public T data(String key, String value) {
-			Object data = m_message.getData();
+			Object data = message.getData();
 
 			if (data instanceof String) {
 				Assert.fail(format("No data property(%s) found!", key));
@@ -211,117 +211,117 @@ public class MessageAssert {
 		}
 
 		public T name(String name) {
-			Assert.assertEquals(format("%s name mismatched!", m_class), name, m_message.getName());
+			Assert.assertEquals(format("%s name mismatched!", messageClass), name, message.getName());
 			return (T) this;
 		}
 
 		public T notComplete() {
-			Assert.assertEquals(format("%s is completed!", m_class), false, m_message.isCompleted());
+			Assert.assertEquals(format("%s is completed!", messageClass), false, message.isCompleted());
 			return (T) this;
 		}
 
 		public T status(String status) {
-			Assert.assertEquals(format("%s status mismatched!", m_class), status, m_message.getStatus());
+			Assert.assertEquals(format("%s status mismatched!", messageClass), status, message.getStatus());
 			return (T) this;
 		}
 
 		public T success() {
-			Assert.assertEquals(format("%s status is not success!", m_class), Message.SUCCESS, m_message.getStatus());
+			Assert.assertEquals(format("%s status is not success!", messageClass), Message.SUCCESS, message.getStatus());
 			return (T) this;
 		}
 
 		public T type(String type) {
-			Assert.assertEquals(format("%s type mismatched!", m_class), type, m_message.getType());
+			Assert.assertEquals(format("%s type mismatched!", messageClass), type, message.getType());
 			return (T) this;
 		}
 
 		public AssertSupport<R, T> withData() {
-			Assert.assertNotNull("Message id is NULL!", m_message.getData());
+			Assert.assertNotNull("Message id is NULL!", message.getData());
 			return this;
 		}
 	}
 
 	public static class EventAssert extends AssertSupport<Event, EventAssert> {
-		private Event m_event;
+		private Event event;
 
 		public EventAssert(Event event) {
 			super(event, "Event");
 
-			m_event = event;
+			this.event = event;
 		}
 
 		public Event event() {
-			return m_event;
+			return event;
 		}
 	}
 
 	public static class HeaderAssert {
-		private MessageTree m_tree;
+		private MessageTree tree;
 
 		public HeaderAssert(MessageTree tree) {
-			m_tree = tree;
+			this.tree = tree;
 		}
 
 		public HeaderAssert domain(String domain) {
-			Assert.assertEquals("Domain mismatched!", domain, m_tree.getDomain());
+			Assert.assertEquals("Domain mismatched!", domain, tree.getDomain());
 			return this;
 		}
 
 		public HeaderAssert messageId(String messageId) {
-			Assert.assertEquals("Message id mismatched!", messageId, m_tree.getMessageId());
+			Assert.assertEquals("Message id mismatched!", messageId, tree.getMessageId());
 			return this;
 		}
 
 		public HeaderAssert messageIdStartsWith(String messageIdPrefix) {
-			if (!m_tree.getMessageId().startsWith(messageIdPrefix)) {
-				Assert.fail(String.format("Message id %s does not start with %s!", m_tree.getMessageId(), messageIdPrefix));
+			if (!tree.getMessageId().startsWith(messageIdPrefix)) {
+				Assert.fail(String.format("Message id %s does not start with %s!", tree.getMessageId(), messageIdPrefix));
 			}
 
 			return this;
 		}
 
 		public HeaderAssert parentMessageId(String parentMessageId) {
-			Assert.assertEquals("Parent message id mismatched!", parentMessageId, m_tree.getParentMessageId());
+			Assert.assertEquals("Parent message id mismatched!", parentMessageId, tree.getParentMessageId());
 			return this;
 		}
 
 		public HeaderAssert rootMessageId(String rootMessageId) {
-			Assert.assertEquals("Root message id mismatched!", rootMessageId, m_tree.getRootMessageId());
+			Assert.assertEquals("Root message id mismatched!", rootMessageId, tree.getRootMessageId());
 			return this;
 		}
 
 		public HeaderAssert sessionToken(String sessionToken) {
-			Assert.assertEquals("Session token mismatched!", sessionToken, m_tree.getSessionToken());
+			Assert.assertEquals("Session token mismatched!", sessionToken, tree.getSessionToken());
 			return this;
 		}
 
 		public HeaderAssert withMessageId() {
-			Assert.assertNotNull("Message id is NULL!", m_tree.getMessageId());
+			Assert.assertNotNull("Message id is NULL!", tree.getMessageId());
 			return this;
 		}
 
 		public HeaderAssert withParentMessageId() {
-			Assert.assertNotNull("Message id is NULL!", m_tree.getParentMessageId());
+			Assert.assertNotNull("Message id is NULL!", tree.getParentMessageId());
 			return this;
 		}
 
 		public HeaderAssert withRootMessageId() {
-			Assert.assertNotNull("Message id is NULL!", m_tree.getRootMessageId());
+			Assert.assertNotNull("Message id is NULL!", tree.getRootMessageId());
 			return this;
 		}
 	}
 
 	public static class HeartbeatAssert extends AssertSupport<Heartbeat, HeartbeatAssert> {
-		private Heartbeat m_heartbeat;
+		private Heartbeat heartbeat;
 
 		public HeartbeatAssert(Heartbeat heartbeat) {
 			super(heartbeat, "Heartbeat");
 
-			m_heartbeat = heartbeat;
+			this.heartbeat = heartbeat;
 		}
 
 		public Heartbeat heartbeat() {
-			return m_heartbeat;
+			return heartbeat;
 		}
 	}
 
@@ -338,14 +338,14 @@ public class MessageAssert {
 	}
 
 	public static class MessageTreeAssert {
-		private MessageTree m_tree;
+		private MessageTree tree;
 
 		public MessageTreeAssert(MessageTree tree) {
-			m_tree = tree;
+			this.tree = tree;
 		}
 
 		public EventAssert event() {
-			Message message = m_tree.getMessage();
+			Message message = tree.getMessage();
 
 			if (message == null) {
 				Assert.fail("No message found!");
@@ -357,7 +357,7 @@ public class MessageAssert {
 		}
 
 		public TransactionAssert transaction() {
-			Message message = m_tree.getMessage();
+			Message message = tree.getMessage();
 
 			if (message == null) {
 				Assert.fail("No message found!");
@@ -370,33 +370,33 @@ public class MessageAssert {
 	}
 
 	public static class TraceAssert extends AssertSupport<Trace, TraceAssert> {
-		private Trace m_trace;
+		private Trace trace;
 
 		public TraceAssert(Trace trace) {
 			super(trace, "Trace");
 
-			m_trace = trace;
+			this.trace = trace;
 		}
 
 		public Trace trace() {
-			return m_trace;
+			return trace;
 		}
 	}
 
 	public static class TransactionAssert extends AssertSupport<Transaction, TransactionAssert> {
-		private Transaction m_transaction;
+		private Transaction transaction;
 
 		public TransactionAssert(Transaction transaction) {
 			super(transaction, "Transaction");
 
-			m_transaction = transaction;
+			this.transaction = transaction;
 		}
 
 		public EventAssert childEvent(int index) {
 			int count = 0;
 			Event event = null;
 
-			for (Message message : m_transaction.getChildren()) {
+			for (Message message : transaction.getChildren()) {
 				if (message instanceof Event) {
 					if (count == index) {
 						event = (Event) message;
@@ -408,8 +408,8 @@ public class MessageAssert {
 			}
 
 			if (event == null) {
-				Assert.fail(format("No child event(%s) found in transaction(%s:%s)!", index, m_transaction.getType(),
-				      m_transaction.getName()));
+				Assert.fail(format("No child event(%s) found in transaction(%s:%s)!", index, transaction.getType(),
+				      transaction.getName()));
 			}
 
 			return new EventAssert(event);
@@ -418,7 +418,7 @@ public class MessageAssert {
 		public List<EventAssert> childEvents() {
 			List<EventAssert> events = new ArrayList<EventAssert>();
 
-			for (Message message : m_transaction.getChildren()) {
+			for (Message message : transaction.getChildren()) {
 				if (message instanceof Event) {
 					events.add(new EventAssert((Event) message));
 				}
@@ -431,7 +431,7 @@ public class MessageAssert {
 			int count = 0;
 			Trace trace = null;
 
-			for (Message message : m_transaction.getChildren()) {
+			for (Message message : transaction.getChildren()) {
 				if (message instanceof Trace) {
 					if (count == index) {
 						trace = (Trace) message;
@@ -443,8 +443,8 @@ public class MessageAssert {
 			}
 
 			if (trace == null) {
-				Assert.fail(format("No child trace(%s) found in transaction(%s:%s)!", index, m_transaction.getType(),
-				      m_transaction.getName()));
+				Assert.fail(format("No child trace(%s) found in transaction(%s:%s)!", index, transaction.getType(),
+				      transaction.getName()));
 			}
 
 			return new TraceAssert(trace);
@@ -454,7 +454,7 @@ public class MessageAssert {
 			int count = 0;
 			Transaction transaction = null;
 
-			for (Message message : m_transaction.getChildren()) {
+			for (Message message : this.transaction.getChildren()) {
 				if (message instanceof Transaction) {
 					if (count == index) {
 						transaction = (Transaction) message;
@@ -466,8 +466,8 @@ public class MessageAssert {
 			}
 
 			if (transaction == null) {
-				Assert.fail(format("No child transaction(%s) found in transaction(%s:%s)!", index, m_transaction.getType(),
-				      m_transaction.getName()));
+				Assert.fail(format("No child transaction(%s) found in transaction(%s:%s)!", index, this.transaction.getType(),
+				      this.transaction.getName()));
 			}
 
 			return new TransactionAssert(transaction);
@@ -476,7 +476,7 @@ public class MessageAssert {
 		public List<TransactionAssert> childTransactions() {
 			List<TransactionAssert> transactions = new ArrayList<TransactionAssert>();
 
-			for (Message message : m_transaction.getChildren()) {
+			for (Message message : transaction.getChildren()) {
 				if (message instanceof Transaction) {
 					transactions.add(new TransactionAssert((Transaction) message));
 				}
@@ -488,7 +488,7 @@ public class MessageAssert {
 		public List<TransactionAssert> childTransactions(String type) {
 			List<TransactionAssert> transactions = new ArrayList<TransactionAssert>();
 
-			for (Message message : m_transaction.getChildren()) {
+			for (Message message : transaction.getChildren()) {
 				if (message instanceof Transaction && message.getType().equals(type)) {
 					transactions.add(new TransactionAssert((Transaction) message));
 				}
@@ -498,9 +498,9 @@ public class MessageAssert {
 		}
 
 		public TransactionAssert duration(long durationInMillis) {
-			String type = m_transaction.getType();
-			String name = m_transaction.getName();
-			long duration = m_transaction.getDurationInMillis();
+			String type = transaction.getType();
+			String name = transaction.getName();
+			long duration = transaction.getDurationInMillis();
 
 			Assert.assertEquals(format("Duration mismatched in transaction(%s:%s)!", type, name), durationInMillis,
 			      duration);
@@ -508,15 +508,15 @@ public class MessageAssert {
 		}
 
 		public void noChild() {
-			String type = m_transaction.getType();
-			String name = m_transaction.getName();
-			int size = m_transaction.getChildren().size();
+			String type = transaction.getType();
+			String name = transaction.getName();
+			int size = transaction.getChildren().size();
 
 			Assert.assertEquals(format("No child expected under transaction(%s:%s)!", type, name), 0, size);
 		}
 
 		public Transaction transaction() {
-			return m_transaction;
+			return transaction;
 		}
 	}
 }
