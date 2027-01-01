@@ -1,6 +1,6 @@
 package com.dianping.cat.message.encoder;
 
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 
 import com.dianping.cat.message.Metric;
 import com.dianping.cat.message.MetricBag;
@@ -40,24 +40,22 @@ public class NativeMetricBagEncoder implements MetricBagEncoder {
 	}
 
 	private static class Context {
-		private static Charset UTF_8 = Charset.forName("UTF-8");
-
-		private ByteBuf m_buf;
+		private ByteBuf buffer;
 
 		public Context(ByteBuf buf) {
-			m_buf = buf;
+			buffer = buf;
 		}
 
 		public void writeString(String str) {
 			if (str == null) {
-				m_buf.writeByte(-1);
+				buffer.writeByte(-1);
 			} else if (str.length() == 0) {
 				writeVarint(0);
 			} else {
-				byte[] data = str.getBytes(UTF_8);
+				byte[] data = str.getBytes(StandardCharsets.UTF_8);
 
 				writeVarint(data.length);
-				m_buf.writeBytes(data);
+				buffer.writeBytes(data);
 			}
 		}
 
@@ -72,17 +70,17 @@ public class NativeMetricBagEncoder implements MetricBagEncoder {
 		private void writeVarint(long value) {
 			while (true) {
 				if ((value & ~0x7FL) == 0) {
-					m_buf.writeByte((byte) value);
+					buffer.writeByte((byte) value);
 					return;
 				} else {
-					m_buf.writeByte(((byte) value & 0x7F) | 0x80);
+					buffer.writeByte(((byte) value & 0x7F) | 0x80);
 					value >>>= 7;
 				}
 			}
 		}
 
 		public void writeVersion(String version) {
-			m_buf.writeBytes(version.getBytes());
+			buffer.writeBytes(version.getBytes());
 		}
 	}
 }

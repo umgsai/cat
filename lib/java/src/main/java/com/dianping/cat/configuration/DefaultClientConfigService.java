@@ -49,7 +49,7 @@ public class DefaultClientConfigService implements ClientConfigService {
     private volatile int timeout = 1000;
     private MessageTreeTypeParser treeParser = new MessageTreeTypeParser();
     private Map<String, List<Integer>> longConfigs = new LinkedHashMap<String, List<Integer>>();
-    private static CatLogger LOGGER = CatLogger.getInstance();
+    private static final CatLogger LOGGER = CatLogger.getInstance();
     private static DefaultClientConfigService instance = new DefaultClientConfigService();
 
     public static DefaultClientConfigService getInstance() {

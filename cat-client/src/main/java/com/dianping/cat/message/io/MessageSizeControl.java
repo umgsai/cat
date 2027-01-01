@@ -12,20 +12,20 @@ import com.dianping.cat.message.internal.DefaultTransaction;
 
 // Component
 public class MessageSizeControl {
-	private AtomicInteger m_maxLines = new AtomicInteger();
+	private AtomicInteger maxLines = new AtomicInteger();
 
-	private AtomicInteger m_lines = new AtomicInteger();
+	private AtomicInteger lines = new AtomicInteger();
 
 	public MessageSizeControl() {
 		this(1000);
 	}
 
 	public MessageSizeControl(int maxLines) {
-		m_maxLines.set(maxLines);
+		this.maxLines.set(maxLines);
 	}
 
 	public int getLines() {
-		return m_lines.get();
+		return lines.get();
 	}
 
 	private void migrate(Stack<Transaction> stack, Transaction source, Transaction target, int level) {
@@ -61,22 +61,22 @@ public class MessageSizeControl {
 	}
 
 	public void onMessage(Message message) {
-		m_lines.incrementAndGet();
+		lines.incrementAndGet();
 	}
 
 	public void onTransactionEnd(Transaction transaction) {
 	}
 
 	public void onTransactionStart(Transaction transaction) {
-		m_lines.incrementAndGet();
+		lines.incrementAndGet();
 	}
 
 	public void reset() {
-		m_lines.set(0);
+		lines.set(0);
 	}
 
 	public boolean shouldTruncate() {
-		return m_lines.get() >= m_maxLines.get();
+		return lines.get() >= maxLines.get();
 	}
 
 	public void truncate(Stack<Transaction> stack, MessageTree child, MessageTree parent, long timestamp) {
@@ -95,7 +95,7 @@ public class MessageSizeControl {
 				t.setDurationInMicros(System.nanoTime() / 1000L);
 			}
 
-			m_lines.set(stack.size());
+			lines.set(stack.size());
 
 			// add link from parent to child
 			DefaultForkedTransaction link = new DefaultForkedTransaction(parent.getRootMessageId(), parent.getMessageId());

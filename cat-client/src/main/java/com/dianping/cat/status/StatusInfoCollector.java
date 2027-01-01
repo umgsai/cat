@@ -47,23 +47,23 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class StatusInfoCollector extends BaseVisitor {
-	private MessageStatistics m_statistics;
+	private MessageStatistics statistics;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private boolean m_dumpLocked;
+	@Accessors(chain = true)
+	private boolean dumpLocked;
 
-	private String m_jars;
+	private String jars;
 
-	private String m_dataPath = "/";
+	private String dataPath = "/";
 
-	private StatusInfo m_statusInfo;
+	private StatusInfo statusInfo;
 
-	private String m_jstackInfo;
+	private String jstackInfo;
 
 	public StatusInfoCollector(MessageStatistics statistics, String jars) {
-		m_statistics = statistics;
-		m_jars = jars;
+		this.statistics = statistics;
+		this.jars = jars;
 	}
 
 	private int countThreadsByPrefix(ThreadInfo[] threads, String... prefixes) {
@@ -95,7 +95,7 @@ public class StatusInfoCollector extends BaseVisitor {
 	}
 
 	public String getJstackInfo() {
-		return m_jstackInfo;
+		return jstackInfo;
 	}
 
 	private String getThreadDump(ThreadInfo[] threads) {
@@ -143,7 +143,7 @@ public class StatusInfoCollector extends BaseVisitor {
 			}
 		}
 
-		File data = new File(m_dataPath);
+		File data = new File(dataPath);
 
 		if (data.exists()) {
 			disk.addDiskVolume(new DiskVolumeInfo(data.getAbsolutePath()));
@@ -154,7 +154,7 @@ public class StatusInfoCollector extends BaseVisitor {
 
 	@Override
 	public void visitDiskVolume(DiskVolumeInfo diskVolume) {
-		Extension diskExtension = m_statusInfo.findOrCreateExtension("Disk");
+		Extension diskExtension = statusInfo.findOrCreateExtension("Disk");
 		File volume = new File(diskVolume.getId());
 
 		diskVolume.setTotal(volume.getTotalSpace());
@@ -176,7 +176,7 @@ public class StatusInfoCollector extends BaseVisitor {
 		memory.setNonHeapUsage(bean.getNonHeapMemoryUsage().getUsed());
 
 		List<GarbageCollectorMXBean> beans = ManagementFactory.getGarbageCollectorMXBeans();
-		Extension gcExtension = m_statusInfo.findOrCreateExtension("GC");
+		Extension gcExtension = statusInfo.findOrCreateExtension("GC");
 
 		for (GarbageCollectorMXBean mxbean : beans) {
 			if (mxbean.isValid()) {
@@ -193,7 +193,7 @@ public class StatusInfoCollector extends BaseVisitor {
 				gcExtension.findOrCreateExtensionDetail(name + "Time").setValue(mxbean.getCollectionTime());
 			}
 		}
-		Extension heapUsage = m_statusInfo.findOrCreateExtension("JVMHeap");
+		Extension heapUsage = statusInfo.findOrCreateExtension("JVMHeap");
 
 		for (MemoryPoolMXBean mpBean : ManagementFactory.getMemoryPoolMXBeans()) {
 			long count = mpBean.getUsage().getUsed();
@@ -207,18 +207,18 @@ public class StatusInfoCollector extends BaseVisitor {
 
 	@Override
 	public void visitMessage(MessageInfo message) {
-		Extension catExtension = m_statusInfo.findOrCreateExtension("CatUsage");
+		Extension catExtension = statusInfo.findOrCreateExtension("CatUsage");
 
-		if (m_statistics != null) {
-			catExtension.findOrCreateExtensionDetail("Produced").setValue(m_statistics.getProduced());
-			catExtension.findOrCreateExtensionDetail("Overflowed").setValue(m_statistics.getOverflowed());
-			catExtension.findOrCreateExtensionDetail("Bytes").setValue(m_statistics.getBytes());
+		if (statistics != null) {
+			catExtension.findOrCreateExtensionDetail("Produced").setValue(statistics.getProduced());
+			catExtension.findOrCreateExtensionDetail("Overflowed").setValue(statistics.getOverflowed());
+			catExtension.findOrCreateExtensionDetail("Bytes").setValue(statistics.getBytes());
 		}
 	}
 
 	@Override
 	public void visitOs(OsInfo os) {
-		Extension systemExtension = m_statusInfo.findOrCreateExtension("System");
+		Extension systemExtension = statusInfo.findOrCreateExtension("System");
 		OperatingSystemMXBean bean = ManagementFactory.getOperatingSystemMXBean();
 
 		os.setArch(bean.getArch());
@@ -243,7 +243,7 @@ public class StatusInfoCollector extends BaseVisitor {
 			systemExtension.findOrCreateExtensionDetail("FreePhysicalMemory").setValue(b.getFreePhysicalMemorySize());
 			systemExtension.findOrCreateExtensionDetail("FreeSwapSpaceSize").setValue(b.getFreeSwapSpaceSize());
 		}
-		m_statusInfo.addExtension(systemExtension);
+		statusInfo.addExtension(systemExtension);
 	}
 
 	@Override
@@ -252,7 +252,7 @@ public class StatusInfoCollector extends BaseVisitor {
 
 		runtime.setStartTime(bean.getStartTime());
 		runtime.setUpTime(bean.getUptime());
-		runtime.setJavaClasspath(m_jars);
+		runtime.setJavaClasspath(jars);
 		runtime.setJavaVersion(System.getProperty("java.version"));
 		runtime.setUserDir(System.getProperty("user.dir"));
 		runtime.setUserName(System.getProperty("user.name"));
@@ -267,21 +267,21 @@ public class StatusInfoCollector extends BaseVisitor {
 		status.setMemory(new MemoryInfo());
 		status.setThread(new ThreadsInfo());
 		status.setMessage(new MessageInfo());
-		m_statusInfo = status;
+		statusInfo = status;
 
 		super.visitStatus(status);
 	}
 
 	@Override
 	public void visitThread(ThreadsInfo thread) {
-		Extension frameworkThread = m_statusInfo.findOrCreateExtension("FrameworkThread");
+		Extension frameworkThread = statusInfo.findOrCreateExtension("FrameworkThread");
 		ThreadMXBean bean = ManagementFactory.getThreadMXBean();
 
 		bean.setThreadContentionMonitoringEnabled(true);
 
 		ThreadInfo[] threads;
 
-		if (m_dumpLocked) {
+		if (dumpLocked) {
 			threads = bean.dumpAllThreads(true, true);
 		} else {
 			threads = bean.dumpAllThreads(false, false);
@@ -295,7 +295,7 @@ public class StatusInfoCollector extends BaseVisitor {
 		int jbossThreadsCount = countThreadsByPrefix(threads, "http-", "catalina-exec-");
 		int jettyThreadsCount = countThreadsBySubstring(threads, "@qtp");
 
-		m_jstackInfo = getThreadDump(threads);
+		jstackInfo = getThreadDump(threads);
 
 		frameworkThread.findOrCreateExtensionDetail("HttpThread").setValue(jbossThreadsCount + jettyThreadsCount);
 		frameworkThread.findOrCreateExtensionDetail("CatThread").setValue(countThreadsByPrefix(threads, "Cat-"));
@@ -304,7 +304,7 @@ public class StatusInfoCollector extends BaseVisitor {
 		frameworkThread.findOrCreateExtensionDetail("ActiveThread").setValue(bean.getThreadCount());
 		frameworkThread.findOrCreateExtensionDetail("StartedThread").setValue(bean.getTotalStartedThreadCount());
 
-		m_statusInfo.addExtension(frameworkThread);
+		statusInfo.addExtension(frameworkThread);
 	}
 
 }

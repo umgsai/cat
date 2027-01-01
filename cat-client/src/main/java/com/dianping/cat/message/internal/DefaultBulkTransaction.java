@@ -4,11 +4,11 @@ import com.dianping.cat.message.BulkTransaction;
 import com.dianping.cat.message.context.TraceContext;
 
 public class DefaultBulkTransaction extends DefaultTransaction implements BulkTransaction {
-	private int m_success;
+	private int success;
 
-	private int m_failed;
+	private int failed;
 
-	private long m_sum;
+	private long sum;
 
 	public DefaultBulkTransaction(TraceContext ctx, String type, String name) {
 		super(ctx, type, name);
@@ -16,16 +16,16 @@ public class DefaultBulkTransaction extends DefaultTransaction implements BulkTr
 
 	@Override
 	public DefaultBulkTransaction addDuration(int success, int failed, long sumOfDurationInMillis) {
-		m_success += success;
-		m_failed += failed;
-		m_sum += sumOfDurationInMillis;
+		this.success += success;
+		this.failed += failed;
+		sum += sumOfDurationInMillis;
 		return this;
 	}
 
 	@Override
 	public CharSequence getData() {
-		if (m_success + m_failed > 0) {
-			super.addData("@", m_success + "," + m_failed + "," + m_sum);
+		if (success + failed > 0) {
+			super.addData("@", success + "," + failed + "," + sum);
 		}
 
 		return super.getData();

@@ -17,29 +17,29 @@ import com.dianping.cat.message.pipeline.MessageHandlerContext;
 
 // Component
 public class MetricAggregator extends MessageHandlerAdaptor implements Initializable {
-	public static String ID = "metric-aggregator";
+	public static final String ID = "metric-aggregator";
 
 	// Inject
-	private ConfigureManager m_configureManager;
+	private ConfigureManager configureManager;
 
-	private volatile ConcurrentMap<String, Metric> m_metrics = new ConcurrentHashMap<>();
+	private volatile ConcurrentMap<String, Metric> metrics = new ConcurrentHashMap<>();
 
 	private MetricBag buildMetricBag(ConcurrentMap<String, Metric> metrics) {
 		DefaultMetricBag bag = new DefaultMetricBag();
 
 		bag.getMetrics().addAll(metrics.values());
-		bag.setDomain(m_configureManager.getDomain());
-		bag.setIpAddress(m_configureManager.getHost().getIp());
-		bag.setHostName(m_configureManager.getHost().getName());
+		bag.setDomain(configureManager.getDomain());
+		bag.setIpAddress(configureManager.getHost().getIp());
+		bag.setHostName(configureManager.getHost().getName());
 
 		return bag;
 	}
 
 	private synchronized ConcurrentMap<String, Metric> flip() {
-		if (!m_metrics.isEmpty()) {
-			ConcurrentMap<String, Metric> metrics = m_metrics;
+		if (!this.metrics.isEmpty()) {
+			ConcurrentMap<String, Metric> metrics = this.metrics;
 
-			m_metrics = new ConcurrentHashMap<>();
+			this.metrics = new ConcurrentHashMap<>();
 			return metrics;
 		} else {
 			return null;
@@ -67,10 +67,10 @@ public class MetricAggregator extends MessageHandlerAdaptor implements Initializ
 	@Override
 	protected synchronized void handleMetric(MessageHandlerContext ctx, Metric metric) {
 		String name = metric.getName();
-		Metric m = m_metrics.get(name);
+		Metric m = metrics.get(name);
 
 		if (m == null) {
-			if ((m = m_metrics.putIfAbsent(name, metric)) == null) {
+			if ((m = metrics.putIfAbsent(name, metric)) == null) {
 				m = metric;
 			}
 		}
@@ -86,6 +86,6 @@ public class MetricAggregator extends MessageHandlerAdaptor implements Initializ
 
 	@Override
 	public void initialize(ComponentContext ctx) {
-		m_configureManager = ctx.lookup(ConfigureManager.class);
+		configureManager = ctx.lookup(ConfigureManager.class);
 	}
 }

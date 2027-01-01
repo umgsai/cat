@@ -20,11 +20,11 @@ import com.dianping.cat.support.Urls;
 public class ServerConfigureSource implements ConfigureSource<ClientConfig>, Refreshable, LogEnabled {
 	private static final String REFRESH_URL_PATTERN = "http://%s:%d/cat/s/router?op=properties&domain=%s&ip=%s&token=%s";
 
-	private Logger m_logger;
+	private Logger logger;
 
 	@Override
 	public void enableLogging(Logger logger) {
-		m_logger = logger;
+		this.logger = logger;
 	}
 
 	@Override
@@ -67,7 +67,7 @@ public class ServerConfigureSource implements ConfigureSource<ClientConfig>, Ref
 				break;
 			} catch (IOException e) {
 				// ignore it
-				m_logger.warn(String.format("Error when requesting %s. Reason: %s. IGNORED", url, e));
+				logger.warn(String.format("Error when requesting %s. Reason: %s. IGNORED", url, e));
 			}
 		}
 

@@ -34,7 +34,7 @@ public class CatLogger {
     private boolean devMode;
     private ReentrantLock lock = new ReentrantLock();
     private static final String DEFAULT_BASE_DIR = System.getProperty("user.home") + File.separator + ".cat";
-    private static CatLogger LOGGER = new CatLogger();
+    private static final CatLogger LOGGER = new CatLogger();
 
     public static CatLogger getInstance() {
         return LOGGER;

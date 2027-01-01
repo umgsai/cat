@@ -6,21 +6,21 @@ import com.dianping.cat.component.lifecycle.LogEnabled;
 import com.dianping.cat.component.lifecycle.Logger;
 
 public class DefaultComponentLifecycle implements ComponentLifecycle {
-	private ComponentContext m_ctx;
+	private ComponentContext componentContext;
 
-	private Logger m_logger;
+	private Logger logger;
 
 	public DefaultComponentLifecycle(ComponentContext ctx) {
-		m_ctx = ctx;
+		componentContext = ctx;
 	}
 
 	private Logger getLogger() {
 		// lazy load to avoid cyclically dependency resolution
-		if (m_logger == null) {
-			m_logger = m_ctx.lookup(Logger.class);
+		if (logger == null) {
+			logger = componentContext.lookup(Logger.class);
 		}
 
-		return m_logger;
+		return logger;
 	}
 
 	@Override
@@ -30,7 +30,7 @@ public class DefaultComponentLifecycle implements ComponentLifecycle {
 		}
 
 		if (component instanceof Initializable) {
-			((Initializable) component).initialize(m_ctx);
+			((Initializable) component).initialize(componentContext);
 		}
 	}
 

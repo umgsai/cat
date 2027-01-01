@@ -10,11 +10,11 @@ import com.dianping.cat.component.ComponentException;
 import com.dianping.cat.component.lifecycle.Disposable;
 
 public abstract class ComponentFactorySupport implements RoleHintedComponentFactory, Disposable {
-	private Map<ComponentKey, ComponentBuilder<?>> m_singletonBuilders = new HashMap<>();
+	private Map<ComponentKey, ComponentBuilder<?>> singletonBuilders = new HashMap<>();
 
-	private Map<ComponentKey, ComponentBuilder<?>> m_prototypeBuilders = new HashMap<>();
+	private Map<ComponentKey, ComponentBuilder<?>> prototypeBuilders = new HashMap<>();
 
-	private Map<Class<?>, List<String>> m_roleHints = new HashMap<>();
+	private Map<Class<?>, List<String>> roleHints = new HashMap<>();
 
 	public ComponentFactorySupport() {
 		defineComponents();
@@ -23,13 +23,13 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 	@Override
 	public Object create(Class<?> role) {
 		ComponentKey key = ComponentKey.of(role);
-		ComponentBuilder<?> singleton = m_singletonBuilders.get(key);
+		ComponentBuilder<?> singleton = singletonBuilders.get(key);
 
 		if (singleton != null) {
 			return singleton.build();
 		}
 
-		ComponentBuilder<?> prototype = m_prototypeBuilders.get(key);
+		ComponentBuilder<?> prototype = prototypeBuilders.get(key);
 
 		if (prototype != null) {
 			return prototype.build();
@@ -41,13 +41,13 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 	@Override
 	public Object create(Class<?> role, String roleHint) {
 		ComponentKey key = ComponentKey.of(role, roleHint);
-		ComponentBuilder<?> singleton = m_singletonBuilders.get(key);
+		ComponentBuilder<?> singleton = singletonBuilders.get(key);
 
 		if (singleton != null) {
 			return singleton.build();
 		}
 
-		ComponentBuilder<?> prototype = m_prototypeBuilders.get(key);
+		ComponentBuilder<?> prototype = prototypeBuilders.get(key);
 
 		if (prototype != null) {
 			return prototype.build();
@@ -60,18 +60,18 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 
 	@Override
 	public void dispose() {
-		m_roleHints.clear();
-		m_singletonBuilders.clear();
-		m_prototypeBuilders.clear();
+		roleHints.clear();
+		singletonBuilders.clear();
+		prototypeBuilders.clear();
 	}
 
 	@Override
 	public InstantiationStrategy getInstantiationStrategy(Class<?> role) {
 		ComponentKey key = ComponentKey.of(role);
 
-		if (m_singletonBuilders.containsKey(key)) {
+		if (singletonBuilders.containsKey(key)) {
 			return InstantiationStrategy.SINGLETON;
-		} else if (m_prototypeBuilders.containsKey(key)) {
+		} else if (prototypeBuilders.containsKey(key)) {
 			return InstantiationStrategy.PROTOTYPE;
 		} else {
 			return null;
@@ -82,9 +82,9 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 	public InstantiationStrategy getInstantiationStrategy(Class<?> role, String roleHint) {
 		ComponentKey key = ComponentKey.of(role, roleHint);
 
-		if (m_singletonBuilders.containsKey(key)) {
+		if (singletonBuilders.containsKey(key)) {
 			return InstantiationStrategy.SINGLETON;
-		} else if (m_prototypeBuilders.containsKey(key)) {
+		} else if (prototypeBuilders.containsKey(key)) {
 			return InstantiationStrategy.PROTOTYPE;
 		} else {
 			return null;
@@ -93,20 +93,20 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 
 	@Override
 	public List<String> getRoleHints(Class<?> role) {
-		return m_roleHints.get(role);
+		return roleHints.get(role);
 	}
 
 	protected <T> ComponentBuilder<T> prototypeOf(Class<T> role) {
 		ComponentBuilder<T> builder = new ComponentBuilder<T>(role);
 
-		m_prototypeBuilders.put(ComponentKey.of(role), builder);
+		prototypeBuilders.put(ComponentKey.of(role), builder);
 		return builder;
 	}
 
 	protected <T> ComponentBuilder<T> prototypeOf(Class<T> role, String roleHint) {
 		ComponentBuilder<T> builder = new ComponentBuilder<T>(role).hint(roleHint);
 
-		m_prototypeBuilders.put(ComponentKey.of(role, roleHint), builder);
+		prototypeBuilders.put(ComponentKey.of(role, roleHint), builder);
 		return builder;
 	}
 
@@ -120,65 +120,65 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 		}
 
 		ComponentBuilder<T> builder = new ComponentBuilder<T>(role).hint(roleHint);
-		List<String> roleHints = m_roleHints.get(role);
+		List<String> roleHints = this.roleHints.get(role);
 
 		if (roleHints == null) {
 			roleHints = new ArrayList<>();
-			m_roleHints.put(role, roleHints);
+			this.roleHints.put(role, roleHints);
 		}
 
 		if (!roleHints.contains(roleHint)) {
 			roleHints.add(roleHint);
 		}
 
-		m_singletonBuilders.put(ComponentKey.of(role, roleHint), builder);
+		singletonBuilders.put(ComponentKey.of(role, roleHint), builder);
 		return builder;
 	}
 
 	protected class ComponentBuilder<T> {
-		private Class<T> m_role;
+		private Class<T> role;
 
-		private String m_roleHint;
+		private String roleHint;
 
-		private Class<? extends T> m_implementationClass;
+		private Class<? extends T> implementationClass;
 
-		private T m_component;
+		private T component;
 
 		private ComponentBuilder(Class<T> role) {
-			m_role = role;
+			this.role = role;
 		}
 
 		public Object build() {
-			if (m_component != null) {
-				return m_component;
-			} else if (m_implementationClass != null) {
+			if (component != null) {
+				return component;
+			} else if (implementationClass != null) {
 				try {
-					return m_implementationClass.getDeclaredConstructor().newInstance();
+					return implementationClass.getDeclaredConstructor().newInstance();
 				} catch (Exception e) {
-					throw new ComponentException(e, "Error when creating new instance(%s:%s) from %s. %s", m_role.getName(),
-					      m_roleHint, m_implementationClass, e);
+					throw new ComponentException(e, "Error when creating new instance(%s:%s) from %s. %s", role.getName(),
+					      roleHint, implementationClass, e);
 				}
 			}
 
 			try {
-				return m_role.getDeclaredConstructor().newInstance();
+				return role.getDeclaredConstructor().newInstance();
 			} catch (Exception e) {
-				throw new ComponentException(e, "Error when creating new instance(%s:%s) from %s. %s", m_role.getName(),
-				      m_roleHint, m_role, e);
+				throw new ComponentException(e, "Error when creating new instance(%s:%s) from %s. %s", role.getName(),
+				      roleHint, role, e);
 			}
 		}
 
 		public ComponentBuilder<T> by(Class<? extends T> implementationClass) {
-			m_implementationClass = implementationClass;
+			this.implementationClass = implementationClass;
 			return this;
 		}
 
 		public void by(T component) {
-			m_component = component;
+			this.component = component;
 		}
 
 		public ComponentBuilder<T> hint(String roleHint) {
-			m_roleHint = roleHint;
+			this.roleHint = roleHint;
 			return this;
 		}
 	}
@@ -186,13 +186,13 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 	protected static class ComponentKey {
 		public static final String DEFAULT = "default";
 
-		private Class<?> m_role;
+		private Class<?> role;
 
-		private String m_roleHint;
+		private String roleHint;
 
 		private ComponentKey(Class<?> role, String roleHint) {
-			m_role = role;
-			m_roleHint = roleHint;
+			this.role = role;
+			this.roleHint = roleHint;
 		}
 
 		public static ComponentKey of(Class<?> role) {
@@ -208,14 +208,14 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 			if (obj instanceof ComponentKey) {
 				ComponentKey key = (ComponentKey) obj;
 
-				if (key.m_role != m_role) {
+				if (key.role != role) {
 					return false;
 				}
 
 				if (key.isDefault()) {
 					return isDefault();
 				} else {
-					return key.m_roleHint.equals(m_roleHint);
+					return key.roleHint.equals(roleHint);
 				}
 			}
 
@@ -223,29 +223,29 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 		}
 
 		public Class<?> getRole() {
-			return m_role;
+			return role;
 		}
 
 		@Override
 		public int hashCode() {
 			int hash = 0;
 
-			hash = 31 * hash + m_role.hashCode();
-			hash = 31 * hash + (isDefault() ? 0 : m_roleHint.hashCode());
+			hash = 31 * hash + role.hashCode();
+			hash = 31 * hash + (isDefault() ? 0 : roleHint.hashCode());
 
 			return hash;
 		}
 
 		public boolean isDefault() {
-			return m_roleHint == null || m_roleHint.equals(DEFAULT);
+			return roleHint == null || roleHint.equals(DEFAULT);
 		}
 
 		@Override
 		public String toString() {
 			if (isDefault()) {
-				return m_role.getName();
+				return role.getName();
 			} else {
-				return String.format("%s:%s", m_role.getName(), m_roleHint);
+				return String.format("%s:%s", role.getName(), roleHint);
 			}
 		}
 	}

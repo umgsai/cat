@@ -33,30 +33,30 @@ public interface Logger {
 
 		ERROR(3);
 
-		private int m_level;
+		private int level;
 
 		private Level(int level) {
-			m_level = level;
+			this.level = level;
 		}
 
 		public int getLevel() {
-			return m_level;
+			return level;
 		}
 
 		public boolean isDebugEnabled() {
-			return DEBUG.getLevel() >= m_level;
+			return DEBUG.getLevel() >= level;
 		}
 
 		public boolean isErrorEnabled() {
-			return ERROR.getLevel() >= m_level;
+			return ERROR.getLevel() >= level;
 		}
 
 		public boolean isInfoEnabled() {
-			return INFO.getLevel() >= m_level;
+			return INFO.getLevel() >= level;
 		}
 
 		public boolean isWarnEnabled() {
-			return WARN.getLevel() >= m_level;
+			return WARN.getLevel() >= level;
 		}
 	}
 }

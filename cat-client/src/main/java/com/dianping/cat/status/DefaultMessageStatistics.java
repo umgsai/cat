@@ -22,35 +22,35 @@ import java.util.concurrent.atomic.LongAdder;
 
 // Component
 public class DefaultMessageStatistics implements MessageStatistics {
-	private final LongAdder m_produced = new LongAdder();
+	private final LongAdder produced = new LongAdder();
 
-	private final LongAdder m_overflowed = new LongAdder();
+	private final LongAdder overflowed = new LongAdder();
 
-	private final LongAdder m_bytes = new LongAdder();
+	private final LongAdder bytes = new LongAdder();
 
 	@Override
 	public long getBytes() {
-		return m_bytes.sum();
+		return bytes.sum();
 	}
 
 	@Override
 	public long getOverflowed() {
-		return m_overflowed.sum();
+		return overflowed.sum();
 	}
 
 	@Override
 	public long getProduced() {
-		return m_produced.sum();
+		return produced.sum();
 	}
 
 	@Override
 	public void onBytes(int bytes) {
-		m_bytes.add(bytes);
-		m_produced.increment();
+		this.bytes.add(bytes);
+		produced.increment();
 	}
 
 	@Override
 	public void onOverflowed() {
-		m_overflowed.increment();
+		overflowed.increment();
 	}
 }

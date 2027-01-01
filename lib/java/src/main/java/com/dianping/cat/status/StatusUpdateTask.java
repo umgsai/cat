@@ -62,7 +62,7 @@ public class StatusUpdateTask implements Threads.Task {
     private ClientConfigService configService = DefaultClientConfigService.getInstance();
     private volatile boolean active = true;
     private String jars;
-    private static CatLogger LOGGER = CatLogger.getInstance();
+    private static final CatLogger LOGGER = CatLogger.getInstance();
 
     public StatusUpdateTask() {
         initialize();

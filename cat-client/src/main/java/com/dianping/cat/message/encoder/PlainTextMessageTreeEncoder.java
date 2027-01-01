@@ -25,9 +25,9 @@ public class PlainTextMessageTreeEncoder implements MessageTreeEncoder {
 
    private static final byte LF = '\n'; // line feed character
 
-   private BufferHelper m_bufferHelper = new BufferHelper();
+   private BufferHelper bufferHelper = new BufferHelper();
 
-   private DateHelper m_dateHelper = new DateHelper();
+   private DateHelper dateHelper = new DateHelper();
 
    @Override
    public void encode(MessageTree tree, ByteBuf buf) {
@@ -39,7 +39,7 @@ public class PlainTextMessageTreeEncoder implements MessageTreeEncoder {
    }
 
    private void encodeHeader(MessageTree tree, ByteBuf buf) {
-      BufferHelper helper = m_bufferHelper;
+      BufferHelper helper = bufferHelper;
 
       helper.write(buf, ID);
       helper.write(buf, TAB);
@@ -66,16 +66,16 @@ public class PlainTextMessageTreeEncoder implements MessageTreeEncoder {
    }
 
    private void encodeLine(Message message, ByteBuf buf, char type, Policy policy) {
-      BufferHelper helper = m_bufferHelper;
+      BufferHelper helper = bufferHelper;
 
       helper.write(buf, (byte) type);
 
       if (type == 'T' && message instanceof Transaction) {
          long duration = ((Transaction) message).getDurationInMillis();
 
-         helper.write(buf, m_dateHelper.format(message.getTimestamp() + duration));
+         helper.write(buf, dateHelper.format(message.getTimestamp() + duration));
       } else {
-         helper.write(buf, m_dateHelper.format(message.getTimestamp()));
+         helper.write(buf, dateHelper.format(message.getTimestamp()));
       }
 
       helper.write(buf, TAB);
@@ -204,10 +204,10 @@ public class PlainTextMessageTreeEncoder implements MessageTreeEncoder {
     * Thread safe date helper class. DateFormat is NOT thread safe.
     */
    private static class DateHelper {
-      private BlockingQueue<SimpleDateFormat> m_formats = new ArrayBlockingQueue<SimpleDateFormat>(20);
+      private BlockingQueue<SimpleDateFormat> formats = new ArrayBlockingQueue<SimpleDateFormat>(20);
 
       public String format(long timestamp) {
-         SimpleDateFormat format = m_formats.poll();
+         SimpleDateFormat format = formats.poll();
 
          if (format == null) {
             format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
@@ -217,8 +217,8 @@ public class PlainTextMessageTreeEncoder implements MessageTreeEncoder {
          try {
             return format.format(new Date(timestamp));
          } finally {
-            if (m_formats.remainingCapacity() > 0) {
-               m_formats.offer(format);
+            if (formats.remainingCapacity() > 0) {
+               formats.offer(format);
             }
          }
       }

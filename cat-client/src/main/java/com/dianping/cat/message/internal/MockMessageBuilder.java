@@ -31,16 +31,15 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.MetricContextHelper;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public abstract class MockMessageBuilder {
-	private Stack<TransactionHolder> m_stack = new Stack<TransactionHolder>();
+	private Stack<TransactionHolder> stack = new Stack<TransactionHolder>();
 
 	public final Message build() {
 		try {
 			return define().build();
 		} finally {
-			m_stack.clear();
+			stack.clear();
 		}
 	}
 
@@ -49,7 +48,7 @@ public abstract class MockMessageBuilder {
 	protected EventHolder e(String type, String name) {
 		EventHolder e = new EventHolder(type, name);
 
-		TransactionHolder parent = m_stack.isEmpty() ? null : m_stack.peek();
+		TransactionHolder parent = stack.isEmpty() ? null : stack.peek();
 
 		if (parent != null) {
 			e.setTimestampInMicros(parent.getCurrentTimestampInMicros());
@@ -61,7 +60,7 @@ public abstract class MockMessageBuilder {
 	protected EventHolder e(String type, String name, String data) {
 		EventHolder e = new EventHolder(type, name, data);
 
-		TransactionHolder parent = m_stack.isEmpty() ? null : m_stack.peek();
+		TransactionHolder parent = stack.isEmpty() ? null : stack.peek();
 
 		if (parent != null) {
 			e.setTimestampInMicros(parent.getCurrentTimestampInMicros());
@@ -73,7 +72,7 @@ public abstract class MockMessageBuilder {
 	protected HeartbeatHolder h(String type, String name) {
 		HeartbeatHolder h = new HeartbeatHolder(type, name);
 
-		TransactionHolder parent = m_stack.isEmpty() ? null : m_stack.peek();
+		TransactionHolder parent = stack.isEmpty() ? null : stack.peek();
 
 		if (parent != null) {
 			h.setTimestampInMicros(parent.getCurrentTimestampInMicros());
@@ -85,7 +84,7 @@ public abstract class MockMessageBuilder {
 	protected MetricHolder m(String name) {
 		MetricHolder e = new MetricHolder(name);
 
-		TransactionHolder parent = m_stack.isEmpty() ? null : m_stack.peek();
+		TransactionHolder parent = stack.isEmpty() ? null : stack.peek();
 
 		if (parent != null) {
 			e.setTimestampInMicros(parent.getCurrentTimestampInMicros());
@@ -96,25 +95,25 @@ public abstract class MockMessageBuilder {
 
 	protected TransactionHolder t(String type, String name, long durationInMillis) {
 		TransactionHolder t = new TransactionHolder(type, name, durationInMillis);
-		TransactionHolder parent = m_stack.isEmpty() ? null : m_stack.peek();
+		TransactionHolder parent = stack.isEmpty() ? null : stack.peek();
 
 		if (parent != null) {
 			t.setTimestampInMicros(parent.getCurrentTimestampInMicros());
 		}
 
-		m_stack.push(t);
+		stack.push(t);
 		return t;
 	}
 
 	protected TransactionHolder t(String type, String name, String data, long durationInMillis) {
 		TransactionHolder t = new TransactionHolder(type, name, data, durationInMillis);
-		TransactionHolder parent = m_stack.isEmpty() ? null : m_stack.peek();
+		TransactionHolder parent = stack.isEmpty() ? null : stack.peek();
 
 		if (parent != null) {
 			t.setTimestampInMicros(parent.getCurrentTimestampInMicros());
 		}
 
-		m_stack.push(t);
+		stack.push(t);
 		return t;
 	}
 
@@ -126,67 +125,66 @@ public abstract class MockMessageBuilder {
 		void setTimestampInMicros(long timestampInMicros);
 	}
 
-	@Accessors(prefix = "m_")
 	protected static abstract class AbstractMessageHolder implements MessageHolder {
-		private String m_type;
+		private String type;
 
-		private String m_name;
+		private String name;
 
-		private String m_data;
+		private String data;
 
 		@Setter(onMethod_ = @Override)
-		private long m_timestampInMicros;
+		private long timestampInMicros;
 
 		@Setter
-		private String m_status = "0";
+		private String status = "0";
 
 		public AbstractMessageHolder(String type, String name) {
-			m_type = type;
-			m_name = name;
+			this.type = type;
+			this.name = name;
 		}
 
 		public AbstractMessageHolder(String type, String name, String data) {
-			m_type = type;
-			m_name = name;
-			m_data = data;
+			this.type = type;
+			this.name = name;
+			this.data = data;
 		}
 
 		public void addData(String key, String value) {
-			if (m_data == null) {
-				m_data = key + "=" + value;
+			if (data == null) {
+				data = key + "=" + value;
 			} else {
-				m_data = m_data + "&" + key + "=" + value;
+				data = data + "&" + key + "=" + value;
 			}
 		}
 
 		public String getData() {
-			return m_data;
+			return data;
 		}
 
 		public String getName() {
-			return m_name;
+			return name;
 		}
 
 		public String getStatus() {
-			return m_status;
+			return status;
 		}
 
 		@Override
 		public long getTimestampInMicros() {
-			return m_timestampInMicros;
+			return timestampInMicros;
 		}
 
 		public long getTimestampInMillis() {
-			return m_timestampInMicros / 1000;
+			return timestampInMicros / 1000;
 		}
 
 		public String getType() {
-			return m_type;
+			return type;
 		}
 	}
 
 	public static class EventHolder extends AbstractMessageHolder {
-		private DefaultEvent m_event;
+		private DefaultEvent event;
 
 		public EventHolder(String type, String name) {
 			super(type, name);
@@ -199,12 +197,12 @@ public abstract class MockMessageBuilder {
 
 		@Override
 		public Event build() {
-			m_event = (DefaultEvent) Cat.newEvent(getType(), getName());
-			m_event.setTimestamp(getTimestampInMillis());
-			m_event.setStatus(getStatus());
-			m_event.addData(getData());
-			m_event.complete();
-			return m_event;
+			event = (DefaultEvent) Cat.newEvent(getType(), getName());
+			event.setTimestamp(getTimestampInMillis());
+			event.setStatus(getStatus());
+			event.addData(getData());
+			event.complete();
+			return event;
 		}
 
 		public EventHolder status(String status) {
@@ -214,7 +212,7 @@ public abstract class MockMessageBuilder {
 	}
 
 	protected static class HeartbeatHolder extends AbstractMessageHolder {
-		private DefaultHeartbeat m_heartbeat;
+		private DefaultHeartbeat heartbeat;
 
 		public HeartbeatHolder(String type, String name) {
 			super(type, name);
@@ -222,11 +220,11 @@ public abstract class MockMessageBuilder {
 
 		@Override
 		public Heartbeat build() {
-			m_heartbeat = (DefaultHeartbeat) Cat.newHeartbeat(getType(), getName());
-			m_heartbeat.setTimestamp(getTimestampInMillis());
-			m_heartbeat.setStatus(getStatus());
-			m_heartbeat.complete();
-			return m_heartbeat;
+			heartbeat = (DefaultHeartbeat) Cat.newHeartbeat(getType(), getName());
+			heartbeat.setTimestamp(getTimestampInMillis());
+			heartbeat.setStatus(getStatus());
+			heartbeat.complete();
+			return heartbeat;
 		}
 
 		public HeartbeatHolder status(String status) {
@@ -236,86 +234,85 @@ public abstract class MockMessageBuilder {
 	}
 
 	protected static class MetricHolder {
-		private Metric m_metric;
+		private Metric metric;
 
 		@Setter
-		@Accessors(prefix = "m_")
-		private long m_timestampInMicros;
+		private long timestampInMicros;
 
-		private String m_name;
+		private String name;
 
 		public MetricHolder(String name) {
-			m_name = name;
+			this.name = name;
 		}
 
 		public Metric build() {
-			m_metric = MetricContextHelper.context().newMetric(m_name);
+			metric = MetricContextHelper.context().newMetric(name);
 
-			if (m_metric instanceof DefaultMetric) {
-				((DefaultMetric) m_metric).setTimestamp(m_timestampInMicros % 1000L);
+			if (metric instanceof DefaultMetric) {
+				((DefaultMetric) metric).setTimestamp(timestampInMicros % 1000L);
 			}
 
-			return m_metric;
+			return metric;
 		}
 	}
 
 	protected class TransactionHolder extends AbstractMessageHolder {
-		private long m_durationInMicros;
+		private long durationInMicros;
 
-		private long m_currentTimestampInMicros;
+		private long currentTimestampInMicros;
 
-		private List<MessageHolder> m_children = new ArrayList<MessageHolder>();
+		private List<MessageHolder> children = new ArrayList<MessageHolder>();
 
-		private DefaultTransaction m_transaction;
+		private DefaultTransaction transaction;
 
-		private long m_markTimestampInMicros;
+		private long markTimestampInMicros;
 
 		public TransactionHolder(String type, String name, long durationInMicros) {
 			super(type, name);
 
-			m_durationInMicros = durationInMicros;
+			this.durationInMicros = durationInMicros;
 		}
 
 		public TransactionHolder(String type, String name, String data, long durationInMicros) {
 			super(type, name, data);
 
-			m_durationInMicros = durationInMicros;
+			this.durationInMicros = durationInMicros;
 		}
 
 		public TransactionHolder after(long periodInMicros) {
-			m_currentTimestampInMicros += periodInMicros;
+			currentTimestampInMicros += periodInMicros;
 			return this;
 		}
 
 		public TransactionHolder at(long timestampInMillis) {
-			m_currentTimestampInMicros = timestampInMillis * 1000;
-			setTimestampInMicros(m_currentTimestampInMicros);
+			currentTimestampInMicros = timestampInMillis * 1000;
+			setTimestampInMicros(currentTimestampInMicros);
 			return this;
 		}
 
 		@Override
 		public Transaction build() {
-			m_transaction = (DefaultTransaction) Cat.newTransaction(getType(), getName());
-			m_transaction.setTimestamp(getTimestampInMillis());
+			transaction = (DefaultTransaction) Cat.newTransaction(getType(), getName());
+			transaction.setTimestamp(getTimestampInMillis());
 
-			for (MessageHolder child : m_children) {
+			for (MessageHolder child : children) {
 				child.build();
 			}
 
-			m_transaction.setStatus(getStatus());
-			m_transaction.addData(getData());
-			m_transaction.complete();
-			m_transaction.setDurationInMicros(m_durationInMicros);
-			return m_transaction;
+			transaction.setStatus(getStatus());
+			transaction.addData(getData());
+			transaction.complete();
+			transaction.setDurationInMicros(durationInMicros);
+			return transaction;
 		}
 
 		public TransactionHolder child(MessageHolder child) {
 			if (child instanceof TransactionHolder) {
-				m_currentTimestampInMicros += ((TransactionHolder) child).getDurationInMicros();
-				m_stack.pop();
+				currentTimestampInMicros += ((TransactionHolder) child).getDurationInMicros();
+				stack.pop();
 			}
 
-			m_children.add(child);
+			children.add(child);
 			return this;
 		}
 
@@ -325,20 +322,20 @@ public abstract class MockMessageBuilder {
 		}
 
 		public long getCurrentTimestampInMicros() {
-			return m_currentTimestampInMicros;
+			return currentTimestampInMicros;
 		}
 
 		public long getDurationInMicros() {
-			return m_durationInMicros;
+			return durationInMicros;
 		}
 
 		public TransactionHolder mark() {
-			m_markTimestampInMicros = m_currentTimestampInMicros;
+			markTimestampInMicros = currentTimestampInMicros;
 			return this;
 		}
 
 		public TransactionHolder reset() {
-			m_currentTimestampInMicros = m_markTimestampInMicros;
+			currentTimestampInMicros = markTimestampInMicros;
 			return this;
 		}
 
@@ -346,7 +343,7 @@ public abstract class MockMessageBuilder {
 		public void setTimestampInMicros(long timestampInMicros) {
 			super.setTimestampInMicros(timestampInMicros);
 
-			m_currentTimestampInMicros = timestampInMicros;
+			currentTimestampInMicros = timestampInMicros;
 		}
 
 		public TransactionHolder status(String status) {

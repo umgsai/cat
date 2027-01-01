@@ -60,37 +60,37 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class Cat {
-	private static Cat CAT = new Cat();
+	private static Cat instance = new Cat();
 
-	private static int m_errors;
+	private static int errors;
 
-	private CatBootstrap m_bootstrap;
+	private CatBootstrap bootstrap;
 
 	private Cat() {
-		m_bootstrap = new CatBootstrap();
+		bootstrap = new CatBootstrap();
 	}
 
 	public static void destroy() {
 		try {
-			CAT.m_bootstrap.reset();
-			CAT = new Cat();
+			instance.bootstrap.reset();
+			instance = new Cat();
 		} catch (Exception e) {
 			errorHandler(e);
 		}
 	}
 
 	private static void errorHandler(Exception e) {
-		if (m_errors++ % 100 == 0 || m_errors <= 3) {
+		if (errors++ % 100 == 0 || errors <= 3) {
 			log.error("CAT client API call failed.", e);
 		}
 	}
 
 	public static CatBootstrap getBootstrap() {
-		return CAT.m_bootstrap;
+		return instance.bootstrap;
 	}
 
 	public static File getCatHome() {
-		return CAT.m_bootstrap.getCatHome();
+		return instance.bootstrap.getCatHome();
 	}
 
 	public static void logError(String message, Throwable cause) {
@@ -338,9 +338,9 @@ public class Cat {
 
 		public static final String ROOT_ID = "x-cat-root-id";
 
-		private String m_title;
+		private String title;
 
-		private Map<String, String> m_properties = new HashMap<>();
+		private Map<String, String> properties = new HashMap<>();
 
 		// used by server side
 		public PropertyContext(HttpServletRequest req) {
@@ -351,25 +351,25 @@ public class Cat {
 
 		// use by client side
 		public PropertyContext(String title) {
-			m_title = title;
+			this.title = title;
 		}
 
 		public void addProperty(String name, String value) {
 			if (value != null) {
-				m_properties.put(name, value);
+				properties.put(name, value);
 			} else {
-				m_properties.remove(name);
+				properties.remove(name);
 			}
 		}
 
 		public void forEach(PropertyConsumer consumer) {
-			for (Map.Entry<String, String> e : m_properties.entrySet()) {
+			for (Map.Entry<String, String> e : properties.entrySet()) {
 				consumer.accept(e.getKey(), e.getValue());
 			}
 		}
 
 		public String getTitle() {
-			return m_title;
+			return title;
 		}
 	}
 }

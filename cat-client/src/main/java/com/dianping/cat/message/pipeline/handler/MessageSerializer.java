@@ -25,11 +25,11 @@ import io.netty.buffer.PooledByteBufAllocator;
  */
 // Component
 public class MessageSerializer extends MessageHandlerAdaptor {
-	public static String ID = "message-tree-serializer";
+	public static final String ID = "message-tree-serializer";
 
-	private MessageTreeEncoder m_messageEncoder = new NativeMessageTreeEncoder();
+	private MessageTreeEncoder messageEncoder = new NativeMessageTreeEncoder();
 
-	private MetricBagEncoder m_metricEncoder = new NativeMetricBagEncoder();
+	private MetricBagEncoder metricEncoder = new NativeMetricBagEncoder();
 
 	@Override
 	public int getOrder() {
@@ -42,7 +42,7 @@ public class MessageSerializer extends MessageHandlerAdaptor {
 		int writerIndex = buf.writerIndex();
 
 		buf.writeInt(0); // length placeholder
-		m_messageEncoder.encode(tree, buf);
+		messageEncoder.encode(tree, buf);
 
 		int size = buf.readableBytes();
 
@@ -57,7 +57,7 @@ public class MessageSerializer extends MessageHandlerAdaptor {
 		int writerIndex = buf.writerIndex();
 
 		buf.writeInt(0); // length placeholder
-		m_metricEncoder.encode(bag, buf);
+		metricEncoder.encode(bag, buf);
 
 		int size = buf.readableBytes();
 

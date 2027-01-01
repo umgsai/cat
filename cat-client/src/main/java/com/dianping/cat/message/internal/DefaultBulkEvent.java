@@ -4,9 +4,9 @@ import com.dianping.cat.message.BulkEvent;
 import com.dianping.cat.message.context.TraceContext;
 
 public class DefaultBulkEvent extends DefaultEvent implements BulkEvent {
-	private int m_success;
+	private int success;
 
-	private int m_failed;
+	private int failed;
 
 	public DefaultBulkEvent(TraceContext ctx, String type, String name) {
 		super(ctx, type, name);
@@ -14,15 +14,15 @@ public class DefaultBulkEvent extends DefaultEvent implements BulkEvent {
 
 	@Override
 	public DefaultBulkEvent addCount(int success, int failed) {
-		m_success = success;
-		m_failed += failed;
+		this.success = success;
+		this.failed += failed;
 		return this;
 	}
 
 	@Override
 	public CharSequence getData() {
-		if (m_success + m_failed > 0) {
-			super.addData("@", m_success + "," + m_failed);
+		if (success + failed > 0) {
+			super.addData("@", success + "," + failed);
 		}
 
 		return super.getData();

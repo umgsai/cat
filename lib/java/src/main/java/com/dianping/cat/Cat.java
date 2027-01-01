@@ -53,9 +53,9 @@ public class Cat {
     private static final Cat instance = new Cat();
     private static volatile boolean init = false;
     private static volatile boolean enabled = true;
-    private static volatile boolean JSTACK_ENABLED = true;
-    private static volatile boolean MULTI_INSTANCES = false;
-    private static volatile boolean DATASOURCE_MONITOR_ENABLED = true;
+    private static volatile boolean jstackEnabled = true;
+    private static volatile boolean multiInstances = false;
+    private static volatile boolean dataSourceMonitorEnabled = true;
     public final static String CLIENT_CONFIG = "cat-client-config";
     public final static String UNKNOWN = "unknown";
     private final static String DEFAULT_CAT_HOME = System.getProperty("user.home") + File.separator + ".cat";
@@ -63,7 +63,7 @@ public class Cat {
     public static boolean isJstackEnabled() {
         String enable = Properties.forString().fromEnv().fromSystem().getProperty("jstack_enable", "true");
 
-        return JSTACK_ENABLED && Boolean.valueOf(enable);
+        return jstackEnabled && Boolean.valueOf(enable);
     }
 
     private static void checkAndInitialize() {
@@ -122,19 +122,19 @@ public class Cat {
      * disable datasource auto monitor
      */
     public static void disableDataSourceMonitor() {
-        DATASOURCE_MONITOR_ENABLED = false;
+        dataSourceMonitorEnabled = false;
     }
 
     public static void disableJstack() {
-        JSTACK_ENABLED = false;
+        jstackEnabled = false;
     }
 
     public static void disableMultiInstances() {
-        MULTI_INSTANCES = false;
+        multiInstances = false;
     }
 
     public static void enableMultiInstances() {
-        MULTI_INSTANCES = true;
+        multiInstances = true;
     }
 
     private static void errorHandler(Exception e) {
@@ -347,7 +347,7 @@ public class Cat {
     }
 
     public static boolean isDataSourceMonitorEnabled() {
-        return DATASOURCE_MONITOR_ENABLED;
+        return dataSourceMonitorEnabled;
     }
 
     public static boolean isEnabled() {
@@ -359,7 +359,7 @@ public class Cat {
     }
 
     public static boolean isMultiInstanceEnable() {
-        return MULTI_INSTANCES;
+        return multiInstances;
     }
 
     /**

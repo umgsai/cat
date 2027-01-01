@@ -19,56 +19,56 @@ import com.dianping.cat.message.internal.DefaultTransaction;
 import com.dianping.cat.message.pipeline.MessagePipeline;
 
 public class DefaultTraceContext implements TraceContext {
-	private MessagePipeline m_pipeline;
+	private MessagePipeline pipeline;
 
-	private DefaultMessageTree m_tree;
+	private DefaultMessageTree tree;
 
-	private Stack<Transaction> m_stack = new Stack<Transaction>();
+	private Stack<Transaction> stack = new Stack<Transaction>();
 
-	private Set<Integer> m_exceptions = new HashSet<Integer>();
+	private Set<Integer> exceptions = new HashSet<Integer>();
 
 	DefaultTraceContext(MessagePipeline pipeline, MessageIdFactory factory) {
-		m_pipeline = pipeline;
-		m_tree = new DefaultMessageTree(factory);
+		this.pipeline = pipeline;
+		tree = new DefaultMessageTree(factory);
 	}
 
 	@Override
 	public void add(Message message) {
-		if (m_stack.isEmpty()) {
-			m_tree.setMessage(message);
-			deliver(m_tree);
+		if (stack.isEmpty()) {
+			tree.setMessage(message);
+			deliver(tree);
 		} else {
-			m_stack.peek().addChild(message);
+			stack.peek().addChild(message);
 		}
 	}
 
 	@Override
 	public void attach(ForkedTransaction forked) {
-		m_stack.push(forked);
+		stack.push(forked);
 	}
 
 	private void deliver(DefaultMessageTree tree) {
 		try {
-			m_pipeline.headContext(tree).fireMessage(tree);
+			pipeline.headContext(tree).fireMessage(tree);
 		} finally {
 			resetIfIdle();
 		}
 	}
 
 	private void resetIfIdle() {
-		if (m_stack.isEmpty()) {
-			m_tree.reset();
-			m_exceptions.clear();
+		if (stack.isEmpty()) {
+			tree.reset();
+			exceptions.clear();
 		}
 	}
 
 	@Override
 	public void detach(String rootMessageId, String parentMessageId) {
-		Transaction peek = m_stack.pop();
+		Transaction peek = stack.pop();
 
 		if (parentMessageId != null && peek instanceof ForkedTransaction) {
 			ForkedTransaction forked = (ForkedTransaction) peek;
-			DefaultMessageTree tree = m_tree.copy();
+			DefaultMessageTree tree = this.tree.copy();
 
 			if (rootMessageId == null) {
 				rootMessageId = parentMessageId;
@@ -87,40 +87,40 @@ public class DefaultTraceContext implements TraceContext {
 
 	@Override
 	public void end(Transaction transaction) {
-		Transaction child = m_stack.pop();
+		Transaction child = stack.pop();
 
 		// in case of child transactions are not completed explicitly
-		while (transaction != child && !m_stack.isEmpty()) {
-			Transaction parent = m_stack.pop();
+		while (transaction != child && !stack.isEmpty()) {
+			Transaction parent = stack.pop();
 
 			child = parent;
 		}
 
-		if (m_stack.isEmpty()) {
-			deliver(m_tree);
+		if (stack.isEmpty()) {
+			deliver(tree);
 		}
 	}
 
 	@Override
 	public MessageTree getMessageTree() {
-		return m_tree;
+		return tree;
 	}
 
 	@Override
 	public boolean hasException(Throwable e) {
 		int hash = System.identityHashCode(e);
 
-		if (m_exceptions.contains(hash)) {
+		if (exceptions.contains(hash)) {
 			return true;
 		} else {
-			m_exceptions.add(hash);
+			exceptions.add(hash);
 			return false;
 		}
 	}
 
 	@Override
 	public boolean hasPeekTransaction() {
-		return !m_stack.isEmpty();
+		return !stack.isEmpty();
 	}
 
 	@Override
@@ -150,21 +150,21 @@ public class DefaultTraceContext implements TraceContext {
 
 	@Override
 	public Transaction peekTransaction() {
-		if (m_stack.isEmpty()) {
+		if (stack.isEmpty()) {
 			throw new RuntimeException("Stack is empty!");
 		} else {
-			return m_stack.peek();
+			return stack.peek();
 		}
 	}
 
 	@Override
 	public void start(Transaction transaction) {
-		if (m_stack.isEmpty()) {
-			m_tree.setMessage(transaction);
+		if (stack.isEmpty()) {
+			tree.setMessage(transaction);
 		} else {
-			m_stack.peek().addChild(transaction);
+			stack.peek().addChild(transaction);
 		}
 
-		m_stack.push(transaction);
+		stack.push(transaction);
 	}
 }

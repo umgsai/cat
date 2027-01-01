@@ -14,43 +14,41 @@ import com.dianping.cat.message.context.TraceContext;
 import com.dianping.cat.message.context.TraceContextHelper;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class DefaultForkedTransaction extends AbstractMessage implements ForkedTransaction {
-	private TraceContext m_ctx;
+	private TraceContext traceContext;
 
-	private String m_rootMessageId;
+	private String rootMessageId;
 
-	private String m_parentMessageId;
+	private String parentMessageId;
 
-	private long m_durationInMicros;
+	private long durationInMicros;
 
-	private List<Message> m_children;
+	private List<Message> children;
 
-	private AtomicBoolean m_joined = new AtomicBoolean();
+	private AtomicBoolean joined = new AtomicBoolean();
 
 	@Setter(onMethod_ = @Override)
-	@Accessors(prefix = "m_")
-	private String m_messageId;
+	private String messageId;
 
 	public DefaultForkedTransaction(String rootMessageId, String parentMessageId) {
 		super(FORKED, Thread.currentThread().getName());
 
-		m_ctx = TraceContextHelper.threadLocal();
-		m_rootMessageId = rootMessageId != null ? rootMessageId : parentMessageId;
-		m_parentMessageId = parentMessageId;
+		traceContext = TraceContextHelper.threadLocal();
+		this.rootMessageId = rootMessageId != null ? rootMessageId : parentMessageId;
+		this.parentMessageId = parentMessageId;
 
-		m_durationInMicros = System.nanoTime() / 1000L;
+		durationInMicros = System.nanoTime() / 1000L;
 		setStatus(Message.SUCCESS);
 	}
 
 	@Override
 	public Transaction addChild(Message message) {
-		if (m_children == null) {
-			m_children = new ArrayList<Message>();
+		if (children == null) {
+			children = new ArrayList<Message>();
 		}
 
-		m_children.add(message);
+		children.add(message);
 		return this;
 	}
 
@@ -64,15 +62,15 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
 		if (!isCompleted()) {
 			long end = System.nanoTime();
 
-			m_durationInMicros = end / 1000L - m_durationInMicros;
+			durationInMicros = end / 1000L - durationInMicros;
 			super.setCompleted();
 
-			if (m_joined.get()) {
+			if (joined.get()) {
 				setType(DETACHED);
-				m_ctx.detach(m_rootMessageId, m_parentMessageId);
+				traceContext.detach(rootMessageId, parentMessageId);
 			} else {
 				setType(EMBEDDED);
-				m_ctx.detach(null, null); // make stack pop
+				traceContext.detach(null, null); // make stack pop
 			}
 		}
 	}
@@ -84,20 +82,20 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
 
 		super.setCompleted();
 
-		if (m_children != null) {
-			for (Message child : m_children) {
+		if (children != null) {
+			for (Message child : children) {
 				if (!child.isCompleted() && child instanceof ForkableTransaction) {
 					child.complete();
 				}
 			}
 		}
 
-		m_ctx.end(this);
+		traceContext.end(this);
 	}
 
 	@Override
 	public ForkableTransaction forFork() {
-		MessageTree tree = m_ctx.getMessageTree();
+		MessageTree tree = traceContext.getMessageTree();
 		String rootMessageId = tree.getRootMessageId();
 		String messageId = tree.getMessageId();
 		ForkableTransaction forkable = new DefaultForkableTransaction(rootMessageId, messageId);
@@ -108,16 +106,16 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
 
 	@Override
 	public List<Message> getChildren() {
-		if (m_children == null) {
+		if (children == null) {
 			return Collections.emptyList();
 		} else {
-			return m_children;
+			return children;
 		}
 	}
 
 	@Override
 	public CharSequence getData() {
-		addData("#", m_messageId);
+		addData("#", messageId);
 
 		return super.getData();
 	}
@@ -125,7 +123,7 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
 	@Override
 	public long getDurationInMicros() {
 		if (super.isCompleted()) {
-			return m_durationInMicros;
+			return durationInMicros;
 		} else {
 			return 0;
 		}
@@ -134,7 +132,7 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
 	@Override
 	public long getDurationInMillis() {
 		if (super.isCompleted()) {
-			return m_durationInMicros / 1000L;
+			return durationInMicros / 1000L;
 		} else {
 			return 0;
 		}
@@ -142,30 +140,30 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
 
 	@Override
 	public String getMessageId() {
-		return m_messageId;
+		return messageId;
 	}
 
 	@Override
 	public String getParentMessageId() {
-		return m_parentMessageId;
+		return parentMessageId;
 	}
 
 	@Override
 	public String getRootMessageId() {
-		return m_rootMessageId;
+		return rootMessageId;
 	}
 
 	@Override
 	public boolean hasChildren() {
-		return m_children != null && !m_children.isEmpty();
+		return children != null && !children.isEmpty();
 	}
 
 	@Override
 	public synchronized ForkedTransaction join() {
-		m_joined.set(true);
+		joined.set(true);
 
 		if (!isCompleted() && getMessageId() == null) {
-			DefaultForkedTransaction forked = new DefaultForkedTransaction(m_rootMessageId, m_parentMessageId);
+			DefaultForkedTransaction forked = new DefaultForkedTransaction(rootMessageId, parentMessageId);
 			String messageId = TraceContextHelper.createMessageId();
 
 			setMessageId(messageId);
@@ -183,6 +181,6 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
 
 	@Override
 	public void setDurationInMillis(long durationInMillis) {
-		m_durationInMicros = durationInMillis * 1000L;
+		durationInMicros = durationInMillis * 1000L;
 	}
 }

@@ -40,15 +40,15 @@ public abstract class AbstractClassPathPreSetProcessor implements ClassPathPreSe
 	// 保存已经加载过指定路径类的classloader
 	private ConcurrentHashMap<ClassLoader, Method> invokedMethods = new ConcurrentHashMap<ClassLoader, Method>();
 	// 配置文件中指定cat-client相关jar包位置的key
-	private final String DEFAULT_CAT_CLIENT_PROPERTY_NAME = "cat.client.path";
+	private static final String DEFAULT_CAT_CLIENT_PROPERTY_NAME = "cat.client.path";
 	// 需加载的cat-client相关jar包
 	private List<File> catClientJarFiles = new ArrayList<File>();
 	// 配置文件中指定plugin相关jar包位置的key
-	private final String DEFAULT_PLUGIN_PROPERTY_NAME = "cat.plugins.path";
+	private static final String DEFAULT_PLUGIN_PROPERTY_NAME = "cat.plugins.path";
 	// 需加载的客户端plugin相关jar包
 	private List<File> pluginJarFiles = new ArrayList<File>();
 	// 默认方法
-	private Method DEFAULT_METHOD = null;
+	private Method defaultMethod = null;
 	// 能否预设类路径
 	private boolean enable = true;
 	// 反射生成的classloader类名
@@ -56,7 +56,7 @@ public abstract class AbstractClassPathPreSetProcessor implements ClassPathPreSe
 	// 配置的忽略的classloader类名
 	public List<String> loadersToSkip = null;
 	// 跟aspectj保持一致，可配置跳过的classloader
-	private final String LOADER_TO_SKIP_CLASSLOADER_PROPERTY_NAME = "aj.weaving.loadersToSkip";
+	private static final String LOADER_TO_SKIP_CLASSLOADER_PROPERTY_NAME = "aj.weaving.loadersToSkip";
 
 	@Override
 	public void initialize(Properties p) {
@@ -86,7 +86,7 @@ public abstract class AbstractClassPathPreSetProcessor implements ClassPathPreSe
 
 		// 初始化默认方法
 		try {
-			DEFAULT_METHOD = new Object().getClass().getMethod("toString");
+			defaultMethod = new Object().getClass().getMethod("toString");
 		} catch (NoSuchMethodException e) {
 			enable = false;
 		} catch (SecurityException e) {
@@ -160,7 +160,7 @@ public abstract class AbstractClassPathPreSetProcessor implements ClassPathPreSe
 										new Class[] { URL.class });
 							}
 							if (method == null) {
-								invokedMethods.put(classLoader, DEFAULT_METHOD);
+								invokedMethods.put(classLoader, defaultMethod);
 								return;
 							}
 							method.setAccessible(true);
@@ -173,9 +173,9 @@ public abstract class AbstractClassPathPreSetProcessor implements ClassPathPreSe
 							for (File f : pluginJarFiles)
 								method.invoke(classLoader, new Object[] { f.toURI().toURL() });
 						}
-						invokedMethods.put(classLoader, method == null ? DEFAULT_METHOD : method);
+						invokedMethods.put(classLoader, method == null ? defaultMethod : method);
 					}else{
-						invokedMethods.put(classLoader, DEFAULT_METHOD);
+						invokedMethods.put(classLoader, defaultMethod);
 					}
 				}
 			} catch (Exception e) {

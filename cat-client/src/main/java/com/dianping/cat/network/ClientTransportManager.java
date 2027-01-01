@@ -36,37 +36,37 @@ import io.netty.channel.socket.nio.NioSocketChannel;
 // Component
 public class ClientTransportManager implements Initializable, LogEnabled, Disposable {
 	// Inject
-	private ConfigureManager m_configureManager;
+	private ConfigureManager configureManager;
 
 	// Inject
-	private MessageTransporter m_transporter;
+	private MessageTransporter transporter;
 
-	private Bootstrap m_bootstrap;
+	private Bootstrap bootstrap;
 
-	private ChannelManager m_channelManager;
+	private ChannelManager channelManager;
 
-	private Logger m_logger;
+	private Logger logger;
 
 	@Override
 	public void enableLogging(Logger logger) {
-		m_logger = logger;
+		this.logger = logger;
 	}
 
 	// for test only
 	List<Channel> getActiveChannels() {
-		return m_transporter.getActiveChannels();
+		return transporter.getActiveChannels();
 	}
 
 	@Override
 	public void initialize(ComponentContext ctx) {
-		m_configureManager = ctx.lookup(ConfigureManager.class);
-		m_transporter = ctx.lookup(MessageTransporter.class);
+		configureManager = ctx.lookup(ConfigureManager.class);
+		transporter = ctx.lookup(MessageTransporter.class);
 
-		m_bootstrap = makeBootstrap();
+		bootstrap = makeBootstrap();
 	}
 
 	private boolean isEpollSupported() {
-		boolean epollEnabled = m_configureManager.getBooleanProperty(ConfigureProperty.EPOLL_ENABLED, true);
+		boolean epollEnabled = configureManager.getBooleanProperty(ConfigureProperty.EPOLL_ENABLED, true);
 
 		if (epollEnabled) {
 			String os = System.getProperty("os.name");
@@ -82,7 +82,7 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 	private Bootstrap makeBootstrap() {
 		Bootstrap bootstrap = new Bootstrap();
 		ThreadFactory factory = new DaemonThreadFactory("Cat-" + getClass().getSimpleName());
-		int workThreads = m_configureManager.getIntProperty(ConfigureProperty.NETWORK_WORKER_THREADS, 4);
+		int workThreads = configureManager.getIntProperty(ConfigureProperty.NETWORK_WORKER_THREADS, 4);
 
 		if (isEpollSupported()) {
 			EpollEventLoopGroup worker = new EpollEventLoopGroup(workThreads, factory);
@@ -99,7 +99,7 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 			protected void initChannel(SocketChannel ch) throws Exception {
 				ChannelPipeline pipeline = ch.pipeline();
 
-				pipeline.addLast(m_transporter.getClass().getSimpleName(), m_transporter);
+				pipeline.addLast(transporter.getClass().getSimpleName(), transporter);
 			}
 		});
 
@@ -112,23 +112,23 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 	}
 
 	int getFailedConnectCount() {
-		return m_channelManager.m_failedConnects;
+		return channelManager.failedConnects;
 	}
 
 	public synchronized void start() {
-		if (m_channelManager == null) {
-			m_channelManager = new ChannelManager();
-			Threads.forGroup("Cat").start(m_channelManager);
-			Threads.forGroup("Cat").start(m_transporter);
+		if (channelManager == null) {
+			channelManager = new ChannelManager();
+			Threads.forGroup("Cat").start(channelManager);
+			Threads.forGroup("Cat").start(transporter);
 		}
 	}
 
 	public synchronized void stop() {
-		if (m_channelManager != null) {
-			m_channelManager.shutdown();
-			m_transporter.shutdown();
+		if (channelManager != null) {
+			channelManager.shutdown();
+			transporter.shutdown();
 		}
-		m_bootstrap.config().group().shutdownGracefully();
+		bootstrap.config().group().shutdownGracefully();
 	}
 
 	@Override
@@ -137,35 +137,35 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 	}
 
 	private class ChannelManager implements Task {
-		private Channel m_current;
+		private Channel current;
 
-		private volatile int m_failedConnects;
+		private volatile int failedConnects;
 
-		private LogLimiter m_limiter = new LogLimiter(1);
+		private LogLimiter limiter = new LogLimiter(1);
 
-		private AtomicBoolean m_enabled = new AtomicBoolean(true);
+		private AtomicBoolean enabled = new AtomicBoolean(true);
 
-		private CountDownLatch m_latch = new CountDownLatch(1);
+		private CountDownLatch latch = new CountDownLatch(1);
 
 		private Channel connect(InetSocketAddress endpoint) {
-			ChannelFuture future = m_bootstrap.connect(endpoint);
+			ChannelFuture future = bootstrap.connect(endpoint);
 			if (future.awaitUninterruptibly(100, TimeUnit.MILLISECONDS) && future.isSuccess()) {
-				m_limiter.reset();
+				limiter.reset();
 				return future.channel();
 			}
 
 			// A late connection must not join the transport after another endpoint won.
 			future.channel().close();
-			m_failedConnects++;
-			if (m_limiter.isEligible()) {
-				m_logger.warn("Unable to connect to CAT server %s, times: %s", endpoint, m_limiter.getCurrent());
+			failedConnects++;
+			if (limiter.isEligible()) {
+				logger.warn("Unable to connect to CAT server %s, times: %s", endpoint, limiter.getCurrent());
 			}
 			return null;
 		}
 
 		private List<InetSocketAddress> getEndpoints() {
 			List<InetSocketAddress> endpoints = new ArrayList<InetSocketAddress>();
-			String routes = m_configureManager.getProperty(ConfigureProperty.ROUTERS, null);
+			String routes = configureManager.getProperty(ConfigureProperty.ROUTERS, null);
 
 			if (routes != null) {
 				List<String> servers = Splitters.by(';').trim().noEmptyItem().split(routes);
@@ -182,7 +182,7 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 					}
 				}
 			} else {
-				for (Server server : m_configureManager.getServers()) {
+				for (Server server : configureManager.getServers()) {
 					endpoints.add(new InetSocketAddress(server.getIp(), server.getPort()));
 				}
 			}
@@ -204,36 +204,36 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 
 			// Retry higher-priority addresses first, then reuse the live connection.
 			for (InetSocketAddress endpoint : endpoints) {
-				if (!m_enabled.get()) {
+				if (!enabled.get()) {
 					return;
 				}
-				if (m_current != null && m_current.isActive() && endpoint.equals(m_current.remoteAddress())) {
+				if (current != null && current.isActive() && endpoint.equals(current.remoteAddress())) {
 					return;
 				}
 
 				Channel next = connect(endpoint);
 				if (next != null) {
-					if (m_current != null) {
-						m_current.close();
+					if (current != null) {
+						current.close();
 					}
-					m_current = next;
+					current = next;
 					return;
 				}
 			}
 
-			if (m_current != null) {
-				m_current.close();
-				m_current = null;
+			if (current != null) {
+				current.close();
+				current = null;
 			}
 		}
 
 		@Override
 		public void run() {
 			long lastCheckTime = 0;
-			long checkInterval = m_configureManager.getLongProperty(ConfigureProperty.RECONNECT_INTERVAL, 2000L);
+			long checkInterval = configureManager.getLongProperty(ConfigureProperty.RECONNECT_INTERVAL, 2000L);
 
 			try {
-				while (m_enabled.get()) {
+				while (enabled.get()) {
 					long now = System.currentTimeMillis();
 
 					if (now - lastCheckTime >= checkInterval) {
@@ -247,16 +247,16 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 			} catch (InterruptedException e) {
 				// ignore it
 			} finally {
-				m_latch.countDown();
+				latch.countDown();
 			}
 		}
 
 		@Override
 		public void shutdown() {
-			m_enabled.set(false);
+			enabled.set(false);
 
 			try {
-				m_latch.await();
+				latch.await();
 			} catch (InterruptedException e) {
 				// ignore it
 			}
@@ -264,42 +264,42 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 	}
 
 	private static class LogLimiter {
-		private int m_last2;
+		private int previousThreshold;
 
-		private int m_last1;
+		private int lastThreshold;
 
-		private int m_current;
+		private int current;
 
-		private int m_watermark;
+		private int watermark;
 
 		public LogLimiter(int watermark) {
-			m_watermark = watermark;
+			this.watermark = watermark;
 
 			reset();
 		}
 
 		public int getCurrent() {
-			return m_current;
+			return current;
 		}
 
 		public boolean isEligible() {
-			int total = m_last1 + m_last2;
+			int total = lastThreshold + previousThreshold;
 
-			m_current++;
+			current++;
 
-			if (m_current >= total) {
-				m_last2 = m_last1;
-				m_last1 = total;
+			if (current >= total) {
+				previousThreshold = lastThreshold;
+				lastThreshold = total;
 
-				return m_current > m_watermark;
+				return current > watermark;
 			} else {
 				return false;
 			}
 		}
 
 		public void reset() {
-			m_last2 = 0;
-			m_last1 = 1;
+			previousThreshold = 0;
+			lastThreshold = 1;
 		}
 	}
 }

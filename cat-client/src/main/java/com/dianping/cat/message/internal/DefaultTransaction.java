@@ -30,21 +30,19 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContext;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class DefaultTransaction extends AbstractMessage implements Transaction {
-	private TraceContext m_ctx;
+	private TraceContext traceContext;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private volatile long m_durationInMicros;
+	private volatile long durationInMicros;
 
-	private List<Message> m_children;
+	private List<Message> children;
 
 	private DefaultTransaction(DefaultTransaction t) {
 		super(t.getType(), t.getName());
 
-		m_durationInMicros = t.m_durationInMicros;
+		durationInMicros = t.durationInMicros;
 
 		setStatus(t.getStatus());
 		setTimestamp(t.getTimestamp());
@@ -54,9 +52,9 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 	public DefaultTransaction(TraceContext ctx, String type, String name) {
 		super(type, name);
 
-		m_ctx = ctx;
-		m_durationInMicros = System.nanoTime() / 1000L;
-		m_ctx.start(this);
+		traceContext = ctx;
+		durationInMicros = System.nanoTime() / 1000L;
+		traceContext.start(this);
 	}
 	
 	public DefaultTransaction(String type, String name) {
@@ -65,12 +63,12 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 
 	@Override
 	public DefaultTransaction addChild(Message message) {
-		if (m_children == null) {
-			m_children = new ArrayList<Message>();
+		if (children == null) {
+			children = new ArrayList<Message>();
 		}
 
 		if (message != null) {
-			m_children.add(message);
+			children.add(message);
 		} else {
 			Cat.logError(new Exception("Null child message."));
 		}
@@ -80,16 +78,16 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 
 	@Override
 	public void complete() {
-		if (m_durationInMicros > 1e9) { // duration is not set
+		if (durationInMicros > 1e9) { // duration is not set
 			long end = System.nanoTime();
 
-			m_durationInMicros = end / 1000L - m_durationInMicros;
+			durationInMicros = end / 1000L - durationInMicros;
 		}
 
 		super.setCompleted();
 
-		if (m_children != null) {
-			List<Message> children = new ArrayList<Message>(m_children);
+		if (this.children != null) {
+			List<Message> children = new ArrayList<Message>(this.children);
 
 			for (Message child : children) {
 				if (!child.isCompleted() && child instanceof ForkableTransaction) {
@@ -98,7 +96,7 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 			}
 		}
 
-		m_ctx.end(this);
+		traceContext.end(this);
 	}
 
 	@Override
@@ -108,20 +106,20 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 
 		super.setCompleted();
 
-		if (m_children != null) {
-			for (Message child : m_children) {
+		if (children != null) {
+			for (Message child : children) {
 				if (!child.isCompleted() && child instanceof ForkableTransaction) {
 					child.complete();
 				}
 			}
 		}
 
-		m_ctx.end(this);
+		traceContext.end(this);
 	}
 
 	@Override
 	public ForkableTransaction forFork() {
-		MessageTree tree = m_ctx.getMessageTree();
+		MessageTree tree = traceContext.getMessageTree();
 		String rootMessageId = tree.getRootMessageId();
 		String messageId = tree.getMessageId();
 		ForkableTransaction forkable = new DefaultForkableTransaction(rootMessageId, messageId);
@@ -132,18 +130,18 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 
 	@Override
 	public List<Message> getChildren() {
-		if (m_children == null) {
+		if (children == null) {
 			return Collections.emptyList();
 		} else {
-			return m_children;
+			return children;
 		}
 	}
 
 	@Override
 	public long getDurationInMicros() {
 		// 解码出来的 transaction 没有运行中的 TraceContext，但已经带有编码后的耗时。
-		if (super.isCompleted() || (m_ctx == null && m_durationInMicros > 0)) {
-			return m_durationInMicros;
+		if (super.isCompleted() || (traceContext == null && durationInMicros > 0)) {
+			return durationInMicros;
 		} else {
 			return 0;
 		}
@@ -152,8 +150,8 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 	@Override
 	public long getDurationInMillis() {
 		// 解码出来的 transaction 没有运行中的 TraceContext，但已经带有编码后的耗时。
-		if (super.isCompleted() || (m_ctx == null && m_durationInMicros > 0)) {
-			return m_durationInMicros / 1000L;
+		if (super.isCompleted() || (traceContext == null && durationInMicros > 0)) {
+			return durationInMicros / 1000L;
 		} else {
 			return 0;
 		}
@@ -161,12 +159,12 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 
 	@Override
 	public boolean hasChildren() {
-		return m_children != null && !m_children.isEmpty();
+		return children != null && !children.isEmpty();
 	}
 
 	@Override
 	public void setDurationInMillis(long duration) {
-		m_durationInMicros = duration * 1000L;
+		durationInMicros = duration * 1000L;
 	}
 
 	public DefaultTransaction shallowCopy() {

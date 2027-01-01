@@ -10,10 +10,10 @@ import com.dianping.cat.message.pipeline.MessageHandlerContext;
 
 // Component
 public class MessageTreeSampler extends MessageHandlerAdaptor implements Initializable {
-	public static String ID = "message-tree-sampler";
+	public static final String ID = "message-tree-sampler";
 
 	// Inject
-	private ConfigureManager m_configureManager;
+	private ConfigureManager configureManager;
 
 	@Override
 	public int getOrder() {
@@ -22,7 +22,7 @@ public class MessageTreeSampler extends MessageHandlerAdaptor implements Initial
 
 	@Override
 	protected void handleMessageTree(MessageHandlerContext ctx, MessageTree tree) {
-		boolean blocked = m_configureManager.getBooleanProperty(ConfigureProperty.BLOCKED, false);
+		boolean blocked = configureManager.getBooleanProperty(ConfigureProperty.BLOCKED, false);
 
 		if (blocked) {
 			// stop here
@@ -33,6 +33,6 @@ public class MessageTreeSampler extends MessageHandlerAdaptor implements Initial
 
 	@Override
 	public void initialize(ComponentContext ctx) {
-		m_configureManager = ctx.lookup(ConfigureManager.class);
+		configureManager = ctx.lookup(ConfigureManager.class);
 	}
 }

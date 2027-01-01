@@ -44,14 +44,13 @@ import com.dianping.cat.message.context.TraceContextHelper;
 import com.dianping.cat.message.internal.DefaultTransaction;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class CatFilter implements Filter {
-	private static Map<MessageFormat, String> s_patterns = new LinkedHashMap<MessageFormat, String>();
+	private static Map<MessageFormat, String> patterns = new LinkedHashMap<MessageFormat, String>();
 
-	private List<Handler> m_handlers = new ArrayList<Handler>();
+	private List<Handler> handlers = new ArrayList<Handler>();
 
 	@Override
 	public void destroy() {
@@ -60,7 +59,7 @@ public class CatFilter implements Filter {
 	@Override
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
 	      throws IOException, ServletException {
-		Context ctx = new Context((HttpServletRequest) request, (HttpServletResponse) response, chain, m_handlers);
+		Context ctx = new Context((HttpServletRequest) request, (HttpServletResponse) response, chain, handlers);
 
 		ctx.handle();
 	}
@@ -80,17 +79,17 @@ public class CatFilter implements Filter {
 				for (String temp : patterns) {
 					String[] temps = temp.split(":");
 
-					s_patterns.put(new MessageFormat(temps[0].trim()), temps[1].trim());
+					CatFilter.patterns.put(new MessageFormat(temps[0].trim()), temps[1].trim());
 				}
 			} catch (Exception e) {
 				log.warn("Unable to initialize CAT filter pattern({}).", pattern, e);
 			}
 		}
 
-		m_handlers.add(CatHandler.ENVIRONMENT);
-		m_handlers.add(CatHandler.ID_SETUP);
-		m_handlers.add(CatHandler.LOG_SPAN);
-		m_handlers.add(CatHandler.LOG_CLIENT_PAYLOAD);
+		handlers.add(CatHandler.ENVIRONMENT);
+		handlers.add(CatHandler.ID_SETUP);
+		handlers.add(CatHandler.LOG_SPAN);
+		handlers.add(CatHandler.LOG_CLIENT_PAYLOAD);
 	}
 
 	private static enum CatHandler implements Handler {
@@ -213,10 +212,10 @@ public class CatFilter implements Filter {
 			private String getRequestURI(HttpServletRequest req) {
 				String requestURI = req.getRequestURI();
 
-				if (s_patterns.isEmpty()) {
+				if (patterns.isEmpty()) {
 					return requestURI;
 				} else {
-					for (Entry<MessageFormat, String> entry : s_patterns.entrySet()) {
+					for (Entry<MessageFormat, String> entry : patterns.entrySet()) {
 						MessageFormat format = entry.getKey();
 
 						try {
@@ -259,52 +258,51 @@ public class CatFilter implements Filter {
 		};
 	}
 
-	@Accessors(prefix = "m_")
 	private static class Context {
-		private FilterChain m_chain;
+		private FilterChain chain;
 
-		private List<Handler> m_handlers;
+		private List<Handler> handlers;
 
-		private int m_index;
+		private int index;
 
-		private HttpServletRequest m_request;
+		private HttpServletRequest request;
 
-		private HttpServletResponse m_response;
-
-		@Setter
-		private boolean m_top;
+		private HttpServletResponse response;
 
 		@Setter
-		private String m_type;
+		private boolean top;
+
+		@Setter
+		private String type;
 
 		public Context(HttpServletRequest request, HttpServletResponse response, FilterChain chain,
 		      List<Handler> handlers) {
-			m_request = request;
-			m_response = response;
-			m_chain = chain;
-			m_handlers = handlers;
+			this.request = request;
+			this.response = response;
+			this.chain = chain;
+			this.handlers = handlers;
 		}
 
 		public HttpServletRequest getRequest() {
-			return m_request;
+			return request;
 		}
 
 		public String getType() {
-			return m_type;
+			return type;
 		}
 
 		public void handle() throws IOException, ServletException {
-			if (m_index < m_handlers.size()) {
-				Handler handler = m_handlers.get(m_index++);
+			if (index < handlers.size()) {
+				Handler handler = handlers.get(index++);
 
 				handler.handle(this);
 			} else {
-				m_chain.doFilter(m_request, m_response);
+				chain.doFilter(request, response);
 			}
 		}
 
 		public boolean isTop() {
-			return m_top;
+			return top;
 		}
 
 	}

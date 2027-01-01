@@ -407,10 +407,10 @@ public class PlainTextMessageCodec implements MessageCodec {
     }
 
     protected static class BufferHelper {
-        private BufferWriter m_writer;
+        private BufferWriter writer;
 
         public BufferHelper(BufferWriter writer) {
-            m_writer = writer;
+            this.writer = writer;
         }
 
         public String read(Context ctx, byte separator) {
@@ -497,34 +497,34 @@ public class PlainTextMessageCodec implements MessageCodec {
                 str = "null";
             }
 
-            return m_writer.writeTo(buf, str.getBytes(StandardCharsets.UTF_8));
+            return writer.writeTo(buf, str.getBytes(StandardCharsets.UTF_8));
         }
     }
 
     public static class Context {
-        private ByteBuf m_buffer;
+        private ByteBuf buffer;
 
-        private char[] m_data;
+        private char[] data;
 
         public Context() {
-            m_data = new char[1024];
+            data = new char[1024];
         }
 
         public ByteBuf getBuffer() {
-            return m_buffer;
+            return buffer;
         }
 
         public char[] getData() {
-            return m_data;
+            return data;
         }
 
         public Context setBuffer(ByteBuf buffer) {
-            m_buffer = buffer;
+            this.buffer = buffer;
             return this;
         }
 
         public void removeBuf() {
-            m_buffer = null;
+            buffer = null;
         }
     }
 
@@ -532,12 +532,12 @@ public class PlainTextMessageCodec implements MessageCodec {
      * Thread safe date helper class. DateFormat is NOT thread safe.
      */
     protected static class DateHelper {
-        private BlockingQueue<SimpleDateFormat> m_formats = new ArrayBlockingQueue<SimpleDateFormat>(20);
+        private BlockingQueue<SimpleDateFormat> formats = new ArrayBlockingQueue<SimpleDateFormat>(20);
 
-        private Map<String, Long> m_map = new ConcurrentHashMap<String, Long>();
+        private Map<String, Long> dayStartMillis = new ConcurrentHashMap<String, Long>();
 
         public String format(long timestamp) {
-            SimpleDateFormat format = m_formats.poll();
+            SimpleDateFormat format = formats.poll();
 
             if (format == null) {
                 format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
@@ -547,8 +547,8 @@ public class PlainTextMessageCodec implements MessageCodec {
             try {
                 return format.format(new Date(timestamp));
             } finally {
-                if (m_formats.remainingCapacity() > 0) {
-                    m_formats.offer(format);
+                if (formats.remainingCapacity() > 0) {
+                    formats.offer(format);
                 }
             }
         }
@@ -556,7 +556,7 @@ public class PlainTextMessageCodec implements MessageCodec {
         public long parse(String str) {
             int len = str.length();
             String date = str.substring(0, 10);
-            Long baseline = m_map.get(date);
+            Long baseline = dayStartMillis.get(date);
 
             if (baseline == null) {
                 try {
@@ -564,7 +564,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 
                     format.setTimeZone(TimeZone.getTimeZone("GMT+8"));
                     baseline = format.parse(date).getTime();
-                    m_map.put(date, baseline);
+                    dayStartMillis.put(date, baseline);
                 } catch (ParseException e) {
                     return -1;
                 }

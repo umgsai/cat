@@ -36,30 +36,30 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class Threads {
-	private static volatile Manager s_manager = new Manager();
+	private static volatile Manager manager = new Manager();
 
 	public static void addListener(ThreadListener listener) {
-		s_manager.addListener(listener);
+		manager.addListener(listener);
 	}
 
 	public static ThreadGroupManager forGroup() {
-		return s_manager.getThreadGroupManager("Background");
+		return manager.getThreadGroupManager("Background");
 	}
 
 	public static ThreadGroupManager forGroup(String name) {
-		return s_manager.getThreadGroupManager(name);
+		return manager.getThreadGroupManager(name);
 	}
 
 	public static ThreadPoolManager forPool() {
-		return s_manager.getThreadPoolManager();
+		return manager.getThreadPoolManager();
 	}
 
 	public static String getCallerClass() {
-		return RunnableThread.m_callerThreadLocal.get();
+		return RunnableThread.callerThreadLocal.get();
 	}
 
 	public static void removeListener(ThreadListener listener) {
-		s_manager.removeListener(listener);
+		manager.removeListener(listener);
 	}
 
    /**
@@ -155,53 +155,53 @@ public class Threads {
 	}
 
 	static class DefaultThreadFactory implements ThreadFactory {
-		private ThreadGroup m_threadGroup;
+		private ThreadGroup threadGroup;
 
-		private String m_name;
+		private String name;
 
-		private AtomicInteger m_index = new AtomicInteger();
+		private AtomicInteger index = new AtomicInteger();
 
-		private UncaughtExceptionHandler m_handler;
+		private UncaughtExceptionHandler handler;
 
 		public DefaultThreadFactory(String name) {
-			m_threadGroup = new ThreadGroup(name);
-			m_name = name;
+			threadGroup = new ThreadGroup(name);
+			this.name = name;
 		}
 
 		public DefaultThreadFactory(ThreadGroup threadGroup) {
-			m_threadGroup = threadGroup;
-			m_name = threadGroup.getName();
+			this.threadGroup = threadGroup;
+			name = threadGroup.getName();
 		}
 
 		public String getName() {
-			return m_name;
+			return name;
 		}
 
 		@Override
 		public Thread newThread(Runnable r) {
-			int nextIndex = m_index.getAndIncrement(); // always increase by one
+			int nextIndex = index.getAndIncrement(); // always increase by one
 			String threadName;
 
 			if (r instanceof Task) {
-				threadName = m_name + "-" + ((Task) r).getName();
+				threadName = name + "-" + ((Task) r).getName();
 			} else {
-				threadName = m_name + "-" + nextIndex;
+				threadName = name + "-" + nextIndex;
 			}
 
-			return new RunnableThread(m_threadGroup, r, threadName, m_handler);
+			return new RunnableThread(threadGroup, r, threadName, handler);
 		}
 
 		public void setUncaughtExceptionHandler(UncaughtExceptionHandler handler) {
-			m_handler = handler;
+			this.handler = handler;
 		}
 	}
 
 	static class Manager implements UncaughtExceptionHandler {
-		private Map<String, ThreadGroupManager> m_groupManagers = new LinkedHashMap<String, ThreadGroupManager>();
+		private Map<String, ThreadGroupManager> groupManagers = new LinkedHashMap<String, ThreadGroupManager>();
 
-		private List<ThreadListener> m_listeners = new CopyOnWriteArrayList<ThreadListener>();
+		private List<ThreadListener> listeners = new CopyOnWriteArrayList<ThreadListener>();
 
-		private ThreadPoolManager m_threadPoolManager;
+		private ThreadPoolManager threadPoolManager;
 
 		public Manager() {
 			Thread shutdownThread = new Thread() {
@@ -211,30 +211,30 @@ public class Threads {
 				}
 			};
 
-			m_threadPoolManager = new ThreadPoolManager(this);
+			threadPoolManager = new ThreadPoolManager(this);
 			shutdownThread.setDaemon(true);
 			Runtime.getRuntime().addShutdownHook(shutdownThread);
 		}
 
 		public void addListener(ThreadListener listener) {
-			m_listeners.add(listener);
+			listeners.add(listener);
 		}
 
 		public ThreadGroupManager getThreadGroupManager(String name) {
-			ThreadGroupManager groupManager = m_groupManagers.get(name);
+			ThreadGroupManager groupManager = groupManagers.get(name);
 
 			if (groupManager == null) {
 				synchronized (this) {
-					groupManager = m_groupManagers.get(name);
+					groupManager = groupManagers.get(name);
 
 					if (groupManager != null && !groupManager.isActive()) {
-						m_groupManagers.remove(name);
+						groupManagers.remove(name);
 						groupManager = null;
 					}
 
 					if (groupManager == null) {
 						groupManager = new ThreadGroupManager(this, name);
-						m_groupManagers.put(name, groupManager);
+						groupManagers.put(name, groupManager);
 
 						onThreadGroupCreated(groupManager.getThreadGroup(), name);
 					}
@@ -245,11 +245,11 @@ public class Threads {
 		}
 
 		public ThreadPoolManager getThreadPoolManager() {
-			return m_threadPoolManager;
+			return threadPoolManager;
 		}
 
 		public void onThreadGroupCreated(ThreadGroup group, String name) {
-			for (ThreadListener listener : m_listeners) {
+			for (ThreadListener listener : listeners) {
 				try {
 					listener.onThreadGroupCreated(group, name);
 				} catch (Exception e) {
@@ -259,7 +259,7 @@ public class Threads {
 		}
 
 		public void onThreadPoolCreated(ExecutorService service, String name) {
-			for (ThreadListener listener : m_listeners) {
+			for (ThreadListener listener : listeners) {
 				try {
 					listener.onThreadPoolCreated(service, name);
 				} catch (Exception e) {
@@ -269,7 +269,7 @@ public class Threads {
 		}
 
 		public void onThreadStarting(Thread thread, String name) {
-			for (ThreadListener listener : m_listeners) {
+			for (ThreadListener listener : listeners) {
 				try {
 					listener.onThreadStarting(thread, name);
 				} catch (Exception e) {
@@ -279,7 +279,7 @@ public class Threads {
 		}
 
 		public void onThreadStopped(Thread thread, String name) {
-			for (ThreadListener listener : m_listeners) {
+			for (ThreadListener listener : listeners) {
 				try {
 					listener.onThreadStopping(thread, name);
 				} catch (Exception e) {
@@ -289,20 +289,20 @@ public class Threads {
 		}
 
 		public void removeListener(ThreadListener listener) {
-			m_listeners.remove(listener);
+			listeners.remove(listener);
 		}
 
 		public void shutdownAll() {
-			for (ThreadGroupManager manager : m_groupManagers.values()) {
+			for (ThreadGroupManager manager : groupManagers.values()) {
 				manager.shutdown();
 			}
 
-			m_threadPoolManager.shutdownAll();
+			threadPoolManager.shutdownAll();
 		}
 
 		@Override
 		public void uncaughtException(Thread thread, Throwable e) {
-			for (ThreadListener listener : m_listeners) {
+			for (ThreadListener listener : listeners) {
 				boolean handled = listener.onUncaughtException(thread, e);
 
 				if (handled) {
@@ -313,17 +313,17 @@ public class Threads {
 	}
 
 	static class RunnableThread extends Thread {
-		private static ThreadLocal<String> m_callerThreadLocal = new ThreadLocal<String>();
+		private static ThreadLocal<String> callerThreadLocal = new ThreadLocal<String>();
 
-		private Runnable m_target;
+		private Runnable target;
 
-		private String m_caller;
+		private String caller;
 
 		public RunnableThread(ThreadGroup threadGroup, Runnable target, String name, UncaughtExceptionHandler handler) {
 			super(threadGroup, target, name);
 
-			m_target = target;
-			m_caller = getCaller();
+			this.target = target;
+			caller = getCaller();
 
 			setDaemon(true);
 			setUncaughtExceptionHandler(handler);
@@ -361,21 +361,21 @@ public class Threads {
 		}
 
 		public Runnable getTarget() {
-			return m_target;
+			return target;
 		}
 
 		@Override
 		public void run() {
-			m_callerThreadLocal.set(m_caller);
-			s_manager.onThreadStarting(this, getName());
+			callerThreadLocal.set(caller);
+			manager.onThreadStarting(this, getName());
 			super.run();
-			s_manager.onThreadStopped(this, getName());
-			m_callerThreadLocal.remove();
+			manager.onThreadStopped(this, getName());
+			callerThreadLocal.remove();
 		}
 
 		public void shutdown() {
-			if (m_target instanceof Task) {
-				((Task) m_target).shutdown();
+			if (target instanceof Task) {
+				((Task) target).shutdown();
 			} else {
 				log.warn("Thread({}) is shutdown by interruption.", getName());
 				interrupt();
@@ -384,29 +384,29 @@ public class Threads {
 	}
 
 	public static class ThreadGroupManager {
-		private DefaultThreadFactory m_factory;
+		private DefaultThreadFactory factory;
 
-		private ThreadGroup m_threadGroup;
+		private ThreadGroup threadGroup;
 
-		private boolean m_active;
+		private boolean active;
 
-		private boolean m_daemon;
+		private boolean daemon;
 
 		public ThreadGroupManager(UncaughtExceptionHandler handler, String name) {
-			m_threadGroup = new ThreadGroup(name);
-			m_factory = new DefaultThreadFactory(m_threadGroup);
-			m_factory.setUncaughtExceptionHandler(handler);
-			m_active = true;
-			m_daemon = true;
+			threadGroup = new ThreadGroup(name);
+			factory = new DefaultThreadFactory(threadGroup);
+			factory.setUncaughtExceptionHandler(handler);
+			active = true;
+			daemon = true;
 		}
 
 		public void awaitTermination(long time, TimeUnit unit) {
 			long remaining = unit.toNanos(time);
 
 			while (remaining > 0) {
-				int len = m_threadGroup.activeCount();
+				int len = threadGroup.activeCount();
 				Thread[] activeThreads = new Thread[len];
-				int num = m_threadGroup.enumerate(activeThreads);
+				int num = threadGroup.enumerate(activeThreads);
 				boolean anyAlive = false;
 
 				for (int i = 0; i < num; i++) {
@@ -431,22 +431,22 @@ public class Threads {
 		}
 
 		public ThreadGroup getThreadGroup() {
-			return m_threadGroup;
+			return threadGroup;
 		}
 
 		public boolean isActive() {
-			return m_active;
+			return active;
 		}
 
 		public ThreadGroupManager nonDaemon() {
-			m_daemon = false;
+			daemon = false;
 			return this;
 		}
 
 		public void shutdown() {
-			int len = m_threadGroup.activeCount();
+			int len = threadGroup.activeCount();
 			Thread[] activeThreads = new Thread[len];
-			int num = m_threadGroup.enumerate(activeThreads);
+			int num = threadGroup.enumerate(activeThreads);
 
 			for (int i = 0; i < num; i++) {
 				Thread thread = activeThreads[i];
@@ -458,15 +458,15 @@ public class Threads {
 				}
 			}
 
-			m_active = false;
+			active = false;
 		}
 
 		public Thread start(Runnable runnable) {
-			return start(runnable, m_daemon);
+			return start(runnable, daemon);
 		}
 
 		public Thread start(Runnable runnable, boolean daemon) {
-			Thread thread = m_factory.newThread(runnable);
+			Thread thread = factory.newThread(runnable);
 
 			thread.setDaemon(daemon);
 			thread.start();
@@ -475,32 +475,32 @@ public class Threads {
 	}
 
 	public static class ThreadPoolManager {
-		private UncaughtExceptionHandler m_handler;
+		private UncaughtExceptionHandler handler;
 
-		private Map<String, ExecutorService> m_services = new LinkedHashMap<String, ExecutorService>();
+		private Map<String, ExecutorService> services = new LinkedHashMap<String, ExecutorService>();
 
 		public ThreadPoolManager(UncaughtExceptionHandler handler) {
-			m_handler = handler;
+			this.handler = handler;
 		}
 
 		public ExecutorService getCachedThreadPool(String name) {
-			ExecutorService service = m_services.get(name);
+			ExecutorService service = services.get(name);
 
 			if (service != null && service.isShutdown()) {
-				m_services.remove(name);
+				services.remove(name);
 				service = null;
 			}
 
 			if (service == null) {
 				synchronized (this) {
-					service = m_services.get(name);
+					service = services.get(name);
 
 					if (service == null) {
 						DefaultThreadFactory factory = newThreadFactory(name);
 						service = Executors.newCachedThreadPool(factory);
 
-						m_services.put(name, service);
-						s_manager.onThreadPoolCreated(service, factory.getName());
+						services.put(name, service);
+						manager.onThreadPoolCreated(service, factory.getName());
 					}
 				}
 			}
@@ -509,23 +509,23 @@ public class Threads {
 		}
 
 		public ExecutorService getFixedThreadPool(String name, int nThreads) {
-			ExecutorService service = m_services.get(name);
+			ExecutorService service = services.get(name);
 
 			if (service != null && service.isShutdown()) {
-				m_services.remove(name);
+				services.remove(name);
 				service = null;
 			}
 
 			if (service == null) {
 				synchronized (this) {
-					service = m_services.get(name);
+					service = services.get(name);
 
 					if (service == null) {
 						DefaultThreadFactory factory = newThreadFactory(name);
 						service = Executors.newFixedThreadPool(nThreads, factory);
 
-						m_services.put(name, service);
-						s_manager.onThreadPoolCreated(service, factory.getName());
+						services.put(name, service);
+						manager.onThreadPoolCreated(service, factory.getName());
 					}
 				}
 			}
@@ -534,23 +534,23 @@ public class Threads {
 		}
 
 		public ScheduledExecutorService getScheduledThreadPool(String name, int nThreads) {
-			ExecutorService service = m_services.get(name);
+			ExecutorService service = services.get(name);
 
 			if (service != null && service.isShutdown()) {
-				m_services.remove(name);
+				services.remove(name);
 				service = null;
 			}
 
 			if (service == null) {
 				synchronized (this) {
-					service = m_services.get(name);
+					service = services.get(name);
 
 					if (service == null) {
 						DefaultThreadFactory factory = newThreadFactory(name);
 						service = Executors.newScheduledThreadPool(nThreads, factory);
 
-						m_services.put(name, service);
-						s_manager.onThreadPoolCreated(service, factory.getName());
+						services.put(name, service);
+						manager.onThreadPoolCreated(service, factory.getName());
 					}
 				}
 			}
@@ -561,12 +561,12 @@ public class Threads {
 		DefaultThreadFactory newThreadFactory(String name) {
 			DefaultThreadFactory factory = new DefaultThreadFactory(name);
 
-			factory.setUncaughtExceptionHandler(m_handler);
+			factory.setUncaughtExceptionHandler(handler);
 			return factory;
 		}
 
 		public void shutdownAll() {
-			for (ExecutorService service : m_services.values()) {
+			for (ExecutorService service : services.values()) {
 				service.shutdown();
 			}
 
@@ -575,7 +575,7 @@ public class Threads {
 
 			while (!allTerminated && count-- > 0) {
 				try {
-					for (ExecutorService service : m_services.values()) {
+					for (ExecutorService service : services.values()) {
 						if (!service.isTerminated()) {
 							service.awaitTermination(10, TimeUnit.MILLISECONDS);
 						}

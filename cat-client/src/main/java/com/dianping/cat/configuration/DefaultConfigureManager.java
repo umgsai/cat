@@ -24,15 +24,15 @@ import com.dianping.cat.support.Threads.Task;
 
 // Component
 public class DefaultConfigureManager implements ConfigureManager, Initializable, LogEnabled {
-	private ClientConfig m_config = new ClientConfig();
+	private ClientConfig config = new ClientConfig();
 
-	private List<Refreshable> m_refreshables = new ArrayList<>();
+	private List<Refreshable> refreshables = new ArrayList<>();
 
-	private Logger m_logger;
+	private Logger logger;
 
 	@Override
 	public void enableLogging(Logger logger) {
-		m_logger = logger;
+		this.logger = logger;
 	}
 
 	@Override
@@ -52,7 +52,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 
 	@Override
 	public String getDomain() {
-		return m_config.getDomain().getName();
+		return config.getDomain().getName();
 	}
 
 	@Override
@@ -72,7 +72,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 
 	@Override
 	public Host getHost() {
-		return m_config.getHost();
+		return config.getHost();
 	}
 
 	@Override
@@ -107,7 +107,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 
 	@Override
 	public String getProperty(String name, String defaultValue) {
-		Property property = m_config.findProperty(name);
+		Property property = config.findProperty(name);
 
 		if (property != null) {
 			return property.getValue();
@@ -118,7 +118,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 
 	@Override
 	public List<Server> getServers() {
-		return m_config.getServers();
+		return config.getServers();
 	}
 
 	@Override
@@ -141,20 +141,20 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 					config.accept(new ConfigureApplier());
 				}
 			} catch (Exception e) {
-				m_logger.warn(e, "Error when getting configure from %s", source.getClass());
+				logger.warn(e, "Error when getting configure from %s", source.getClass());
 			}
 		}
 
-		m_config.accept(new ConfigureValidator());
+		this.config.accept(new ConfigureValidator());
 
 		for (ConfigureSource source : sources) {
 			if (source instanceof Refreshable) {
-				m_refreshables.add((Refreshable) source);
+				refreshables.add((Refreshable) source);
 			}
 		}
 
 		if (!Cat.getBootstrap().isTestMode()) {
-			if (!m_refreshables.isEmpty()) {
+			if (!refreshables.isEmpty()) {
 				Threads.forGroup("Cat").start(new ConfigureRefresher());
 			}
 		}
@@ -162,19 +162,19 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 
 	@Override
 	public boolean isEnabled() {
-		return m_config.isEnabled();
+		return config.isEnabled();
 	}
 
 	@Override
 	public String toString() {
 		StringBuilder sb = new StringBuilder(256);
-		Host host = m_config.getHost();
+		Host host = config.getHost();
 
-		sb.append("domain: ").append(m_config.getDomain().getName()).append(", ");
+		sb.append("domain: ").append(config.getDomain().getName()).append(", ");
 		sb.append("host: ").append(host.getIp()).append('(').append(host.getName()).append("), ");
 		sb.append("servers: ");
 
-		for (Server server : m_config.getServers()) {
+		for (Server server : config.getServers()) {
 			sb.append(server.getIp()).append(':').append(server.getPort());
 			sb.append('/').append(server.getHttpPort()).append(", ");
 		}
@@ -193,7 +193,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 				visitDomain(config.getDomain());
 			}
 
-			if (m_config.getServers().isEmpty()) {
+			if (DefaultConfigureManager.this.config.getServers().isEmpty()) {
 				for (Server server : config.getServers()) {
 					visitServer(server);
 				}
@@ -206,29 +206,29 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 
 		@Override
 		public void visitDomain(Domain domain) {
-			Domain d = m_config.getDomain();
+			Domain d = config.getDomain();
 
 			if (d == null) {
 				d = new Domain().setName(domain.getName()).setTenantToken(domain.getTenantToken());
 
-				m_config.setDomain(d);
+				config.setDomain(d);
 			}
 		}
 
 		@Override
 		public void visitHost(Host host) {
-			Host h = m_config.getHost();
+			Host h = config.getHost();
 
 			if (h == null) {
 				h = new Host().setIp(host.getIp());
 
-				m_config.setHost(host);
+				config.setHost(host);
 			}
 		}
 
 		@Override
 		public void visitProperty(Property property) {
-			Property p = m_config.findOrCreateProperty(property.getName());
+			Property p = config.findOrCreateProperty(property.getName());
 
 			p.setValue(property.getValue());
 		}
@@ -236,7 +236,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 		@Override
 		public void visitServer(Server server) {
 			if (server.isEnabled()) {
-				Server s = m_config.findOrCreateServer(server.getIp());
+				Server s = config.findOrCreateServer(server.getIp());
 
 				s.setIp(server.getIp());
 				s.setPort(server.getPort());
@@ -246,9 +246,9 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 	}
 
 	private class ConfigureRefresher implements Task {
-		private AtomicBoolean m_enabled = new AtomicBoolean(true);
+		private AtomicBoolean enabled = new AtomicBoolean(true);
 
-		private CountDownLatch m_latch = new CountDownLatch(1);
+		private CountDownLatch latch = new CountDownLatch(1);
 
 		@Override
 		public String getName() {
@@ -256,9 +256,9 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 		}
 
 		private void refresh() {
-			for (Refreshable refreshable : m_refreshables) {
+			for (Refreshable refreshable : refreshables) {
 				try {
-					ClientConfig config = refreshable.refresh(m_config);
+					ClientConfig config = refreshable.refresh(DefaultConfigureManager.this.config);
 
 					config.accept(new ConfigureApplier());
 				} catch (Exception e) {
@@ -272,28 +272,28 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 			long interval = 60 * 1000L;
 
 			try {
-				Threads.sleep(m_enabled, interval);
+				Threads.sleep(enabled, interval);
 
-				while (m_enabled.get()) {
+				while (enabled.get()) {
 					long now = System.currentTimeMillis();
 
 					refresh();
 
-					Threads.sleep(m_enabled, now + interval - System.currentTimeMillis());
+					Threads.sleep(enabled, now + interval - System.currentTimeMillis());
 				}
 			} catch (InterruptedException e) {
 				// ignore it
 			} finally {
-				m_latch.countDown();
+				latch.countDown();
 			}
 		}
 
 		@Override
 		public void shutdown() {
-			m_enabled.set(false);
+			enabled.set(false);
 
 			try {
-				m_latch.await();
+				latch.await();
 			} catch (InterruptedException e) {
 				// ignore it
 			}

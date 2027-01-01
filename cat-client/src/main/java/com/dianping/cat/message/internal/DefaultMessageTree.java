@@ -29,132 +29,130 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.PooledByteBufAllocator;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class DefaultMessageTree implements MessageTree {
 	@Setter(onMethod_ = @Override)
-	private String m_domain;
+	private String domain;
 
 	@Setter(onMethod_ = @Override)
-	private String m_hostName;
+	private String hostName;
 
 	@Setter(onMethod_ = @Override)
-	private String m_ipAddress;
+	private String ipAddress;
 
 	@Setter(onMethod_ = @Override)
-	private Message m_message;
+	private Message message;
 
 	@Setter(onMethod_ = @Override)
-	private String m_messageId;
+	private String messageId;
 
 	@Setter(onMethod_ = @Override)
-	private String m_parentMessageId;
+	private String parentMessageId;
 
 	@Setter(onMethod_ = @Override)
-	private String m_rootMessageId;
+	private String rootMessageId;
 
 	@Setter(onMethod_ = @Override)
-	private String m_sessionToken;
+	private String sessionToken;
 
 	@Setter(onMethod_ = @Override)
-	private String m_threadGroupName;
+	private String threadGroupName;
 
 	@Setter(onMethod_ = @Override)
-	private String m_threadId;
+	private String threadId;
 
 	@Setter(onMethod_ = @Override)
-	private String m_threadName;
+	private String threadName;
 
-	private MessageIdFactory m_factory;
+	private MessageIdFactory factory;
 
 	public DefaultMessageTree(MessageIdFactory factory) {
-		m_factory = factory;
+		this.factory = factory;
 	}
 
 	public DefaultMessageTree copy() {
-		DefaultMessageTree tree = new DefaultMessageTree(m_factory);
+		DefaultMessageTree tree = new DefaultMessageTree(factory);
 
-		tree.setDomain(m_domain);
-		tree.setSessionToken(m_sessionToken);
-		tree.setHostName(m_hostName);
-		tree.setIpAddress(m_ipAddress);
-		tree.setMessageId(m_messageId);
-		tree.setParentMessageId(m_parentMessageId);
-		tree.setRootMessageId(m_rootMessageId);
-		tree.setThreadGroupName(m_threadGroupName);
-		tree.setThreadId(m_threadId);
-		tree.setThreadName(m_threadName);
-		tree.setMessage(m_message);
+		tree.setDomain(domain);
+		tree.setSessionToken(sessionToken);
+		tree.setHostName(hostName);
+		tree.setIpAddress(ipAddress);
+		tree.setMessageId(messageId);
+		tree.setParentMessageId(parentMessageId);
+		tree.setRootMessageId(rootMessageId);
+		tree.setThreadGroupName(threadGroupName);
+		tree.setThreadId(threadId);
+		tree.setThreadName(threadName);
+		tree.setMessage(message);
 
 		return tree;
 	}
 
 	@Override
 	public String getDomain() {
-		return m_domain;
+		return domain;
 	}
 
 	@Override
 	public String getHostName() {
-		return m_hostName;
+		return hostName;
 	}
 
 	@Override
 	public String getIpAddress() {
-		return m_ipAddress;
+		return ipAddress;
 	}
 
 	@Override
 	public Message getMessage() {
-		return m_message;
+		return message;
 	}
 
 	@Override
 	public String getMessageId() {
-		if (m_messageId == null) {
-			m_messageId = m_factory.getNextId();
+		if (messageId == null) {
+			messageId = factory.getNextId();
 		}
 
-		return m_messageId;
+		return messageId;
 	}
 
 	@Override
 	public String getParentMessageId() {
-		return m_parentMessageId;
+		return parentMessageId;
 	}
 
 	@Override
 	public String getRootMessageId() {
-		return m_rootMessageId;
+		return rootMessageId;
 	}
 
 	@Override
 	public String getSessionToken() {
-		return m_sessionToken;
+		return sessionToken;
 	}
 
 	@Override
 	public String getThreadGroupName() {
-		return m_threadGroupName;
+		return threadGroupName;
 	}
 
 	@Override
 	public String getThreadId() {
-		return m_threadId;
+		return threadId;
 	}
 
 	@Override
 	public String getThreadName() {
-		return m_threadName;
+		return threadName;
 	}
 
 	public void reset() {
-		m_message = null;
-		m_messageId = null;
-		m_parentMessageId = null;
-		m_rootMessageId = null;
-		m_sessionToken = null;
+		message = null;
+		messageId = null;
+		parentMessageId = null;
+		rootMessageId = null;
+		sessionToken = null;
 	}
 
 	@Override

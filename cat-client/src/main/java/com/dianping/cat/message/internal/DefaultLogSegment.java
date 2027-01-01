@@ -7,11 +7,11 @@ import com.dianping.cat.message.Log;
 import com.dianping.cat.message.LogSegment;
 
 public class DefaultLogSegment implements LogSegment {
-	private final List<Log> m_logs = new ArrayList<>();
+	private final List<Log> logs = new ArrayList<>();
 
 	@Override
 	public List<Log> getLogs() {
-		return m_logs;
+		return logs;
 	}
 
 	@Override

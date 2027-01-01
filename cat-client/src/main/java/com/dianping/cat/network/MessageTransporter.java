@@ -27,30 +27,30 @@ import io.netty.channel.ChannelInboundHandlerAdapter;
 @Sharable
 public class MessageTransporter extends ChannelInboundHandlerAdapter implements Initializable, LogEnabled, Task {
 	// Inject
-	private ByteBufQueue m_queue;
+	private ByteBufQueue queue;
 
-	private List<Channel> m_channels = new CopyOnWriteArrayList<>();
+	private List<Channel> channels = new CopyOnWriteArrayList<>();
 
-	private AtomicBoolean m_enabled = new AtomicBoolean(true);
+	private AtomicBoolean enabled = new AtomicBoolean(true);
 
-	private CountDownLatch m_latch = new CountDownLatch(1);
+	private CountDownLatch latch = new CountDownLatch(1);
 
-	private final AtomicLong m_failedWrites = new AtomicLong();
+	private final AtomicLong failedWrites = new AtomicLong();
 
-	private final ChannelFutureListener m_writeListener = future -> {
+	private final ChannelFutureListener writeListener = future -> {
 		if (!future.isSuccess()) {
 			recordWriteFailure(future.cause());
 		}
 	};
 
-	private Logger m_logger;
+	private Logger logger;
 
 	@Override
 	public void channelActive(ChannelHandlerContext ctx) throws Exception {
 		Channel channel = ctx.channel();
 
-		m_channels.add(channel);
-		m_logger.info("Connected to CAT server %s, %s", channel.remoteAddress(), channel);
+		channels.add(channel);
+		logger.info("Connected to CAT server %s, %s", channel.remoteAddress(), channel);
 
 		super.channelActive(ctx);
 	}
@@ -59,23 +59,23 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 	public void channelInactive(ChannelHandlerContext ctx) throws Exception {
 		Channel channel = ctx.channel();
 
-		m_channels.remove(channel);
-		m_logger.info("Disconnected from CAT server %s, %s", channel.remoteAddress(), channel);
+		channels.remove(channel);
+		logger.info("Disconnected from CAT server %s, %s", channel.remoteAddress(), channel);
 
 		super.channelInactive(ctx);
 	}
 
 	@Override
 	public void enableLogging(Logger logger) {
-		m_logger = logger;
+		this.logger = logger;
 	}
 
 	public List<Channel> getActiveChannels() {
-		return m_channels;
+		return channels;
 	}
 
 	long getFailedWriteCount() {
-		return m_failedWrites.get();
+		return failedWrites.get();
 	}
 
 	@Override
@@ -85,7 +85,7 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 
 	@Override
 	public void initialize(ComponentContext ctx) {
-		m_queue = ctx.lookup(ByteBufQueue.class);
+		queue = ctx.lookup(ByteBufQueue.class);
 	}
 
 	@Override
@@ -93,9 +93,9 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 		ByteBuf pending = null;
 		try {
 			while (true) {
-				boolean draining = !m_enabled.get();
+				boolean draining = !enabled.get();
 				if (pending == null) {
-					pending = m_queue.poll();
+					pending = queue.poll();
 				}
 				if (pending != null && write(pending)) {
 					// Only keep a frame pending while waiting for a writable channel.
@@ -112,30 +112,30 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 			if (pending != null) {
 				pending.release();
 			}
-			m_latch.countDown();
+			latch.countDown();
 		}
 	}
 
 	@Override
 	public void shutdown() {
-		m_enabled.set(false);
+		enabled.set(false);
 
 		try {
-			m_latch.await();
+			latch.await();
 		} catch (InterruptedException e) {
 			// ignore it
 		}
 	}
 
 	private void recordWriteFailure(Throwable cause) {
-		long count = m_failedWrites.incrementAndGet();
+		long count = failedWrites.incrementAndGet();
 		if (Long.bitCount(count) == 1) {
-			m_logger.warn(cause, "Failed to write a CAT message, total failed writes: %d", count);
+			logger.warn(cause, "Failed to write a CAT message, total failed writes: %d", count);
 		}
 	}
 
 	private boolean write(ByteBuf frame) {
-		Iterator<Channel> channels = m_channels.iterator();
+		Iterator<Channel> channels = this.channels.iterator();
 		if (!channels.hasNext()) {
 			return false;
 		}
@@ -154,7 +154,7 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 			return true;
 		}
 		// Netty releases accepted frames even when the write fails later.
-		write.addListener(m_writeListener);
+		write.addListener(writeListener);
 		return true;
 	}
 }

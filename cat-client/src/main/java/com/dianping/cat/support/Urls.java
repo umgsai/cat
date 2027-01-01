@@ -18,18 +18,18 @@ public class Urls {
 	}
 
 	public static class UrlIO {
-		private int m_readTimeout;
+		private int readTimeout;
 
-		private int m_connectTimeout;
+		private int connectTimeout;
 
-		private Map<String, String> m_headers = new HashMap<String, String>();
+		private Map<String, String> headers = new HashMap<String, String>();
 
-		private byte[] m_body;
+		private byte[] body;
 
-		private boolean m_gzip;
+		private boolean gzip;
 
 		public UrlIO connectTimeout(int connectTimeout) {
-			m_connectTimeout = connectTimeout;
+			this.connectTimeout = connectTimeout;
 			return this;
 		}
 
@@ -39,15 +39,15 @@ public class Urls {
 
 		public UrlIO header(String name, String value) {
 			if (value != null) {
-				m_headers.put(name, value);
+				headers.put(name, value);
 			} else {
-				m_headers.remove(name);
+				headers.remove(name);
 			}
 			return this;
 		}
 
 		public UrlIO body(byte[] body) {
-			m_body = body;
+			this.body = body;
 			return this;
 		}
 
@@ -58,16 +58,16 @@ public class Urls {
 		public InputStream openStream(String url, Map<String, List<String>> responseHeaders) throws IOException {
 			URLConnection conn = new URL(url).openConnection();
 
-			if (m_connectTimeout > 0) {
-				conn.setConnectTimeout(m_connectTimeout);
+			if (connectTimeout > 0) {
+				conn.setConnectTimeout(connectTimeout);
 			}
 
-			if (m_readTimeout > 0) {
-				conn.setReadTimeout(m_readTimeout);
+			if (readTimeout > 0) {
+				conn.setReadTimeout(readTimeout);
 			}
 
-			if (!m_headers.isEmpty()) {
-				for (Map.Entry<String, String> e : m_headers.entrySet()) {
+			if (!this.headers.isEmpty()) {
+				for (Map.Entry<String, String> e : this.headers.entrySet()) {
 					String name = e.getKey();
 					String value = e.getValue();
 
@@ -77,11 +77,11 @@ public class Urls {
 				}
 			}
 
-			if (m_body != null) {
+			if (body != null) {
 				conn.setDoOutput(true);
-				conn.setRequestProperty("Content-Length", String.valueOf(m_body.length));
+				conn.setRequestProperty("Content-Length", String.valueOf(body.length));
 
-				conn.getOutputStream().write(m_body);
+				conn.getOutputStream().write(body);
 			}
 
 			conn.connect();
@@ -92,7 +92,7 @@ public class Urls {
 				responseHeaders.putAll(headers);
 			}
 
-			if (m_gzip && headers != null && "[gzip]".equals(String.valueOf(headers.get("Content-Encoding")))) {
+			if (gzip && headers != null && "[gzip]".equals(String.valueOf(headers.get("Content-Encoding")))) {
 				return new GZIPInputStream(conn.getInputStream());
 			} else {
 				return conn.getInputStream();
@@ -100,13 +100,13 @@ public class Urls {
 		}
 
 		public UrlIO readTimeout(int readTimeout) {
-			m_readTimeout = readTimeout;
+			this.readTimeout = readTimeout;
 			return this;
 		}
 
 		public UrlIO withGzip() {
-			m_gzip = true;
-			m_headers.put("Accept-Encoding", "gzip");
+			gzip = true;
+			headers.put("Accept-Encoding", "gzip");
 			return this;
 		}
 	}

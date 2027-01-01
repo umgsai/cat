@@ -385,23 +385,23 @@ public class NativeMessageCodec implements MessageCodec {
     }
 
     private static class Context {
-        private final MessageTree m_tree;
-        private Deque<DefaultTransaction> m_parents;
+        private final MessageTree tree;
+        private Deque<DefaultTransaction> parentTransactions;
 
         public Context(MessageTree tree) {
-            m_tree = tree;
+            this.tree = tree;
         }
 
         public void addChild(Message msg) {
-            if (m_parents != null && !m_parents.isEmpty()) {
-                m_parents.peek().addChild(msg);
+            if (parentTransactions != null && !parentTransactions.isEmpty()) {
+                parentTransactions.peek().addChild(msg);
             } else {
-                m_tree.setMessage(msg);
+                tree.setMessage(msg);
             }
         }
 
         public MessageTree getMessageTree() {
-            return m_tree;
+            return tree;
         }
 
         public String getVersion(ByteBuf buf) {
@@ -409,17 +409,17 @@ public class NativeMessageCodec implements MessageCodec {
         }
 
         public DefaultTransaction popTransaction() {
-            return m_parents.pop();
+            return parentTransactions.pop();
         }
 
         public void pushTransaction(DefaultTransaction t) {
-            if (m_parents == null) {
-                m_parents = new ArrayDeque<>();
-            } else if (!m_parents.isEmpty()) {
-                m_parents.peek().addChild(t);
+            if (parentTransactions == null) {
+                parentTransactions = new ArrayDeque<>();
+            } else if (!parentTransactions.isEmpty()) {
+                parentTransactions.peek().addChild(t);
             }
 
-            m_parents.push(t);
+            parentTransactions.push(t);
         }
 
         public long readDuration(ByteBuf buf) {

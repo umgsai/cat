@@ -20,9 +20,9 @@ public class PlainTextMetricBagEncoder implements MetricBagEncoder {
 
 	private static final byte LF = '\n'; // line feed character
 
-	private BufferHelper m_bufferHelper = new BufferHelper();
+	private BufferHelper bufferHelper = new BufferHelper();
 
-	private DateHelper m_dateHelper = new DateHelper();
+	private DateHelper dateHelper = new DateHelper();
 
 	@Override
 	public void encode(MetricBag bag, ByteBuf buf) {
@@ -34,7 +34,7 @@ public class PlainTextMetricBagEncoder implements MetricBagEncoder {
 	}
 
 	private void encodeHeader(ByteBuf buf, MetricBag bag) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 
 		helper.write(buf, ID);
 		helper.write(buf, TAB);
@@ -47,9 +47,9 @@ public class PlainTextMetricBagEncoder implements MetricBagEncoder {
 	}
 
 	private void encodeMetric(ByteBuf buf, Metric metric) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 
-		helper.write(buf, m_dateHelper.format(metric.getTimestamp()));
+		helper.write(buf, dateHelper.format(metric.getTimestamp()));
 		helper.write(buf, TAB);
 		helper.writeRaw(buf, metric.getName());
 		helper.write(buf, TAB);
@@ -129,10 +129,10 @@ public class PlainTextMetricBagEncoder implements MetricBagEncoder {
 	 * Thread safe date helper class. DateFormat is NOT thread safe.
 	 */
 	private static class DateHelper {
-		private BlockingQueue<SimpleDateFormat> m_formats = new ArrayBlockingQueue<SimpleDateFormat>(20);
+		private BlockingQueue<SimpleDateFormat> formats = new ArrayBlockingQueue<SimpleDateFormat>(20);
 
 		public String format(long timestamp) {
-			SimpleDateFormat format = m_formats.poll();
+			SimpleDateFormat format = formats.poll();
 
 			if (format == null) {
 				format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
@@ -142,8 +142,8 @@ public class PlainTextMetricBagEncoder implements MetricBagEncoder {
 			try {
 				return format.format(new Date(timestamp));
 			} finally {
-				if (m_formats.remainingCapacity() > 0) {
-					m_formats.offer(format);
+				if (formats.remainingCapacity() > 0) {
+					formats.offer(format);
 				}
 			}
 		}

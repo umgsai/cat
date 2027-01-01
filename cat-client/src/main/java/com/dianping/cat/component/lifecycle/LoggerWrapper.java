@@ -1,64 +1,62 @@
 package com.dianping.cat.component.lifecycle;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class LoggerWrapper implements Logger {
 	@Setter
-	@Accessors(prefix = "m_")
-	private Logger m_logger;
+	private Logger logger;
 
 	public LoggerWrapper(Logger logger) {
-		m_logger = logger;
+		this.logger = logger;
 	}
 
 	@Override
 	public void debug(String format, Object... args) {
-		m_logger.debug(format, args);
+		logger.debug(format, args);
 	}
 
 	@Override
 	public void debug(Throwable cause, String format, Object... args) {
-		m_logger.debug(cause, format, args);
+		logger.debug(cause, format, args);
 	}
 
 	@Override
 	public void error(String format, Object... args) {
-		m_logger.error(format, args);
+		logger.error(format, args);
 	}
 
 	@Override
 	public void error(Throwable cause, String format, Object... args) {
-		m_logger.error(cause, format, args);
+		logger.error(cause, format, args);
 	}
 
 	@Override
 	public Level getLevel() {
-		return m_logger.getLevel();
+		return logger.getLevel();
 	}
 
 	@Override
 	public void info(String format, Object... args) {
-		m_logger.info(format, args);
+		logger.info(format, args);
 	}
 
 	@Override
 	public void info(Throwable cause, String format, Object... args) {
-		m_logger.info(cause, format, args);
+		logger.info(cause, format, args);
 	}
 
 	@Override
 	public void setLevel(Level level) {
-		m_logger.setLevel(level);
+		logger.setLevel(level);
 	}
 
 	@Override
 	public void warn(String format, Object... args) {
-		m_logger.warn(format, args);
+		logger.warn(format, args);
 	}
 
 	@Override
 	public void warn(Throwable cause, String format, Object... args) {
-		m_logger.warn(cause, format, args);
+		logger.warn(cause, format, args);
 	}
 }

@@ -11,27 +11,27 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContextHelper;
 
 public class DefaultForkableTransaction extends AbstractMessage implements ForkableTransaction {
-	private String m_rootMessageId;
+	private String rootMessageId;
 
-	private String m_parentMessageId;
+	private String parentMessageId;
 
-	private long m_durationInMicros;
+	private long durationInMicros;
 
-	private List<Message> m_children = Collections.synchronizedList(new ArrayList<Message>());
+	private List<Message> children = Collections.synchronizedList(new ArrayList<Message>());
 
 	public DefaultForkableTransaction(String rootMessageId, String parentMessageId) {
 		super("Forkable", Thread.currentThread().getName());
 
-		m_rootMessageId = rootMessageId;
-		m_parentMessageId = parentMessageId;
+		this.rootMessageId = rootMessageId;
+		this.parentMessageId = parentMessageId;
 
-		m_durationInMicros = System.nanoTime() / 1000L;
+		durationInMicros = System.nanoTime() / 1000L;
 		setStatus(Message.SUCCESS);
 	}
 
 	@Override
 	public Transaction addChild(Message message) {
-		m_children.add(message);
+		children.add(message);
 		return this;
 	}
 
@@ -40,17 +40,17 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
 		if (!isCompleted()) {
 			long end = System.nanoTime();
 
-			m_durationInMicros = end / 1000L - m_durationInMicros;
+			durationInMicros = end / 1000L - durationInMicros;
 			super.setCompleted();
 
-			int size = m_children.size();
+			int size = children.size();
 
 			for (int i = 0; i < size; i++) {
-				Message child = m_children.get(i);
+				Message child = children.get(i);
 				@SuppressWarnings("resource")
 				ForkedTransaction forked = (ForkedTransaction) child;
 
-				m_children.set(i, forked.join());
+				children.set(i, forked.join());
 			}
 		}
 	}
@@ -62,8 +62,8 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
 
 		super.setCompleted();
 
-		if (m_children != null) {
-			for (Message child : m_children) {
+		if (children != null) {
+			for (Message child : children) {
 				if (!child.isCompleted() && child instanceof ForkableTransaction) {
 					child.complete();
 				}
@@ -80,14 +80,14 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
 
 	@Override
 	public synchronized ForkedTransaction doFork() {
-		DefaultForkedTransaction child = new DefaultForkedTransaction(m_rootMessageId, m_parentMessageId);
+		DefaultForkedTransaction child = new DefaultForkedTransaction(rootMessageId, parentMessageId);
 
 		if (isCompleted()) {
 			// NOTES: if root message has already been serialized & sent out,
 			// then the parent will NEVER see this child, but this child can see the parent
-			m_children.add(child.join());
+			children.add(child.join());
 		} else {
-			m_children.add(child);
+			children.add(child);
 		}
 
 		TraceContextHelper.threadLocal().attach(child);
@@ -97,13 +97,13 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
 
 	@Override
 	public List<Message> getChildren() {
-		return m_children;
+		return children;
 	}
 
 	@Override
 	public long getDurationInMicros() {
 		if (super.isCompleted()) {
-			return m_durationInMicros;
+			return durationInMicros;
 		} else {
 			return 0;
 		}
@@ -112,7 +112,7 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
 	@Override
 	public long getDurationInMillis() {
 		if (super.isCompleted()) {
-			return m_durationInMicros / 1000L;
+			return durationInMicros / 1000L;
 		} else {
 			return 0;
 		}
@@ -120,11 +120,11 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
 
 	@Override
 	public boolean hasChildren() {
-		return m_children != null && !m_children.isEmpty();
+		return children != null && !children.isEmpty();
 	}
 
 	@Override
 	public void setDurationInMillis(long durationInMillis) {
-		m_durationInMicros = durationInMillis * 1000L;
+		durationInMicros = durationInMillis * 1000L;
 	}
 }

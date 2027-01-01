@@ -48,7 +48,7 @@ public class ChannelManager implements Threads.Task {
     private MessageIdFactory idFactory = MessageIdFactory.getInstance();
     private AtomicInteger attempts = new AtomicInteger();
     private int reconnectCount;
-    private static CatLogger LOGGER = CatLogger.getInstance();
+    private static final CatLogger LOGGER = CatLogger.getInstance();
     private static ChannelManager instance = new ChannelManager();
 
     public static ChannelManager getInstance() {

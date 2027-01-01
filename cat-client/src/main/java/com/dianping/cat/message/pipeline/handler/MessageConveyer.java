@@ -11,13 +11,13 @@ import io.netty.buffer.ByteBuf;
 
 // Component
 public class MessageConveyer extends MessageHandlerAdaptor implements Initializable {
-	public static String ID = "message-conveyer";
+	public static final String ID = "message-conveyer";
 
 	// Inject
-	private ByteBufQueue m_queue;
+	private ByteBufQueue queue;
 
 	// Inject
-	private MessageStatistics m_statistics;
+	private MessageStatistics statistics;
 
 	@Override
 	public int getOrder() {
@@ -31,10 +31,10 @@ public class MessageConveyer extends MessageHandlerAdaptor implements Initializa
 
 			boolean accepted = false;
 			try {
-				m_statistics.onBytes(buf.readableBytes());
-				accepted = m_queue.offer(buf);
+				statistics.onBytes(buf.readableBytes());
+				accepted = queue.offer(buf);
 				if (!accepted) {
-					m_statistics.onOverflowed();
+					statistics.onOverflowed();
 				}
 			} finally {
 				if (!accepted) {
@@ -48,7 +48,7 @@ public class MessageConveyer extends MessageHandlerAdaptor implements Initializa
 
 	@Override
 	public void initialize(ComponentContext ctx) {
-		m_queue = ctx.lookup(ByteBufQueue.class);
-		m_statistics = ctx.lookup(MessageStatistics.class);
+		queue = ctx.lookup(ByteBufQueue.class);
+		statistics = ctx.lookup(MessageStatistics.class);
 	}
 }

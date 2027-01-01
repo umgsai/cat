@@ -57,8 +57,8 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
     private volatile boolean active = true;
     private static final int SIZE = 5000;
     private static final long HOUR = 1000 * 60 * 60L;
-    private static CatLogger LOGGER = CatLogger.getInstance();
-    private static TcpSocketSender INSTANCE = new TcpSocketSender();
+    private static final CatLogger LOGGER = CatLogger.getInstance();
+    private static final TcpSocketSender INSTANCE = new TcpSocketSender();
 
     public static TcpSocketSender getInstance() {
         return INSTANCE;

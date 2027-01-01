@@ -24,7 +24,7 @@ import com.dianping.cat.message.internal.DefaultTransaction;
 
 public class CatFilter implements Filter {
 
-	private List<Handler> m_handlers = new ArrayList<Handler>();
+	private List<Handler> handlers = new ArrayList<Handler>();
 
 	@Override
 	public void destroy() {
@@ -33,7 +33,7 @@ public class CatFilter implements Filter {
 	@Override
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws IOException,
 	      ServletException {
-		Context ctx = new Context((HttpServletRequest) request, (HttpServletResponse) response, chain, m_handlers);
+		Context ctx = new Context((HttpServletRequest) request, (HttpServletResponse) response, chain, handlers);
 
 		ctx.handle();
 	}
@@ -44,10 +44,10 @@ public class CatFilter implements Filter {
 
 	@Override
 	public void init(FilterConfig filterConfig) throws ServletException {
-		m_handlers.add(CatHandler.ENVIRONMENT);
-		m_handlers.add(CatHandler.LOG_SPAN);
-		m_handlers.add(CatHandler.LOG_CLIENT_PAYLOAD);
-		m_handlers.add(CatHandler.ID_SETUP);
+		handlers.add(CatHandler.ENVIRONMENT);
+		handlers.add(CatHandler.LOG_SPAN);
+		handlers.add(CatHandler.LOG_CLIENT_PAYLOAD);
+		handlers.add(CatHandler.ID_SETUP);
 	}
 
 	private static enum CatHandler implements Handler {
@@ -82,12 +82,12 @@ public class CatFilter implements Filter {
 		},
 
 		ID_SETUP {
-			private String m_servers;
+			private String serverAddresses;
 
 			private String getCatServer() {
-				if (m_servers == null) {
+				if (serverAddresses == null) {
 					DefaultMessageManager manager = (DefaultMessageManager) Cat.getManager();
-					List<Server> servers = manager.getConfigManager().getServers();
+					List<Server> servers = manager.getConfigService().getServers();
 					StringJoiner joiner = new StringJoiner(",");
 
 					for (Server server : servers) {
@@ -97,10 +97,10 @@ public class CatFilter implements Filter {
 						joiner.add(ip + ":" + httpPort);
 					}
 
-					m_servers = joiner.toString();
+					serverAddresses = joiner.toString();
 				}
 
-				return m_servers;
+				return serverAddresses;
 			}
 
 			@Override
@@ -288,59 +288,59 @@ public class CatFilter implements Filter {
 	}
 
 	protected static class Context {
-		private FilterChain m_chain;
+		private FilterChain chain;
 
-		private List<Handler> m_handlers;
+		private List<Handler> handlers;
 
-		private int m_index;
+		private int index;
 
-		private HttpServletRequest m_request;
+		private HttpServletRequest request;
 
-		private HttpServletResponse m_response;
+		private HttpServletResponse response;
 
-		private boolean m_top;
+		private boolean top;
 
-		private String m_type;
+		private String type;
 
 		public Context(HttpServletRequest request, HttpServletResponse response, FilterChain chain, List<Handler> handlers) {
-			m_request = request;
-			m_response = response;
-			m_chain = chain;
-			m_handlers = handlers;
+			this.request = request;
+			this.response = response;
+			this.chain = chain;
+			this.handlers = handlers;
 		}
 
 		public HttpServletRequest getRequest() {
-			return m_request;
+			return request;
 		}
 
 		public HttpServletResponse getResponse() {
-			return m_response;
+			return response;
 		}
 
 		public String getType() {
-			return m_type;
+			return type;
 		}
 
 		public void handle() throws IOException, ServletException {
-			if (m_index < m_handlers.size()) {
-				Handler handler = m_handlers.get(m_index++);
+			if (index < handlers.size()) {
+				Handler handler = handlers.get(index++);
 
 				handler.handle(this);
 			} else {
-				m_chain.doFilter(m_request, m_response);
+				chain.doFilter(request, response);
 			}
 		}
 
 		public boolean isTop() {
-			return m_top;
+			return top;
 		}
 
 		public void setTop(boolean top) {
-			m_top = top;
+			this.top = top;
 		}
 
 		public void setType(String type) {
-			m_type = type;
+			this.type = type;
 		}
 	}
 

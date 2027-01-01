@@ -41,27 +41,25 @@ import com.dianping.cat.status.model.entity.StatusInfo;
 import com.dianping.cat.support.Threads.Task;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 // Component
 @Slf4j
 public class StatusUpdateTask implements Task, Initializable {
 	// Inject
-	private MessageStatistics m_statistics;
+	private MessageStatistics statistics;
 
 	// Inject
-	private ConfigureManager m_configureManager;
+	private ConfigureManager configureManager;
 
-	private boolean m_active = true;
+	private boolean active = true;
 
-	private String m_ipAddress;
+	private String ipAddress;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private long m_interval = 60 * 1000; // 60 seconds
+	private long interval = 60 * 1000; // 60 seconds
 
-	private String m_jars;
+	private String jars;
 
 	private void buildClasspath() {
 		ClassLoader loader = StatusUpdateTask.class.getClassLoader();
@@ -69,7 +67,7 @@ public class StatusUpdateTask implements Task, Initializable {
 
 		buildClasspath(loader, sb);
 		if (sb.length() > 0) {
-			m_jars = sb.substring(0, sb.length() - 1);
+			jars = sb.substring(0, sb.length() - 1);
 		}
 	}
 
@@ -119,9 +117,9 @@ public class StatusUpdateTask implements Task, Initializable {
 
 	@Override
 	public void initialize(ComponentContext ctx) {
-		m_configureManager = ctx.lookup(ConfigureManager.class);
-		m_statistics = ctx.lookup(MessageStatistics.class);
-		m_ipAddress = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
+		configureManager = ctx.lookup(ConfigureManager.class);
+		statistics = ctx.lookup(MessageStatistics.class);
+		ipAddress = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
 	}
 
 	private String parseJar(String path) {
@@ -172,18 +170,18 @@ public class StatusUpdateTask implements Task, Initializable {
 		Cat.logEvent("Reboot", NetworkInterfaceManager.INSTANCE.getLocalHostAddress(), Message.SUCCESS, null);
 		reboot.complete();
 
-		while (m_active) {
+		while (active) {
 			long start = MilliSecondTimer.currentTimeMillis();
 
-			if (m_configureManager.isEnabled()) {
+			if (configureManager.isEnabled()) {
 				Transaction t = Cat.newTransaction("System", "Status");
-				Heartbeat h = Cat.newHeartbeat("Heartbeat", m_ipAddress);
+				Heartbeat h = Cat.newHeartbeat("Heartbeat", ipAddress);
 				StatusInfo status = new StatusInfo();
-				boolean dumpLocked = m_configureManager.getBooleanProperty(ConfigureProperty.DUMP_LOCKED, false);
+				boolean dumpLocked = configureManager.getBooleanProperty(ConfigureProperty.DUMP_LOCKED, false);
 
 				t.addData("dumpLocked", dumpLocked);
 
-				StatusInfoCollector collector = new StatusInfoCollector(m_statistics, m_jars);
+				StatusInfoCollector collector = new StatusInfoCollector(statistics, jars);
 
 				try {
 					status.accept(collector.setDumpLocked(dumpLocked));
@@ -204,9 +202,9 @@ public class StatusUpdateTask implements Task, Initializable {
 
 			long elapsed = MilliSecondTimer.currentTimeMillis() - start;
 
-			if (elapsed < m_interval) {
+			if (elapsed < interval) {
 				try {
-					Thread.sleep(m_interval - elapsed);
+					Thread.sleep(interval - elapsed);
 				} catch (InterruptedException e) {
 					break;
 				}
@@ -216,6 +214,6 @@ public class StatusUpdateTask implements Task, Initializable {
 
 	@Override
 	public void shutdown() {
-		m_active = false;
+		active = false;
 	}
 }

@@ -3,111 +3,109 @@ package com.dianping.cat.component.lifecycle;
 import com.dianping.cat.apiguardian.api.API;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @API(status = API.Status.INTERNAL, since = "3.1")
 public class DefaultLogger implements Logger {
-	private Output m_output = new ConsoleOutput();
+	private Output output = new ConsoleOutput();
 
 	@Setter(onMethod_ = @Override)
-	@Accessors(prefix = "m_")
-	private Level m_level = Level.INFO;
+	private Level level = Level.INFO;
 
 	@Override
 	public void debug(String format, Object... args) {
-		if (m_level.isDebugEnabled()) {
+		if (level.isDebugEnabled()) {
 			if (args.length == 0) {
-				m_output.write(Level.DEBUG, format, null);
+				output.write(Level.DEBUG, format, null);
 			} else {
-				m_output.write(Level.DEBUG, String.format(format, args), null);
+				output.write(Level.DEBUG, String.format(format, args), null);
 			}
 		}
 	}
 
 	@Override
 	public void debug(Throwable cause, String format, Object... args) {
-		if (m_level.isDebugEnabled()) {
+		if (level.isDebugEnabled()) {
 			if (args.length == 0) {
-				m_output.write(Level.DEBUG, format, cause);
+				output.write(Level.DEBUG, format, cause);
 			} else {
-				m_output.write(Level.DEBUG, String.format(format, args), cause);
+				output.write(Level.DEBUG, String.format(format, args), cause);
 			}
 		}
 	}
 
 	@Override
 	public void error(String format, Object... args) {
-		if (m_level.isErrorEnabled()) {
+		if (level.isErrorEnabled()) {
 			if (args.length == 0) {
-				m_output.write(Level.ERROR, format, null);
+				output.write(Level.ERROR, format, null);
 			} else {
-				m_output.write(Level.ERROR, String.format(format, args), null);
+				output.write(Level.ERROR, String.format(format, args), null);
 			}
 		}
 	}
 
 	@Override
 	public void error(Throwable cause, String format, Object... args) {
-		if (m_level.isErrorEnabled()) {
+		if (level.isErrorEnabled()) {
 			if (args.length == 0) {
-				m_output.write(Level.ERROR, format, cause);
+				output.write(Level.ERROR, format, cause);
 			} else {
-				m_output.write(Level.ERROR, String.format(format, args), cause);
+				output.write(Level.ERROR, String.format(format, args), cause);
 			}
 		}
 	}
 
 	@Override
 	public Level getLevel() {
-		return m_level;
+		return level;
 	}
 
 	@Override
 	public void info(String format, Object... args) {
-		if (m_level.isInfoEnabled()) {
+		if (level.isInfoEnabled()) {
 			if (args.length == 0) {
-				m_output.write(Level.INFO, format, null);
+				output.write(Level.INFO, format, null);
 			} else {
-				m_output.write(Level.INFO, String.format(format, args), null);
+				output.write(Level.INFO, String.format(format, args), null);
 			}
 		}
 	}
 
 	@Override
 	public void info(Throwable cause, String format, Object... args) {
-		if (m_level.isInfoEnabled()) {
+		if (level.isInfoEnabled()) {
 			if (args.length == 0) {
-				m_output.write(Level.INFO, format, cause);
+				output.write(Level.INFO, format, cause);
 			} else {
-				m_output.write(Level.INFO, String.format(format, args), cause);
+				output.write(Level.INFO, String.format(format, args), cause);
 			}
 		}
 	}
 
 	public DefaultLogger output(Output output) {
-		m_output = output;
+		this.output = output;
 		return this;
 	}
 
 	@Override
 	public void warn(String format, Object... args) {
-		if (m_level.isWarnEnabled()) {
+		if (level.isWarnEnabled()) {
 			if (args.length == 0) {
-				m_output.write(Level.WARN, format, null);
+				output.write(Level.WARN, format, null);
 			} else {
-				m_output.write(Level.WARN, String.format(format, args), null);
+				output.write(Level.WARN, String.format(format, args), null);
 			}
 		}
 	}
 
 	@Override
 	public void warn(Throwable cause, String format, Object... args) {
-		if (m_level.isWarnEnabled()) {
+		if (level.isWarnEnabled()) {
 			if (args.length == 0) {
-				m_output.write(Level.WARN, format, cause);
+				output.write(Level.WARN, format, cause);
 			} else {
-				m_output.write(Level.WARN, String.format(format, args), cause);
+				output.write(Level.WARN, String.format(format, args), cause);
 			}
 		}
 	}

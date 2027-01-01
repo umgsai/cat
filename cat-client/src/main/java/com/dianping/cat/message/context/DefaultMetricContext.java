@@ -5,10 +5,10 @@ import com.dianping.cat.message.internal.DefaultMetric;
 import com.dianping.cat.message.pipeline.MessagePipeline;
 
 public class DefaultMetricContext implements MetricContext {
-	private MessagePipeline m_pipeline;
+	private MessagePipeline pipeline;
 
 	public DefaultMetricContext(MessagePipeline pipeline) {
-		m_pipeline = pipeline;
+		this.pipeline = pipeline;
 	}
 
 	@Override
@@ -18,6 +18,6 @@ public class DefaultMetricContext implements MetricContext {
 
 	@Override
 	public void add(Metric metric) {
-		m_pipeline.headContext(metric).fireMessage(metric);
+		pipeline.headContext(metric).fireMessage(metric);
 	}
 }

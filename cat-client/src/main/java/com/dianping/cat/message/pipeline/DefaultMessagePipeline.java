@@ -13,19 +13,19 @@ import com.dianping.cat.configuration.ConfigureManager;
 // Component
 public class DefaultMessagePipeline extends MessageHandlerAdaptor implements MessagePipeline, Initializable {
 	// Inject
-	private ConfigureManager m_configureManager;
+	private ConfigureManager configureManager;
 
 	// Inject
-	private Logger m_logger;
+	private Logger logger;
 
 	// Inject
-	private List<MessageHandler> m_handlers = new ArrayList<MessageHandler>();
+	private List<MessageHandler> handlers = new ArrayList<MessageHandler>();
 
-	private MessageHandler m_tail = new TailHandler();
+	private MessageHandler tail = new TailHandler();
 
 	@Override
 	public void addLast(MessageHandler handler) {
-		m_handlers.add(handler);
+		handlers.add(handler);
 	}
 
 	@Override
@@ -35,16 +35,16 @@ public class DefaultMessagePipeline extends MessageHandlerAdaptor implements Mes
 
 	@Override
 	public void initialize(ComponentContext ctx) {
-		m_configureManager = ctx.lookup(ConfigureManager.class);
-		m_logger = ctx.lookup(Logger.class);
+		configureManager = ctx.lookup(ConfigureManager.class);
+		logger = ctx.lookup(Logger.class);
 
 		List<MessageHandler> handlers = ctx.lookupList(MessageHandler.class);
 
 		for (MessageHandler handler : handlers) {
-			m_handlers.add(handler);
+			this.handlers.add(handler);
 		}
 
-		Collections.sort(m_handlers, new Comparator<MessageHandler>() {
+		Collections.sort(this.handlers, new Comparator<MessageHandler>() {
 			@Override
 			public int compare(MessageHandler h1, MessageHandler h2) {
 				return h1.getOrder() - h2.getOrder();
@@ -53,13 +53,13 @@ public class DefaultMessagePipeline extends MessageHandlerAdaptor implements Mes
 	}
 
 	private class Context implements MessageHandlerContext {
-		private MessageSource m_source;
+		private MessageSource source;
 
-		private int m_index;
+		private int index;
 
 		public Context(MessageSource source, int index) {
-			m_source = source;
-			m_index = index;
+			this.source = source;
+			this.index = index;
 		}
 
 		@Override
@@ -71,25 +71,25 @@ public class DefaultMessagePipeline extends MessageHandlerAdaptor implements Mes
 
 		@Override
 		public ConfigureManager getConfigureManager() {
-			return m_configureManager;
+			return configureManager;
 		}
 
 		@Override
 		public Logger getLogger() {
-			return m_logger;
+			return logger;
 		}
 
 		@Override
 		public MessageHandler handler() {
-			if (m_index >= 0 && m_index < m_handlers.size()) {
-				return m_handlers.get(m_index);
+			if (index >= 0 && index < handlers.size()) {
+				return handlers.get(index);
 			}
 
-			return m_tail;
+			return tail;
 		}
 
 		private Context next() {
-			return new Context(m_source, m_index + 1);
+			return new Context(source, index + 1);
 		}
 
 		@Override
@@ -99,20 +99,20 @@ public class DefaultMessagePipeline extends MessageHandlerAdaptor implements Mes
 
 		@Override
 		public MessageSource source() {
-			return m_source;
+			return source;
 		}
 	}
 
 	private class Source implements MessageSource {
-		private Object m_message;
+		private Object message;
 
 		public Source(Object message) {
-			m_message = message;
+			this.message = message;
 		}
 
 		@Override
 		public Object getMessage() {
-			return m_message;
+			return message;
 		}
 
 		@Override

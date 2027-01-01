@@ -12,38 +12,36 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.PooledByteBufAllocator;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class DefaultMetricBag implements MetricBag {
 	@Setter
-	private String m_domain;
+	private String domain;
 
 	@Setter
-	private String m_hostName;
+	private String hostName;
 
 	@Setter
-	private String m_ipAddress;
+	private String ipAddress;
 
-	private List<Metric> m_metrics = new ArrayList<>();
+	private List<Metric> metrics = new ArrayList<>();
 
 	@Override
 	public String getDomain() {
-		return m_domain;
+		return domain;
 	}
 
 	@Override
 	public String getHostName() {
-		return m_hostName;
+		return hostName;
 	}
 
 	@Override
 	public String getIpAddress() {
-		return m_ipAddress;
+		return ipAddress;
 	}
 
 	public List<Metric> getMetrics() {
-		return m_metrics;
+		return metrics;
 	}
 
 	@Override

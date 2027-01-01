@@ -47,9 +47,9 @@ public class DefaultMessageManager implements MessageManager {
     private MessageIdFactory factory = MessageIdFactory.getInstance();
     private AtomicInteger sampleCount = new AtomicInteger();
     private ThreadLocal<Context> context = new ThreadLocal<Context>();
-    private static CatLogger LOGGER = CatLogger.getInstance();
+    private static final CatLogger LOGGER = CatLogger.getInstance();
     private TransactionHelper validator = new TransactionHelper();
-    private static MessageManager INSTANCE = new DefaultMessageManager();
+    private static final MessageManager INSTANCE = new DefaultMessageManager();
 
     public static MessageManager getInstance() {
         return INSTANCE;

@@ -8,7 +8,7 @@ import com.dianping.cat.message.pipeline.MessageHandlerContext;
 
 // Component
 public class MessageTreeSetHeader extends MessageHandlerAdaptor {
-	public static String ID = "message-tree-set-header";
+	public static final String ID = "message-tree-set-header";
 
 	@Override
 	public int getOrder() {

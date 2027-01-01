@@ -46,20 +46,20 @@ import lombok.extern.slf4j.Slf4j;
 public class MessageIdFactory implements Initializable {
 	public static final long HOUR = 3600 * 1000L;
 
-	private File m_baseDir;
+	private File baseDir;
 
-	private String m_ipAddress;
+	private String ipAddress;
 
-	private AtomicBoolean m_initialized = new AtomicBoolean();
+	private AtomicBoolean initialized = new AtomicBoolean();
 
 	// builder for current domain
-	private Builder m_builder;
+	private Builder builder;
 
-	private Map<String, Builder> m_builders = new HashMap<String, Builder>();
+	private Map<String, Builder> builders = new HashMap<String, Builder>();
 
 	public void close() {
-		if (m_initialized.get()) {
-			for (Builder builder : m_builders.values()) {
+		if (initialized.get()) {
+			for (Builder builder : builders.values()) {
 				builder.close();
 			}
 		}
@@ -67,18 +67,18 @@ public class MessageIdFactory implements Initializable {
 
 	private Builder findOrCreateBuilder(String domain) {
 		if (domain == null) {
-			return m_builder;
+			return this.builder;
 		}
 
-		Builder builder = m_builders.get(domain);
+		Builder builder = builders.get(domain);
 
 		if (builder == null) {
-			synchronized (m_builders) {
-				builder = m_builders.get(domain);
+			synchronized (builders) {
+				builder = builders.get(domain);
 
 				if (builder == null) {
 					builder = new Builder(domain);
-					m_builders.put(domain, builder);
+					builders.put(domain, builder);
 				}
 			}
 		}
@@ -97,7 +97,7 @@ public class MessageIdFactory implements Initializable {
 	}
 
 	protected String getIpAddress() {
-		if (m_ipAddress == null) {
+		if (ipAddress == null) {
 			String ip = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
 			List<String> items = Splitters.by('.').noEmptyItem().split(ip);
 
@@ -115,15 +115,15 @@ public class MessageIdFactory implements Initializable {
 					sb.append(Integer.toHexString(b & 0x0F));
 				}
 
-				m_ipAddress = sb.toString();
+				ipAddress = sb.toString();
 			} else {
 				log.error("Unrecognized IP: {}. Use loopback IP for CAT message id.", ip);
 
-				m_ipAddress = "7f000001";
+				ipAddress = "7f000001";
 			}
 		}
 
-		return m_ipAddress;
+		return ipAddress;
 	}
 
 	public String getNextId() {
@@ -131,7 +131,7 @@ public class MessageIdFactory implements Initializable {
 	}
 
 	public String getNextId(String domain) {
-		if (m_initialized.get()) {
+		if (initialized.get()) {
 			Builder builder = findOrCreateBuilder(domain);
 
 			if (builder != null) {
@@ -145,10 +145,10 @@ public class MessageIdFactory implements Initializable {
 	}
 
 	void initialize(File baseDir, String domain) {
-		m_baseDir = baseDir;
-		m_baseDir.mkdirs();
-		m_builder = findOrCreateBuilder(domain);
-		m_initialized.set(true);
+		this.baseDir = baseDir;
+		this.baseDir.mkdirs();
+		builder = findOrCreateBuilder(domain);
+		initialized.set(true);
 
 		Runtime.getRuntime().addShutdownHook(new Thread() {
 			@Override
@@ -163,38 +163,38 @@ public class MessageIdFactory implements Initializable {
 	}
 
 	class Builder {
-		private String m_domain;
+		private String domain;
 
-		private AtomicLong m_lastHour = new AtomicLong();
+		private AtomicLong lastHour = new AtomicLong();
 
-		private AtomicInteger m_batchStart;
+		private AtomicInteger batchStart;
 
-		private AtomicInteger m_batchOffset;
+		private AtomicInteger batchOffset;
 
-		private RandomAccessFile m_markFile;
+		private RandomAccessFile markFile;
 
-		private MappedByteBuffer m_byteBuffer;
+		private MappedByteBuffer byteBuffer;
 
 		public Builder(String domain) {
-			File file = new File(m_baseDir, domain + ".mark");
+			File file = new File(baseDir, domain + ".mark");
 
-			m_domain = domain;
-			m_batchStart = new AtomicInteger();
-			m_batchOffset = new AtomicInteger();
+			this.domain = domain;
+			batchStart = new AtomicInteger();
+			batchOffset = new AtomicInteger();
 
 			try {
-				m_markFile = new RandomAccessFile(file, "rw");
-				m_byteBuffer = m_markFile.getChannel().map(MapMode.READ_WRITE, 0, 20);
+				markFile = new RandomAccessFile(file, "rw");
+				byteBuffer = markFile.getChannel().map(MapMode.READ_WRITE, 0, 20);
 			} catch (Throwable e) {
 				throw new IllegalStateException(String.format("Unable to access mark file(%s)!", file), e);
 			}
 		}
 
 		public String buildNextId() {
-			StringBuilder sb = new StringBuilder(m_domain.length() + 32);
+			StringBuilder sb = new StringBuilder(domain.length() + 32);
 			long hour = getHour();
 
-			sb.append(m_domain);
+			sb.append(domain);
 			sb.append('-');
 			sb.append(getIpAddress());
 			sb.append('-');
@@ -207,46 +207,46 @@ public class MessageIdFactory implements Initializable {
 
 		public void close() {
 			try {
-				m_markFile.close();
+				markFile.close();
 			} catch (Exception e) {
 				// ignore it
 			}
 		}
 
 		private synchronized int getIndex(long hour) {
-			int offset = m_batchOffset.incrementAndGet();
+			int offset = batchOffset.incrementAndGet();
 
-			if (m_lastHour.get() != hour || offset >= getBatchSize()) {
+			if (this.lastHour.get() != hour || offset >= getBatchSize()) {
 				FileLock lock = null;
 
 				try {
 					// lock could be null in case of CAT is stopping in progress
 					lock = lock();
 
-					int limit = m_byteBuffer.limit();
-					long lastHour = limit >= 12 ? m_byteBuffer.getLong(4) : 0;
+					int limit = byteBuffer.limit();
+					long lastHour = limit >= 12 ? byteBuffer.getLong(4) : 0;
 
 					if (lastHour == hour) { // same hour
-						int start = limit >= 4 ? m_byteBuffer.getInt(0) : 0;
+						int start = limit >= 4 ? byteBuffer.getInt(0) : 0;
 
-						m_batchStart.set(start);
+						batchStart.set(start);
 					} else {
-						m_batchStart.set(0);
+						batchStart.set(0);
 					}
 
 					offset = 0;
-					m_lastHour.set(hour);
-					m_batchOffset.set(0);
-					m_byteBuffer.putInt(0, m_batchStart.get() + getBatchSize());
-					m_byteBuffer.putLong(4, hour);
+					this.lastHour.set(hour);
+					batchOffset.set(0);
+					byteBuffer.putInt(0, batchStart.get() + getBatchSize());
+					byteBuffer.putLong(4, hour);
 
 					if (lock != null) {
-						m_markFile.getChannel().force(false);
+						markFile.getChannel().force(false);
 					}
 				} catch (InterruptedException e) {
 					// ignore it
 				} catch (Throwable e) {
-					log.error("Unable to update CAT message id mark file for domain({}).", m_domain, e);
+					log.error("Unable to update CAT message id mark file for domain({}).", domain, e);
 				} finally {
 					if (lock != null) {
 						try {
@@ -258,7 +258,7 @@ public class MessageIdFactory implements Initializable {
 				}
 			}
 
-			return m_batchStart.get() + offset;
+			return batchStart.get() + offset;
 		}
 
 		private FileLock lock() throws InterruptedException {
@@ -266,11 +266,11 @@ public class MessageIdFactory implements Initializable {
 
 			while (lock == null) {
 				try {
-					lock = m_markFile.getChannel().tryLock();
+					lock = markFile.getChannel().tryLock();
 				} catch (ClosedChannelException e) {
 					return null;
 				} catch (Exception e) {
-					log.warn("Unable to lock CAT message id mark file for domain({}).", m_domain, e);
+					log.warn("Unable to lock CAT message id mark file for domain({}).", domain, e);
 					return null;
 				}
 

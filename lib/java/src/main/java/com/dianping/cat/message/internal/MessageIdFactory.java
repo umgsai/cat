@@ -46,7 +46,7 @@ public class MessageIdFactory {
     private String idPrefix;
     private String idPrefixOfMultiMode;
     private static final long HOUR = 3600 * 1000L;
-    private static MessageIdFactory INSTANCE = new MessageIdFactory();
+    private static final MessageIdFactory INSTANCE = new MessageIdFactory();
     private Map<String, AtomicInteger> map = new ConcurrentHashMap<String, AtomicInteger>(100);
 
     public static MessageIdFactory getInstance() {

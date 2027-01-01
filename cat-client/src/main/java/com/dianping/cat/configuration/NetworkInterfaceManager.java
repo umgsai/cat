@@ -33,7 +33,7 @@ import lombok.extern.slf4j.Slf4j;
 public enum NetworkInterfaceManager {
 	INSTANCE;
 
-	private InetAddress m_local;
+	private InetAddress local;
 
 	private NetworkInterfaceManager() {
 		load();
@@ -68,14 +68,14 @@ public enum NetworkInterfaceManager {
 	}
 
 	public String getLocalHostAddress() {
-		return m_local.getHostAddress();
+		return local.getHostAddress();
 	}
 
 	public String getLocalHostName() {
 		try {
 			return InetAddress.getLocalHost().getHostName();
 		} catch (UnknownHostException e) {
-			return m_local.getHostName();
+			return local.getHostName();
 		}
 	}
 
@@ -96,7 +96,7 @@ public enum NetworkInterfaceManager {
 
 		if (ip != null) {
 			try {
-				m_local = InetAddress.getByName(ip);
+				this.local = InetAddress.getByName(ip);
 				return;
 			} catch (Exception e) {
 				log.warn("Invalid CAT host.ip({}), continue detecting local network interface.", ip, e);
@@ -118,7 +118,7 @@ public enum NetworkInterfaceManager {
 			} catch (Exception e) {
 				// ignore
 			}
-			m_local = local;
+			this.local = local;
 		} catch (SocketException e) {
 			// ignore it
 		}

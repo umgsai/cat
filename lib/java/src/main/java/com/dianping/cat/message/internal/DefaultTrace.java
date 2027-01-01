@@ -22,7 +22,7 @@ import com.dianping.cat.message.Trace;
 import com.dianping.cat.message.spi.MessageManager;
 
 public class DefaultTrace extends AbstractMessage implements Trace {
-    private MessageManager m_manager;
+    private MessageManager messageManager;
 
     public DefaultTrace(String type, String name) {
         super(type, name);
@@ -31,15 +31,15 @@ public class DefaultTrace extends AbstractMessage implements Trace {
     public DefaultTrace(String type, String name, MessageManager manager) {
         super(type, name);
 
-        m_manager = manager;
+        messageManager = manager;
     }
 
     @Override
     public void complete() {
         setCompleted(true);
 
-        if (m_manager != null) {
-            m_manager.add(this);
+        if (messageManager != null) {
+            messageManager.add(this);
         }
     }
 }

@@ -4,22 +4,22 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class DaemonThreadFactory implements ThreadFactory {
-	private ThreadGroup m_threadGroup;
+	private ThreadGroup threadGroup;
 
-	private String m_name;
+	private String name;
 
-	private AtomicInteger m_index = new AtomicInteger();
+	private AtomicInteger index = new AtomicInteger();
 
 	public DaemonThreadFactory(String name) {
-		m_threadGroup = new ThreadGroup(name);
-		m_name = name;
+		threadGroup = new ThreadGroup(name);
+		this.name = name;
 	}
 
 	@Override
 	public Thread newThread(Runnable r) {
-		int nextIndex = m_index.getAndIncrement(); // always increase by one
-		String threadName = m_name + "-" + nextIndex;
-		Thread thread = new Thread(m_threadGroup, r, threadName);
+		int nextIndex = index.getAndIncrement(); // always increase by one
+		String threadName = name + "-" + nextIndex;
+		Thread thread = new Thread(threadGroup, r, threadName);
 
 		thread.setDaemon(true);
 		return thread;

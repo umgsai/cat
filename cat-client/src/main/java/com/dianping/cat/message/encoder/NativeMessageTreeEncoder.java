@@ -1,6 +1,6 @@
 package com.dianping.cat.message.encoder;
 
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import com.dianping.cat.message.Event;
@@ -55,16 +55,14 @@ public class NativeMessageTreeEncoder implements MessageTreeEncoder {
 	}
 
 	private static class Context {
-		private static Charset UTF8 = Charset.forName("UTF-8");;
-
-		private MessageTree m_tree;
+		private MessageTree tree;
 
 		public Context(MessageTree tree) {
-			m_tree = tree;
+			this.tree = tree;
 		}
 
 		public MessageTree getMessageTree() {
-			return m_tree;
+			return tree;
 		}
 
 		public void writeDuration(ByteBuf buf, long duration) {
@@ -79,7 +77,7 @@ public class NativeMessageTreeEncoder implements MessageTreeEncoder {
 			if (StringUtils.isEmpty(str)) {
 				writeVarint(buf, 0);
 			} else {
-				byte[] data = str.getBytes(UTF8);
+				byte[] data = str.getBytes(StandardCharsets.UTF_8);
 
 				writeVarint(buf, data.length);
 				buf.writeBytes(data);

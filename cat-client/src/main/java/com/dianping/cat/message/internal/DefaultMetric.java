@@ -22,93 +22,91 @@ import com.dianping.cat.message.Metric;
 import com.dianping.cat.message.context.MetricContext;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class DefaultMetric implements Metric {
-	private MetricContext m_ctx;
+	private MetricContext metricContext;
 
-	private String m_name;
+	private String name;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private long m_timestamp;
+	private long timestamp;
 
-	private Kind m_kind;
+	private Kind kind;
 
-	private int m_count;
+	private int count;
 
-	private double m_sum;
+	private double sum;
 
-	private long m_duration;
+	private long duration;
 
 	public DefaultMetric(MetricContext ctx, String name) {
-		m_ctx = ctx;
-		m_name = name;
-		m_timestamp = System.currentTimeMillis();
+		metricContext = ctx;
+		this.name = name;
+		timestamp = System.currentTimeMillis();
 	}
 
 	@Override
 	public void count(int quantity) {
-		m_kind = Kind.COUNT;
-		m_count += quantity;
-		m_ctx.add(this);
+		kind = Kind.COUNT;
+		count += quantity;
+		metricContext.add(this);
 	}
 
 	@Override
 	public void duration(int quantity, long durationInMillis) {
-		m_kind = Kind.DURATION;
-		m_count += quantity;
-		m_duration += durationInMillis;
-		m_ctx.add(this);
+		kind = Kind.DURATION;
+		count += quantity;
+		duration += durationInMillis;
+		metricContext.add(this);
 	}
 
 	@Override
 	public int getCount() {
-		return m_count;
+		return count;
 	}
 
 	@Override
 	public long getDuration() {
-		return m_duration;
+		return duration;
 	}
 
 	@Override
 	public String getName() {
-		return m_name;
+		return name;
 	}
 
 	@Override
 	public long getTimestamp() {
-		return m_timestamp;
+		return timestamp;
 	}
 
 	@Override
 	public double getSum() {
-		return m_sum;
+		return sum;
 	}
 
 	@Override
 	public Kind getKind() {
-		return m_kind;
+		return kind;
 	}
 
 	@Override
 	public void sum(int count, double sum) {
-		m_kind = Kind.SUM;
-		m_count += count;
-		m_sum += sum;
-		m_ctx.add(this);
+		kind = Kind.SUM;
+		this.count += count;
+		this.sum += sum;
+		metricContext.add(this);
 	}
 
 	@Override
 	public String toString() {
-		return String.format("Metric(type=%s, count=%s, total=%s, duration=%s)", m_kind, m_count, m_sum, m_duration);
+		return String.format("Metric(type=%s, count=%s, total=%s, duration=%s)", kind, count, sum, duration);
 	}
 
 	@Override
 	public void add(Metric metric) {
-		m_count += metric.getCount();
-		m_sum += metric.getSum();
-		m_duration += metric.getDuration();
+		count += metric.getCount();
+		sum += metric.getSum();
+		duration += metric.getDuration();
 	}
 }

@@ -19,15 +19,15 @@ public class Splitters {
    }
 
    public static class MapSplitter {
-      private char m_pairSeparator;
+      private char pairSeparator;
 
-      private char m_keyValueSeparator;
+      private char keyValueSeparator;
 
-      private boolean m_trim;
+      private boolean trim;
 
       MapSplitter(char pairSeparator, char keyValueSeparator) {
-         m_pairSeparator = pairSeparator;
-         m_keyValueSeparator = keyValueSeparator;
+         this.pairSeparator = pairSeparator;
+         this.keyValueSeparator = keyValueSeparator;
       }
 
       protected void doCharSplit(String str, Map<String, String> map) {
@@ -39,11 +39,11 @@ public class Splitters {
          for (int i = 0; i < len; i++) {
             char ch = str.charAt(i);
 
-            if (ch == m_keyValueSeparator && inKey) {
+            if (ch == keyValueSeparator && inKey) {
                inKey = false;
-            } else if (ch == m_pairSeparator) {
+            } else if (ch == pairSeparator) {
                if (key.length() > 0) {
-                  if (m_trim) {
+                  if (trim) {
                      map.put(key.toString().trim(), value.toString().trim());
                   } else {
                      map.put(key.toString(), value.toString());
@@ -63,7 +63,7 @@ public class Splitters {
          }
 
          if (key.length() > 0) {
-            if (m_trim) {
+            if (trim) {
                map.put(key.toString().trim(), value.toString().trim());
             } else {
                map.put(key.toString(), value.toString());
@@ -84,30 +84,30 @@ public class Splitters {
       }
 
       public MapSplitter trim() {
-         m_trim = true;
+         trim = true;
          return this;
       }
    }
 
    public static class StringSplitter {
-      private char m_charDelimeter;
+      private char charDelimiter;
 
-      private String m_stringDelimeter;
+      private String stringDelimiter;
 
-      private boolean m_trim;
+      private boolean trim;
 
-      private boolean m_noEmptyItem;
+      private boolean noEmptyItem;
 
       StringSplitter(char delimiter) {
-         m_charDelimeter = delimiter;
+         charDelimiter = delimiter;
       }
 
       StringSplitter(String delimiter) {
-         m_stringDelimeter = delimiter;
+         stringDelimiter = delimiter;
       }
 
       protected void doCharSplit(String str, List<String> list) {
-         char delimiter = m_charDelimeter;
+         char delimiter = charDelimiter;
          int len = str.length();
          StringBuilder sb = new StringBuilder(len);
 
@@ -119,11 +119,11 @@ public class Splitters {
 
                sb.setLength(0);
 
-               if (m_trim) {
+               if (trim) {
                   item = item.trim();
                }
 
-               if (m_noEmptyItem && item.length() == 0) {
+               if (noEmptyItem && item.length() == 0) {
                   continue;
                }
 
@@ -135,7 +135,7 @@ public class Splitters {
       }
 
       protected void doStringSplit(String source, List<String> list) {
-         String delimiter = m_stringDelimeter;
+         String delimiter = stringDelimiter;
          int len = delimiter.length();
          int offset = 0;
          int index = source.indexOf(delimiter, offset);
@@ -149,11 +149,11 @@ public class Splitters {
                part = source.substring(offset, index);
             }
 
-            if (m_trim) {
+            if (trim) {
                part = part.trim();
             }
 
-            if (!m_noEmptyItem || part.length() > 0) {
+            if (!noEmptyItem || part.length() > 0) {
                list.add(part);
             }
 
@@ -167,7 +167,7 @@ public class Splitters {
       }
 
       public StringSplitter noEmptyItem() {
-         m_noEmptyItem = true;
+         noEmptyItem = true;
          return this;
       }
 
@@ -177,9 +177,9 @@ public class Splitters {
 
       public List<String> split(String str, List<String> list) {
          if (str != null) {
-            if (m_charDelimeter > 0) {
+            if (charDelimiter > 0) {
                doCharSplit(str, list);
-            } else if (m_stringDelimeter != null) {
+            } else if (stringDelimiter != null) {
                doStringSplit(str, list);
             }
          }
@@ -188,7 +188,7 @@ public class Splitters {
       }
 
       public StringSplitter trim() {
-         m_trim = true;
+         trim = true;
          return this;
       }
    }

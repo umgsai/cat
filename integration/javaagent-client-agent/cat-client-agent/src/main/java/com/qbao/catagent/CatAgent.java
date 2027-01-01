@@ -25,18 +25,18 @@ import java.lang.instrument.Instrumentation;
  */
 public class CatAgent {
 	
-	private static Instrumentation s_instrumentation;
+    private static Instrumentation instrumentation;
     
-    private static ClassFileTransformer s_transformer;
+    private static ClassFileTransformer transformer;
     
     public static void premain(String options, Instrumentation instrumentation) {
-    	/* Handle duplicate agents */
-    	if (s_instrumentation != null) {
-    		return;
-    	}
-        s_instrumentation = instrumentation;
-        s_transformer = new ClassPathPreSetAgentAdapter(options);
-        s_instrumentation.addTransformer(s_transformer);
+        /* Handle duplicate agents */
+        if (CatAgent.instrumentation != null) {
+            return;
+        }
+        CatAgent.instrumentation = instrumentation;
+        transformer = new ClassPathPreSetAgentAdapter(options);
+        CatAgent.instrumentation.addTransformer(transformer);
     }
 
     
@@ -45,10 +45,10 @@ public class CatAgent {
     }
     
     public static Instrumentation getInstrumentation() {
-        if (s_instrumentation == null) {
+        if (instrumentation == null) {
             throw new UnsupportedOperationException(
                 "CatClient agent was started via '-javaagent' (preMain) ");
         }
-        return s_instrumentation;
+        return instrumentation;
     }
 }

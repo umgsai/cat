@@ -36,7 +36,7 @@ public class DefaultMessageProducer implements MessageProducer {
     private MessageIdFactory factory = MessageIdFactory.getInstance();
     private static ConcurrentMap<Long, ConcurrentHashMap<String, AtomicInteger>> stack = new ConcurrentHashMap<Long, ConcurrentHashMap<String, AtomicInteger>>();
     private static final String ERROR = "ERROR";
-    private static MessageProducer INSTANCE = new DefaultMessageProducer();
+    private static final MessageProducer INSTANCE = new DefaultMessageProducer();
 
     public static void clearCache() {
         long time = System.currentTimeMillis() / 1000 / 60 - 3;
