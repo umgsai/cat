@@ -9,7 +9,12 @@ import java.util.Map;
 import com.dianping.cat.consumer.heartbeat.model.BaseEntity;
 import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Extension extends BaseEntity<Extension> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    private Map<String, Detail> m_details = new LinkedHashMap<String, Detail>();
@@ -92,11 +97,6 @@ public class Extension extends BaseEntity<Extension> {
 
    public Detail removeDetail(String id) {
       return m_details.remove(id);
-   }
-
-   public Extension setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

@@ -6,11 +6,18 @@ import static com.dianping.cat.consumer.event.model.Constants.ENTITY_RANGE;
 import com.dianping.cat.consumer.event.model.BaseEntity;
 import com.dianping.cat.consumer.event.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Range extends BaseEntity<Range> {
+   @Setter
    private Integer m_value;
 
+   @Setter
    private int m_count;
 
+   @Setter
    private int m_fails;
 
    public Range() {
@@ -88,21 +95,6 @@ public class Range extends BaseEntity<Range> {
       m_count = other.getCount();
 
       m_fails = other.getFails();
-   }
-
-   public Range setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public Range setFails(int fails) {
-      m_fails = fails;
-      return this;
-   }
-
-   public Range setValue(Integer value) {
-      m_value = value;
-      return this;
    }
 
 }

@@ -25,8 +25,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads.Task;
 import org.apache.commons.lang3.StringUtils;
@@ -59,10 +57,12 @@ import com.dianping.cat.service.ProjectService;
 
 import jakarta.annotation.Resource;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class HeartbeatAlert implements Task {
-	private static final Logger LOGGER = LoggerFactory.getLogger(HeartbeatAlert.class);
-
 	protected static final long DURATION = TimeHelper.ONE_MINUTE;
 
 	private static final int DATA_ALREADY_MINUTE = 1;
@@ -70,6 +70,7 @@ public class HeartbeatAlert implements Task {
 	@Resource
 	protected HeartbeatRuleConfigManager heartbeatRuleConfigManager;
 
+	@Setter
 	@Resource
 	protected DataChecker dataChecker;
 
@@ -82,9 +83,11 @@ public class HeartbeatAlert implements Task {
 	@Resource
 	private HeartbeatDisplayPolicyManager heartbeatDisplayPolicyManager;
 
+	@Setter
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
+	@Setter
 	@Resource
 	private ProjectService projectService;
 
@@ -111,7 +114,7 @@ public class HeartbeatAlert implements Task {
 
 					array[index] = detail.getValue() / unit;
 				} catch (Exception e) {
-					LOGGER.warn("Unable to calculate heartbeat extension metric, periodMinute={}, metric={}:{}.",
+					log.warn("Unable to calculate heartbeat extension metric, periodMinute={}, metric={}:{}.",
 							period.getMinute(), metric.getKey(), metric.getValue(), e);
 					array[index] = 0;
 				}
@@ -366,7 +369,7 @@ public class HeartbeatAlert implements Task {
 				}
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to process heartbeat alert metric, domain={}, ip={}, metric={}, maxMinute={}.", domain,
+			log.error("Unable to process heartbeat alert metric, domain={}, ip={}, metric={}, maxMinute={}.", domain,
 					ip, metric, maxMinute, e);
 			Cat.logError(e);
 		}
@@ -383,13 +386,13 @@ public class HeartbeatAlert implements Task {
 			try {
 				Set<String> domains = projectService.findAllDomains();
 
-				LOGGER.info("Heartbeat alert cycle started, domainCount={}.", domains.size());
+				log.info("Heartbeat alert cycle started, domainCount={}.", domains.size());
 				for (String domain : domains) {
 					if (serverFilterConfigManager.validateDomain(domain) && StringUtils.isNotEmpty(domain)) {
 						try {
 							processDomain(domain);
 						} catch (Exception e) {
-							LOGGER.error("Unable to process heartbeat alert domain, domain={}.", domain, e);
+							log.error("Unable to process heartbeat alert domain, domain={}.", domain, e);
 							Cat.logError(e);
 						}
 					}
@@ -397,7 +400,7 @@ public class HeartbeatAlert implements Task {
 				t.setStatus(Transaction.SUCCESS);
 			} catch (Exception e) {
 				t.setStatus(e);
-				LOGGER.error("Heartbeat alert cycle failed.", e);
+				log.error("Heartbeat alert cycle failed.", e);
 			} finally {
 				t.complete();
 			}
@@ -408,7 +411,7 @@ public class HeartbeatAlert implements Task {
 					Thread.sleep(DURATION - duration);
 				}
 			} catch (InterruptedException e) {
-				LOGGER.warn("Heartbeat alert task interrupted.");
+				log.warn("Heartbeat alert task interrupted.");
 				active = false;
 			}
 		}
@@ -419,10 +422,6 @@ public class HeartbeatAlert implements Task {
 
 	}
 
-	public void setDataChecker(DataChecker dataChecker) {
-		this.dataChecker = dataChecker;
-	}
-
 	public void setDisplayManager(HeartbeatDisplayPolicyManager displayManager) {
 		heartbeatDisplayPolicyManager = displayManager;
 	}
@@ -431,20 +430,12 @@ public class HeartbeatAlert implements Task {
 		heartbeatModelService = heartbeatService;
 	}
 
-	public void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
-	}
-
 	public void setRuleConfigManager(HeartbeatRuleConfigManager ruleConfigManager) {
 		heartbeatRuleConfigManager = ruleConfigManager;
 	}
 
 	public void setSendManager(AlertManager sendManager) {
 		alertManager = sendManager;
-	}
-
-	public void setServerFilterConfigManager(ServerFilterConfigManager serverFilterConfigManager) {
-		this.serverFilterConfigManager = serverFilterConfigManager;
 	}
 
 }

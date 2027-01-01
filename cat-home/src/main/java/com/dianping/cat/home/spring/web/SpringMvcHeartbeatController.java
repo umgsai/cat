@@ -52,6 +52,9 @@ import lombok.Data;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 @Controller
 public class SpringMvcHeartbeatController {
 	private static final int MINUTE_ONE_DAY = 1440;
@@ -74,6 +77,7 @@ public class SpringMvcHeartbeatController {
 	@Resource
 	private HostinfoService hostinfoService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private JsonBuilder jsonBuilder;
 
@@ -651,10 +655,6 @@ public class SpringMvcHeartbeatController {
 		Domain sampleDomain = sampleConfigManager.getConfig().findDomain(domain);
 
 		return sampleDomain == null ? 1.0 : sampleDomain.getSample();
-	}
-
-	void setJsonBuilder(JsonBuilder jsonBuilder) {
-		this.jsonBuilder = jsonBuilder;
 	}
 
 	private void updateMetricArray(Map<String, double[]> datas, int minute, String metricName, double value) {

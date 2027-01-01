@@ -24,8 +24,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.tuple.Pair;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.alarm.spi.AlertEntity;
@@ -34,10 +32,11 @@ import com.dianping.cat.alarm.spi.AlertType;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class DecoratorManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DecoratorManager.class);
-
 	@Resource
 	private List<Decorator> decoratorList = Collections.emptyList();
 
@@ -56,7 +55,7 @@ public class DecoratorManager {
 
 			return Pair.of(title, content);
 		} else {
-			LOGGER.error("Alert decorator is not configured, alertType={}, availableDecorators={}.", alertType.getName(),
+			log.error("Alert decorator is not configured, alertType={}, availableDecorators={}.", alertType.getName(),
 			      decorators.keySet());
 			throw new RuntimeException("error alert type:" + alert.getType());
 		}
@@ -77,9 +76,9 @@ public class DecoratorManager {
 				decorators = copyDecorators(decorators);
 			}
 			if (decorators.isEmpty()) {
-				LOGGER.warn("Alert decorator manager has no configured decorators.");
+				log.warn("Alert decorator manager has no configured decorators.");
 			} else {
-				LOGGER.info("Initialized alert decorator manager from Spring injection, decoratorKeys={}.",
+				log.info("Initialized alert decorator manager from Spring injection, decoratorKeys={}.",
 				      decorators.keySet());
 			}
 			initialized = true;
@@ -105,13 +104,13 @@ public class DecoratorManager {
 			String id = decorator.getId();
 
 			if (id == null || id.length() == 0) {
-				LOGGER.warn("Ignore alert decorator without id, decoratorClass={}.", decorator.getClass().getName());
+				log.warn("Ignore alert decorator without id, decoratorClass={}.", decorator.getClass().getName());
 				continue;
 			}
 			Decorator previous = result.put(id, decorator);
 
 			if (previous != null) {
-				LOGGER.warn("Duplicate alert decorator id detected, id={}, previousClass={}, currentClass={}.", id,
+				log.warn("Duplicate alert decorator id detected, id={}, previousClass={}, currentClass={}.", id,
 				      previous.getClass().getName(), decorator.getClass().getName());
 			}
 		}
@@ -127,7 +126,7 @@ public class DecoratorManager {
 
 	public void setDecorators(Map<String, Decorator> decorators) {
 		this.decorators = copyDecorators(decorators);
-		LOGGER.info("Configured alert decorators from Spring, decoratorKeys={}.", this.decorators.keySet());
+		log.info("Configured alert decorators from Spring, decoratorKeys={}.", this.decorators.keySet());
 	}
 
 	public Map<String, Decorator> getDecorators() {

@@ -29,8 +29,13 @@ import com.dianping.cat.home.heavy.entity.HeavySql;
 import com.dianping.cat.home.heavy.entity.Service;
 import com.dianping.cat.home.heavy.entity.Url;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class MatrixReportVisitor extends BaseVisitor {
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private HeavyReport m_report;
 
 	private String m_currentDomain;
@@ -38,11 +43,6 @@ public class MatrixReportVisitor extends BaseVisitor {
 	private String m_currentType;
 
 	private String m_currentName;
-
-	public MatrixReportVisitor setReport(HeavyReport report) {
-		m_report = report;
-		return this;
-	}
 
 	private void updateService(Service service, String logview, long max) {
 		service.setDomain(m_currentDomain);

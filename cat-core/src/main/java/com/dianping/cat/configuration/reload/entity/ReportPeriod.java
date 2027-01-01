@@ -3,7 +3,12 @@ package com.dianping.cat.configuration.reload.entity;
 import com.dianping.cat.configuration.reload.BaseEntity;
 import com.dianping.cat.configuration.reload.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class ReportPeriod extends BaseEntity<ReportPeriod> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    public ReportPeriod() {
@@ -48,11 +53,6 @@ public class ReportPeriod extends BaseEntity<ReportPeriod> {
       if (other.getId() != null) {
          m_id = other.getId();
       }
-   }
-
-   public ReportPeriod setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

@@ -28,9 +28,12 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component("event-historical")
 public class HistoricalEventService extends BaseHistoricalModelService<EventReport> {
 
+	@Setter
 	@Resource
 	private EventReportService reportService;
 
@@ -49,10 +52,6 @@ public class HistoricalEventService extends BaseHistoricalModelService<EventRepo
 
 	private EventReport getReportFromDatabase(long timestamp, String domain) throws Exception {
 		return reportService.queryReport(domain, new Date(timestamp), new Date(timestamp + TimeHelper.ONE_HOUR));
-	}
-
-	public void setReportService(EventReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

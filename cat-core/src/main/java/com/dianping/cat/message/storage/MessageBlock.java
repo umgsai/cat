@@ -21,9 +21,14 @@ package com.dianping.cat.message.storage;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class MessageBlock {
 	private String m_dataFile;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private byte[] m_data;
 
 	private List<Integer> m_indexes = new ArrayList<Integer>(32);
@@ -45,10 +50,6 @@ public class MessageBlock {
 
 	public byte[] getData() {
 		return m_data;
-	}
-
-	public void setData(byte[] data) {
-		m_data = data;
 	}
 
 	public String getDataFile() {

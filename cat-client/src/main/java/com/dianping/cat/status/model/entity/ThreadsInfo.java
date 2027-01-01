@@ -3,21 +3,33 @@ package com.dianping.cat.status.model.entity;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class ThreadsInfo extends BaseEntity<ThreadsInfo> {
+   @Setter
    private int m_count;
 
+   @Setter
    private int m_daemonCount;
 
+   @Setter
    private int m_peekCount;
 
+   @Setter
    private int m_totalStartedCount;
 
+   @Setter
    private int m_catThreadCount;
 
+   @Setter
    private int m_pigeonThreadCount;
 
+   @Setter
    private int m_httpThreadCount;
 
+   @Setter
    private String m_dump;
 
    public ThreadsInfo() {
@@ -135,46 +147,6 @@ public class ThreadsInfo extends BaseEntity<ThreadsInfo> {
       m_pigeonThreadCount = other.getPigeonThreadCount();
 
       m_httpThreadCount = other.getHttpThreadCount();
-   }
-
-   public ThreadsInfo setCatThreadCount(int catThreadCount) {
-      m_catThreadCount = catThreadCount;
-      return this;
-   }
-
-   public ThreadsInfo setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public ThreadsInfo setDaemonCount(int daemonCount) {
-      m_daemonCount = daemonCount;
-      return this;
-   }
-
-   public ThreadsInfo setDump(String dump) {
-      m_dump = dump;
-      return this;
-   }
-
-   public ThreadsInfo setHttpThreadCount(int httpThreadCount) {
-      m_httpThreadCount = httpThreadCount;
-      return this;
-   }
-
-   public ThreadsInfo setPeekCount(int peekCount) {
-      m_peekCount = peekCount;
-      return this;
-   }
-
-   public ThreadsInfo setPigeonThreadCount(int pigeonThreadCount) {
-      m_pigeonThreadCount = pigeonThreadCount;
-      return this;
-   }
-
-   public ThreadsInfo setTotalStartedCount(int totalStartedCount) {
-      m_totalStartedCount = totalStartedCount;
-      return this;
    }
 
 }

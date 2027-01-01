@@ -20,24 +20,36 @@ package com.dianping.cat.report.page.cross.display;
 
 import com.dianping.cat.consumer.cross.model.entity.Name;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class NameDetailInfo {
 
+	@Setter
 	private String m_type;
 
+	@Setter
 	private double m_avg;
 
+	@Setter
 	private long m_failureCount;
 
+	@Setter
 	private double m_failurePercent;
 
+	@Setter
 	private String m_id;
 
+	@Setter
 	private String m_ip;
 
 	private long m_seconds;
 
+	@Setter
 	private double m_sum;
 
+	@Setter
 	private long m_totalCount;
 
 	private double m_tps;
@@ -53,56 +65,28 @@ public class NameDetailInfo {
 		return m_avg;
 	}
 
-	public void setAvg(double avg) {
-		m_avg = avg;
-	}
-
 	public long getFailureCount() {
 		return m_failureCount;
-	}
-
-	public void setFailureCount(long failureCount) {
-		m_failureCount = failureCount;
 	}
 
 	public double getFailurePercent() {
 		return m_failurePercent;
 	}
 
-	public void setFailurePercent(double failrePercent) {
-		m_failurePercent = failrePercent;
-	}
-
 	public String getId() {
 		return m_id;
-	}
-
-	public void setId(String id) {
-		m_id = id;
 	}
 
 	public String getIp() {
 		return m_ip;
 	}
 
-	public void setIp(String ip) {
-		m_ip = ip;
-	}
-
 	public double getSum() {
 		return m_sum;
 	}
 
-	public void setSum(double sum) {
-		m_sum = sum;
-	}
-
 	public long getTotalCount() {
 		return m_totalCount;
-	}
-
-	public void setTotalCount(long totalCount) {
-		m_totalCount = totalCount;
 	}
 
 	public double getTps() {
@@ -111,10 +95,6 @@ public class NameDetailInfo {
 
 	public String getType() {
 		return m_type;
-	}
-
-	public void setType(String type) {
-		m_type = type;
 	}
 
 	public void mergeName(Name name) {

@@ -25,9 +25,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Date;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.consumer.matrix.MatrixAnalyzer;
@@ -45,18 +42,21 @@ import com.dianping.cat.report.task.TaskHelper;
 import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask;
 import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask.CurrentWeeklyMonthlyTask;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(MatrixAnalyzer.ID)
 public class MatrixReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(MatrixReportBuilder.class);
-
 	public static final String ID = MatrixAnalyzer.ID;
 
+	@Setter
 	@Resource
 	protected MatrixReportService reportService;
 
 	@Override
 	public boolean buildDailyTask(String name, String domain, Date period) {
-		LOGGER.info("Building matrix daily report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building matrix daily report, name={}, domain={}, period={}.", name, domain, period);
 		MatrixReport matrixReport = queryHourlyReportByDuration(name, domain, period, TaskHelper.tomorrowZero(period));
 		DailyReportDO report = new DailyReportDO();
 
@@ -77,7 +77,7 @@ public class MatrixReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildMonthlyTask(String name, String domain, Date period) {
-		LOGGER.info("Building matrix monthly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building matrix monthly report, name={}, domain={}, period={}.", name, domain, period);
 		MatrixReport matrixReport = queryDailyReportsByDuration(domain, period, TaskHelper.nextMonthStart(period));
 		MonthReportDO report = new MonthReportDO();
 
@@ -93,7 +93,7 @@ public class MatrixReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildWeeklyTask(String name, String domain, Date period) {
-		LOGGER.info("Building matrix weekly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building matrix weekly report, name={}, domain={}, period={}.", name, domain, period);
 		MatrixReport matrixReport = queryDailyReportsByDuration(domain, period,
 								new Date(period.getTime()	+ TimeHelper.ONE_WEEK));
 		WeeklyReportDO report = new WeeklyReportDO();
@@ -141,7 +141,7 @@ public class MatrixReportBuilder implements TaskBuilder {
 
 				reportModel.accept(merger);
 			} catch (Exception e) {
-				LOGGER.error("Unable to merge matrix daily report into duration report, domain={}, period={}.", domain,
+				log.error("Unable to merge matrix daily report into duration report, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -171,10 +171,6 @@ public class MatrixReportBuilder implements TaskBuilder {
 		matrixReport.setStartTime(start);
 		matrixReport.setEndTime(end);
 		return matrixReport;
-	}
-
-	public void setReportService(MatrixReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

@@ -6,9 +6,15 @@ import static com.dianping.cat.consumer.top.model.Constants.ENTITY_ERROR;
 import com.dianping.cat.consumer.top.model.BaseEntity;
 import com.dianping.cat.consumer.top.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Error extends BaseEntity<Error> {
+   @Setter
    private String m_id;
 
+   @Setter
    private int m_count;
 
    public Error() {
@@ -70,16 +76,6 @@ public class Error extends BaseEntity<Error> {
       assertAttributeEquals(other, ENTITY_ERROR, ATTR_ID, m_id, other.getId());
 
       m_count = other.getCount();
-   }
-
-   public Error setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public Error setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

@@ -30,8 +30,6 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.message.Event;
 import org.apache.commons.lang3.tuple.Pair;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads;
 import com.dianping.cat.support.Threads.Task;
@@ -48,10 +46,12 @@ import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("spiAlertManager")
 public class AlertManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlertManager.class);
-
 	private static final int MILLIS1MINUTE = 60 * 1000;
 
 	private volatile boolean initialized;
@@ -59,18 +59,22 @@ public class AlertManager {
 	@Resource
 	protected SpliterManager spliterManager;
 
+	@Setter
 	@Resource
 	protected SenderManager senderManager;
 
+	@Setter
 	@Resource
 	protected AlertService alertService;
 
 	@Resource
 	private AlertPolicyManager alertPolicyManager;
 
+	@Setter
 	@Resource
 	private DecoratorManager decoratorManager;
 
+	@Setter
 	@Resource
 	private ContactorManager contactorManager;
 
@@ -97,12 +101,12 @@ public class AlertManager {
 			boolean offered = alerts.offer(entity);
 
 			if (!offered) {
-				LOGGER.warn("Alert queue is full, alert is dropped, type={}, group={}, metric={}, key={}.",
+				log.warn("Alert queue is full, alert is dropped, type={}, group={}, metric={}, key={}.",
 				      entity.getType().getName(), group, entity.getMetric(), entity.getKey());
 			}
 			return offered;
 		} else {
-			LOGGER.info("Current machine is not configured as alert machine, skip queueing alert, type={}, group={}, key={}.",
+			log.info("Current machine is not configured as alert machine, skip queueing alert, type={}, group={}, key={}.",
 			      entity.getType().getName(), group, entity.getKey());
 			return true;
 		}
@@ -120,7 +124,7 @@ public class AlertManager {
 			return;
 		}
 
-		LOGGER.info("Initializing alert manager executors.");
+		log.info("Initializing alert manager executors.");
 		Threads.forGroup("Cat").start(new SendExecutor());
 		Threads.forGroup("Cat").start(new RecoveryAnnouncer());
 		initialized = true;
@@ -137,7 +141,7 @@ public class AlertManager {
 			long duration = current - sentAlert.getDate().getTime();
 
 			if (duration / MILLIS1MINUTE < suspendMinute) {
-				LOGGER.info("Alert is suspended, key={}, suspendMinute={}, elapsedMinute={}.", alertKey, suspendMinute,
+				log.info("Alert is suspended, key={}, suspendMinute={}, elapsedMinute={}.", alertKey, suspendMinute,
 				      duration / MILLIS1MINUTE);
 				Cat.logEvent("SuspendAlert", alertKey, Event.SUCCESS, null);
 				return true;
@@ -146,28 +150,12 @@ public class AlertManager {
 		return false;
 	}
 
-	public void setAlertService(AlertService alertService) {
-		this.alertService = alertService;
-	}
-
 	public void setConfigManager(ServerConfigManager configManager) {
 		serverConfigManager = configManager;
 	}
 
-	public void setContactorManager(ContactorManager contactorManager) {
-		this.contactorManager = contactorManager;
-	}
-
-	public void setDecoratorManager(DecoratorManager decoratorManager) {
-		this.decoratorManager = decoratorManager;
-	}
-
 	public void setPolicyManager(AlertPolicyManager policyManager) {
 		alertPolicyManager = policyManager;
-	}
-
-	public void setSenderManager(SenderManager senderManager) {
-		this.senderManager = senderManager;
 	}
 
 	public void setSplitterManager(SpliterManager splitterManager) {
@@ -238,14 +226,14 @@ public class AlertManager {
 
 				if (senderManager.sendAlert(channel, message)) {
 					result = true;
-					LOGGER.info("Sent alert message, type={}, group={}, level={}, channel={}, receivers={}.", type,
+					log.info("Sent alert message, type={}, group={}, level={}, channel={}, receivers={}.", type,
 					      group, level, channel, receivers.size());
 				} else {
-					LOGGER.warn("Alert sender returned false, type={}, group={}, level={}, channel={}, receivers={}.",
+					log.warn("Alert sender returned false, type={}, group={}, level={}, channel={}, receivers={}.",
 					      type, group, level, channel, receivers.size());
 				}
 			} else {
-				LOGGER.warn("No alert receiver found, type={}, group={}, contactGroup={}, channel={}.", type, group,
+				log.warn("No alert receiver found, type={}, group={}, contactGroup={}, channel={}.", type, group,
 				      contactGroup, channel);
 				Cat.logEvent("NoneReceiver:" + channel, type + ":" + contactGroup, Event.SUCCESS, null);
 			}
@@ -279,15 +267,15 @@ public class AlertManager {
 				SendMessageEntity message = new SendMessageEntity(group, title, type, content, receivers);
 
 				if (senderManager.sendAlert(channel, message)) {
-					LOGGER.info("Sent alert recovery message, type={}, group={}, level={}, channel={}, receivers={}.",
+					log.info("Sent alert recovery message, type={}, group={}, level={}, channel={}, receivers={}.",
 					      type, group, level, channel, receivers.size());
 					return true;
 				} else {
-					LOGGER.warn("Alert recovery sender returned false, type={}, group={}, level={}, channel={}, receivers={}.",
+					log.warn("Alert recovery sender returned false, type={}, group={}, level={}, channel={}, receivers={}.",
 					      type, group, level, channel, receivers.size());
 				}
 			} else {
-				LOGGER.warn("No alert recovery receiver found, type={}, group={}, contactGroup={}, channel={}.", type,
+				log.warn("No alert recovery receiver found, type={}, group={}, contactGroup={}, channel={}.", type,
 				      group, alert.getContactGroup(), channel);
 			}
 		}
@@ -312,7 +300,7 @@ public class AlertManager {
 					unrecoveredAlerts.computeIfPresent(key, (k, latest) -> latest == alert ? null : latest);
 				}
 			} catch (Exception e) {
-				LOGGER.error("Unable to announce alert recovery, key={}.", key, e);
+				log.error("Unable to announce alert recovery, key={}.", key, e);
 				Cat.logError(e);
 			}
 		}
@@ -337,7 +325,7 @@ public class AlertManager {
 					try {
 						TimeUnit.MILLISECONDS.sleep(lackMills);
 					} catch (InterruptedException e) {
-						LOGGER.warn("Alert recovery announcer interrupted.");
+						log.warn("Alert recovery announcer interrupted.");
 						Thread.currentThread().interrupt();
 						Cat.logError(e);
 						break;
@@ -367,7 +355,7 @@ public class AlertManager {
 						send(alert, System.currentTimeMillis());
 					}
 				} catch (Exception e) {
-					LOGGER.error("Unable to process alert from queue.", e);
+					log.error("Unable to process alert from queue.", e);
 					Cat.logError(e);
 				}
 			}

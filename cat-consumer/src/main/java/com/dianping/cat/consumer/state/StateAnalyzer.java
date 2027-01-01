@@ -44,6 +44,8 @@ import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + StateAnalyzer.ID)
 @Scope("prototype")
 public class StateAnalyzer extends AbstractMessageAnalyzer<StateReport> {
@@ -55,9 +57,11 @@ public class StateAnalyzer extends AbstractMessageAnalyzer<StateReport> {
 	@Resource(name = "serverStatisticManager")
 	private ServerStatisticManager serverStatisticManager;
 
+	@Setter
 	@Resource(name = "serverFilterConfigManager")
 	private ServerFilterConfigManager serverFilterConfigManager;
 
+	@Setter
 	@Resource(name = "projectService")
 	private ProjectService projectService;
 
@@ -222,16 +226,8 @@ public class StateAnalyzer extends AbstractMessageAnalyzer<StateReport> {
 		this.ip = ip;
 	}
 
-	public void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
-	}
-
 	public void setReportManager(ReportManager<StateReport> reportManager) {
 		stateReportManager = reportManager;
-	}
-
-	public void setServerFilterConfigManager(ServerFilterConfigManager serverFilterConfigManager) {
-		this.serverFilterConfigManager = serverFilterConfigManager;
 	}
 
 	public void setServerStateManager(ServerStatisticManager serverStateManager) {

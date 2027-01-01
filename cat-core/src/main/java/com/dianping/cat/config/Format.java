@@ -20,16 +20,17 @@ package com.dianping.cat.config;
 
 import java.text.ParseException;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public abstract class Format {
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private String m_pattern;
 
 	public String getPattern() {
 		return m_pattern;
-	}
-
-	public void setPattern(String pattern) {
-		m_pattern = pattern;
 	}
 
 	public abstract String parse(String input) throws ParseException;

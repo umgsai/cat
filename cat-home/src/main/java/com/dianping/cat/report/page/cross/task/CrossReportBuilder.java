@@ -25,9 +25,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Date;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.consumer.cross.CrossAnalyzer;
@@ -44,18 +41,21 @@ import com.dianping.cat.report.task.TaskHelper;
 import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask;
 import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask.CurrentWeeklyMonthlyTask;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(CrossAnalyzer.ID)
 public class CrossReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CrossReportBuilder.class);
-
 	public static final String ID = CrossAnalyzer.ID;
 
+	@Setter
 	@Resource
 	protected CrossReportService reportService;
 
 	@Override
 	public boolean buildDailyTask(String name, String domain, Date period) {
-		LOGGER.info("Building cross daily report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building cross daily report, name={}, domain={}, period={}.", name, domain, period);
 		CrossReport crossReport = queryHourlyReportsByDuration(name, domain, period, TaskHelper.tomorrowZero(period));
 		DailyReportDO report = new DailyReportDO();
 
@@ -76,7 +76,7 @@ public class CrossReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildMonthlyTask(String name, String domain, Date period) {
-		LOGGER.info("Building cross monthly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building cross monthly report, name={}, domain={}, period={}.", name, domain, period);
 		CrossReport crossReport = queryDailyReportsByDuration(domain, period, TaskHelper.nextMonthStart(period));
 		MonthReportDO report = new MonthReportDO();
 
@@ -92,7 +92,7 @@ public class CrossReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildWeeklyTask(String name, String domain, Date period) {
-		LOGGER.info("Building cross weekly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building cross weekly report, name={}, domain={}, period={}.", name, domain, period);
 		CrossReport crossReport = queryDailyReportsByDuration(domain, period,
 								new Date(period.getTime()	+ TimeHelper.ONE_WEEK));
 		WeeklyReportDO report = new WeeklyReportDO();
@@ -139,7 +139,7 @@ public class CrossReportBuilder implements TaskBuilder {
 										.queryReport(domain, new Date(startTime), new Date(startTime	+ TimeHelper.ONE_DAY));
 				reportModel.accept(merger);
 			} catch (Exception e) {
-				LOGGER.error("Unable to merge cross daily report into duration report, domain={}, period={}.", domain,
+				log.error("Unable to merge cross daily report into duration report, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -166,9 +166,5 @@ public class CrossReportBuilder implements TaskBuilder {
 		crossReport.setEndTime(endDate);
 
 		return crossReport;
-	}
-
-	public void setReportService(CrossReportService reportService) {
-		this.reportService = reportService;
 	}
 }

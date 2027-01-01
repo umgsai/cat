@@ -40,10 +40,16 @@ import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class LogviewProcessor implements Task {
 
+	@Setter
 	private HdfsUploader m_hdfsUploader;
 
+	@Setter
 	private ServerConfigManager m_configManager;
 
 	private File m_baseDir;
@@ -212,14 +218,6 @@ public class LogviewProcessor implements Task {
 
 	@Override
 	public void shutdown() {
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
-	}
-
-	public void setHdfsUploader(HdfsUploader hdfsUploader) {
-		m_hdfsUploader = hdfsUploader;
 	}
 
 	private void uploadFileToHdfs(String path) {

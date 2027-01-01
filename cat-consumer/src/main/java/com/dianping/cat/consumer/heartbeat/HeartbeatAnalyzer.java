@@ -33,8 +33,6 @@ import com.dianping.cat.report.ReportManager;
 import com.dianping.cat.status.model.StatusInfoHelper;
 import com.dianping.cat.status.model.entity.*;
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
@@ -42,16 +40,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + HeartbeatAnalyzer.ID)
 @Scope("prototype")
 public class HeartbeatAnalyzer extends AbstractMessageAnalyzer<HeartbeatReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(HeartbeatAnalyzer.class);
-
 	public static final String ID = "heartbeat";
 
+	@Setter
 	@Resource(name = HeartbeatAnalyzer.ID + "ReportManager")
 	private ReportManager<HeartbeatReport> reportManager;
 
+	@Setter
 	@Resource(name = "serverFilterConfigManager")
 	private ServerFilterConfigManager serverFilterConfigManager;
 
@@ -74,7 +76,7 @@ public class HeartbeatAnalyzer extends AbstractMessageAnalyzer<HeartbeatReport> 
 
 			translateHeartbeat(info);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to parse heartbeat status, domain={}, ip={}, heartbeatTime={}, xmlLength={}.",
+			log.warn("Unable to parse heartbeat status, domain={}, ip={}, heartbeatTime={}, xmlLength={}.",
 					tree.getDomain(), tree.getIpAddress(), heartbeat.getTimestamp(), xml == null ? 0 : xml.length(), e);
 			return null;
 		}
@@ -227,14 +229,6 @@ public class HeartbeatAnalyzer extends AbstractMessageAnalyzer<HeartbeatReport> 
 				}
 			}
 		}
-	}
-
-	public void setReportManager(ReportManager<HeartbeatReport> reportManager) {
-		this.reportManager = reportManager;
-	}
-
-	public void setServerFilterConfigManager(ServerFilterConfigManager serverFilterConfigManager) {
-		this.serverFilterConfigManager = serverFilterConfigManager;
 	}
 
 	@Override

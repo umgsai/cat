@@ -18,6 +18,9 @@ import com.dianping.cat.consumer.problem.model.entity.ProblemReport;
 import com.dianping.cat.consumer.problem.model.entity.Segment;
 import com.dianping.cat.report.view.ProblemReportHelper;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class ThreadLevelInfo {
 	private List<String> m_datas = new ArrayList<String>();
 
@@ -191,31 +194,27 @@ public class ThreadLevelInfo {
 		return m_threadsInfo.get(groupName);
 	}
 
+	@Accessors(chain = true, prefix = "m_")
 	public static class GroupDisplayInfo {
+		@Setter
 		private String m_name;
 
+		@Setter
 		private int m_number;
 
 		public String getName() {
 			return m_name;
 		}
 
-		public GroupDisplayInfo setName(String name) {
-			m_name = name;
-			return this;
-		}
-
 		public int getNumber() {
 			return m_number;
 		}
 
-		public GroupDisplayInfo setNumber(int number) {
-			m_number = number;
-			return this;
-		}
 	}
 
 	public static class GroupStatistics {
+		@Setter
+		@Accessors(prefix = "m_")
 		private Map<String, ThreadStatistics> m_statistics = new LinkedHashMap<String, ThreadStatistics>();
 
 		public void add(String threadId, Map<Integer, Segment> segments, int minute, String type) {
@@ -238,9 +237,6 @@ public class ThreadLevelInfo {
 			return m_statistics;
 		}
 
-		public void setStatistics(Map<String, ThreadStatistics> statistics) {
-			m_statistics = statistics;
-		}
 	}
 
 	public static class ThreadStatistics {

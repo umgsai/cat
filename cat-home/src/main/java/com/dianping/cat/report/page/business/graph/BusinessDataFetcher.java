@@ -21,8 +21,6 @@ package com.dianping.cat.report.page.business.graph;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.consumer.business.model.entity.BusinessItem;
@@ -34,10 +32,11 @@ import com.dianping.cat.report.page.business.task.BusinessKeyHelper;
 
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class BusinessDataFetcher {
-	private static final Logger LOGGER = LoggerFactory.getLogger(BusinessDataFetcher.class);
-
 	@Resource
 	private BusinessKeyHelper businessKeyHelper;
 
@@ -45,7 +44,7 @@ public class BusinessDataFetcher {
 		BusinessDataBuilder builder = new BusinessDataBuilder();
 
 		if (businessReport == null) {
-			LOGGER.error("Business report is null while building graph data.");
+			log.error("Business report is null while building graph data.");
 			return builder.getDatas();
 		}
 		builder.visitBusinessReport(businessReport);
@@ -61,7 +60,7 @@ public class BusinessDataFetcher {
 		@Override
 		public void visitBusinessReport(BusinessReport report) {
 			if (report == null) {
-				LOGGER.error("Cannot visit null business report.");
+				log.error("Cannot visit null business report.");
 				return;
 			}
 

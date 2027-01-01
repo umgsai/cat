@@ -9,9 +9,15 @@ import java.util.Map;
 import com.dianping.cat.consumer.dependency.model.BaseEntity;
 import com.dianping.cat.consumer.dependency.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Segment extends BaseEntity<Segment> {
+   @Setter
    private Integer m_id;
 
+   @Setter
    private Integer m_exceptionCount;
 
    private Map<String, Index> m_indexs = new LinkedHashMap<String, Index>();
@@ -137,16 +143,6 @@ public class Segment extends BaseEntity<Segment> {
 
    public Index removeIndex(String name) {
       return m_indexs.remove(name);
-   }
-
-   public Segment setExceptionCount(Integer exceptionCount) {
-      m_exceptionCount = exceptionCount;
-      return this;
-   }
-
-   public Segment setId(Integer id) {
-      m_id = id;
-      return this;
    }
 
 }

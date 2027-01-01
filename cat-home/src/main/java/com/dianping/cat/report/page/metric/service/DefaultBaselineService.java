@@ -19,8 +19,6 @@
 package com.dianping.cat.report.page.metric.service;
 
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 
@@ -42,10 +40,11 @@ import com.dianping.cat.mybatis.data.BaselineDO;
 import com.dianping.cat.report.service.ModelPeriod;
 import com.dianping.cat.report.task.TaskHelper;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("baselineService")
 public class DefaultBaselineService implements BaselineService {
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultBaselineService.class);
 
 	@Resource
 	private BaselineRepository baselineRepository;
@@ -114,7 +113,7 @@ public class DefaultBaselineService implements BaselineService {
 				has = true;
 			} catch (EmptyResultDataAccessException e) {
 			} catch (Exception e) {
-				LOGGER.warn("Unable to check daily baseline, reportName={}, key={}, reportPeriod={}.", reportName, key,
+				log.warn("Unable to check daily baseline, reportName={}, key={}, reportPeriod={}.", reportName, key,
 				      reportPeriod, e);
 				Cat.logError(e);
 			}
@@ -132,7 +131,7 @@ public class DefaultBaselineService implements BaselineService {
 
 			getEmpties().remove(baselineKey);
 		} catch (Exception e) {
-			LOGGER.error("Unable to insert baseline, reportName={}, key={}, reportPeriod={}.", baseline.getReportName(),
+			log.error("Unable to insert baseline, reportName={}, key={}, reportPeriod={}.", baseline.getReportName(),
 			      baseline.getIndexKey(), baseline.getReportPeriod(), e);
 			Cat.logError(e);
 		}
@@ -215,7 +214,7 @@ public class DefaultBaselineService implements BaselineService {
 				getEmpties().put(baselineKey, baselineKey);
 				return null;
 			} catch (Exception e) {
-				LOGGER.warn("Unable to query daily baseline, reportName={}, key={}, reportPeriod={}.", reportName, key,
+				log.warn("Unable to query daily baseline, reportName={}, key={}, reportPeriod={}.", reportName, key,
 				      reportPeriod, e);
 				Cat.logError(e);
 				return null;
@@ -225,7 +224,7 @@ public class DefaultBaselineService implements BaselineService {
 		try {
 			return decodeBaselines(baseline.getData());
 		} catch (Exception e) {
-			LOGGER.warn("Unable to decode daily baseline, reportName={}, key={}, reportPeriod={}.", reportName, key,
+			log.warn("Unable to decode daily baseline, reportName={}, key={}, reportPeriod={}.", reportName, key,
 			      reportPeriod, e);
 			Cat.logError(e);
 			return null;

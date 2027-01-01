@@ -26,8 +26,6 @@ import org.apache.commons.jexl3.JexlBuilder;
 import org.apache.commons.jexl3.JexlEngine;
 import org.apache.commons.jexl3.JexlException;
 import org.apache.commons.jexl3.JexlExpression;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -35,10 +33,11 @@ import com.dianping.cat.report.page.business.task.BusinessKeyHelper;
 
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class CustomDataCalculator {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CustomDataCalculator.class);
-
 	private static final String START = "${";
 
 	private static final String END = "}";
@@ -112,9 +111,9 @@ public class CustomDataCalculator {
 
 				result[i] = calculate(expression);
 			} catch (JexlException ex) {
-				LOGGER.debug("Unable to calculate business custom expression, index={}, pattern={}.", i, pattern, ex);
+				log.debug("Unable to calculate business custom expression, index={}, pattern={}.", i, pattern, ex);
 			} catch (Exception e) {
-				LOGGER.warn("Unable to calculate business custom data, index={}, pattern={}.", i, pattern, e);
+				log.warn("Unable to calculate business custom data, index={}, pattern={}.", i, pattern, e);
 				Cat.logError(e);
 			}
 		}

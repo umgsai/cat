@@ -6,15 +6,24 @@ import static com.dianping.cat.home.heavy.Constants.ENTITY_SERVICE;
 import com.dianping.cat.home.heavy.BaseEntity;
 import com.dianping.cat.home.heavy.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Service extends BaseEntity<Service> {
+   @Setter
    private String m_domain;
 
+   @Setter
    private String m_name;
 
+   @Setter
    private String m_logview;
 
+   @Setter
    private long m_count;
 
+   @Setter
    private String m_key;
 
    public Service() {
@@ -90,31 +99,6 @@ public class Service extends BaseEntity<Service> {
       }
 
       m_count = other.getCount();
-   }
-
-   public Service setCount(long count) {
-      m_count = count;
-      return this;
-   }
-
-   public Service setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public Service setKey(String key) {
-      m_key = key;
-      return this;
-   }
-
-   public Service setLogview(String logview) {
-      m_logview = logview;
-      return this;
-   }
-
-   public Service setName(String name) {
-      m_name = name;
-      return this;
    }
 
 }

@@ -9,7 +9,12 @@ import java.util.Set;
 import com.dianping.cat.configuration.tp.BaseEntity;
 import com.dianping.cat.configuration.tp.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Domain extends BaseEntity<Domain> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    private Set<String> m_transactionTypes = new LinkedHashSet<String>();
@@ -67,11 +72,6 @@ public class Domain extends BaseEntity<Domain> {
    public void mergeAttributes(Domain other) {
       assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, m_id, other.getId());
 
-   }
-
-   public Domain setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

@@ -6,15 +6,24 @@ import java.util.Map;
 import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class StorageConfig extends BaseEntity<StorageConfig> {
+   @Setter
    private String m_localBaseDir = "target/bucket";
 
+   @Setter
    private int m_maxHdfsStorageTime = 15;
 
+   @Setter
    private int m_localReportStorageTime = 3;
 
+   @Setter
    private int m_localLogivewStorageTime = 7;
 
+   @Setter
    private boolean m_harMode = true;
 
    private Map<String, HdfsConfig> m_hdfses = new LinkedHashMap<String, HdfsConfig>();
@@ -23,6 +32,7 @@ public class StorageConfig extends BaseEntity<StorageConfig> {
 
    private Map<String, Property> m_properties = new LinkedHashMap<String, Property>();
 
+   @Setter
    private int m_uploadThread = 5;
 
    public StorageConfig() {
@@ -192,36 +202,6 @@ public class StorageConfig extends BaseEntity<StorageConfig> {
 
    public Property removeProperty(String name) {
       return m_properties.remove(name);
-   }
-
-   public StorageConfig setHarMode(boolean harMode) {
-      m_harMode = harMode;
-      return this;
-   }
-
-   public StorageConfig setLocalBaseDir(String localBaseDir) {
-      m_localBaseDir = localBaseDir;
-      return this;
-   }
-
-   public StorageConfig setLocalLogivewStorageTime(int localLogivewStorageTime) {
-      m_localLogivewStorageTime = localLogivewStorageTime;
-      return this;
-   }
-
-   public StorageConfig setLocalReportStorageTime(int localReportStorageTime) {
-      m_localReportStorageTime = localReportStorageTime;
-      return this;
-   }
-
-   public StorageConfig setMaxHdfsStorageTime(int maxHdfsStorageTime) {
-      m_maxHdfsStorageTime = maxHdfsStorageTime;
-      return this;
-   }
-
-   public StorageConfig setUploadThread(int uploadThread) {
-      m_uploadThread = uploadThread;
-      return this;
    }
 
 }

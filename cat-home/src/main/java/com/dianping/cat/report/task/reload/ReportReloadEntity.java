@@ -20,10 +20,16 @@ package com.dianping.cat.report.task.reload;
 
 import com.dianping.cat.mybatis.data.HourlyReportDO;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class ReportReloadEntity {
 
+	@Setter
 	private HourlyReportDO m_report;
 
+	@Setter
 	private byte[] m_reportContent;
 
 	public ReportReloadEntity(HourlyReportDO report, byte[] reportContent) {
@@ -35,16 +41,8 @@ public class ReportReloadEntity {
 		return m_report;
 	}
 
-	public void setReport(HourlyReportDO report) {
-		m_report = report;
-	}
-
 	public byte[] getReportContent() {
 		return m_reportContent;
-	}
-
-	public void setReportContent(byte[] reportContent) {
-		m_reportContent = reportContent;
 	}
 
 }

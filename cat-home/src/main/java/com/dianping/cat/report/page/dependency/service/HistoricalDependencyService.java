@@ -28,9 +28,12 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component("dependency-historical")
 public class HistoricalDependencyService extends BaseHistoricalModelService<DependencyReport> {
 
+	@Setter
 	@Resource
 	private DependencyReportService reportService;
 
@@ -49,10 +52,6 @@ public class HistoricalDependencyService extends BaseHistoricalModelService<Depe
 
 	private DependencyReport getReportFromDatabase(long timestamp, String domain) throws Exception {
 		return reportService.queryReport(domain, new Date(timestamp), new Date(timestamp + TimeHelper.ONE_HOUR));
-	}
-
-	public void setReportService(DependencyReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

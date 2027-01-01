@@ -29,9 +29,14 @@ import com.dianping.cat.message.MessageTree;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContext;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class DefaultTransaction extends AbstractMessage implements Transaction {
 	private TraceContext m_ctx;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private volatile long m_durationInMicros;
 
 	private List<Message> m_children;
@@ -157,10 +162,6 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 	@Override
 	public boolean hasChildren() {
 		return m_children != null && m_children.size() > 0;
-	}
-
-	public void setDurationInMicros(long duration) {
-		m_durationInMicros = duration;
 	}
 
 	@Override

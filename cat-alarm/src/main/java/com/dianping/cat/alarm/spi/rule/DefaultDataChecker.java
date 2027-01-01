@@ -22,17 +22,16 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.alarm.rule.entity.Condition;
 import com.dianping.cat.alarm.rule.entity.SubCondition;
 import org.apache.commons.lang3.tuple.Pair;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class DefaultDataChecker implements DataChecker {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultDataChecker.class);
-
 	private double[] buildLastMinutesDoubleArray(double[] doubleList, int remainCount) {
 		if (doubleList.length <= remainCount) {
 			return doubleList;
@@ -100,7 +99,7 @@ public class DefaultDataChecker implements DataChecker {
 				}
 				builder.append(subResult.getValue()).append("<br/>");
 			} catch (Exception ex) {
-				LOGGER.error("Unable to check alert rule condition, condition={}, subCondition={}.", condition,
+				log.error("Unable to check alert rule condition, condition={}, subCondition={}.", condition,
 				      subCondition, ex);
 				Cat.logError(condition.toString(), ex);
 				return Pair.of(false, "");

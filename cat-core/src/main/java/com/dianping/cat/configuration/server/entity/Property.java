@@ -6,9 +6,15 @@ import static com.dianping.cat.configuration.server.Constants.ENTITY_PROPERTY;
 import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Property extends BaseEntity<Property> {
+   @Setter
    private String m_name;
 
+   @Setter
    private String m_value;
 
    public Property() {
@@ -62,16 +68,6 @@ public class Property extends BaseEntity<Property> {
       if (other.getValue() != null) {
          m_value = other.getValue();
       }
-   }
-
-   public Property setName(String name) {
-      m_name = name;
-      return this;
-   }
-
-   public Property setValue(String value) {
-      m_value = value;
-      return this;
    }
 
 }

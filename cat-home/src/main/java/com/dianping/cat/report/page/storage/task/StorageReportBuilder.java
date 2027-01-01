@@ -26,9 +26,6 @@ import org.springframework.stereotype.Component;
 import java.util.Date;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.Constants;
 import com.dianping.cat.configuration.NetworkInterfaceManager;
@@ -46,12 +43,15 @@ import com.dianping.cat.report.task.TaskHelper;
 import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask;
 import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask.CurrentWeeklyMonthlyTask;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class StorageReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(StorageReportBuilder.class);
-
 	public static final String ID = StorageAnalyzer.ID;
 
+	@Setter
 	@Resource
 	protected StorageReportService reportService;
 
@@ -60,7 +60,7 @@ public class StorageReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildDailyTask(String name, String reportId, Date period) {
-		LOGGER.info("Building storage daily report, name={}, reportId={}, period={}.", name, reportId, period);
+		log.info("Building storage daily report, name={}, reportId={}, period={}.", name, reportId, period);
 		try {
 			StorageReport storageReport = queryHourlyReportsByDuration(reportId, period, TaskHelper.tomorrowZero(period));
 
@@ -75,7 +75,7 @@ public class StorageReportBuilder implements TaskBuilder {
 			byte[] binaryContent = DefaultNativeBuilder.build(storageReport);
 			return reportService.insertDailyReport(report, binaryContent);
 		} catch (Exception e) {
-			LOGGER.error("Unable to build storage daily report, name={}, reportId={}, period={}.", name, reportId, period,
+			log.error("Unable to build storage daily report, name={}, reportId={}, period={}.", name, reportId, period,
 					e);
 			Cat.logError(e);
 			return false;
@@ -89,7 +89,7 @@ public class StorageReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildMonthlyTask(String name, String reportId, Date period) {
-		LOGGER.info("Building storage monthly report, name={}, reportId={}, period={}.", name, reportId, period);
+		log.info("Building storage monthly report, name={}, reportId={}, period={}.", name, reportId, period);
 		Date end = null;
 
 		if (period.equals(TimeHelper.getCurrentMonth())) {
@@ -113,7 +113,7 @@ public class StorageReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildWeeklyTask(String name, String reportId, Date period) {
-		LOGGER.info("Building storage weekly report, name={}, reportId={}, period={}.", name, reportId, period);
+		log.info("Building storage weekly report, name={}, reportId={}, period={}.", name, reportId, period);
 		Date end = null;
 
 		if (period.equals(TimeHelper.getCurrentWeek())) {
@@ -150,7 +150,7 @@ public class StorageReportBuilder implements TaskBuilder {
 										.queryReport(reportId, new Date(startTime), new Date(startTime	+ TimeHelper.ONE_DAY));
 				reportModel.accept(merger);
 			} catch (Exception e) {
-				LOGGER.error("Unable to merge storage daily report into duration report, reportId={}, period={}.",
+				log.error("Unable to merge storage daily report into duration report, reportId={}, period={}.",
 						reportId, new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -214,10 +214,6 @@ public class StorageReportBuilder implements TaskBuilder {
 				return ID;
 			}
 		});
-	}
-
-	public void setReportService(StorageReportService reportService) {
-		this.reportService = reportService;
 	}
 
 	public void setStorageMergerHelper(StorageMergeHelper storageMergerHelper) {

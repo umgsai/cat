@@ -40,6 +40,9 @@ import com.dianping.cat.message.Trace;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class HtmlMessageCodec {
 
 	public static final String ID = "html";
@@ -48,6 +51,8 @@ public class HtmlMessageCodec {
 
 	private BufferWriter m_writer = new HtmlEncodingBufferWriter();
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private String m_logViewPrefix = "/cat/r/m/";
 
 	private BufferHelper m_bufferHelper = new BufferHelper(m_writer);
@@ -326,10 +331,6 @@ public class HtmlMessageCodec {
 	public void setBufferWriter(BufferWriter writer) {
 		m_writer = writer;
 		m_bufferHelper = new BufferHelper(m_writer);
-	}
-
-	public void setLogViewPrefix(String logViewPrefix) {
-		m_logViewPrefix = logViewPrefix;
 	}
 
 	protected static enum Policy {

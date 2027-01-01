@@ -9,9 +9,15 @@ import java.util.List;
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Segment extends BaseEntity<Segment> {
+   @Setter
    private Integer m_id;
 
+   @Setter
    private int m_count;
 
    private List<String> m_messages = new ArrayList<String>();
@@ -84,16 +90,6 @@ public class Segment extends BaseEntity<Segment> {
       assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, m_id, other.getId());
 
       m_count = other.getCount();
-   }
-
-   public Segment setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public Segment setId(Integer id) {
-      m_id = id;
-      return this;
    }
 
 }

@@ -6,9 +6,15 @@ import java.util.Map;
 import com.dianping.cat.home.alert.summary.BaseEntity;
 import com.dianping.cat.home.alert.summary.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class AlertSummary extends BaseEntity<AlertSummary> {
+   @Setter
    private java.util.Date m_alertDate;
 
+   @Setter
    private String m_domain;
 
    private Map<String, Category> m_categories = new LinkedHashMap<String, Category>();
@@ -107,16 +113,6 @@ public class AlertSummary extends BaseEntity<AlertSummary> {
 
    public Category removeCategory(String name) {
       return m_categories.remove(name);
-   }
-
-   public AlertSummary setAlertDate(java.util.Date alertDate) {
-      m_alertDate = alertDate;
-      return this;
-   }
-
-   public AlertSummary setDomain(String domain) {
-      m_domain = domain;
-      return this;
    }
 
 }

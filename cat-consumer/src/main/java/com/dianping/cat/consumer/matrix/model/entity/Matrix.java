@@ -9,15 +9,24 @@ import java.util.Map;
 import com.dianping.cat.consumer.matrix.model.BaseEntity;
 import com.dianping.cat.consumer.matrix.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Matrix extends BaseEntity<Matrix> {
+   @Setter
    private String m_type;
 
+   @Setter
    private String m_name;
 
+   @Setter
    private int m_count;
 
+   @Setter
    private long m_totalTime;
 
+   @Setter
    private String m_url;
 
    private Map<String, Ratio> m_ratios = new LinkedHashMap<String, Ratio>();
@@ -137,31 +146,6 @@ public class Matrix extends BaseEntity<Matrix> {
 
    public Ratio removeRatio(String type) {
       return m_ratios.remove(type);
-   }
-
-   public Matrix setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public Matrix setName(String name) {
-      m_name = name;
-      return this;
-   }
-
-   public Matrix setTotalTime(long totalTime) {
-      m_totalTime = totalTime;
-      return this;
-   }
-
-   public Matrix setType(String type) {
-      m_type = type;
-      return this;
-   }
-
-   public Matrix setUrl(String url) {
-      m_url = url;
-      return this;
    }
 
 }

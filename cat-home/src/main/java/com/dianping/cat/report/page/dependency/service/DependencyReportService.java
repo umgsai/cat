@@ -21,10 +21,8 @@ package com.dianping.cat.report.page.dependency.service;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.consumer.dependency.DependencyAnalyzer;
@@ -36,10 +34,11 @@ import com.dianping.cat.mybatis.data.HourlyReportContentDO;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class DependencyReportService extends AbstractReportService<DependencyReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DependencyReportService.class);
-
 	@Override
 	public DependencyReport makeReport(String domain, Date start, Date end) {
 		DependencyReport report = new DependencyReport(domain);
@@ -78,7 +77,7 @@ public class DependencyReportService extends AbstractReportService<DependencyRep
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query dependency hourly report list, domain={}, period={}.", domain,
+				log.error("Unable to query dependency hourly report list, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -88,10 +87,10 @@ public class DependencyReportService extends AbstractReportService<DependencyRep
 						DependencyReport reportModel = queryFromHourlyBinary(report.getId(), report.getPeriod(), domain);
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("Dependency hourly report content is missing, domain={}, reportId={}, period={}.",
+						log.warn("Dependency hourly report content is missing, domain={}, reportId={}, period={}.",
 								domain, report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse dependency hourly report, domain={}, reportId={}, period={}.",
+						log.error("Unable to parse dependency hourly report, domain={}, reportId={}, period={}.",
 								domain, report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}

@@ -26,17 +26,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.dianping.cat.support.Threads;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
-public class Period {
-	private static final Logger LOGGER = LoggerFactory.getLogger(Period.class);
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class Period {
 	private static final int QUEUE_SIZE = 30000;
 
 	private long m_startTime;
@@ -120,7 +119,7 @@ public class Period {
 		Date startDate = new Date(m_startTime);
 		Date endDate = new Date(m_endTime - 1);
 
-		LOGGER.info("Finishing {} tasks in period [{}, {}]", m_tasks.size(), df.format(startDate), df.format(endDate));
+		log.info("Finishing {} tasks in period [{}, {}]", m_tasks.size(), df.format(startDate), df.format(endDate));
 
 		try {
 			for (Entry<String, List<PeriodTask>> tasks : m_tasks.entrySet()) {
@@ -129,11 +128,11 @@ public class Period {
 				}
 			}
 		} catch (Throwable e) {
-			LOGGER.error("Failed to finish period tasks, taskCount={}, startTime={}, endTime={}.", m_tasks.size(),
+			log.error("Failed to finish period tasks, taskCount={}, startTime={}, endTime={}.", m_tasks.size(),
 			      df.format(startDate), df.format(endDate), e);
 			Cat.logError(e);
 		} finally {
-			LOGGER.info("Finished {} tasks in period [{}, {}]", m_tasks.size(), df.format(startDate), df.format(endDate));
+			log.info("Finished {} tasks in period [{}, {}]", m_tasks.size(), df.format(startDate), df.format(endDate));
 		}
 	}
 
@@ -172,7 +171,7 @@ public class Period {
 	public void start() {
 		SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
-		LOGGER.info("Starting {} tasks in period [{}, {}]", m_tasks.size(), df.format(new Date(m_startTime)),
+		log.info("Starting {} tasks in period [{}, {}]", m_tasks.size(), df.format(new Date(m_startTime)),
 		      df.format(new Date(m_endTime - 1)));
 
 		for (Entry<String, List<PeriodTask>> tasks : m_tasks.entrySet()) {

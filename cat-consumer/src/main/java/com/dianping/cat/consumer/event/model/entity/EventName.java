@@ -9,25 +9,38 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.event.model.BaseEntity;
 import com.dianping.cat.consumer.event.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class EventName extends BaseEntity<EventName> {
+   @Setter
    private String m_id;
 
+   @Setter
    private long m_totalCount;
 
+   @Setter
    private long m_failCount;
 
+   @Setter
    private double m_failPercent;
 
+   @Setter
    private String m_successMessageUrl;
 
+   @Setter
    private String m_failMessageUrl;
 
    private Map<Integer, Range> m_ranges = new ConcurrentHashMap<Integer, Range>();
 
+   @Setter
    private double m_tps;
 
+   @Setter
    private transient double m_totalPercent;
 
+   @Setter
    private GraphTrend m_graphTrend;
 
    private Map<String, StatusCode> m_statusCodes = new ConcurrentHashMap<String, StatusCode>();
@@ -205,51 +218,6 @@ public class EventName extends BaseEntity<EventName> {
 
    public StatusCode removeStatusCode(String id) {
       return m_statusCodes.remove(id);
-   }
-
-   public EventName setFailCount(long failCount) {
-      m_failCount = failCount;
-      return this;
-   }
-
-   public EventName setFailMessageUrl(String failMessageUrl) {
-      m_failMessageUrl = failMessageUrl;
-      return this;
-   }
-
-   public EventName setFailPercent(double failPercent) {
-      m_failPercent = failPercent;
-      return this;
-   }
-
-   public EventName setGraphTrend(GraphTrend graphTrend) {
-      m_graphTrend = graphTrend;
-      return this;
-   }
-
-   public EventName setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public EventName setSuccessMessageUrl(String successMessageUrl) {
-      m_successMessageUrl = successMessageUrl;
-      return this;
-   }
-
-   public EventName setTotalCount(long totalCount) {
-      m_totalCount = totalCount;
-      return this;
-   }
-
-   public EventName setTotalPercent(double totalPercent) {
-      m_totalPercent = totalPercent;
-      return this;
-   }
-
-   public EventName setTps(double tps) {
-      m_tps = tps;
-      return this;
    }
 
 }

@@ -21,9 +21,15 @@ package com.dianping.cat.consumer.dump;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class MessageItem {
+	@Setter
 	private MessageTree m_tree;
 
+	@Setter
 	private MessageId m_messageId;
 
 	public MessageItem(MessageTree tree, MessageId messageId) {
@@ -35,16 +41,8 @@ public class MessageItem {
 		return m_messageId;
 	}
 
-	public void setMessageId(MessageId messageId) {
-		m_messageId = messageId;
-	}
-
 	public MessageTree getTree() {
 		return m_tree;
-	}
-
-	public void setTree(MessageTree tree) {
-		m_tree = tree;
 	}
 
 }

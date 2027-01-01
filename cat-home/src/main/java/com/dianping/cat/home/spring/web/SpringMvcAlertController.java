@@ -1,47 +1,41 @@
 package com.dianping.cat.home.spring.web;
 
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import com.dianping.cat.Cat;
-import com.dianping.cat.mybatis.data.AlertDO;
 import com.dianping.cat.alarm.spi.AlertChannel;
 import com.dianping.cat.alarm.spi.sender.SendMessageEntity;
 import com.dianping.cat.alarm.spi.sender.SenderManager;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.mybatis.AlertRepository;
+import com.dianping.cat.mybatis.data.AlertDO;
 import jakarta.annotation.Resource;
+import lombok.AccessLevel;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+@Slf4j
 @Controller
 public class SpringMvcAlertController {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringMvcAlertController.class);
-
 	private final SimpleDateFormat minuteFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private AlertRepository alertRepository;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private SenderManager senderManager;
 
@@ -84,7 +78,7 @@ public class SpringMvcAlertController {
 						splitNonEmptyArray(alertType));
 			}
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to query alerts, startTime={}, endTime={}, domain={}, alertTypes={}.", startTime, endTime,
+			log.error("Unable to query alerts, startTime={}, endTime={}, domain={}, alertTypes={}.", startTime, endTime,
 					domain, alertType, e);
 			Cat.logError(e);
 		}
@@ -105,14 +99,6 @@ public class SpringMvcAlertController {
 		return model;
 	}
 
-	void setAlertRepository(AlertRepository repository) {
-		alertRepository = repository;
-	}
-
-	void setSenderManager(SenderManager manager) {
-		senderManager = manager;
-	}
-
 	private String action(HttpServletRequest request) {
 		String action = request.getParameter("op");
 
@@ -126,7 +112,7 @@ public class SpringMvcAlertController {
 
 	private Date alertTime(String value) {
 		if (StringUtils.isEmpty(value)) {
-			LOGGER.warn("Unable to parse alertTime, value={}. Use current time.", value);
+			log.warn("Unable to parse alertTime, value={}. Use current time.", value);
 			return new Date();
 		}
 		try {
@@ -134,7 +120,7 @@ public class SpringMvcAlertController {
 				return minuteFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			LOGGER.warn("Unable to parse alertTime, value={}. Use current time.", value);
+			log.warn("Unable to parse alertTime, value={}. Use current time.", value);
 			return new Date();
 		}
 	}
@@ -181,7 +167,7 @@ public class SpringMvcAlertController {
 				return minuteFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			LOGGER.warn("Unable to parse alert endTime, value={}. Use current time.", value);
+			log.warn("Unable to parse alert endTime, value={}. Use current time.", value);
 			return new Date();
 		}
 	}
@@ -229,13 +215,13 @@ public class SpringMvcAlertController {
 			int count = alertRepository.insert(alert);
 
 			if (count == 0) {
-				LOGGER.warn("Manual alert insert returned zero, domain={}, category={}, metric={}.", alert.getDomain(),
+				log.warn("Manual alert insert returned zero, domain={}, category={}, metric={}.", alert.getDomain(),
 						alert.getCategory(), alert.getMetric());
 				return "{\"status\":500}";
 			}
 			return "{\"status\":200}";
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to insert manual alert, domain={}, category={}, metric={}.", alert.getDomain(),
+			log.error("Unable to insert manual alert, domain={}, category={}, metric={}.", alert.getDomain(),
 					alert.getCategory(), alert.getMetric(), e);
 			Cat.logError(e);
 			return "{\"status\":500}";
@@ -249,7 +235,7 @@ public class SpringMvcAlertController {
 		String group = defaultValue(request.getParameter("group"), "default");
 
 		if (receivers.isEmpty()) {
-			LOGGER.warn("Manual alert send request lacks receivers, channel={}, type={}, group={}.", channel, type, group);
+			log.warn("Manual alert send request lacks receivers, channel={}, type={}, group={}.", channel, type, group);
 			return "{\"status\":500, \"errorMessage\":\"lack receivers\"}";
 		}
 
@@ -265,11 +251,11 @@ public class SpringMvcAlertController {
 			if (senderManager.sendAlert(alertChannel, message)) {
 				return "{\"status\":200}";
 			}
-			LOGGER.warn("Manual alert send failed, channel={}, type={}, group={}, receiverCount={}.", channel, type, group,
+			log.warn("Manual alert send failed, channel={}, type={}, group={}, receiverCount={}.", channel, type, group,
 					receivers.size());
 			return "{\"status\":500, \"errorMessage\":\"send failed, please retry again\"}";
 		} catch (NullPointerException ex) {
-			LOGGER.error("Manual alert send failed because channel is invalid, channel={}, type={}, group={}.", channel, type,
+			log.error("Manual alert send failed because channel is invalid, channel={}, type={}, group={}.", channel, type,
 					group, ex);
 			return "{\"status\":500, \"errorMessage\":\"send failed, please check your channel argument\"}";
 		}
@@ -299,7 +285,7 @@ public class SpringMvcAlertController {
 
 	private Date startTime(String value) {
 		if (StringUtils.isEmpty(value)) {
-			LOGGER.warn("Unable to parse alert startTime, value={}. Use default 15 minutes ago.", value);
+			log.warn("Unable to parse alert startTime, value={}. Use default 15 minutes ago.", value);
 			return new Date(System.currentTimeMillis() - 15 * TimeHelper.ONE_MINUTE);
 		}
 		try {
@@ -307,7 +293,7 @@ public class SpringMvcAlertController {
 				return minuteFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			LOGGER.warn("Unable to parse alert startTime, value={}. Use default 15 minutes ago.", value);
+			log.warn("Unable to parse alert startTime, value={}. Use default 15 minutes ago.", value);
 			return new Date(System.currentTimeMillis() - 15 * TimeHelper.ONE_MINUTE);
 		}
 	}

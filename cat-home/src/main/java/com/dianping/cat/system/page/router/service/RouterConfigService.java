@@ -27,8 +27,6 @@ import jakarta.annotation.Resource;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.Constants;
@@ -39,10 +37,13 @@ import com.dianping.cat.home.router.transform.DefaultNativeParser;
 import com.dianping.cat.report.service.AbstractReportService;
 import com.dianping.cat.system.page.router.config.RouterConfigManager;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class RouterConfigService extends AbstractReportService<RouterConfig> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(RouterConfigService.class);
-
+	@Setter
 	@Resource
 	private RouterConfigManager routerConfigManager;
 
@@ -69,7 +70,7 @@ public class RouterConfigService extends AbstractReportService<RouterConfig> {
 			} catch (EmptyResultDataAccessException e) {
 				// ignore
 			} catch (Exception e) {
-				LOGGER.error("Unable to query daily router config report, domain={}, start={}, end={}.", domain, start,
+				log.error("Unable to query daily router config report, domain={}, start={}, end={}.", domain, start,
 				      end, e);
 				Cat.logError(e);
 			}
@@ -110,7 +111,7 @@ public class RouterConfigService extends AbstractReportService<RouterConfig> {
 		} catch (EmptyResultDataAccessException e) {
 			// ignore
 		} catch (Exception e) {
-			LOGGER.error("Unable to query latest router config report, domain={}.", domain, e);
+			log.error("Unable to query latest router config report, domain={}.", domain, e);
 			Cat.logError(e);
 		}
 		return null;
@@ -124,10 +125,6 @@ public class RouterConfigService extends AbstractReportService<RouterConfig> {
 	@Override
 	public RouterConfig queryWeeklyReport(String domain, Date start) {
 		throw new RuntimeException("router report don't support weekly report");
-	}
-
-	public void setRouterConfigManager(RouterConfigManager routerConfigManager) {
-		this.routerConfigManager = routerConfigManager;
 	}
 
 }

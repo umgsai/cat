@@ -25,9 +25,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Date;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.config.AtomicMessageConfigManager;
 import com.dianping.cat.config.server.ServerConfigManager;
@@ -46,18 +43,23 @@ import com.dianping.cat.report.task.TaskHelper;
 import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask;
 import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask.CurrentWeeklyMonthlyTask;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(EventAnalyzer.ID)
 public class EventReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(EventReportBuilder.class);
-
 	public static final String ID = EventAnalyzer.ID;
 
+	@Setter
 	@Resource
 	protected EventReportService reportService;
 
+	@Setter
 	@Resource
 	protected ServerConfigManager serverConfigManager;
 
+	@Setter
 	@Resource
 	private AtomicMessageConfigManager atomicMessageConfigManager;
 
@@ -77,7 +79,7 @@ public class EventReportBuilder implements TaskBuilder {
 			byte[] binaryContent = DefaultNativeBuilder.build(eventReport);
 			return reportService.insertDailyReport(report, binaryContent);
 		} catch (Exception e) {
-			LOGGER.error("Unable to build event daily report, name={}, domain={}, period={}.", name, domain, period, e);
+			log.error("Unable to build event daily report, name={}, domain={}, period={}.", name, domain, period, e);
 			Cat.logError(e);
 			return false;
 		}
@@ -90,7 +92,7 @@ public class EventReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildMonthlyTask(String name, String domain, Date period) {
-		LOGGER.info("Building event monthly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building event monthly report, name={}, domain={}, period={}.", name, domain, period);
 
 		Date end = null;
 
@@ -115,7 +117,7 @@ public class EventReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildWeeklyTask(String name, String domain, Date period) {
-		LOGGER.info("Building event weekly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building event weekly report, name={}, domain={}, period={}.", name, domain, period);
 
 		Date end = null;
 
@@ -177,7 +179,7 @@ public class EventReportBuilder implements TaskBuilder {
 				creator.createGraph(reportModel);
 				reportModel.accept(merger);
 			} catch (Exception e) {
-				LOGGER.error("Unable to merge event daily report into duration report, domain={}, period={}.", domain,
+				log.error("Unable to merge event daily report into duration report, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -220,18 +222,6 @@ public class EventReportBuilder implements TaskBuilder {
 								.visitEventReport(dailyReport);
 
 		return dailyReport;
-	}
-
-	public void setAtomicMessageConfigManager(AtomicMessageConfigManager atomicMessageConfigManager) {
-		this.atomicMessageConfigManager = atomicMessageConfigManager;
-	}
-
-	public void setReportService(EventReportService reportService) {
-		this.reportService = reportService;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
 	}
 
 }

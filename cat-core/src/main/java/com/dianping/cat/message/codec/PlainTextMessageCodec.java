@@ -31,9 +31,6 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.Event;
 import com.dianping.cat.message.Heartbeat;
@@ -53,9 +50,12 @@ import com.dianping.cat.message.spi.MessageTree;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.UnpooledByteBufAllocator;
 
-public class PlainTextMessageCodec implements MessageCodec {
-	private static final Logger LOGGER = LoggerFactory.getLogger(PlainTextMessageCodec.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class PlainTextMessageCodec implements MessageCodec {
 	public static final String ID = "plain-text";
 
 	private static final String VERSION = "PT1"; // plain text version 1
@@ -81,7 +81,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 			buf.readInt(); // get rid of length
 			result = buf.toString(Charset.forName("utf-8"));
 		} catch (Exception ex) {
-			LOGGER.warn("Unable to encode message tree, domain={}, messageId={}.",
+			log.warn("Unable to encode message tree, domain={}, messageId={}.",
 			      tree == null ? null : tree.getDomain(), tree == null ? null : tree.getMessageId(), ex);
 			Cat.logError(ex);
 		} finally {
@@ -565,6 +565,8 @@ public class PlainTextMessageCodec implements MessageCodec {
 	}
 
 	public static class Context {
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private ByteBuf m_buffer;
 
 		private char[] m_data;
@@ -575,11 +577,6 @@ public class PlainTextMessageCodec implements MessageCodec {
 
 		public ByteBuf getBuffer() {
 			return m_buffer;
-		}
-
-		public Context setBuffer(ByteBuf buffer) {
-			m_buffer = buffer;
-			return this;
 		}
 
 		public char[] getData() {

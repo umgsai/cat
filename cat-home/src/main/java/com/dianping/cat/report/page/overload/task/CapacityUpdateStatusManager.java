@@ -21,8 +21,6 @@ package com.dianping.cat.report.page.overload.task;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -30,10 +28,11 @@ import com.dianping.cat.mybatis.data.ConfigDO;
 import com.dianping.cat.mybatis.ConfigRepository;
 import com.dianping.cat.mybatis.OverloadRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class CapacityUpdateStatusManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CapacityUpdateStatusManager.class);
-
 	private static final String CONFIG_NAME = "capacityUpdateStatus";
 
 	@Resource
@@ -102,7 +101,7 @@ public class CapacityUpdateStatusManager {
 
 			extractStatus(content);
 		} catch (RuntimeException e) {
-			LOGGER.warn("Unable to load capacity update status config, will initialize it from overload table.", e);
+			log.warn("Unable to load capacity update status config, will initialize it from overload table.", e);
 
 			try {
 				hourlyStatus = overloadRepository.findMaxIdByType(CapacityUpdater.HOURLY_TYPE)
@@ -121,7 +120,7 @@ public class CapacityUpdateStatusManager {
 
 				configId = config.getId();
 			} catch (RuntimeException ex) {
-				LOGGER.error("Unable to initialize capacity update status config from overload table.", ex);
+				log.error("Unable to initialize capacity update status config from overload table.", ex);
 				Cat.logError(ex);
 			}
 		}
@@ -137,7 +136,7 @@ public class CapacityUpdateStatusManager {
 				config.setContent(buildConfigContent());
 				configRepository.updateByPK(config);
 			} catch (Exception e) {
-				LOGGER.error("Unable to store capacity update status config. content={}", buildConfigContent(), e);
+				log.error("Unable to store capacity update status config. content={}", buildConfigContent(), e);
 				Cat.logError(e);
 				return false;
 			}

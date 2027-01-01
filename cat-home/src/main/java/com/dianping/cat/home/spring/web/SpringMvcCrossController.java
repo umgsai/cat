@@ -46,6 +46,9 @@ import lombok.Data;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 @Controller
 public class SpringMvcCrossController {
 	private final SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd");
@@ -54,24 +57,31 @@ public class SpringMvcCrossController {
 
 	private final SimpleDateFormat subtitleFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private DomainGroupConfigManager domainGroupConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private HostinfoService hostinfoService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private JsonBuilder jsonBuilder;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ProjectService projectService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private SampleConfigManager sampleConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private CrossReportService crossReportService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource(name = "crossModelService")
 	private ModelService<CrossReport> crossModelService;
 
@@ -576,34 +586,6 @@ public class SpringMvcCrossController {
 
 	private CrossReport queryHistoryReport(String domain, HistoryDates dates) {
 		return crossReportService.queryReport(domain, dates.getStart(), dates.getEnd());
-	}
-
-	void setCrossModelService(ModelService<CrossReport> crossModelService) {
-		this.crossModelService = crossModelService;
-	}
-
-	void setCrossReportService(CrossReportService crossReportService) {
-		this.crossReportService = crossReportService;
-	}
-
-	void setDomainGroupConfigManager(DomainGroupConfigManager domainGroupConfigManager) {
-		this.domainGroupConfigManager = domainGroupConfigManager;
-	}
-
-	void setHostinfoService(HostinfoService hostinfoService) {
-		this.hostinfoService = hostinfoService;
-	}
-
-	void setJsonBuilder(JsonBuilder jsonBuilder) {
-		this.jsonBuilder = jsonBuilder;
-	}
-
-	void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
-	}
-
-	void setSampleConfigManager(SampleConfigManager sampleConfigManager) {
-		this.sampleConfigManager = sampleConfigManager;
 	}
 
 	private double sample(String domain) {

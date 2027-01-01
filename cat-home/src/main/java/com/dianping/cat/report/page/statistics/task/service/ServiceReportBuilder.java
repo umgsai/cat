@@ -26,8 +26,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -51,15 +49,19 @@ import com.dianping.cat.report.page.statistics.service.ServiceReportService;
 import com.dianping.cat.report.task.TaskBuilder;
 import com.dianping.cat.report.task.TaskHelper;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(ServiceReportBuilder.ID)
 public class ServiceReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ServiceReportBuilder.class);
-
 	public static final String ID = Constants.REPORT_SERVICE;
 
+	@Setter
 	@Resource
 	protected ServiceReportService reportService;
 
+	@Setter
 	@Resource
 	protected CrossReportService crossReportService;
 
@@ -70,7 +72,7 @@ public class ServiceReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildDailyTask(String name, String domain, Date period) {
-		LOGGER.info("Building service daily report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building service daily report, name={}, domain={}, period={}.", name, domain, period);
 
 		ServiceReport serviceReport = queryHourlyReportsByDuration(name, domain, period, TaskHelper.tomorrowZero(period));
 		DailyReportDO report = new DailyReportDO();
@@ -88,7 +90,7 @@ public class ServiceReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildHourlyTask(String name, String domain, Date start) {
-		LOGGER.info("Building service hourly report, name={}, domain={}, period={}.", name, domain, start);
+		log.info("Building service hourly report, name={}, domain={}, period={}.", name, domain, start);
 
 		ServiceReport serviceReport = new ServiceReport(Constants.CAT);
 		Date end = new Date(start.getTime() + TimeHelper.ONE_HOUR);
@@ -124,7 +126,7 @@ public class ServiceReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildMonthlyTask(String name, String domain, Date period) {
-		LOGGER.info("Building service monthly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building service monthly report, name={}, domain={}, period={}.", name, domain, period);
 		ServiceReport serviceReport = queryDailyReportsByDuration(domain, period, TaskHelper.nextMonthStart(period));
 		MonthReportDO report = new MonthReportDO();
 
@@ -140,7 +142,7 @@ public class ServiceReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildWeeklyTask(String name, String domain, Date period) {
-		LOGGER.info("Building service weekly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building service weekly report, name={}, domain={}, period={}.", name, domain, period);
 
 		ServiceReport serviceReport = queryDailyReportsByDuration(domain, period,
 								new Date(period.getTime()	+ TimeHelper.ONE_WEEK));
@@ -178,7 +180,7 @@ public class ServiceReportBuilder implements TaskBuilder {
 										.queryReport(domain, new Date(startTime), new Date(startTime	+ TimeHelper.ONE_DAY));
 				reportModel.accept(merger);
 			} catch (Exception e) {
-				LOGGER.error("Unable to merge service daily report into duration report, domain={}, period={}.", domain,
+				log.error("Unable to merge service daily report into duration report, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -217,14 +219,6 @@ public class ServiceReportBuilder implements TaskBuilder {
 
 	public void setConfigManager(ServerFilterConfigManager configManager) {
 		this.serverFilterConfigManager = configManager;
-	}
-
-	public void setCrossReportService(CrossReportService crossReportService) {
-		this.crossReportService = crossReportService;
-	}
-
-	public void setReportService(ServiceReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

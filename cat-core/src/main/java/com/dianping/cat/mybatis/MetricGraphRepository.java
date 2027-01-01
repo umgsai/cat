@@ -2,16 +2,15 @@ package com.dianping.cat.mybatis;
 
 import com.dianping.cat.mybatis.data.MetricGraphDO;
 import com.dianping.cat.mybatis.mapper.MetricGraphMapper;
-import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("metricGraphRepository")
 public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricGraphMapper> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(MetricGraphRepository.class);
-
 	private static final String MAPPER_RESOURCE = "mybatis/mapper/MetricGraphMapper.xml";
 
 	public MetricGraphRepository() {
@@ -27,7 +26,7 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).deleteByPrimaryKey(proto.getId()));
+			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing deleteByPK for MetricGraph.", e);
 		}
@@ -37,7 +36,7 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).deleteBeforeDate(proto));
+			return transactionTemplate.execute(status -> springMapper(log).deleteBeforeDate(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing deleteBeforeDate for MetricGraph.", e);
 		}
@@ -48,7 +47,7 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 	}
 
 	public MetricGraphDO findByPK(long id) {
-		MetricGraphMapper mapper = springMapper(LOGGER);
+		MetricGraphMapper mapper = springMapper(log);
 
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
@@ -60,7 +59,7 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 	}
 
 	public MetricGraphDO findByGrapId(long graphId) {
-		MetricGraphMapper mapper = springMapper(LOGGER);
+		MetricGraphMapper mapper = springMapper(log);
 		MetricGraphDO record = new MetricGraphDO();
 
 		record.setGraphId(graphId);
@@ -76,7 +75,7 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 	}
 
 	public MetricGraphDO findLast(int number) {
-		MetricGraphMapper mapper = springMapper(LOGGER);
+		MetricGraphMapper mapper = springMapper(log);
 		MetricGraphDO record = new MetricGraphDO();
 
 		record.setNumber(number);
@@ -95,7 +94,7 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).insert(proto));
+			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing insert for MetricGraph.", e);
 		}
@@ -105,7 +104,7 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).updateByPrimaryKey(proto));
+			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing updateByPK for MetricGraph.", e);
 		}

@@ -6,9 +6,15 @@ import static com.dianping.cat.sample.Constants.ENTITY_DOMAIN;
 import com.dianping.cat.sample.BaseEntity;
 import com.dianping.cat.sample.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Domain extends BaseEntity<Domain> {
+   @Setter
    private String m_id;
 
+   @Setter
    private Double m_sample;
 
    public Domain() {
@@ -62,16 +68,6 @@ public class Domain extends BaseEntity<Domain> {
       if (other.getSample() != null) {
          m_sample = other.getSample();
       }
-   }
-
-   public Domain setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Domain setSample(Double sample) {
-      m_sample = sample;
-      return this;
    }
 
 }

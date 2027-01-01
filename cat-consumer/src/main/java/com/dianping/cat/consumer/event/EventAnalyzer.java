@@ -40,6 +40,8 @@ import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + EventAnalyzer.ID)
 @Scope("prototype")
 public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
@@ -49,6 +51,7 @@ public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
 	@Resource(name = EventAnalyzer.ID + "ReportManager")
 	private ReportManager<EventReport> eventReportManager;
 
+	@Setter
 	@Resource(name = "atomicMessageConfigManager")
 	private AtomicMessageConfigManager atomicMessageConfigManager;
 
@@ -192,10 +195,6 @@ public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
 
 	public void setReportManager(ReportManager<EventReport> reportManager) {
 		eventReportManager = reportManager;
-	}
-
-	public void setAtomicMessageConfigManager(AtomicMessageConfigManager atomicMessageConfigManager) {
-		this.atomicMessageConfigManager = atomicMessageConfigManager;
 	}
 
 	@Override

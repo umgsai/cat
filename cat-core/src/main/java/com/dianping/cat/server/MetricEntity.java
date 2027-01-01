@@ -23,16 +23,25 @@ import java.util.Map;
 
 import com.dianping.cat.Constants;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class MetricEntity {
 
+	@Setter
 	private String m_category;
 
+	@Setter
 	private String m_measure;
 
+	@Setter
 	private long m_timestamp;
 
+	@Setter
 	private Map<String, String> m_tags = new HashMap<String, String>();
 
+	@Setter
 	private Map<String, Object> m_fields = new HashMap<String, Object>();
 
 	public MetricEntity(String category, String measure, String endPoint, long timestamp) {
@@ -63,10 +72,6 @@ public class MetricEntity {
 		return m_category;
 	}
 
-	public void setCategory(String category) {
-		m_category = category;
-	}
-
 	public String getEndPoint() {
 		return m_tags.get(Constants.END_POINT);
 	}
@@ -75,32 +80,16 @@ public class MetricEntity {
 		return m_fields;
 	}
 
-	public void setFields(Map<String, Object> fields) {
-		m_fields = fields;
-	}
-
 	public String getMeasure() {
 		return m_measure;
-	}
-
-	public void setMeasure(String measure) {
-		m_measure = measure;
 	}
 
 	public Map<String, String> getTags() {
 		return m_tags;
 	}
 
-	public void setTags(Map<String, String> tags) {
-		m_tags = tags;
-	}
-
 	public long getTimestamp() {
 		return m_timestamp;
-	}
-
-	public void setTimestamp(long timestamp) {
-		m_timestamp = timestamp;
 	}
 
 	@Override

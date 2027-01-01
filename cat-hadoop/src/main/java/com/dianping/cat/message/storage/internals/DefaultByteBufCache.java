@@ -24,14 +24,13 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import io.netty.util.ReferenceCountUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 
-public class DefaultByteBufCache implements ByteBufCache {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultByteBufCache.class);
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class DefaultByteBufCache implements ByteBufCache {
 	private BlockingQueue<ByteBuffer> m_bufs = new ArrayBlockingQueue<ByteBuffer>(8000);
 
 	private AtomicInteger m_count = new AtomicInteger();
@@ -68,7 +67,7 @@ public class DefaultByteBufCache implements ByteBufCache {
 			}
 
 			if (m_count.incrementAndGet() % 100 == 0) {
-				LOGGER.info("error when put back buf");
+				log.info("error when put back buf");
 			}
 		}
 	}

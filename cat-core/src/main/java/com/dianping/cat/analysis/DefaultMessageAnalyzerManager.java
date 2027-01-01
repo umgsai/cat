@@ -28,18 +28,18 @@ import java.util.Map;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("messageAnalyzerManager")
 public class DefaultMessageAnalyzerManager
 						implements MessageAnalyzerManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultMessageAnalyzerManager.class);
-
 	private static final long MINUTE = 60 * 1000L;
 
 	private long duration = 60 * MINUTE;
@@ -48,6 +48,7 @@ public class DefaultMessageAnalyzerManager
 
 	private List<String> analyzerNames;
 
+	@Setter
 	@Resource(name = "containerMessageAnalyzerFactory")
 	private MessageAnalyzerFactory analyzerFactory;
 
@@ -75,7 +76,7 @@ public class DefaultMessageAnalyzerManager
 			}
 		} catch (Exception e) {
 			Cat.logError(e);
-			LOGGER.warn("Unable to destroy expired message analyzers, startTime={}.", startTime, e);
+			log.warn("Unable to destroy expired message analyzers, startTime={}.", startTime, e);
 		}
 
 		Map<String, List<MessageAnalyzer>> map = analyzerBuckets.get(startTime);
@@ -198,10 +199,6 @@ public class DefaultMessageAnalyzerManager
 			return analyzerFactory.getAnalyzerMap();
 		}
 		throw new IllegalStateException("MessageAnalyzerFactory is required for DefaultMessageAnalyzerManager.");
-	}
-
-	public void setAnalyzerFactory(MessageAnalyzerFactory analyzerFactory) {
-		this.analyzerFactory = analyzerFactory;
 	}
 
 	public void setConfigManager(ServerConfigManager configManager) {

@@ -6,19 +6,30 @@ import static com.dianping.cat.home.heartbeat.Constants.ENTITY_METRIC;
 import com.dianping.cat.home.heartbeat.BaseEntity;
 import com.dianping.cat.home.heartbeat.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Metric extends BaseEntity<Metric> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_unit = "1";
 
+   @Setter
    private boolean m_delta = false;
 
+   @Setter
    private int m_order;
 
+   @Setter
    private String m_title;
 
+   @Setter
    private String m_lable = "MB";
 
+   @Setter
    private boolean m_alert = false;
 
    public Metric() {
@@ -114,41 +125,6 @@ public class Metric extends BaseEntity<Metric> {
       }
 
       m_alert = other.getAlert();
-   }
-
-   public Metric setAlert(boolean alert) {
-      m_alert = alert;
-      return this;
-   }
-
-   public Metric setDelta(boolean delta) {
-      m_delta = delta;
-      return this;
-   }
-
-   public Metric setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Metric setLable(String lable) {
-      m_lable = lable;
-      return this;
-   }
-
-   public Metric setOrder(int order) {
-      m_order = order;
-      return this;
-   }
-
-   public Metric setTitle(String title) {
-      m_title = title;
-      return this;
-   }
-
-   public Metric setUnit(String unit) {
-      m_unit = unit;
-      return this;
    }
 
 }

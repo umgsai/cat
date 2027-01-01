@@ -30,8 +30,11 @@ import com.dianping.cat.service.ProjectService;
 
 import jakarta.annotation.Resource;
 
+import lombok.Setter;
+
 public abstract class ProjectContactor extends DefaultContactor implements Contactor {
 
+	@Setter
 	@Resource
 	protected ProjectService projectService;
 
@@ -140,10 +143,6 @@ public abstract class ProjectContactor extends DefaultContactor implements Conta
 
 	public void setConfigManager(AlertConfigManager configManager) {
 		alertConfigManager = configManager;
-	}
-
-	public void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
 	}
 
 }

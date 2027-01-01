@@ -27,8 +27,6 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.dianping.cat.message.storage.BlockDumperManager;
 import com.dianping.cat.message.storage.BucketManager;
 import com.dianping.cat.message.storage.MessageDumper;
@@ -45,17 +43,26 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
-public class DefaultMessageDumper implements MessageDumper {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultMessageDumper.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+@Accessors(prefix = "m_")
+public class DefaultMessageDumper implements MessageDumper {
+	@Setter
 	private BlockDumperManager m_blockDumperManager;
 
+	@Setter
 	private BucketManager m_bucketManager;
 
+	@Setter
 	private ServerStatisticManager m_statisticManager;
 
+	@Setter
 	private ServerConfigManager m_configManager;
 
+	@Setter
 	private MessageProcessorFactory m_messageProcessorFactory;
 
 	private List<BlockingQueue<MessageTree>> m_queues = new ArrayList<BlockingQueue<MessageTree>>();
@@ -73,17 +80,17 @@ public class DefaultMessageDumper implements MessageDumper {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMdd HH:mm:ss");
 		String date = sdf.format(new Date(hour * TimeHelper.ONE_HOUR));
 
-			LOGGER.info("Starting to close message processor, hour={}, startTime={}.", hour, date);
+			log.info("Starting to close message processor, hour={}, startTime={}.", hour, date);
 			closeMessageProcessor();
-			LOGGER.info("Finished closing message processor, hour={}, startTime={}.", hour, date);
+			log.info("Finished closing message processor, hour={}, startTime={}.", hour, date);
 
-			LOGGER.info("Starting to close dumper manager, hour={}, startTime={}.", hour, date);
+			log.info("Starting to close dumper manager, hour={}, startTime={}.", hour, date);
 			m_blockDumperManager.close(hour);
-			LOGGER.info("Finished closing dumper manager, hour={}, startTime={}.", hour, date);
+			log.info("Finished closing dumper manager, hour={}, startTime={}.", hour, date);
 
-			LOGGER.info("Starting to close bucket manager, hour={}, startTime={}.", hour, date);
+			log.info("Starting to close bucket manager, hour={}, startTime={}.", hour, date);
 			m_bucketManager.closeBuckets(hour);
-			LOGGER.info("Finished closing bucket manager, hour={}, startTime={}.", hour, date);
+			log.info("Finished closing bucket manager, hour={}, startTime={}.", hour, date);
 	}
 
 	private void closeMessageProcessor() throws InterruptedException {
@@ -145,7 +152,7 @@ public class DefaultMessageDumper implements MessageDumper {
 			if ((m_failCount.incrementAndGet() % 100) == 0) {
 				Cat.logError(new MessageQueueFullException("Error when adding message to queue, fails: " + m_failCount));
 
-					LOGGER.info("Message tree queue is full, failCount={}, index={}.", m_failCount, index);
+					log.info("Message tree queue is full, failCount={}, index={}.", m_failCount, index);
 				// tree.getBuffer().release();
 			}
 		} else {
@@ -162,25 +169,5 @@ public class DefaultMessageDumper implements MessageDumper {
 			throw new IllegalStateException("MessageProcessorFactory is required.");
 		}
 		return m_messageProcessorFactory.createMessageProcessor(hour, index, queue);
-	}
-
-	public void setBlockDumperManager(BlockDumperManager blockDumperManager) {
-		m_blockDumperManager = blockDumperManager;
-	}
-
-	public void setBucketManager(BucketManager bucketManager) {
-		m_bucketManager = bucketManager;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
-	}
-
-	public void setMessageProcessorFactory(MessageProcessorFactory messageProcessorFactory) {
-		m_messageProcessorFactory = messageProcessorFactory;
-	}
-
-	public void setStatisticManager(ServerStatisticManager statisticManager) {
-		m_statisticManager = statisticManager;
 	}
 }

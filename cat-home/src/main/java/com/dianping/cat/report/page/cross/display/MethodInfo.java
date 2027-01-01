@@ -34,6 +34,9 @@ import com.dianping.cat.consumer.cross.model.entity.Type;
 import com.dianping.cat.consumer.cross.model.transform.BaseVisitor;
 import com.dianping.cat.service.HostinfoService;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class MethodInfo extends BaseVisitor {
 
 	private static final String ALL_METHODS = "AllMethods";
@@ -44,22 +47,34 @@ public class MethodInfo extends BaseVisitor {
 
 	private Map<String, NameDetailInfo> m_callerProjectsInfo = new LinkedHashMap<String, NameDetailInfo>();
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private String m_remoteProject;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_clientIp;
 
 	private String m_currentType;
 
 	private String m_currentRole;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_remoteIp;
 
 	private long m_reportDuration;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_query;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_callSortBy = "Avg";
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_serviceSortBy = "Avg";
 
 	private HostinfoService m_hostInfoService;
@@ -137,11 +152,6 @@ public class MethodInfo extends BaseVisitor {
 		return m_query;
 	}
 
-	public MethodInfo setQuery(String query) {
-		m_query = query;
-		return this;
-	}
-
 	public long getReportDuration() {
 		return m_reportDuration;
 	}
@@ -191,32 +201,8 @@ public class MethodInfo extends BaseVisitor {
 		return false;
 	}
 
-	public MethodInfo setCallSortBy(String callSoryBy) {
-		m_callSortBy = callSoryBy;
-		return this;
-	}
-
-	public MethodInfo setClientIp(String clientIp) {
-		m_clientIp = clientIp;
-		return this;
-	}
-
 	public void setHostinfoService(HostinfoService hostinfoService) {
 		m_hostInfoService = hostinfoService;
-	}
-
-	public MethodInfo setRemoteIp(String remoteIp) {
-		m_remoteIp = remoteIp;
-		return this;
-	}
-
-	public void setRemoteProject(String remoteProject) {
-		m_remoteProject = remoteProject;
-	}
-
-	public MethodInfo setServiceSortBy(String serviceSortBy) {
-		m_serviceSortBy = serviceSortBy;
-		return this;
 	}
 
 	@Override

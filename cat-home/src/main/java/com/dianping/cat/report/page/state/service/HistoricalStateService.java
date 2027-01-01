@@ -28,9 +28,12 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component("state-historical")
 public class HistoricalStateService extends BaseHistoricalModelService<StateReport> {
 
+	@Setter
 	@Resource
 	private StateReportService reportService;
 
@@ -49,10 +52,6 @@ public class HistoricalStateService extends BaseHistoricalModelService<StateRepo
 
 	private StateReport getReportFromDatabase(long timestamp, String domain) throws Exception {
 		return reportService.queryReport(domain, new Date(timestamp), new Date(timestamp + TimeHelper.ONE_HOUR));
-	}
-
-	public void setReportService(StateReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

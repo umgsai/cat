@@ -28,7 +28,6 @@ import java.util.Map.Entry;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -51,16 +50,21 @@ import com.dianping.cat.report.page.state.service.StateReportService;
 import com.dianping.cat.system.page.router.service.RouterConfigService;
 import com.dianping.cat.system.page.router.task.RouterConfigBuilder;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class RouterConfigHandler {
-	private static final org.slf4j.Logger SLF4J_LOGGER = LoggerFactory.getLogger(RouterConfigHandler.class);
-
+	@Setter
 	@Resource
 	private StateReportService stateReportService;
 
+	@Setter
 	@Resource
 	private RouterConfigManager routerConfigManager;
 
+	@Setter
 	@Resource
 	private RouterConfigService reportService;
 
@@ -211,7 +215,7 @@ public class RouterConfigHandler {
 					}
 				}
 			} catch (Exception e) {
-				SLF4J_LOGGER.error("Unable to process router backup server, domain={}, group={}.", domain.getId(),
+				log.error("Unable to process router backup server, domain={}, group={}.", domain.getId(),
 				      group, e);
 				Cat.logError(e);
 			}
@@ -251,7 +255,7 @@ public class RouterConfigHandler {
 					}
 				}
 			} catch (Exception e) {
-				SLF4J_LOGGER.error("Unable to process router main server, domain={}, group={}, value={}.",
+				log.error("Unable to process router main server, domain={}, group={}, value={}.",
 				      entry.getKey(), group, entry.getValue(), e);
 				Cat.logError(e);
 			}
@@ -260,7 +264,7 @@ public class RouterConfigHandler {
 
 	public boolean updateRouterConfig(Date period) {
 		try {
-			SLF4J_LOGGER.info("Updating router config report, period={}.", period);
+			log.info("Updating router config report, period={}.", period);
 			String name = RouterConfigBuilder.ID;
 			String domain = Constants.CAT;
 			RouterConfig routerConfig = buildRouterConfig(domain, period);
@@ -277,10 +281,10 @@ public class RouterConfigHandler {
 			byte[] binaryContent = DefaultNativeBuilder.build(routerConfig);
 
 			reportService.insertDailyReport(dailyReport, binaryContent);
-			SLF4J_LOGGER.info("Updated router config report, period={}, binarySize={}.", period, binaryContent.length);
+			log.info("Updated router config report, period={}, binarySize={}.", period, binaryContent.length);
 			return true;
 		} catch (Exception e) {
-			SLF4J_LOGGER.error("Unable to update router config report, period={}.", period, e);
+			log.error("Unable to update router config report, period={}.", period, e);
 			Cat.logError(e);
 			return false;
 		}
@@ -288,18 +292,6 @@ public class RouterConfigHandler {
 
 	public void setDailyReportDao(DailyReportRepository dailyReportDao) {
 		dailyReportRepository = dailyReportDao;
-	}
-
-	public void setReportService(RouterConfigService reportService) {
-		this.reportService = reportService;
-	}
-
-	public void setRouterConfigManager(RouterConfigManager configManager) {
-		this.routerConfigManager = configManager;
-	}
-
-	public void setStateReportService(StateReportService stateReportService) {
-		this.stateReportService = stateReportService;
 	}
 
 }

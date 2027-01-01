@@ -38,6 +38,9 @@ import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.home.exception.entity.ExceptionLimit;
 import com.dianping.cat.report.alert.exception.ExceptionRuleConfigManager;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class TopMetric extends BaseVisitor {
 
 	private transient ExceptionRuleConfigManager m_configManager;
@@ -50,14 +53,20 @@ public class TopMetric extends BaseVisitor {
 
 	private transient SimpleDateFormat m_sdf = new SimpleDateFormat("HH:mm");
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private MetricItem m_error;
 
 	private transient long m_currentTime = System.currentTimeMillis();
 
 	private Integer m_currentMinute;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private Date m_end;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private Date m_start;
 
 	public TopMetric(int count, int tops, ExceptionRuleConfigManager configManager) {
@@ -72,20 +81,6 @@ public class TopMetric extends BaseVisitor {
 
 	public MetricItem getError() {
 		return m_error;
-	}
-
-	public void setError(MetricItem error) {
-		m_error = error;
-	}
-
-	public TopMetric setEnd(Date end) {
-		m_end = end;
-		return this;
-	}
-
-	public TopMetric setStart(Date start) {
-		m_start = start;
-		return this;
 	}
 
 	@Override
@@ -179,18 +174,21 @@ public class TopMetric extends BaseVisitor {
 		}
 	}
 
+	@Accessors(prefix = "m_")
 	public class Item {
 
 		private static final String ERROR_COLOR = "red";
 
 		private static final String WARN_COLOR = "#bfa22f";
 
+		@Setter
 		private String m_domain;
 
 		private double m_value;
 
 		private int m_alert;
 
+		@Setter
 		private Map<String, Double> m_exceptions = new HashMap<String, Double>();
 
 		public Item(String domain, double value) {
@@ -212,10 +210,6 @@ public class TopMetric extends BaseVisitor {
 
 		public String getDomain() {
 			return m_domain;
-		}
-
-		public void setDomain(String domain) {
-			m_domain = domain;
 		}
 
 		public String getErrorInfo() {
@@ -274,9 +268,6 @@ public class TopMetric extends BaseVisitor {
 			}
 		}
 
-		public void setExceptions(Map<String, Double> exceptions) {
-			m_exceptions = exceptions;
-		}
 	}
 
 	public class MetricItem {

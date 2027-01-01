@@ -9,49 +9,75 @@ import java.util.Map;
 import com.dianping.cat.consumer.top.model.BaseEntity;
 import com.dianping.cat.consumer.top.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Segment extends BaseEntity<Segment> {
+   @Setter
    private Integer m_id;
 
+   @Setter
    private long m_error;
 
+   @Setter
    private long m_url;
 
+   @Setter
    private double m_urlDuration;
 
+   @Setter
    private long m_service;
 
+   @Setter
    private double m_serviceDuration;
 
+   @Setter
    private long m_sql;
 
+   @Setter
    private double m_sqlDuration;
 
+   @Setter
    private long m_call;
 
+   @Setter
    private double m_callDuration;
 
+   @Setter
    private long m_cache;
 
+   @Setter
    private double m_cacheDuration;
 
+   @Setter
    private long m_urlError;
 
+   @Setter
    private double m_urlSum;
 
+   @Setter
    private long m_serviceError;
 
+   @Setter
    private double m_serviceSum;
 
+   @Setter
    private long m_sqlError;
 
+   @Setter
    private double m_sqlSum;
 
+   @Setter
    private long m_callError;
 
+   @Setter
    private double m_callSum;
 
+   @Setter
    private long m_cacheError;
 
+   @Setter
    private double m_cacheSum;
 
    private Map<String, Error> m_errors = new LinkedHashMap<String, Error>();
@@ -305,116 +331,6 @@ public class Segment extends BaseEntity<Segment> {
 
    public Machine removeMachine(String id) {
       return m_machines.remove(id);
-   }
-
-   public Segment setCache(long cache) {
-      m_cache = cache;
-      return this;
-   }
-
-   public Segment setCacheDuration(double cacheDuration) {
-      m_cacheDuration = cacheDuration;
-      return this;
-   }
-
-   public Segment setCacheError(long cacheError) {
-      m_cacheError = cacheError;
-      return this;
-   }
-
-   public Segment setCacheSum(double cacheSum) {
-      m_cacheSum = cacheSum;
-      return this;
-   }
-
-   public Segment setCall(long call) {
-      m_call = call;
-      return this;
-   }
-
-   public Segment setCallDuration(double callDuration) {
-      m_callDuration = callDuration;
-      return this;
-   }
-
-   public Segment setCallError(long callError) {
-      m_callError = callError;
-      return this;
-   }
-
-   public Segment setCallSum(double callSum) {
-      m_callSum = callSum;
-      return this;
-   }
-
-   public Segment setError(long error) {
-      m_error = error;
-      return this;
-   }
-
-   public Segment setId(Integer id) {
-      m_id = id;
-      return this;
-   }
-
-   public Segment setService(long service) {
-      m_service = service;
-      return this;
-   }
-
-   public Segment setServiceDuration(double serviceDuration) {
-      m_serviceDuration = serviceDuration;
-      return this;
-   }
-
-   public Segment setServiceError(long serviceError) {
-      m_serviceError = serviceError;
-      return this;
-   }
-
-   public Segment setServiceSum(double serviceSum) {
-      m_serviceSum = serviceSum;
-      return this;
-   }
-
-   public Segment setSql(long sql) {
-      m_sql = sql;
-      return this;
-   }
-
-   public Segment setSqlDuration(double sqlDuration) {
-      m_sqlDuration = sqlDuration;
-      return this;
-   }
-
-   public Segment setSqlError(long sqlError) {
-      m_sqlError = sqlError;
-      return this;
-   }
-
-   public Segment setSqlSum(double sqlSum) {
-      m_sqlSum = sqlSum;
-      return this;
-   }
-
-   public Segment setUrl(long url) {
-      m_url = url;
-      return this;
-   }
-
-   public Segment setUrlDuration(double urlDuration) {
-      m_urlDuration = urlDuration;
-      return this;
-   }
-
-   public Segment setUrlError(long urlError) {
-      m_urlError = urlError;
-      return this;
-   }
-
-   public Segment setUrlSum(double urlSum) {
-      m_urlSum = urlSum;
-      return this;
    }
 
 }

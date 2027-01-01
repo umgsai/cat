@@ -28,9 +28,12 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component("business-historical")
 public class HistoricalBusinessService extends BaseHistoricalModelService<BusinessReport> {
 
+	@Setter
 	@Resource
 	private BusinessReportService reportService;
 
@@ -49,10 +52,6 @@ public class HistoricalBusinessService extends BaseHistoricalModelService<Busine
 
 	private BusinessReport getReportFromDatabase(long date, String domain) {
 		return reportService.queryReport(domain, new Date(date), new Date(date + TimeHelper.ONE_HOUR));
-	}
-
-	public void setReportService(BusinessReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

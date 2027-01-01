@@ -20,24 +20,23 @@ package com.dianping.cat.analysis;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.message.spi.BufReleaseHelper;
 import com.dianping.cat.message.spi.MessageTree;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("messageHandler")
 public class DefaultMessageHandler implements MessageHandler {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultMessageHandler.class);
-
 	@Resource(name = "messageConsumer")
 	private MessageConsumer messageConsumer;
 
 	@Override
 	public void handle(MessageTree tree) {
 		if (messageConsumer == null) {
-			LOGGER.warn("Message consumer is not configured, drop message tree={}.", tree);
+			log.warn("Message consumer is not configured, drop message tree={}.", tree);
 			BufReleaseHelper.release(tree.getBuffer());
 			return;
 		}
@@ -45,7 +44,7 @@ public class DefaultMessageHandler implements MessageHandler {
 		try {
 			messageConsumer.consume(tree);
 		} catch (Throwable e) {
-			LOGGER.error("Error when consuming message, consumer={}, tree={}.", messageConsumer, tree, e);
+			log.error("Error when consuming message, consumer={}, tree={}.", messageConsumer, tree, e);
 		}
 	}
 

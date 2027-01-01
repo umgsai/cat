@@ -24,14 +24,13 @@ import java.util.Map;
 
 import freemarker.template.Configuration;
 import freemarker.template.Template;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 
-public class ServerRuleFTLDecorator {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ServerRuleFTLDecorator.class);
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class ServerRuleFTLDecorator {
 	public volatile Configuration m_configuration;
 
 	public String generateConfigsHtml(String templateValue) {
@@ -43,7 +42,7 @@ public class ServerRuleFTLDecorator {
 			Template configsTemplate = getConfiguration().getTemplate("server_rule_configs.ftl");
 			configsTemplate.process(dataMap, sw);
 		} catch (Exception e) {
-			LOGGER.error("Unable to render server alert rule config html, template=server_rule_configs.ftl.", e);
+			log.error("Unable to render server alert rule config html, template=server_rule_configs.ftl.", e);
 			Cat.logError(e);
 		}
 		return sw.toString();
@@ -68,7 +67,7 @@ public class ServerRuleFTLDecorator {
 			configuration.setClassForTemplateLoading(this.getClass(), "/freemaker");
 			m_configuration = configuration;
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize server alert rule FTL decorator template loading.", e);
+			log.error("Unable to initialize server alert rule FTL decorator template loading.", e);
 			Cat.logError(e);
 		}
 	}

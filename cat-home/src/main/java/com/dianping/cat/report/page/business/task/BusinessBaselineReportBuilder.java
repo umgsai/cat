@@ -44,6 +44,8 @@ import com.dianping.cat.report.page.metric.task.BaselineConfigManager;
 import com.dianping.cat.report.page.metric.task.BaselineCreator;
 import com.dianping.cat.report.task.TaskBuilder;
 
+import lombok.Setter;
+
 @Component(BusinessAnalyzer.ID)
 public class BusinessBaselineReportBuilder implements TaskBuilder {
 
@@ -51,21 +53,25 @@ public class BusinessBaselineReportBuilder implements TaskBuilder {
 
 	private static final int POINT_NUMBER = 60 * 24;
 
+	@Setter
 	@Resource
 	private BusinessReportService reportService;
 
 	@Resource
 	private BusinessConfigManager businessConfigManager;
 
+	@Setter
 	@Resource
 	private BaselineConfigManager baselineConfigManager;
 
 	@Resource
 	private BusinessPointParser businessPointParser;
 
+	@Setter
 	@Resource
 	private BaselineCreator baselineCreator;
 
+	@Setter
 	@Resource
 	private BaselineService baselineService;
 
@@ -163,18 +169,6 @@ public class BusinessBaselineReportBuilder implements TaskBuilder {
 		throw new RuntimeException("Business base line report don't support weekly report!");
 	}
 
-	public void setBaselineConfigManager(BaselineConfigManager baselineConfigManager) {
-		this.baselineConfigManager = baselineConfigManager;
-	}
-
-	public void setBaselineCreator(BaselineCreator baselineCreator) {
-		this.baselineCreator = baselineCreator;
-	}
-
-	public void setBaselineService(BaselineService baselineService) {
-		this.baselineService = baselineService;
-	}
-
 	public void setConfigManager(BusinessConfigManager configManager) {
 		businessConfigManager = configManager;
 	}
@@ -185,10 +179,6 @@ public class BusinessBaselineReportBuilder implements TaskBuilder {
 
 	public void setParser(BusinessPointParser parser) {
 		businessPointParser = parser;
-	}
-
-	public void setReportService(BusinessReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

@@ -41,6 +41,9 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.message.Event;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class LocalIndex implements Index {
 	private static final int SEGMENT_SIZE = 32 * 1024;
 
@@ -48,6 +51,8 @@ public class LocalIndex implements Index {
 
 	private TokenMappingManager m_manager;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private ByteBufCache m_bufCache;
 
 	private TokenMapping m_mapping;
@@ -123,10 +128,6 @@ public class LocalIndex implements Index {
 		for (Entry<MessageId, MessageId> entry : maps.entrySet()) {
 			map(entry.getKey(), entry.getValue());
 		}
-	}
-
-	public void setBufCache(ByteBufCache bufCache) {
-		m_bufCache = bufCache;
 	}
 
 	public void setPathBuilder(PathBuilder bulider) {

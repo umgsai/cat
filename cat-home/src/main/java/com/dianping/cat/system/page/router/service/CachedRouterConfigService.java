@@ -21,8 +21,6 @@ package com.dianping.cat.system.page.router.service;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Constants;
@@ -30,10 +28,13 @@ import com.dianping.cat.home.router.entity.RouterConfig;
 import com.dianping.cat.task.TimerSyncTask;
 import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class CachedRouterConfigService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CachedRouterConfigService.class);
-
+	@Setter
 	@Resource
 	private RouterConfigService routerConfigService;
 
@@ -62,7 +63,7 @@ public class CachedRouterConfigService {
 			}
 		});
 		initialized = true;
-		LOGGER.info("Initialized cached router config service.");
+		log.info("Initialized cached router config service.");
 	}
 
 	public RouterConfig queryLastRouterConfig() {
@@ -73,13 +74,9 @@ public class CachedRouterConfigService {
 
 	public void refresh() {
 		if (routerConfigService == null) {
-			LOGGER.warn("Skip router config refresh because RouterConfigService is unavailable.");
+			log.warn("Skip router config refresh because RouterConfigService is unavailable.");
 			return;
 		}
 		routerConfig = routerConfigService.queryLastReport(Constants.CAT);
-	}
-
-	public void setRouterConfigService(RouterConfigService routerConfigService) {
-		this.routerConfigService = routerConfigService;
 	}
 }

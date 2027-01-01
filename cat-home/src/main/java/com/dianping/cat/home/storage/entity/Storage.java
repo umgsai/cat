@@ -6,13 +6,21 @@ import static com.dianping.cat.home.storage.Constants.ENTITY_STORAGE;
 import com.dianping.cat.home.storage.BaseEntity;
 import com.dianping.cat.home.storage.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Storage extends BaseEntity<Storage> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_department;
 
+   @Setter
    private String m_productline;
 
+   @Setter
    private String m_title;
 
    public Storage() {
@@ -82,26 +90,6 @@ public class Storage extends BaseEntity<Storage> {
       if (other.getTitle() != null) {
          m_title = other.getTitle();
       }
-   }
-
-   public Storage setDepartment(String department) {
-      m_department = department;
-      return this;
-   }
-
-   public Storage setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Storage setProductline(String productline) {
-      m_productline = productline;
-      return this;
-   }
-
-   public Storage setTitle(String title) {
-      m_title = title;
-      return this;
    }
 
 }

@@ -26,8 +26,6 @@ import java.util.Map;
 
 import freemarker.template.Configuration;
 import freemarker.template.Template;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.alarm.spi.AlertEntity;
@@ -38,10 +36,11 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("exceptionDecorator")
 public class ExceptionDecorator extends ProjectDecorator {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ExceptionDecorator.class);
-
 	public static final String ID = AlertType.Exception.getName();
 
 	public Configuration m_configuration;
@@ -64,7 +63,7 @@ public class ExceptionDecorator extends ProjectDecorator {
 			Template t = getConfiguration().getTemplate("exceptionAlert.ftl");
 			t.process(dataMap, sw);
 		} catch (Exception e) {
-			LOGGER.error("Unable to build exception alert content, group={}, date={}, content={}.", alert.getGroup(),
+			log.error("Unable to build exception alert content, group={}, date={}, content={}.", alert.getGroup(),
 					alert.getDate(), alert.getContent(), e);
 			Cat.logError("build exception content error:" + alert.toString(), e);
 		}
@@ -77,7 +76,7 @@ public class ExceptionDecorator extends ProjectDecorator {
 
 			summaryContext = executor == null ? null : executor.execute(alert.getGroup(), alert.getDate());
 		} catch (Exception e) {
-			LOGGER.error("Unable to append exception alert summary, group={}, date={}.", alert.getGroup(),
+			log.error("Unable to append exception alert summary, group={}, date={}.", alert.getGroup(),
 					alert.getDate(), e);
 			Cat.logError(alert.toString(), e);
 		}
@@ -132,7 +131,7 @@ public class ExceptionDecorator extends ProjectDecorator {
 		try {
 			m_configuration.setClassForTemplateLoading(this.getClass(), "/freemaker");
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize exception alert decorator template loading.", e);
+			log.error("Unable to initialize exception alert decorator template loading.", e);
 			Cat.logError(e);
 		}
 	}

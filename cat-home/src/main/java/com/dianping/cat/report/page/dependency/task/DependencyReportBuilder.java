@@ -27,9 +27,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.consumer.dependency.DependencyAnalyzer;
@@ -43,12 +40,15 @@ import com.dianping.cat.report.page.dependency.graph.TopologyGraphBuilder;
 import com.dianping.cat.report.page.dependency.service.DependencyReportService;
 import com.dianping.cat.report.task.TaskBuilder;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(DependencyAnalyzer.ID)
 public class DependencyReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DependencyReportBuilder.class);
-
 	public static final String ID = DependencyAnalyzer.ID;
 
+	@Setter
 	@Resource
 	private DependencyReportService reportService;
 
@@ -65,14 +65,14 @@ public class DependencyReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildHourlyTask(String name, String reportDomain, Date reportPeriod) {
-		LOGGER.info("Building dependency hourly topology graph, name={}, reportDomain={}, period={}.", name, reportDomain,
+		log.info("Building dependency hourly topology graph, name={}, reportDomain={}, period={}.", name, reportDomain,
 				reportPeriod);
 
 		Date end = new Date(reportPeriod.getTime() + TimeHelper.ONE_HOUR);
 		Set<String> domains = reportService.queryAllDomainNames(reportPeriod, end, DependencyAnalyzer.ID);
 		boolean result = true;
 
-		LOGGER.info("Preparing dependency topology graph, period={}, domainCount={}.", reportPeriod, domains.size());
+		log.info("Preparing dependency topology graph, period={}, domainCount={}.", reportPeriod, domains.size());
 		topologyGraphBuilder.getGraphs().clear();
 		for (String domain : domains) {
 			DependencyReport report = reportService.queryReport(domain, reportPeriod, end);
@@ -98,7 +98,7 @@ public class DependencyReportBuilder implements TaskBuilder {
 				topologyGraphRepository.insert(proto);
 			} catch (Exception e) {
 				result = false;
-				LOGGER.error("Unable to insert dependency topology graph, reportDomain={}, period={}, graphPeriod={}.",
+				log.error("Unable to insert dependency topology graph, reportDomain={}, period={}, graphPeriod={}.",
 						reportDomain, reportPeriod, new Date(entry.getKey()), e);
 				Cat.logError(e);
 			}
@@ -118,10 +118,6 @@ public class DependencyReportBuilder implements TaskBuilder {
 
 	public void setGraphBuilder(TopologyGraphBuilder graphBuilder) {
 		this.topologyGraphBuilder = graphBuilder;
-	}
-
-	public void setReportService(DependencyReportService reportService) {
-		this.reportService = reportService;
 	}
 
 	public void setTopologyGraphDao(TopologyGraphRepository topologyGraphDao) {

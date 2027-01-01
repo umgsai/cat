@@ -8,11 +8,18 @@ import java.util.Map;
 import com.dianping.cat.configuration.model.BaseEntity;
 import com.dianping.cat.configuration.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class ClientConfig extends BaseEntity<ClientConfig> {
+   @Setter
    private boolean m_enabled = true;
 
+   @Setter
    private Host m_host;
 
+   @Setter
    private Domain m_domain;
 
    private List<Server> m_servers = new ArrayList<Server>();
@@ -204,21 +211,6 @@ public class ClientConfig extends BaseEntity<ClientConfig> {
 
    public ClientConfig setDynamicAttribute(String name, String value) {
       m_dynamicAttributes.put(name, value);
-      return this;
-   }
-
-   public ClientConfig setDomain(Domain domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public ClientConfig setEnabled(boolean enabled) {
-      m_enabled = enabled;
-      return this;
-   }
-
-   public ClientConfig setHost(Host host) {
-      m_host = host;
       return this;
    }
 

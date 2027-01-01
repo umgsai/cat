@@ -25,23 +25,24 @@ import com.dianping.cat.mybatis.ProjectRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ProjectService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ProjectService.class);
-
 	public static final String DEFAULT = "Default";
 
 	@Resource
 	private ProjectRepository projectRepository;
 
+	@Setter
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
@@ -70,7 +71,7 @@ public class ProjectService {
 		String domainName = null;
 
 		if (id == null) {
-			LOGGER.warn("Unable to delete project without id, domain={}.", project.getDomain());
+			log.warn("Unable to delete project without id, domain={}.", project.getDomain());
 			return false;
 		}
 
@@ -99,7 +100,7 @@ public class ProjectService {
 
 			return true;
 		} catch (Exception e) {
-			LOGGER.error("Unable to delete project, id={}, domain={}.", id, domainName, e);
+			log.error("Unable to delete project, id={}, domain={}.", id, domainName, e);
 			Cat.logError("delete project error ", e);
 			return false;
 		}
@@ -131,9 +132,9 @@ public class ProjectService {
 					domainToProjects.put(pro.getDomain(), pro);
 					return pro;
 				} catch (EmptyResultDataAccessException e) {
-					LOGGER.warn("Project is missing or unavailable by domain={}.", domainName, e);
+					log.warn("Project is missing or unavailable by domain={}.", domainName, e);
 				} catch (Exception e) {
-				LOGGER.error("Unable to find project by domain={}.", domainName, e);
+				log.error("Unable to find project by domain={}.", domainName, e);
 				Cat.logError(e);
 			}
 			return null;
@@ -193,20 +194,16 @@ public class ProjectService {
 		}
 
 		if (!serverConfigManager.isLocalMode()) {
-			LOGGER.info("Initializing ProjectService in remote mode.");
+			log.info("Initializing ProjectService in remote mode.");
 			refresh();
 		} else {
-			LOGGER.info("Initializing ProjectService in local mode; skip database refresh.");
+			log.info("Initializing ProjectService in local mode; skip database refresh.");
 		}
 		initialized = true;
 	}
 
 	public void setProjectDao(ProjectRepository projectDao) {
 		projectRepository = projectDao;
-	}
-
-	public void setServerConfigManager(ServerConfigManager manager) {
-		serverConfigManager = manager;
 	}
 
 	public boolean insert(ProjectDO project) {
@@ -217,15 +214,15 @@ public class ProjectService {
 
 			if (result == 1) {
 				cacheProject(project);
-				LOGGER.info("Inserted project, domain={}, id={}.", project.getDomain(), project.getId());
+				log.info("Inserted project, domain={}, id={}.", project.getDomain(), project.getId());
 				return true;
 			} else {
-				LOGGER.warn("Project insert returned unexpected row count, domain={}, result={}.", project.getDomain(),
+				log.warn("Project insert returned unexpected row count, domain={}, result={}.", project.getDomain(),
 						result);
 				return false;
 			}
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to insert project, domain={}.", project.getDomain(), e);
+			log.error("Unable to insert project, domain={}.", project.getDomain(), e);
 			Cat.logError(e);
 			return false;
 		}
@@ -294,10 +291,10 @@ public class ProjectService {
 			domains = tmpDomains;
 			domainToProjects = tmpDomainProjects;
 			cmdbToProjects = tmpCmdbProjects;
-			LOGGER.info("Refreshed projects, projectCount={}, cmdbDomainCount={}.", projects.size(),
+			log.info("Refreshed projects, projectCount={}, cmdbDomainCount={}.", projects.size(),
 					tmpCmdbProjects.size());
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to refresh ProjectService projects.", e);
+			log.error("Unable to refresh ProjectService projects.", e);
 			Cat.logError("initialize ProjectService error", e);
 		}
 	}
@@ -307,14 +304,14 @@ public class ProjectService {
 
 		try {
 			if (projectRepository.updateByPK(project) != 1) {
-				LOGGER.warn("Project update missed, domain={}, id={}.", project.getDomain(), project.getId());
+				log.warn("Project update missed, domain={}, id={}.", project.getDomain(), project.getId());
 				return false;
 			}
 			cacheProject(project);
-			LOGGER.info("Updated project, domain={}, id={}.", project.getDomain(), project.getId());
+			log.info("Updated project, domain={}, id={}.", project.getDomain(), project.getId());
 			return true;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to update project, domain={}, id={}.", project.getDomain(), project.getId(), e);
+			log.error("Unable to update project, domain={}, id={}.", project.getDomain(), project.getId(), e);
 			Cat.logError(e);
 			return false;
 		}

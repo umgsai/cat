@@ -3,16 +3,15 @@ package com.dianping.cat.mybatis;
 import com.dianping.cat.mybatis.data.AlterationDO;
 import com.dianping.cat.mybatis.mapper.AlterationMapper;
 import java.util.List;
-import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("alterationRepository")
 public class AlterationRepository extends SpringBackedRepositorySupport<AlterationMapper> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlterationRepository.class);
-
 	private static final String MAPPER_RESOURCE = "mybatis/mapper/AlterationMapper.xml";
 
 	public AlterationRepository() {
@@ -28,14 +27,14 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).deleteByPrimaryKey(proto.getId()));
+			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing deleteByPK for Alteration.", e);
 		}
 	}
 
 	public List<AlterationDO> findByTypeDruation(java.util.Date startTime, java.util.Date endTime, String type) {
-		AlterationMapper mapper = springMapper(LOGGER);
+		AlterationMapper mapper = springMapper(log);
 		AlterationDO record = new AlterationDO();
 
 		record.setStartTime(startTime);
@@ -49,7 +48,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 	}
 
 	public List<AlterationDO> findByDtdh(java.util.Date startTime, java.util.Date endTime, String type, String domain, String hostname) {
-		AlterationMapper mapper = springMapper(LOGGER);
+		AlterationMapper mapper = springMapper(log);
 		AlterationDO record = new AlterationDO();
 
 		record.setStartTime(startTime);
@@ -65,7 +64,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 	}
 
 	public List<AlterationDO> findByDtdhTypes(java.util.Date startTime, java.util.Date endTime, String type, String domain, String hostname, String[] types) {
-		AlterationMapper mapper = springMapper(LOGGER);
+		AlterationMapper mapper = springMapper(log);
 		AlterationDO record = new AlterationDO();
 
 		record.setStartTime(startTime);
@@ -82,7 +81,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 	}
 
 	public List<AlterationDO> findByDomainAndTime(java.util.Date startTime, java.util.Date endTime, String domain) {
-		AlterationMapper mapper = springMapper(LOGGER);
+		AlterationMapper mapper = springMapper(log);
 		AlterationDO record = new AlterationDO();
 
 		record.setStartTime(startTime);
@@ -100,7 +99,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 	}
 
 	public AlterationDO findByPK(long id) {
-		AlterationMapper mapper = springMapper(LOGGER);
+		AlterationMapper mapper = springMapper(log);
 
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
@@ -115,7 +114,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).insert(proto));
+			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing insert for Alteration.", e);
 		}
@@ -125,7 +124,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).updateByPrimaryKey(proto));
+			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing updateByPK for Alteration.", e);
 		}

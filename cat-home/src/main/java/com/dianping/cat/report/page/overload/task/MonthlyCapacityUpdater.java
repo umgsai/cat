@@ -22,9 +22,7 @@ import jakarta.annotation.Resource;
 
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -35,10 +33,11 @@ import com.dianping.cat.mybatis.MonthlyReportRepository;
 import com.dianping.cat.mybatis.OverloadRepository;
 import com.dianping.cat.mybatis.data.OverloadDO;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(MonthlyCapacityUpdater.ID)
 public class MonthlyCapacityUpdater implements CapacityUpdater {
-	private static final Logger LOGGER = LoggerFactory.getLogger(MonthlyCapacityUpdater.class);
-
 	public static final String ID = "monthly_capacity_updater";
 
 	@Resource
@@ -61,7 +60,7 @@ public class MonthlyCapacityUpdater implements CapacityUpdater {
 	@Override
 	public void updateDBCapacity() {
 		long maxId = capacityUpdateStatusManager.getMonthlyStatus();
-		LOGGER.info("Starting monthly report capacity scan, startMaxId={}.", maxId);
+		log.info("Starting monthly report capacity scan, startMaxId={}.", maxId);
 
 		while (true) {
 			List<MonthlyReportContentDO> reports = monthlyReportContentRepository
@@ -84,15 +83,15 @@ public class MonthlyCapacityUpdater implements CapacityUpdater {
 							overload.setPeriod(report.getPeriod());
 							overloadRepository.insert(overload);
 						} catch (EmptyResultDataAccessException e) {
-							LOGGER.warn("Monthly report not found while recording overload report, reportId={}.", reportId);
+							log.warn("Monthly report not found while recording overload report, reportId={}.", reportId);
 						} catch (Exception e) {
-							LOGGER.error("Unable to record monthly overload report, reportId={}, contentLength={}.",
+							log.error("Unable to record monthly overload report, reportId={}, contentLength={}.",
 							      reportId, contentLength, e);
 							Cat.logError(e);
 						}
 					}
 				} catch (Exception ex) {
-					LOGGER.error("Unable to process monthly report capacity item, content={}.", content, ex);
+					log.error("Unable to process monthly report capacity item, content={}.", content, ex);
 					Cat.logError(ex);
 				}
 			}
@@ -105,7 +104,7 @@ public class MonthlyCapacityUpdater implements CapacityUpdater {
 			}
 		}
 		capacityUpdateStatusManager.updateMonthlyStatus(maxId);
-		LOGGER.info("Finished monthly report capacity scan, finalMaxId={}.", maxId);
+		log.info("Finished monthly report capacity scan, finalMaxId={}.", maxId);
 	}
 
 	public void setMonthlyReportDao(MonthlyReportRepository monthlyReportDao) {

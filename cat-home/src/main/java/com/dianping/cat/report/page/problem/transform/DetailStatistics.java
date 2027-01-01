@@ -36,16 +36,24 @@ import com.dianping.cat.consumer.problem.model.entity.Segment;
 import com.dianping.cat.consumer.problem.model.transform.BaseVisitor;
 import com.dianping.cat.helper.SortHelper;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class DetailStatistics extends BaseVisitor {
 
+	@Setter
 	private String m_groupName;
 
+	@Setter
 	private String m_ip = "";
 
+	@Setter
 	private int m_minute;
 
 	private Map<String, TypeStatistics> m_status = new TreeMap<String, TypeStatistics>();
 
+	@Setter
 	private String m_threadId;
 
 	public Map<String, TypeStatistics> getStatus() {
@@ -85,26 +93,6 @@ public class DetailStatistics extends BaseVisitor {
 		return true;
 	}
 
-	public DetailStatistics setGroupName(String groupName) {
-		m_groupName = groupName;
-		return this;
-	}
-
-	public DetailStatistics setIp(String ip) {
-		m_ip = ip;
-		return this;
-	}
-
-	public DetailStatistics setMinute(int minute) {
-		m_minute = minute;
-		return this;
-	}
-
-	public DetailStatistics setThreadId(String threadId) {
-		m_threadId = threadId;
-		return this;
-	}
-
 	private void statisticsSegment(Segment segment, String type, String status) {
 		TypeStatistics statusValue = m_status.get(type);
 
@@ -139,11 +127,15 @@ public class DetailStatistics extends BaseVisitor {
 		}
 	}
 
+	@Accessors(chain = true, prefix = "m_")
 	public static class StatusStatistics {
+		@Setter
 		private int m_count;
 
+		@Setter
 		private List<String> m_links = new ArrayList<String>();
 
+		@Setter
 		private String m_status;
 
 		private StatusStatistics(String status) {
@@ -166,27 +158,12 @@ public class DetailStatistics extends BaseVisitor {
 			return m_count;
 		}
 
-		public StatusStatistics setCount(int count) {
-			m_count = count;
-			return this;
-		}
-
 		public List<String> getLinks() {
 			return m_links;
 		}
 
-		public StatusStatistics setLinks(List<String> links) {
-			m_links = links;
-			return this;
-		}
-
 		public String getStatus() {
 			return m_status;
-		}
-
-		public StatusStatistics setStatus(String status) {
-			m_status = status;
-			return this;
 		}
 
 		public void statics(Segment segment) {
@@ -201,10 +178,16 @@ public class DetailStatistics extends BaseVisitor {
 	}
 
 	public static class TypeStatistics {
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private int m_count;
 
+		@Setter
+		@Accessors(chain = false, prefix = "m_")
 		private Map<String, StatusStatistics> m_status = new LinkedHashMap<String, StatusStatistics>();
 
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private String m_type;
 
 		public TypeStatistics(String type) {
@@ -213,11 +196,6 @@ public class DetailStatistics extends BaseVisitor {
 
 		public int getCount() {
 			return m_count;
-		}
-
-		public TypeStatistics setCount(int count) {
-			m_count = count;
-			return this;
 		}
 
 		public Map<String, StatusStatistics> getStatus() {
@@ -232,17 +210,8 @@ public class DetailStatistics extends BaseVisitor {
 			return result;
 		}
 
-		public void setStatus(Map<String, StatusStatistics> status) {
-			m_status = status;
-		}
-
 		public String getType() {
 			return m_type;
-		}
-
-		public TypeStatistics setType(String type) {
-			m_type = type;
-			return this;
 		}
 
 		public void statics(String status, Segment segment) {

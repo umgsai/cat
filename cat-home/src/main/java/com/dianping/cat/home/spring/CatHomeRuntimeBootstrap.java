@@ -6,8 +6,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.message.storage.clean.LogviewProcessor;
 
@@ -20,37 +18,47 @@ import com.dianping.cat.report.task.DefaultTaskConsumer;
 import com.dianping.cat.report.task.reload.ReportReloadTask;
 import com.dianping.cat.support.Threads;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("catHomeRuntimeBootstrap")
 public class CatHomeRuntimeBootstrap {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CatHomeRuntimeBootstrap.class);
-
 	private final AtomicBoolean started = new AtomicBoolean();
 
 	private final AtomicBoolean stopped = new AtomicBoolean();
 
 	private Thread shutdownHook;
 
+	@Setter
 	@Resource(name = "alarmManager")
 	private AlarmManager alarmManager;
 
+	@Setter
 	@Resource(name = "defaultTaskConsumer")
 	private DefaultTaskConsumer taskConsumer;
 
+	@Setter
 	@Resource(name = "logviewProcessor")
 	private LogviewProcessor logviewProcessor;
 
+	@Setter
 	@Resource(name = "messageConsumer")
 	private MessageConsumer messageConsumer;
 
+	@Setter
 	@Resource(name = "reportReloadTask")
 	private ReportReloadTask reportReloadTask;
 
+	@Setter
 	@Resource(name = "serverConfigManager")
 	private ServerConfigManager serverConfigManager;
 
+	@Setter
 	@Resource(name = "serversUpdaterManager")
 	private ServersUpdaterManager serversUpdaterManager;
 
+	@Setter
 	@Resource(name = "tcpSocketReceiver")
 	private TcpSocketReceiver tcpSocketReceiver;
 
@@ -63,11 +71,11 @@ public class CatHomeRuntimeBootstrap {
 		try {
 			messageConsumer.doCheckpoint();
 		} catch (RuntimeException e) {
-			LOGGER.warn("Unable to checkpoint message consumer during shutdown.", e);
+			log.warn("Unable to checkpoint message consumer during shutdown.", e);
 		}
 		tcpSocketReceiver.destroy();
 		removeShutdownHook();
-		LOGGER.info("CAT home runtime bootstrap stopped.");
+		log.info("CAT home runtime bootstrap stopped.");
 	}
 
 	@PostConstruct
@@ -79,21 +87,21 @@ public class CatHomeRuntimeBootstrap {
 		if (serversUpdaterManager == null) {
 			throw new IllegalStateException("ServersUpdaterManager is required for CAT home runtime bootstrap.");
 		}
-		LOGGER.info("Resolved ServersUpdaterManager for CAT home runtime bootstrap.");
+		log.info("Resolved ServersUpdaterManager for CAT home runtime bootstrap.");
 
 		registerShutdownHook();
 		tcpSocketReceiver.init();
 		Threads.forGroup("Cat").start(logviewProcessor);
 		Threads.forGroup("Cat").start(reportReloadTask);
-		LOGGER.info("isJobMachine: {}", serverConfigManager.isJobMachine());
+		log.info("isJobMachine: {}", serverConfigManager.isJobMachine());
 		if (serverConfigManager.isJobMachine()) {
 			Threads.forGroup("Cat").start(taskConsumer);
 		}
-		LOGGER.info("isAlertMachine: {}", serverConfigManager.isAlertMachine());
+		log.info("isAlertMachine: {}", serverConfigManager.isAlertMachine());
 		if (serverConfigManager.isAlertMachine()) {
 			alarmManager.startAlarm();
 		}
-		LOGGER.info("CAT home runtime bootstrap started.");
+		log.info("CAT home runtime bootstrap started.");
 	}
 
 	private void registerShutdownHook() {
@@ -113,37 +121,5 @@ public class CatHomeRuntimeBootstrap {
 		} catch (IllegalStateException e) {
 			// JVM is already shutting down, so the hook no longer needs removal.
 		}
-	}
-
-	public void setAlarmManager(AlarmManager alarmManager) {
-		this.alarmManager = alarmManager;
-	}
-
-	public void setLogviewProcessor(LogviewProcessor logviewProcessor) {
-		this.logviewProcessor = logviewProcessor;
-	}
-
-	public void setMessageConsumer(MessageConsumer messageConsumer) {
-		this.messageConsumer = messageConsumer;
-	}
-
-	public void setReportReloadTask(ReportReloadTask reportReloadTask) {
-		this.reportReloadTask = reportReloadTask;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
-	}
-
-	public void setServersUpdaterManager(ServersUpdaterManager serversUpdaterManager) {
-		this.serversUpdaterManager = serversUpdaterManager;
-	}
-
-	public void setTaskConsumer(DefaultTaskConsumer taskConsumer) {
-		this.taskConsumer = taskConsumer;
-	}
-
-	public void setTcpSocketReceiver(TcpSocketReceiver tcpSocketReceiver) {
-		this.tcpSocketReceiver = tcpSocketReceiver;
 	}
 }

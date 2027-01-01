@@ -21,6 +21,10 @@ package com.dianping.cat.config;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public enum Level {
 	ERROR(3, "ERROR"),
 	WARN(2, "WARN"),
@@ -29,8 +33,10 @@ public enum Level {
 
 	private static List<String> m_levels;
 
+	@Setter
 	private int m_code;
 
+	@Setter
 	private String m_name;
 
 	private Level(int code, String name) {
@@ -71,16 +77,8 @@ public enum Level {
 		return m_code;
 	}
 
-	public void setCode(int code) {
-		m_code = code;
-	}
-
 	public String getName() {
 		return m_name;
-	}
-
-	public void setName(String name) {
-		m_name = name;
 	}
 
 }

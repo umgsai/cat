@@ -11,11 +11,18 @@ import java.util.Set;
 import com.dianping.cat.consumer.dependency.model.BaseEntity;
 import com.dianping.cat.consumer.dependency.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class DependencyReport extends BaseEntity<DependencyReport> {
+   @Setter
    private String m_domain;
 
+   @Setter
    private java.util.Date m_startTime;
 
+   @Setter
    private java.util.Date m_endTime;
 
    private Map<Integer, Segment> m_segments = new LinkedHashMap<Integer, Segment>();
@@ -124,21 +131,6 @@ public class DependencyReport extends BaseEntity<DependencyReport> {
 
    public Segment removeSegment(Integer id) {
       return m_segments.remove(id);
-   }
-
-   public DependencyReport setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public DependencyReport setEndTime(java.util.Date endTime) {
-      m_endTime = endTime;
-      return this;
-   }
-
-   public DependencyReport setStartTime(java.util.Date startTime) {
-      m_startTime = startTime;
-      return this;
    }
 
 }

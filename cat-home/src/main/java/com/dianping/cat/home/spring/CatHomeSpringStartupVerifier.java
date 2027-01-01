@@ -6,8 +6,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import org.mybatis.spring.SqlSessionTemplate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.mybatis.mapper.ConfigMapper;
@@ -35,10 +33,11 @@ import com.dianping.cat.mybatis.mapper.WeeklyReportContentMapper;
 import com.dianping.cat.mybatis.mapper.WeeklyReportMapper;
 import com.dianping.cat.mybatis.mapper.DailyReportMapper;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("catHomeSpringStartupVerifier")
 public class CatHomeSpringStartupVerifier {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CatHomeSpringStartupVerifier.class);
-
 	private static final List<Class<?>> REQUIRED_MAPPERS = List.of(ConfigMapper.class, DailyReportMapper.class,
 			HostInfoMapper.class, HourlyReportMapper.class, WeeklyReportMapper.class, MonthReportMapper.class,
 			ProjectMapper.class, DailyReportContentMapper.class, HourlyReportContentMapper.class,
@@ -56,6 +55,6 @@ public class CatHomeSpringStartupVerifier {
 			sqlSessionTemplate.getMapper(mapperClass);
 		}
 
-		LOGGER.info("Verified {} Spring managed MyBatis mappers.", REQUIRED_MAPPERS.size());
+		log.info("Verified {} Spring managed MyBatis mappers.", REQUIRED_MAPPERS.size());
 	}
 }

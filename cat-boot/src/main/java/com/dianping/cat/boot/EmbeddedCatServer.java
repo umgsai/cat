@@ -8,12 +8,11 @@ import java.nio.file.Paths;
 
 import org.apache.catalina.Context;
 import org.apache.catalina.startup.Tomcat;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class EmbeddedCatServer {
-	private static final Logger LOGGER = LoggerFactory.getLogger(EmbeddedCatServer.class);
-
 	private static final String WAR_RESOURCE = "cat-home.war";
 
 	private static final String CONTEXT_PATH = "/cat";
@@ -35,7 +34,7 @@ public class EmbeddedCatServer {
 		}
 		tomcat.getHost().setAppBase(appBase.toString());
 
-		LOGGER.info("Starting CAT web application, contextPath={}, webapp={}.", CONTEXT_PATH, webapp);
+		log.info("Starting CAT web application, contextPath={}, webapp={}.", CONTEXT_PATH, webapp);
 		Context context = tomcat.addWebapp(CONTEXT_PATH, webapp.toString());
 		context.setParentClassLoader(getClass().getClassLoader());
 

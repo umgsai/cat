@@ -26,8 +26,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Resource;
@@ -43,10 +41,11 @@ import com.dianping.cat.home.dependency.graph.entity.TopologyGraph;
 import com.dianping.cat.report.alert.summary.AlertSummaryExecutor;
 import com.dianping.cat.report.page.dependency.graph.TopologyGraphManager;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class AlertInfoBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlertInfoBuilder.class);
-
 	public static final String LONG_CALL = "long_call";
 
 	public static final String PREFIX = "dependency_";
@@ -146,17 +145,17 @@ public class AlertInfoBuilder {
 			AlertRepository alertDao = alertRepository;
 
 			if (alertDao == null) {
-				LOGGER.warn("Alert repository is not configured for alert summary category, category={}, domain={}, start={}, end={}.",
+				log.warn("Alert repository is not configured for alert summary category, category={}, domain={}, start={}, end={}.",
 				      cate, domain, startTime, date);
 				return category;
 			}
 			List<AlertDO> dbAlerts = alertDao
 									.queryAlertsByTimeCategoryDomain(startTime, date, dbCategoryName, domain);
-			LOGGER.info("Loaded alert summary category alerts, category={}, domain={}, start={}, end={}, alertCount={}.",
+			log.info("Loaded alert summary category alerts, category={}, domain={}, start={}, end={}, alertCount={}.",
 					cate, domain, startTime, date, dbAlerts.size());
 			setDBAlertsToCategory(category, dbAlerts);
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to load alert summary category alerts, category={}, domain={}, start={}, end={}.", cate,
+			log.error("Unable to load alert summary category alerts, category={}, domain={}, start={}, end={}.", cate,
 					domain, startTime, date, e);
 			Cat.logError("find alerts error for category:" + cate + " domain:" + domain + " date:" + date, e);
 		}
@@ -175,18 +174,18 @@ public class AlertInfoBuilder {
 				AlertRepository alertDao = alertRepository;
 
 				if (alertDao == null) {
-					LOGGER.warn("Alert repository is not configured for dependency alert summary, category={}, domain={}, start={}, end={}.",
+					log.warn("Alert repository is not configured for dependency alert summary, category={}, domain={}, start={}, end={}.",
 					      cate, domain, startTime, date);
 					continue;
 				}
 				List<AlertDO> dbAlerts = alertDao
 										.queryAlertsByTimeCategoryDomain(startTime, date, dbCategoryName, domain);
 
-				LOGGER.info("Loaded dependency alert summary alerts, category={}, domain={}, start={}, end={}, alertCount={}.",
+				log.info("Loaded dependency alert summary alerts, category={}, domain={}, start={}, end={}, alertCount={}.",
 						cate, domain, startTime, date, dbAlerts.size());
 				setDBAlertsToCategory(category, dbAlerts);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to load dependency alert summary alerts, category={}, domain={}, start={}, end={}.",
+				log.error("Unable to load dependency alert summary alerts, category={}, domain={}, start={}, end={}.",
 						cate, domain, startTime, date, e);
 				Cat.logError("find dependency alerts error for category:" + cate + " domain:" + domain + " date:" + date, e);
 			}

@@ -21,10 +21,8 @@ package com.dianping.cat.report.page.cross.service;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.consumer.cross.CrossAnalyzer;
@@ -42,10 +40,11 @@ import com.dianping.cat.mybatis.data.WeeklyReportContentDO;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class CrossReportService extends AbstractReportService<CrossReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CrossReportService.class);
-
 	@Override
 	public CrossReport makeReport(String domain, Date start, Date end) {
 		CrossReport report = new CrossReport(domain);
@@ -70,9 +69,9 @@ public class CrossReportService extends AbstractReportService<CrossReport> {
 
 				reportModel.accept(merger);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Cross daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
+				log.warn("Cross daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to query cross daily report, domain={}, period={}.", domain, new Date(startTime),
+				log.error("Unable to query cross daily report, domain={}, period={}.", domain, new Date(startTime),
 						e);
 				Cat.logError(e);
 			}
@@ -138,7 +137,7 @@ public class CrossReportService extends AbstractReportService<CrossReport> {
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query cross hourly report list, domain={}, period={}.", domain,
+				log.error("Unable to query cross hourly report list, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -149,10 +148,10 @@ public class CrossReportService extends AbstractReportService<CrossReport> {
 
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("Cross hourly report content is missing, domain={}, reportId={}, period={}.", domain,
+						log.warn("Cross hourly report content is missing, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse cross hourly report, domain={}, reportId={}, period={}.", domain,
+						log.error("Unable to parse cross hourly report, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}
@@ -174,9 +173,9 @@ public class CrossReportService extends AbstractReportService<CrossReport> {
 									.findReportByDomainNamePeriod(start, domain, CrossAnalyzer.ID);
 			return queryFromMonthlyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Cross monthly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Cross monthly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query cross monthly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query cross monthly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new CrossReport(domain);
@@ -190,9 +189,9 @@ public class CrossReportService extends AbstractReportService<CrossReport> {
 
 			return queryFromWeeklyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Cross weekly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Cross weekly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query cross weekly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query cross weekly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new CrossReport(domain);

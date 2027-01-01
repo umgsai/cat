@@ -25,8 +25,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -47,10 +45,11 @@ import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class BusinessRuleConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(BusinessRuleConfigManager.class);
-
 	private static final String ALERT_CONFIG = "alert";
 
 	private static final String TYPE = "type";
@@ -129,7 +128,7 @@ public class BusinessRuleConfigManager {
 				return;
 			}
 
-			LOGGER.info("Initializing business alert rule config manager.");
+			log.info("Initializing business alert rule config manager.");
 			loadData();
 
 			TimerSyncTask.getInstance().register(new SyncHandler() {
@@ -165,15 +164,15 @@ public class BusinessRuleConfigManager {
 					MonitorRules rule = DefaultSaxParser.parse(config.getContent());
 					rules.put(domainName, rule);
 				} catch (Exception e) {
-					LOGGER.error("Unable to parse business alert rule config, domain={}, id={}.", config.getDomain(),
+					log.error("Unable to parse business alert rule config, domain={}, id={}.", config.getDomain(),
 					      config.getId(), e);
 					Cat.logError(e);
 				}
 			}
 			this.rules = rules;
-			LOGGER.info("Loaded business alert rule configs, count={}.", this.rules.size());
+			log.info("Loaded business alert rule configs, count={}.", this.rules.size());
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to load business alert rule configs from repository.", e);
+			log.error("Unable to load business alert rule configs from repository.", e);
 			Cat.logError(e);
 		}
 	}
@@ -242,7 +241,7 @@ public class BusinessRuleConfigManager {
 				businessConfigRepository.insert(proto);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to update business alert rule, domain={}, key={}, type={}.", domain, key, type, e);
+			log.error("Unable to update business alert rule, domain={}, key={}, type={}.", domain, key, type, e);
 			Cat.logError(e);
 		}
 

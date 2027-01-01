@@ -3,9 +3,15 @@ package com.dianping.cat.alarm.rule.entity;
 import com.dianping.cat.alarm.rule.BaseEntity;
 import com.dianping.cat.alarm.rule.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class SubCondition extends BaseEntity<SubCondition> {
+   @Setter
    private String m_type;
 
+   @Setter
    private String m_text;
 
    public SubCondition() {
@@ -63,16 +69,6 @@ public class SubCondition extends BaseEntity<SubCondition> {
       if (other.getText() != null) {
          m_text = other.getText();
       }
-   }
-
-   public SubCondition setText(String text) {
-      m_text = text;
-      return this;
-   }
-
-   public SubCondition setType(String type) {
-      m_type = type;
-      return this;
    }
 
 }

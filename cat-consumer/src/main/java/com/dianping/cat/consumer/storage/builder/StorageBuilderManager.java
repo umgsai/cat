@@ -23,17 +23,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class StorageBuilderManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(StorageBuilderManager.class);
-
 	@Resource
 	private List<StorageBuilder> storageBuilderList = Collections.emptyList();
 
@@ -78,13 +77,13 @@ public class StorageBuilderManager {
 			String type = builder.getType();
 
 			if (type == null || type.length() == 0) {
-				LOGGER.warn("Ignore storage builder without type, builderClass={}.", builder.getClass().getName());
+				log.warn("Ignore storage builder without type, builderClass={}.", builder.getClass().getName());
 				continue;
 			}
 			StorageBuilder previous = result.put(type, builder);
 
 			if (previous != null) {
-				LOGGER.warn("Duplicate storage builder type detected, type={}, previousClass={}, currentClass={}.", type,
+				log.warn("Duplicate storage builder type detected, type={}, previousClass={}, currentClass={}.", type,
 				      previous.getClass().getName(), builder.getClass().getName());
 			}
 		}
@@ -102,9 +101,9 @@ public class StorageBuilderManager {
 			storageBuilders = new LinkedHashMap<String, StorageBuilder>(storageBuilders);
 		}
 		if (storageBuilders.isEmpty()) {
-			LOGGER.warn("Storage builder manager has no configured builders, keep empty builder map.");
+			log.warn("Storage builder manager has no configured builders, keep empty builder map.");
 		} else {
-			LOGGER.info("Initialized storage builder manager, builderTypes={}.", storageBuilders.keySet());
+			log.info("Initialized storage builder manager, builderTypes={}.", storageBuilders.keySet());
 		}
 		initialized = true;
 	}

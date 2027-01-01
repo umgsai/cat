@@ -24,17 +24,17 @@ import java.util.Map;
 import java.util.Set;
 
 import org.apache.commons.lang.StringUtils;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.Event;
 import com.dianping.cat.message.Transaction;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class DatabaseParser {
-
-	private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(DatabaseParser.class);
 
 	private Set<String> errorConnections = new HashSet<String>();
 
@@ -81,7 +81,7 @@ public class DatabaseParser {
 				}
 			} catch (Exception e) {
 				errorConnections.add(connection);
-				LOGGER.warn("Unable to parse jdbc connection string: {}", connection, e);
+				log.warn("Unable to parse jdbc connection string: {}", connection, e);
 				Cat.logError(connection, e);
 			}
 		}
@@ -101,7 +101,7 @@ public class DatabaseParser {
 	}
 
 	private void logUnrecognizedConnection(String connection) {
-		LOGGER.warn("Unrecognized jdbc connection string: {}", connection);
+		log.warn("Unrecognized jdbc connection string: {}", connection);
 	}
 
 	public static class Database {

@@ -28,9 +28,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.mybatis.HourlyReportContentRepository;
@@ -42,23 +39,31 @@ import com.dianping.cat.message.Transaction;
 
 import static com.dianping.cat.Constants.HOUR;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
 /**
 	* Hourly report manager by domain of one report type(such as Transaction, Event, Problem, Heartbeat etc.) produced in one machine
 	* for a couple of hours.
 	*/
+@Slf4j
 public class DefaultReportManager<T> implements ReportManager<T> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultReportManager.class);
-
+	@Setter
 	private ReportDelegate<T> reportDelegate;
 
+	@Setter
 	private ReportBucketManager bucketManager;
 
+	@Setter
 	private HourlyReportRepository reportDao;
 
+	@Setter
 	private HourlyReportContentRepository reportContentDao;
 
+	@Setter
 	private DomainValidator validator;
 
+	@Setter
 	private String name;
 
 	private Map<Long, Map<String, T>> reports = new ConcurrentHashMap<Long, Map<String, T>>();
@@ -174,7 +179,7 @@ public class DefaultReportManager<T> implements ReportManager<T> {
 		} catch (Throwable e) {
 			t.setStatus(e);
 			Cat.logError(e);
-			LOGGER.error("Error when loading {} reports of {}.", name, new Date(startTime), e);
+			log.error("Error when loading {} reports of {}.", name, new Date(startTime), e);
 		} finally {
 			t.complete();
 
@@ -206,7 +211,7 @@ public class DefaultReportManager<T> implements ReportManager<T> {
 		} catch (Throwable e) {
 			t.setStatus(e);
 			Cat.logError(e);
-			LOGGER.error("Error when loading local {} reports of {}, index={}.", name, new Date(startTime), index, e);
+			log.error("Error when loading local {} reports of {}, index={}.", name, new Date(startTime), index, e);
 		} finally {
 			t.complete();
 
@@ -215,30 +220,6 @@ public class DefaultReportManager<T> implements ReportManager<T> {
 			}
 		}
 		return hourlyReports;
-	}
-
-	public void setBucketManager(ReportBucketManager bucketManager) {
-		this.bucketManager = bucketManager;
-	}
-
-	public void setName(String name) {
-		this.name = name;
-	}
-
-	public void setReportContentDao(HourlyReportContentRepository reportContentDao) {
-		this.reportContentDao = reportContentDao;
-	}
-
-	public void setReportDao(HourlyReportRepository reportDao) {
-		this.reportDao = reportDao;
-	}
-
-	public void setReportDelegate(ReportDelegate<T> reportDelegate) {
-		this.reportDelegate = reportDelegate;
-	}
-
-	public void setValidator(DomainValidator validator) {
-		this.validator = validator;
 	}
 
 	private void storeDatabase(long startTime, Map<String, T> reports) {
@@ -272,7 +253,7 @@ public class DefaultReportManager<T> implements ReportManager<T> {
 				reportDelegate.createHourlyTask(report);
 			} catch (Throwable e) {
 				Cat.logError(e);
-				LOGGER.error("Error when storing {} report to database, startTime={}.", name, period, e);
+				log.error("Error when storing {} report to database, startTime={}.", name, period, e);
 			}
 		}
 	}
@@ -286,7 +267,7 @@ public class DefaultReportManager<T> implements ReportManager<T> {
 				bucket.storeById(domain, xml);
 			} catch (Exception e) {
 				Cat.logError(e);
-				LOGGER.error("Error when storing {} report to local file.", name, e);
+				log.error("Error when storing {} report to local file.", name, e);
 			}
 		}
 	}
@@ -312,7 +293,7 @@ public class DefaultReportManager<T> implements ReportManager<T> {
 					hourlyReports.remove(domain);
 				}
 				if (!errorDomains.isEmpty()) {
-					LOGGER.warn("Skipped invalid report domains, reportName={}, startTime={}, domains={}.", name,
+					log.warn("Skipped invalid report domains, reportName={}, startTime={}, domains={}.", name,
 					      new Date(startTime), errorDomains);
 				}
 
@@ -336,7 +317,7 @@ public class DefaultReportManager<T> implements ReportManager<T> {
 		} catch (Throwable e) {
 			Cat.logError(e);
 			t.setStatus(e);
-			LOGGER.error("Error when storing {} reports of {}.", name, new Date(startTime), e);
+			log.error("Error when storing {} reports of {}.", name, new Date(startTime), e);
 		} finally {
 			cleanup(startTime);
 			t.complete();

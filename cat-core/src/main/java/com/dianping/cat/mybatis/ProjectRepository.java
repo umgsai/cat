@@ -7,8 +7,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import jakarta.annotation.Resource;
 
 import org.mybatis.spring.SqlSessionTemplate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -16,15 +14,19 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.dianping.cat.mybatis.mapper.ProjectMapper;
 import com.dianping.cat.mybatis.data.ProjectDO;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("projectRepository")
 public class ProjectRepository {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ProjectRepository.class);
-
 	private static final AtomicBoolean SPRING_MAPPER_LOGGED = new AtomicBoolean();
 
+	@Setter
 	@Resource(name = "sqlSessionTemplate")
 	private SqlSessionTemplate sqlSessionTemplate;
 
+	@Setter
 	@Resource(name = "transactionTemplate")
 	private TransactionTemplate transactionTemplate;
 
@@ -100,7 +102,7 @@ public class ProjectRepository {
 		}
 
 		if (SPRING_MAPPER_LOGGED.compareAndSet(false, true)) {
-			LOGGER.info("ProjectRepository is using Spring managed ProjectMapper.");
+			log.info("ProjectRepository is using Spring managed ProjectMapper.");
 		}
 
 		return template.getMapper(ProjectMapper.class);
@@ -111,14 +113,6 @@ public class ProjectRepository {
 			throw new IllegalStateException("Spring TransactionTemplate is not configured for ProjectMapper.");
 		}
 		return transactionTemplate;
-	}
-
-	public void setSqlSessionTemplate(SqlSessionTemplate sqlSessionTemplate) {
-		this.sqlSessionTemplate = sqlSessionTemplate;
-	}
-
-	public void setTransactionTemplate(TransactionTemplate transactionTemplate) {
-		this.transactionTemplate = transactionTemplate;
 	}
 
 	private ProjectDO requireFound(ProjectDO record, String field, String value) {

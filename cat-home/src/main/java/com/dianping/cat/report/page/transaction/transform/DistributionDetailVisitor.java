@@ -31,6 +31,9 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class DistributionDetailVisitor extends BaseVisitor {
 
 	private String m_type;
@@ -100,94 +103,63 @@ public class DistributionDetailVisitor extends BaseVisitor {
 		}
 	}
 
+	@Accessors(chain = true, prefix = "m_")
 	public class DistributionDetail {
 
+		@Setter
 		private String m_ip;
 
+		@Setter
 		private long m_totalCount;
 
+		@Setter
 		private long m_failCount;
 
+		@Setter
 		private double m_failPercent;
 
+		@Setter
 		private double m_min;
 
+		@Setter
 		private double m_max;
 
+		@Setter
 		private double m_avg;
 
+		@Setter
 		private double m_std;
 
 		public double getAvg() {
 			return m_avg;
 		}
 
-		public DistributionDetail setAvg(double avg) {
-			m_avg = avg;
-			return this;
-		}
-
 		public long getFailCount() {
 			return m_failCount;
-		}
-
-		public DistributionDetail setFailCount(long failCount) {
-			m_failCount = failCount;
-			return this;
 		}
 
 		public double getFailPercent() {
 			return m_failPercent;
 		}
 
-		public DistributionDetail setFailPercent(double failPercent) {
-			m_failPercent = failPercent;
-			return this;
-		}
-
 		public String getIp() {
 			return m_ip;
-		}
-
-		public DistributionDetail setIp(String ip) {
-			m_ip = ip;
-			return this;
 		}
 
 		public double getMax() {
 			return m_max;
 		}
 
-		public DistributionDetail setMax(double max) {
-			m_max = max;
-			return this;
-		}
-
 		public double getMin() {
 			return m_min;
-		}
-
-		public DistributionDetail setMin(double min) {
-			m_min = min;
-			return this;
 		}
 
 		public double getStd() {
 			return m_std;
 		}
 
-		public DistributionDetail setStd(double std) {
-			m_std = std;
-			return this;
-		}
-
 		public long getTotalCount() {
 			return m_totalCount;
-		}
-
-		public DistributionDetail setTotalCount(long totalCount) {
-			m_totalCount = totalCount;
-			return this;
 		}
 
 	}

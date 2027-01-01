@@ -11,11 +11,18 @@ import java.util.Set;
 import com.dianping.cat.consumer.cross.model.BaseEntity;
 import com.dianping.cat.consumer.cross.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class CrossReport extends BaseEntity<CrossReport> {
+   @Setter
    private String m_domain;
 
+   @Setter
    private java.util.Date m_startTime;
 
+   @Setter
    private java.util.Date m_endTime;
 
    private Set<String> m_domainNames = new LinkedHashSet<String>();
@@ -135,21 +142,6 @@ public class CrossReport extends BaseEntity<CrossReport> {
 
    public Local removeLocal(String id) {
       return m_locals.remove(id);
-   }
-
-   public CrossReport setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public CrossReport setEndTime(java.util.Date endTime) {
-      m_endTime = endTime;
-      return this;
-   }
-
-   public CrossReport setStartTime(java.util.Date startTime) {
-      m_startTime = startTime;
-      return this;
    }
 
 }

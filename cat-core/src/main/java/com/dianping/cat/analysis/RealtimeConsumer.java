@@ -23,8 +23,6 @@ import java.util.List;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.support.Threads;
@@ -36,10 +34,11 @@ import com.dianping.cat.message.spi.BufReleaseHelper;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("messageConsumer")
 public class RealtimeConsumer implements MessageConsumer {
-	private static final Logger LOGGER = LoggerFactory.getLogger(RealtimeConsumer.class);
-
 	public static final long MINUTE = 60 * 1000L;
 
 	public static final long HOUR = 60 * MINUTE;
@@ -64,7 +63,7 @@ public class RealtimeConsumer implements MessageConsumer {
 		if (period != null) {
 			period.distribute(tree);
 		} else {
-			LOGGER.warn("No realtime period found for message tree, timestamp={}, tree={}.", timestamp, tree);
+			log.warn("No realtime period found for message tree, timestamp={}, tree={}.", timestamp, tree);
 			serverStatisticManager.addNetworkTimeError(1);
 			BufReleaseHelper.release(tree.getBuffer());
 		}
@@ -81,14 +80,14 @@ public class RealtimeConsumer implements MessageConsumer {
 			Period period = periodManager.findPeriod(currentStartTime);
 
 			if (period == null) {
-				LOGGER.warn("No current realtime period found when doing checkpoint, startTime={}.", currentStartTime);
+				log.warn("No current realtime period found when doing checkpoint, startTime={}.", currentStartTime);
 			} else {
 				for (MessageAnalyzer analyzer : period.getAnalyzers()) {
 					try {
 						analyzer.doCheckpoint(false);
 					} catch (Exception e) {
 						Cat.logError(e);
-						LOGGER.error("Failed to checkpoint realtime analyzer, analyzer={}.", analyzer, e);
+						log.error("Failed to checkpoint realtime analyzer, analyzer={}.", analyzer, e);
 					}
 				}
 			}
@@ -102,7 +101,7 @@ public class RealtimeConsumer implements MessageConsumer {
 			t.setStatus(Message.SUCCESS);
 		} catch (RuntimeException e) {
 			Cat.logError(e);
-			LOGGER.error("Failed to do realtime checkpoint.", e);
+			log.error("Failed to do realtime checkpoint.", e);
 			t.setStatus(e);
 		} finally {
 			t.complete();
@@ -170,11 +169,11 @@ public class RealtimeConsumer implements MessageConsumer {
 
 		Threads.forGroup("Cat").start(periodManager);
 		initialized = true;
-		LOGGER.info("Initialized realtime consumer.");
+		log.info("Initialized realtime consumer.");
 	}
 
 	private void info(String message) {
-		LOGGER.info(message);
+		log.info(message);
 	}
 
 	public void setAnalyzerManager(MessageAnalyzerManager analyzerManager) {

@@ -33,11 +33,16 @@ import com.dianping.cat.message.storage.IndexFactory;
 import com.dianping.cat.message.storage.IndexManager;
 import com.dianping.cat.message.storage.PathBuilder;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class LocalIndexManager implements IndexManager {
 	private Map<Integer, Map<String, Index>> m_indexes = new LinkedHashMap<Integer, Map<String, Index>>();
 
 	private PathBuilder m_bulider;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private IndexFactory m_indexFactory;
 
 	private boolean bucketFilesExsits(String domain, String ip, int hour) {
@@ -114,10 +119,6 @@ public class LocalIndexManager implements IndexManager {
 			throw new IllegalStateException("IndexFactory is required for local message index storage.");
 		}
 		return m_indexFactory.createIndex(domain, ip, hour);
-	}
-
-	public void setIndexFactory(IndexFactory indexFactory) {
-		m_indexFactory = indexFactory;
 	}
 
 	public void setPathBuilder(PathBuilder bulider) {

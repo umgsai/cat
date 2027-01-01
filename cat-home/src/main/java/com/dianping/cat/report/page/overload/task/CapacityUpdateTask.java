@@ -22,17 +22,17 @@ import jakarta.annotation.Resource;
 
 import java.util.Date;
 
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.Constants;
 import com.dianping.cat.report.task.TaskBuilder;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(CapacityUpdateTask.ID)
 public class CapacityUpdateTask implements TaskBuilder {
-	private static final org.slf4j.Logger SLF4J_LOGGER = LoggerFactory.getLogger(CapacityUpdateTask.class);
-
 	public static final String ID = Constants.REPORT_DATABASE_CAPACITY;
 
 	@Resource(name = HourlyCapacityUpdater.ID)
@@ -50,12 +50,12 @@ public class CapacityUpdateTask implements TaskBuilder {
 	@Override
 	public boolean buildDailyTask(String name, String domain, Date period) {
 		try {
-			SLF4J_LOGGER.info("Starting daily capacity update task, name={}, domain={}, period={}.", name, domain, period);
+			log.info("Starting daily capacity update task, name={}, domain={}, period={}.", name, domain, period);
 			dailyCapacityUpdater.updateDBCapacity();
-			SLF4J_LOGGER.info("Finished daily capacity update task, name={}, domain={}, period={}.", name, domain, period);
+			log.info("Finished daily capacity update task, name={}, domain={}, period={}.", name, domain, period);
 			return true;
 		} catch (RuntimeException e) {
-			SLF4J_LOGGER.error("Unable to build daily capacity update task, name={}, domain={}, period={}.", name,
+			log.error("Unable to build daily capacity update task, name={}, domain={}, period={}.", name,
 			      domain, period, e);
 			Cat.logError(e);
 			return false;
@@ -65,12 +65,12 @@ public class CapacityUpdateTask implements TaskBuilder {
 	@Override
 	public boolean buildHourlyTask(String name, String domain, Date period) {
 		try {
-			SLF4J_LOGGER.info("Starting hourly capacity update task, name={}, domain={}, period={}.", name, domain, period);
+			log.info("Starting hourly capacity update task, name={}, domain={}, period={}.", name, domain, period);
 			hourlyCapacityUpdater.updateDBCapacity();
-			SLF4J_LOGGER.info("Finished hourly capacity update task, name={}, domain={}, period={}.", name, domain, period);
+			log.info("Finished hourly capacity update task, name={}, domain={}, period={}.", name, domain, period);
 			return true;
 		} catch (RuntimeException e) {
-			SLF4J_LOGGER.error("Unable to build hourly capacity update task, name={}, domain={}, period={}.", name,
+			log.error("Unable to build hourly capacity update task, name={}, domain={}, period={}.", name,
 			      domain, period, e);
 			Cat.logError(e);
 			return false;
@@ -80,14 +80,14 @@ public class CapacityUpdateTask implements TaskBuilder {
 	@Override
 	public boolean buildMonthlyTask(String name, String domain, Date period) {
 		try {
-			SLF4J_LOGGER.info("Starting monthly capacity update task, name={}, domain={}, period={}.", name, domain,
+			log.info("Starting monthly capacity update task, name={}, domain={}, period={}.", name, domain,
 			      period);
 			monthlyCapacityUpdater.updateDBCapacity();
-			SLF4J_LOGGER.info("Finished monthly capacity update task, name={}, domain={}, period={}.", name, domain,
+			log.info("Finished monthly capacity update task, name={}, domain={}, period={}.", name, domain,
 			      period);
 			return true;
 		} catch (RuntimeException e) {
-			SLF4J_LOGGER.error("Unable to build monthly capacity update task, name={}, domain={}, period={}.", name,
+			log.error("Unable to build monthly capacity update task, name={}, domain={}, period={}.", name,
 			      domain, period, e);
 			Cat.logError(e);
 			return false;
@@ -97,12 +97,12 @@ public class CapacityUpdateTask implements TaskBuilder {
 	@Override
 	public boolean buildWeeklyTask(String name, String domain, Date period) {
 		try {
-			SLF4J_LOGGER.info("Starting weekly capacity update task, name={}, domain={}, period={}.", name, domain, period);
+			log.info("Starting weekly capacity update task, name={}, domain={}, period={}.", name, domain, period);
 			weeklyCapacityUpdater.updateDBCapacity();
-			SLF4J_LOGGER.info("Finished weekly capacity update task, name={}, domain={}, period={}.", name, domain, period);
+			log.info("Finished weekly capacity update task, name={}, domain={}, period={}.", name, domain, period);
 			return true;
 		} catch (RuntimeException e) {
-			SLF4J_LOGGER.error("Unable to build weekly capacity update task, name={}, domain={}, period={}.", name,
+			log.error("Unable to build weekly capacity update task, name={}, domain={}, period={}.", name,
 			      domain, period, e);
 			Cat.logError(e);
 			return false;

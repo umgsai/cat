@@ -34,9 +34,12 @@ import com.dianping.cat.report.ReportDelegate;
 import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
+import lombok.Setter;
+
 @Component("matrixDelegate")
 public class MatrixDelegate implements ReportDelegate<MatrixReport> {
 
+	@Setter
 	@Resource
 	private TaskManager taskManager;
 
@@ -105,10 +108,6 @@ public class MatrixDelegate implements ReportDelegate<MatrixReport> {
 		MatrixReport report = DefaultSaxParser.parse(xml);
 
 		return report;
-	}
-
-	public void setTaskManager(TaskManager taskManager) {
-		this.taskManager = taskManager;
 	}
 
 	public void setConfigManager(ServerFilterConfigManager configManager) {

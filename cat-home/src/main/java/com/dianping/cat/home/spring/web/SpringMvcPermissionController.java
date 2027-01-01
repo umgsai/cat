@@ -21,18 +21,26 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 @Controller
 public class SpringMvcPermissionController {
 	private static final String FAIL = "Fail";
 
 	private static final String SUCCESS = "Success";
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ConfigHtmlParser m_configHtmlParser;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ResourceConfigManager m_resourceConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private UserConfigManager m_userConfigManager;
 
@@ -75,18 +83,6 @@ public class SpringMvcPermissionController {
 			return "user";
 		}
 		return action;
-	}
-
-	void setConfigHtmlParser(ConfigHtmlParser configHtmlParser) {
-		m_configHtmlParser = configHtmlParser;
-	}
-
-	void setResourceConfigManager(ResourceConfigManager resourceConfigManager) {
-		m_resourceConfigManager = resourceConfigManager;
-	}
-
-	void setUserConfigManager(UserConfigManager userConfigManager) {
-		m_userConfigManager = userConfigManager;
 	}
 
 	String jsp(String action) {

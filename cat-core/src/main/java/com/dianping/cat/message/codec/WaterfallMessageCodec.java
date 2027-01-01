@@ -31,6 +31,9 @@ import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class WaterfallMessageCodec {
 
 	public static final String ID = "waterfall";
@@ -650,9 +653,11 @@ public class WaterfallMessageCodec {
 		}
 	}
 
+	@Accessors(prefix = "m_")
 	protected static class Ruler {
 		private static final int[] UNITS = { 1, 2, 3, 5 };
 
+		@Setter
 		public int m_width;
 
 		private int m_maxValue;
@@ -661,10 +666,13 @@ public class WaterfallMessageCodec {
 
 		private int m_unitStep;
 
+		@Setter
 		private int m_height;
 
+		@Setter
 		private int m_offsetX;
 
+		@Setter
 		private int m_offsetY;
 
 		public Ruler(int maxValue) {
@@ -722,10 +730,6 @@ public class WaterfallMessageCodec {
 			return m_height;
 		}
 
-		public void setHeight(int height) {
-			m_height = height;
-		}
-
 		public int getMaxValue() {
 			return m_maxValue;
 		}
@@ -734,16 +738,8 @@ public class WaterfallMessageCodec {
 			return m_offsetX;
 		}
 
-		public void setOffsetX(int offsetX) {
-			m_offsetX = offsetX;
-		}
-
 		public int getOffsetY() {
 			return m_offsetY;
-		}
-
-		public void setOffsetY(int offsetY) {
-			m_offsetY = offsetY;
 		}
 
 		public double getUnit() {
@@ -760,10 +756,6 @@ public class WaterfallMessageCodec {
 
 		public int getWidth() {
 			return m_width;
-		}
-
-		public void setWidth(int width) {
-			m_width = width;
 		}
 
 		@Override

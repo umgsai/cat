@@ -11,11 +11,18 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.event.model.BaseEntity;
 import com.dianping.cat.consumer.event.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class EventReport extends BaseEntity<EventReport> {
+   @Setter
    private String m_domain;
 
+   @Setter
    private java.util.Date m_startTime;
 
+   @Setter
    private java.util.Date m_endTime;
 
    private Set<String> m_domainNames = new LinkedHashSet<String>();
@@ -135,21 +142,6 @@ public class EventReport extends BaseEntity<EventReport> {
 
    public Machine removeMachine(String ip) {
       return m_machines.remove(ip);
-   }
-
-   public EventReport setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public EventReport setEndTime(java.util.Date endTime) {
-      m_endTime = endTime;
-      return this;
-   }
-
-   public EventReport setStartTime(java.util.Date startTime) {
-      m_startTime = startTime;
-      return this;
    }
 
 }

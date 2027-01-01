@@ -20,9 +20,7 @@ package com.dianping.cat.report.page.statistics.service;
 
 import java.util.Date;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -33,10 +31,11 @@ import com.dianping.cat.home.service.client.transform.DefaultNativeParser;
 import com.dianping.cat.mybatis.data.DailyReportDO;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ClientReportService extends AbstractReportService<ClientReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ClientReportService.class);
-
 	@Override
 	public ClientReport makeReport(String domain, Date start, Date end) {
 		ClientReport report = new ClientReport(domain);
@@ -56,9 +55,9 @@ public class ClientReportService extends AbstractReportService<ClientReport> {
 									.findDOByDomainNamePeriod(domain, name, new Date(startTime));
 			return queryFromDailyBinary(report.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Client daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
+			log.warn("Client daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query client daily report, domain={}, period={}.", domain, new Date(startTime), e);
+			log.error("Unable to query client daily report, domain={}, period={}.", domain, new Date(startTime), e);
 			Cat.logError(e);
 		}
 		ClientReport report = new ClientReport(Constants.CAT);

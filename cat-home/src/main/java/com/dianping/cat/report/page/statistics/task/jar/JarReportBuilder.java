@@ -28,8 +28,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Constants;
@@ -49,10 +47,12 @@ import com.dianping.cat.report.page.heartbeat.service.HeartbeatReportService;
 import com.dianping.cat.report.page.statistics.service.JarReportService;
 import com.dianping.cat.report.task.TaskBuilder;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(JarReportBuilder.ID)
 public class JarReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(JarReportBuilder.class);
-
 	public static final String ID = Constants.REPORT_JAR;
 
 	public static List<String> s_jars = Arrays
@@ -60,9 +60,11 @@ public class JarReportBuilder implements TaskBuilder {
 													"zebra-api", "swallow-client", "swallow-consumerclient",	"swallow-producerclient", "platform-sdk",
 													"squirrel-client");
 
+	@Setter
 	@Resource
 	private JarReportService reportService;
 
+	@Setter
 	@Resource
 	private HeartbeatReportService heartbeatReportService;
 
@@ -76,14 +78,14 @@ public class JarReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildHourlyTask(String name, String domain, Date period) {
-		LOGGER.info("Building jar hourly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building jar hourly report, name={}, domain={}, period={}.", name, domain, period);
 
 		Date end = new Date(period.getTime() + TimeHelper.ONE_HOUR);
 		Set<String> domains = reportService.queryAllDomainNames(period, end, HeartbeatAnalyzer.ID);
 		JarReport jarReport = new JarReport();
 		HeartbeatReportVisitor visitor = new HeartbeatReportVisitor(jarReport);
 
-		LOGGER.info("Preparing jar report from heartbeat reports, period={}, domainCount={}.", period, domains.size());
+		log.info("Preparing jar report from heartbeat reports, period={}, domainCount={}.", period, domains.size());
 		for (String domainName : domains) {
 			if (serverFilterConfigManager.validateDomain(domainName)) {
 				HeartbeatReport heartbeatReport = heartbeatReportService.queryReport(domainName, period, end);
@@ -118,14 +120,6 @@ public class JarReportBuilder implements TaskBuilder {
 
 	public void setConfigManager(ServerFilterConfigManager configManager) {
 		this.serverFilterConfigManager = configManager;
-	}
-
-	public void setHeartbeatReportService(HeartbeatReportService heartbeatReportService) {
-		this.heartbeatReportService = heartbeatReportService;
-	}
-
-	public void setReportService(JarReportService reportService) {
-		this.reportService = reportService;
 	}
 
 	public class HeartbeatReportVisitor extends BaseVisitor {

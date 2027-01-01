@@ -22,19 +22,18 @@ import com.dianping.cat.Cat;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.util.ReferenceCountUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class BufReleaseHelper {
-	private static final Logger LOGGER = LoggerFactory.getLogger(BufReleaseHelper.class);
-
 	public static void release(ByteBuf buf) {
 		try {
 			if (buf != null) {
 				ReferenceCountUtil.release(buf);
 			}
 		} catch (Exception e) {
-			LOGGER.warn("Unable to release byte buffer, buf={}.", buf, e);
+			log.warn("Unable to release byte buffer, buf={}.", buf, e);
 			Cat.logError(e);
 		}
 	}

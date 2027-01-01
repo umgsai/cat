@@ -40,6 +40,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + TopAnalyzer.ID)
 @Scope("prototype")
 public class TopAnalyzer extends AbstractMessageAnalyzer<TopReport> {
@@ -48,6 +50,7 @@ public class TopAnalyzer extends AbstractMessageAnalyzer<TopReport> {
 	@Resource(name = TopAnalyzer.ID + "ReportManager")
 	private ReportManager<TopReport> topReportManager;
 
+	@Setter
 	@Resource(name = "serverFilterConfigManager")
 	private ServerFilterConfigManager serverFilterConfigManager;
 
@@ -126,10 +129,6 @@ public class TopAnalyzer extends AbstractMessageAnalyzer<TopReport> {
 
 	public void setReportManager(ReportManager<TopReport> reportManager) {
 		topReportManager = reportManager;
-	}
-
-	public void setServerFilterConfigManager(ServerFilterConfigManager serverFilterConfigManager) {
-		this.serverFilterConfigManager = serverFilterConfigManager;
 	}
 
 	@Override

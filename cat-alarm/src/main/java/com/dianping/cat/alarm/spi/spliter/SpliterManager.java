@@ -23,8 +23,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.alarm.spi.AlertChannel;
@@ -32,10 +30,11 @@ import com.dianping.cat.alarm.spi.AlertChannel;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class SpliterManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpliterManager.class);
-
 	@Resource
 	private List<Spliter> spliterList = Collections.emptyList();
 
@@ -58,9 +57,9 @@ public class SpliterManager {
 				spliters = copySpliters(spliters);
 			}
 			if (spliters.isEmpty()) {
-				LOGGER.warn("Alert splitter manager has no configured splitters.");
+				log.warn("Alert splitter manager has no configured splitters.");
 			} else {
-				LOGGER.info("Initialized alert splitter manager from Spring injection, splitterKeys={}.",
+				log.info("Initialized alert splitter manager from Spring injection, splitterKeys={}.",
 				      spliters.keySet());
 			}
 			initialized = true;
@@ -86,13 +85,13 @@ public class SpliterManager {
 			String id = spliter.getID();
 
 			if (id == null || id.length() == 0) {
-				LOGGER.warn("Ignore alert splitter without id, splitterClass={}.", spliter.getClass().getName());
+				log.warn("Ignore alert splitter without id, splitterClass={}.", spliter.getClass().getName());
 				continue;
 			}
 			Spliter previous = result.put(id, spliter);
 
 			if (previous != null) {
-				LOGGER.warn("Duplicate alert splitter id detected, id={}, previousClass={}, currentClass={}.", id,
+				log.warn("Duplicate alert splitter id detected, id={}, previousClass={}, currentClass={}.", id,
 				      previous.getClass().getName(), spliter.getClass().getName());
 			}
 		}
@@ -112,7 +111,7 @@ public class SpliterManager {
 		Spliter splitter = spliters.get(channelName);
 
 		if (splitter == null) {
-			LOGGER.error("Alert splitter is not configured, channel={}, availableSplitters={}.", channelName,
+			log.error("Alert splitter is not configured, channel={}, availableSplitters={}.", channelName,
 			      spliters.keySet());
 			throw new IllegalStateException("Alert splitter is not configured for channel: " + channelName);
 		}
@@ -121,7 +120,7 @@ public class SpliterManager {
 
 	public void setSpliters(Map<String, Spliter> spliters) {
 		this.spliters = copySpliters(spliters);
-		LOGGER.info("Configured alert splitters from Spring, splitterKeys={}.", this.spliters.keySet());
+		log.info("Configured alert splitters from Spring, splitterKeys={}.", this.spliters.keySet());
 	}
 
 	public Map<String, Spliter> getSpliters() {

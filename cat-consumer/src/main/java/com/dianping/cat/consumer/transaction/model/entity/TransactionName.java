@@ -9,59 +9,85 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class TransactionName extends BaseEntity<TransactionName> {
+   @Setter
    private String m_id;
 
+   @Setter
    private long m_totalCount;
 
+   @Setter
    private long m_failCount;
 
+   @Setter
    private double m_failPercent;
 
+   @Setter
    private double m_min = 86400000d;
 
+   @Setter
    private double m_max = -1d;
 
+   @Setter
    private double m_avg;
 
+   @Setter
    private double m_sum;
 
+   @Setter
    private double m_sum2;
 
+   @Setter
    private double m_std;
 
+   @Setter
    private String m_successMessageUrl;
 
+   @Setter
    private String m_failMessageUrl;
 
    private Map<Integer, Range> m_ranges = new ConcurrentHashMap<Integer, Range>();
 
    private Map<Integer, Duration> m_durations = new ConcurrentHashMap<Integer, Duration>();
 
+   @Setter
    private transient double m_totalPercent;
 
+   @Setter
    private double m_tps;
 
+   @Setter
    private double m_line95Value;
 
+   @Setter
    private double m_line99Value;
 
+   @Setter
    private double m_line999Value;
 
+   @Setter
    private double m_line90Value;
 
    private Map<Integer, Graph> m_graphs = new ConcurrentHashMap<Integer, Graph>();
 
    private transient Map<Integer, AllDuration> m_allDurations = new ConcurrentHashMap<Integer, AllDuration>();
 
+   @Setter
    private GraphTrend m_graphTrend;
 
    private Map<String, StatusCode> m_statusCodes = new ConcurrentHashMap<String, StatusCode>();
 
+   @Setter
    private double m_line50Value;
 
+   @Setter
    private double m_line9999Value;
 
+   @Setter
    private String m_longestMessageUrl;
 
    public TransactionName() {
@@ -415,116 +441,6 @@ public class TransactionName extends BaseEntity<TransactionName> {
 
    public StatusCode removeStatusCode(String id) {
       return m_statusCodes.remove(id);
-   }
-
-   public TransactionName setAvg(double avg) {
-      m_avg = avg;
-      return this;
-   }
-
-   public TransactionName setFailCount(long failCount) {
-      m_failCount = failCount;
-      return this;
-   }
-
-   public TransactionName setFailMessageUrl(String failMessageUrl) {
-      m_failMessageUrl = failMessageUrl;
-      return this;
-   }
-
-   public TransactionName setFailPercent(double failPercent) {
-      m_failPercent = failPercent;
-      return this;
-   }
-
-   public TransactionName setGraphTrend(GraphTrend graphTrend) {
-      m_graphTrend = graphTrend;
-      return this;
-   }
-
-   public TransactionName setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public TransactionName setLine50Value(double line50Value) {
-      m_line50Value = line50Value;
-      return this;
-   }
-
-   public TransactionName setLine90Value(double line90Value) {
-      m_line90Value = line90Value;
-      return this;
-   }
-
-   public TransactionName setLine95Value(double line95Value) {
-      m_line95Value = line95Value;
-      return this;
-   }
-
-   public TransactionName setLine9999Value(double line9999Value) {
-      m_line9999Value = line9999Value;
-      return this;
-   }
-
-   public TransactionName setLine999Value(double line999Value) {
-      m_line999Value = line999Value;
-      return this;
-   }
-
-   public TransactionName setLine99Value(double line99Value) {
-      m_line99Value = line99Value;
-      return this;
-   }
-
-   public TransactionName setLongestMessageUrl(String longestMessageUrl) {
-      m_longestMessageUrl = longestMessageUrl;
-      return this;
-   }
-
-   public TransactionName setMax(double max) {
-      m_max = max;
-      return this;
-   }
-
-   public TransactionName setMin(double min) {
-      m_min = min;
-      return this;
-   }
-
-   public TransactionName setStd(double std) {
-      m_std = std;
-      return this;
-   }
-
-   public TransactionName setSuccessMessageUrl(String successMessageUrl) {
-      m_successMessageUrl = successMessageUrl;
-      return this;
-   }
-
-   public TransactionName setSum(double sum) {
-      m_sum = sum;
-      return this;
-   }
-
-   public TransactionName setSum2(double sum2) {
-      m_sum2 = sum2;
-      return this;
-   }
-
-   public TransactionName setTotalCount(long totalCount) {
-      m_totalCount = totalCount;
-      return this;
-   }
-
-   public TransactionName setTotalPercent(double totalPercent) {
-      m_totalPercent = totalPercent;
-      return this;
-   }
-
-   public TransactionName setTps(double tps) {
-      m_tps = tps;
-      return this;
    }
 
 }

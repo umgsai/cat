@@ -31,6 +31,9 @@ import org.junit.Test;
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class TestApi {
 
 	private String build711Url(int id) {
@@ -85,36 +88,22 @@ public class TestApi {
 		}
 	}
 
+	@Accessors(prefix = "m_")
 	private class Item {
+		@Setter
 		private int m_id;
 
+		@Setter
 		private long m_count1;
 
+		@Setter
 		private double m_avg1;
 
+		@Setter
 		private long m_count2;
 
+		@Setter
 		private double m_avg2;
-
-		public void setAvg1(double avg1) {
-			m_avg1 = avg1;
-		}
-
-		public void setAvg2(double avg2) {
-			m_avg2 = avg2;
-		}
-
-		public void setCount1(long count1) {
-			m_count1 = count1;
-		}
-
-		public void setCount2(long count2) {
-			m_count2 = count2;
-		}
-
-		public void setId(int id) {
-			m_id = id;
-		}
 
 		@Override
 		public String toString() {

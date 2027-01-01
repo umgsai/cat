@@ -33,6 +33,8 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.report.server.RemoteServersManager;
 import jakarta.annotation.Resource;
 
+import lombok.Setter;
+
 public abstract class BaseCompositeModelService<T> extends ModelServiceWithCalSupport
 						implements ModelService<T> {
 
@@ -42,6 +44,7 @@ public abstract class BaseCompositeModelService<T> extends ModelServiceWithCalSu
 	@Resource(name = "remoteServersManager")
 	private RemoteServersManager remoteServersManager;
 
+	@Setter
 	private List<ModelService<T>> services;
 
 	private List<ModelService<T>> allServices = new ArrayList<ModelService<T>>();
@@ -224,10 +227,6 @@ public abstract class BaseCompositeModelService<T> extends ModelServiceWithCalSu
 		sb.append(']');
 
 		return sb.toString();
-	}
-
-	public void setServices(List<ModelService<T>> services) {
-		this.services = services;
 	}
 
 	public void setConfigManager(ServerConfigManager configManager) {

@@ -9,15 +9,24 @@ import java.util.List;
 import com.dianping.cat.alarm.sender.BaseEntity;
 import com.dianping.cat.alarm.sender.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Sender extends BaseEntity<Sender> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_url;
 
+   @Setter
    private String m_type;
 
+   @Setter
    private String m_successCode;
 
+   @Setter
    private boolean m_batchSend;
 
    private List<Par> m_pars = new ArrayList<Par>();
@@ -108,31 +117,6 @@ public class Sender extends BaseEntity<Sender> {
       }
 
       m_batchSend = other.getBatchSend();
-   }
-
-   public Sender setBatchSend(boolean batchSend) {
-      m_batchSend = batchSend;
-      return this;
-   }
-
-   public Sender setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Sender setSuccessCode(String successCode) {
-      m_successCode = successCode;
-      return this;
-   }
-
-   public Sender setType(String type) {
-      m_type = type;
-      return this;
-   }
-
-   public Sender setUrl(String url) {
-      m_url = url;
-      return this;
    }
 
 }

@@ -9,9 +9,15 @@ import java.util.List;
 import com.dianping.cat.alarm.receiver.BaseEntity;
 import com.dianping.cat.alarm.receiver.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Receiver extends BaseEntity<Receiver> {
+   @Setter
    private String m_id;
 
+   @Setter
    private Boolean m_enable;
 
    private List<String> m_emails = new ArrayList<String>();
@@ -113,16 +119,6 @@ public class Receiver extends BaseEntity<Receiver> {
       if (other.getEnable() != null) {
          m_enable = other.getEnable();
       }
-   }
-
-   public Receiver setEnable(Boolean enable) {
-      m_enable = enable;
-      return this;
-   }
-
-   public Receiver setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

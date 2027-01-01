@@ -3,7 +3,12 @@ package com.dianping.cat.alarm.sender.entity;
 import com.dianping.cat.alarm.sender.BaseEntity;
 import com.dianping.cat.alarm.sender.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Par extends BaseEntity<Par> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    public Par() {
@@ -48,11 +53,6 @@ public class Par extends BaseEntity<Par> {
       if (other.getId() != null) {
          m_id = other.getId();
       }
-   }
-
-   public Par setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

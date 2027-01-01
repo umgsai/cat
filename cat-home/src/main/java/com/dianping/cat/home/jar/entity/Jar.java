@@ -3,9 +3,15 @@ package com.dianping.cat.home.jar.entity;
 import com.dianping.cat.home.jar.BaseEntity;
 import com.dianping.cat.home.jar.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Jar extends BaseEntity<Jar> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_version;
 
    public Jar() {
@@ -63,16 +69,6 @@ public class Jar extends BaseEntity<Jar> {
       if (other.getVersion() != null) {
          m_version = other.getVersion();
       }
-   }
-
-   public Jar setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Jar setVersion(String version) {
-      m_version = version;
-      return this;
    }
 
 }

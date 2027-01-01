@@ -23,8 +23,6 @@ import jakarta.annotation.Resource;
 import java.util.Date;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -42,21 +40,26 @@ import com.dianping.cat.report.page.transaction.transform.TransactionMergeHelper
 import com.dianping.cat.report.task.TaskBuilder;
 import com.dianping.cat.service.ProjectService;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(ClientReportBuilder.ID)
 public class ClientReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ClientReportBuilder.class);
-
 	public static final String ID = Constants.REPORT_CLIENT;
 
+	@Setter
 	@Resource
 	protected ClientReportService reportService;
 
+	@Setter
 	@Resource
 	protected TransactionReportService transactionReportService;
 
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
+	@Setter
 	@Resource
 	private ProjectService projectService;
 
@@ -65,7 +68,7 @@ public class ClientReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildDailyTask(String name, String domain, Date period) {
-		LOGGER.info("Building client daily report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building client daily report, name={}, domain={}, period={}.", name, domain, period);
 
 		ClientReport clientReport = buildClientReport(period);
 		DailyReportDO report = new DailyReportDO();
@@ -97,7 +100,7 @@ public class ClientReportBuilder implements TaskBuilder {
 					}
 				}
 			} catch (Exception e) {
-				LOGGER.error("Unable to visit transaction report for client report, domain={}, start={}, end={}.", domain,
+				log.error("Unable to visit transaction report for client report, domain={}, start={}, end={}.", domain,
 						startTime, endTime, e);
 				Cat.logError(domain + " client report visitor error", e);
 			}
@@ -126,18 +129,6 @@ public class ClientReportBuilder implements TaskBuilder {
 
 	public void setMergeHelper(TransactionMergeHelper mergeHelper) {
 		this.transactionMergeHelper = mergeHelper;
-	}
-
-	public void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
-	}
-
-	public void setReportService(ClientReportService reportService) {
-		this.reportService = reportService;
-	}
-
-	public void setTransactionReportService(TransactionReportService transactionReportService) {
-		this.transactionReportService = transactionReportService;
 	}
 
 }

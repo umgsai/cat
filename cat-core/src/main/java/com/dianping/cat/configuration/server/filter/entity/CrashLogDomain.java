@@ -6,9 +6,15 @@ import static com.dianping.cat.configuration.server.filter.Constants.ENTITY_CRAS
 import com.dianping.cat.configuration.server.filter.BaseEntity;
 import com.dianping.cat.configuration.server.filter.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class CrashLogDomain extends BaseEntity<CrashLogDomain> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_title;
 
    public CrashLogDomain() {
@@ -62,16 +68,6 @@ public class CrashLogDomain extends BaseEntity<CrashLogDomain> {
       if (other.getTitle() != null) {
          m_title = other.getTitle();
       }
-   }
-
-   public CrashLogDomain setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public CrashLogDomain setTitle(String title) {
-      m_title = title;
-      return this;
    }
 
 }

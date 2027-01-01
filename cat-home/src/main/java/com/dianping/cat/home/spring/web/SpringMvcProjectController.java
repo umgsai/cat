@@ -15,15 +15,17 @@ import com.dianping.cat.helper.JsonBuilder;
 import com.dianping.cat.service.ProjectService;
 import com.dianping.cat.system.page.project.UpdateStatus;
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Controller
 public class SpringMvcProjectController {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringMvcProjectController.class);
-
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ProjectService projectService;
 
@@ -90,14 +92,10 @@ public class SpringMvcProjectController {
 			}
 			return (saved ? UpdateStatus.SUCCESS : UpdateStatus.INTERNAL_ERROR).getStatusJson();
 		} catch (Exception e) {
-			LOGGER.error("Unable to update project config, domain={}.", project.getDomain(), e);
+			log.error("Unable to update project config, domain={}.", project.getDomain(), e);
 			Cat.logError(e);
 			return UpdateStatus.INTERNAL_ERROR.getStatusJson();
 		}
-	}
-
-	void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
 	}
 
 	private int intParameter(HttpServletRequest request, String name, int defaultValue) {

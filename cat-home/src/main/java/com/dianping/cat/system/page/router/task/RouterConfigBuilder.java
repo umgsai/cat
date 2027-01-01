@@ -35,20 +35,25 @@ import com.dianping.cat.system.page.router.config.RouterConfigAdjustor;
 import com.dianping.cat.system.page.router.config.RouterConfigHandler;
 import com.dianping.cat.system.page.router.service.RouterConfigService;
 
+import lombok.Setter;
+
 @Component(RouterConfigBuilder.ID)
 public class RouterConfigBuilder implements TaskBuilder {
 
 	public static final String ID = Constants.REPORT_ROUTER;
 
+	@Setter
 	@Resource
 	private RouterConfigHandler routerConfigHandler;
 
 	@Resource
 	private RouterConfigAdjustor routerConfigAdjustor;
 
+	@Setter
 	@Resource
 	private RouterConfigService reportService;
 
+	@Setter
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
@@ -87,19 +92,7 @@ public class RouterConfigBuilder implements TaskBuilder {
 		throw new RuntimeException("router builder doesn't support weekly task");
 	}
 
-	public void setReportService(RouterConfigService reportService) {
-		this.reportService = reportService;
-	}
-
 	public void setRouterAdjustor(RouterConfigAdjustor routerAdjustor) {
 		this.routerConfigAdjustor = routerAdjustor;
-	}
-
-	public void setRouterConfigHandler(RouterConfigHandler routerConfigHandler) {
-		this.routerConfigHandler = routerConfigHandler;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
 	}
 }

@@ -19,15 +19,14 @@ import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 import jakarta.annotation.Resource;
 import lombok.Data;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Controller
 public class SpringMvcLogviewController {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringMvcLogviewController.class);
-
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
@@ -74,28 +73,28 @@ public class SpringMvcLogviewController {
 		try {
 			MessageId msgId = MessageId.parse(messageId);
 
-			LOGGER.info("Handling springmvc logview, domain={}, messageId={}, waterfall={}.", domain, messageId, waterfall);
+			log.info("Handling springmvc logview, domain={}, messageId={}, waterfall={}.", domain, messageId, waterfall);
 
 			if (checkStorageTime(msgId)) {
 				logView = logView(messageId, waterfall);
 
 				if (logView == null || logView.length() == 0) {
-					LOGGER.warn("Springmvc logview not found, domain={}, messageId={}, waterfall={}.", msgId.getDomain(),
+					log.warn("Springmvc logview not found, domain={}, messageId={}, waterfall={}.", msgId.getDomain(),
 							messageId, waterfall);
 					Cat.logEvent("Logview", msgId.getDomain() + ":Fail", Event.SUCCESS, messageId);
 				} else {
 					logView = rewriteLogViewLinks(request, logView);
-					LOGGER.info("Springmvc logview loaded, domain={}, messageId={}, length={}.", msgId.getDomain(),
+					log.info("Springmvc logview loaded, domain={}, messageId={}, length={}.", msgId.getDomain(),
 							messageId, logView.length());
 					Cat.logEvent("Logview", "Success", Event.SUCCESS, messageId);
 				}
 			} else {
-				LOGGER.warn("Springmvc logview message is outside storage window, domain={}, messageId={}, timestamp={}.",
+				log.warn("Springmvc logview message is outside storage window, domain={}, messageId={}, timestamp={}.",
 						msgId.getDomain(), messageId, msgId.getTimestamp());
 				Cat.logEvent("Logview", "OldMessage", Event.SUCCESS, messageId);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to load springmvc logview, messageId={}, waterfall={}.", messageId, waterfall, e);
+			log.error("Unable to load springmvc logview, messageId={}, waterfall={}.", messageId, waterfall, e);
 			Cat.logError(e);
 		}
 

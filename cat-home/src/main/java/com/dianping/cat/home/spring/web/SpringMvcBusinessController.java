@@ -39,8 +39,12 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 @Controller
 public class SpringMvcBusinessController {
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ProjectService projectService;
 
@@ -50,15 +54,19 @@ public class SpringMvcBusinessController {
 	@Resource
 	private BusinessTagConfigManager businessTagConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private BusinessRuleConfigManager businessRuleConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private RuleFTLDecorator ruleDecorator;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ConfigHtmlParser configHtmlParser;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private SigninService signinService;
 
@@ -361,28 +369,8 @@ public class SpringMvcBusinessController {
 		this.businessConfigManager = configManager;
 	}
 
-	void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
-	}
-
 	void setTagConfigManager(BusinessTagConfigManager tagConfigManager) {
 		this.businessTagConfigManager = tagConfigManager;
-	}
-
-	void setBusinessRuleConfigManager(BusinessRuleConfigManager businessRuleConfigManager) {
-		this.businessRuleConfigManager = businessRuleConfigManager;
-	}
-
-	void setRuleDecorator(RuleFTLDecorator ruleDecorator) {
-		this.ruleDecorator = ruleDecorator;
-	}
-
-	void setConfigHtmlParser(ConfigHtmlParser configHtmlParser) {
-		this.configHtmlParser = configHtmlParser;
-	}
-
-	void setSigninService(SigninService signinService) {
-		this.signinService = signinService;
 	}
 
 	private String domain(HttpServletRequest request) {

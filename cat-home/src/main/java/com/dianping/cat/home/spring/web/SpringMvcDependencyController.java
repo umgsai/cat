@@ -41,21 +41,28 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 @Controller
 public class SpringMvcDependencyController {
 	private final SimpleDateFormat displayFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
 	private final SimpleDateFormat hourlyFormat = new SimpleDateFormat("yyyyMMddHH");
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource(name = "dependencyModelService")
 	private ModelService<DependencyReport> dependencyModelService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ExternalInfoBuilder externalInfoBuilder;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private TopologyGraphManager topologyGraphManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private TopoGraphFormatConfigManager topoGraphFormatConfigManager;
 
@@ -94,22 +101,6 @@ public class SpringMvcDependencyController {
 			buildDependencyLineChart(model);
 		}
 		return model;
-	}
-
-	void setDependencyModelService(ModelService<DependencyReport> service) {
-		dependencyModelService = service;
-	}
-
-	void setExternalInfoBuilder(ExternalInfoBuilder builder) {
-		externalInfoBuilder = builder;
-	}
-
-	void setTopoGraphFormatConfigManager(TopoGraphFormatConfigManager manager) {
-		topoGraphFormatConfigManager = manager;
-	}
-
-	void setTopologyGraphManager(TopologyGraphManager manager) {
-		topologyGraphManager = manager;
 	}
 
 	private String action(String value) {

@@ -4,16 +4,15 @@ import com.dianping.cat.mybatis.mapper.ServerAlarmRuleMapper;
 import com.dianping.cat.mybatis.data.ServerAlarmRuleDO;
 import com.dianping.cat.mybatis.SpringBackedRepositorySupport;
 import java.util.List;
-import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("serverAlarmRuleRepository")
 public class ServerAlarmRuleRepository extends SpringBackedRepositorySupport<ServerAlarmRuleMapper> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ServerAlarmRuleRepository.class);
-
 	private static final String MAPPER_RESOURCE = "mybatis/mapper/ServerAlarmRuleMapper.xml";
 
 	public ServerAlarmRuleRepository() {
@@ -29,14 +28,14 @@ public class ServerAlarmRuleRepository extends SpringBackedRepositorySupport<Ser
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).deleteByPrimaryKey(proto.getId()));
+			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing deleteByPK for ServerAlarmRule.", e);
 		}
 	}
 
 	public List<ServerAlarmRuleDO> findAll() {
-		ServerAlarmRuleMapper mapper = springMapper(LOGGER);
+		ServerAlarmRuleMapper mapper = springMapper(log);
 		ServerAlarmRuleDO record = new ServerAlarmRuleDO();
 
 		try {
@@ -51,7 +50,7 @@ public class ServerAlarmRuleRepository extends SpringBackedRepositorySupport<Ser
 	}
 
 	public ServerAlarmRuleDO findByPK(long keyId) {
-		ServerAlarmRuleMapper mapper = springMapper(LOGGER);
+		ServerAlarmRuleMapper mapper = springMapper(log);
 
 		try {
 			return requireFound(mapper.findByPrimaryKey(keyId), "primary key", String.valueOf(keyId));
@@ -66,7 +65,7 @@ public class ServerAlarmRuleRepository extends SpringBackedRepositorySupport<Ser
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			int count = transactionTemplate.execute(status -> springMapper(LOGGER).insert(proto));
+			int count = transactionTemplate.execute(status -> springMapper(log).insert(proto));
 
 			return count;
 		} catch (Exception e) {
@@ -78,7 +77,7 @@ public class ServerAlarmRuleRepository extends SpringBackedRepositorySupport<Ser
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).updateByPrimaryKey(proto));
+			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing updateByPK for ServerAlarmRule.", e);
 		}

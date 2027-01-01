@@ -9,17 +9,27 @@ import java.util.Map;
 import com.dianping.cat.consumer.storage.model.BaseEntity;
 import com.dianping.cat.consumer.storage.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Operation extends BaseEntity<Operation> {
+   @Setter
    private String m_id;
 
+   @Setter
    private long m_count;
 
+   @Setter
    private double m_avg;
 
+   @Setter
    private double m_sum;
 
+   @Setter
    private long m_error;
 
+   @Setter
    private long m_longCount;
 
    private Map<Integer, Segment> m_segments = new LinkedHashMap<Integer, Segment>();
@@ -171,36 +181,6 @@ public class Operation extends BaseEntity<Operation> {
 
    public Segment removeSegment(int id) {
       return m_segments.remove(id);
-   }
-
-   public Operation setAvg(double avg) {
-      m_avg = avg;
-      return this;
-   }
-
-   public Operation setCount(long count) {
-      m_count = count;
-      return this;
-   }
-
-   public Operation setError(long error) {
-      m_error = error;
-      return this;
-   }
-
-   public Operation setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Operation setLongCount(long longCount) {
-      m_longCount = longCount;
-      return this;
-   }
-
-   public Operation setSum(double sum) {
-      m_sum = sum;
-      return this;
    }
 
 }

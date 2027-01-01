@@ -22,77 +22,69 @@ import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class QueryParameter {
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_category;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_measurement;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_tags;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private MetricType m_type;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_interval;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private Date m_start;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private Date m_end;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private String m_groupBy;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_fillValue = "0";
 
 	public String getCategory() {
 		return m_category;
 	}
 
-	public QueryParameter setCategory(String category) {
-		m_category = category;
-		return this;
-	}
-
 	public Date getEnd() {
 		return m_end;
-	}
-
-	public QueryParameter setEnd(Date end) {
-		m_end = end;
-		return this;
 	}
 
 	public String getFillValue() {
 		return m_fillValue;
 	}
 
-	public QueryParameter setFillValue(String fillValue) {
-		m_fillValue = fillValue;
-		return this;
-	}
-
 	public String getGroupBy() {
 		return m_groupBy;
-	}
-
-	public void setGroupBy(String groupBy) {
-		m_groupBy = groupBy;
 	}
 
 	public String getInterval() {
 		return m_interval;
 	}
 
-	public QueryParameter setInterval(String interval) {
-		m_interval = interval;
-		return this;
-	}
-
 	public String getMeasurement() {
 		return m_measurement;
-	}
-
-	public QueryParameter setMeasurement(String measurement) {
-		m_measurement = measurement;
-		return this;
 	}
 
 	public String getSqlTags() {
@@ -124,26 +116,11 @@ public class QueryParameter {
 		return m_start;
 	}
 
-	public QueryParameter setStart(Date start) {
-		m_start = start;
-		return this;
-	}
-
 	public String getTags() {
 		return m_tags;
 	}
 
-	public QueryParameter setTags(String tags) {
-		m_tags = tags;
-		return this;
-	}
-
 	public MetricType getType() {
 		return m_type;
-	}
-
-	public QueryParameter setType(MetricType type) {
-		m_type = type;
-		return this;
 	}
 }

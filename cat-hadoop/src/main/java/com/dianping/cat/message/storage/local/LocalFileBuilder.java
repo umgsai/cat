@@ -25,7 +25,12 @@ import com.dianping.cat.message.storage.FileType;
 import com.dianping.cat.message.storage.PathBuilder;
 import com.dianping.cat.message.storage.StorageConfiguration;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class LocalFileBuilder implements PathBuilder {
+	@Setter
+	@Accessors(prefix = "m_")
 	private StorageConfiguration m_config;
 
 	@Override
@@ -47,9 +52,5 @@ public class LocalFileBuilder implements PathBuilder {
 		String baseDir = m_config.getBaseDataDir();
 
 		return baseDir + path;
-	}
-
-	public void setConfig(StorageConfiguration config) {
-		m_config = config;
 	}
 }

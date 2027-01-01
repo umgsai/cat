@@ -9,9 +9,15 @@ import java.util.Map;
 import com.dianping.cat.consumer.business.model.BaseEntity;
 import com.dianping.cat.consumer.business.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class BusinessItem extends BaseEntity<BusinessItem> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_type;
 
    private Map<Integer, Segment> m_segments = new LinkedHashMap<Integer, Segment>();
@@ -101,16 +107,6 @@ public class BusinessItem extends BaseEntity<BusinessItem> {
 
    public Segment removeSegment(Integer id) {
       return m_segments.remove(id);
-   }
-
-   public BusinessItem setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public BusinessItem setType(String type) {
-      m_type = type;
-      return this;
    }
 
 }

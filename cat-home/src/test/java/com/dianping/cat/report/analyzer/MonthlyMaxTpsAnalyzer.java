@@ -36,6 +36,9 @@ import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.page.transaction.service.TransactionReportService;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 
 	private String m_start = "2013-08-23 16:00";
@@ -198,14 +201,12 @@ public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 
 	public static class DomainInfo {
 
+		@Setter
+		@Accessors(prefix = "m_")
 		private Map<Long, Index> m_indexs = new LinkedHashMap<Long, Index>();
 
 		public Map<Long, Index> getIndexs() {
 			return m_indexs;
-		}
-
-		public void setIndexs(Map<Long, Index> indexs) {
-			m_indexs = indexs;
 		}
 
 		public void add(long time, Index index) {
@@ -224,26 +225,22 @@ public class MonthlyMaxTpsAnalyzer extends SpringCatHomeTestSupport {
 		}
 	}
 
+	@Accessors(prefix = "m_")
 	public static class Index {
 
+		@Setter
 		private int m_machineNumber;
 
+		@Setter
 		private long m_count;
 
 		public int getMachineNumber() {
 			return m_machineNumber;
 		}
 
-		public void setMachineNumber(int machineNumber) {
-			m_machineNumber = machineNumber;
-		}
-
 		public long getCount() {
 			return m_count;
 		}
 
-		public void setCount(long count) {
-			m_count = count;
-		}
 	}
 }

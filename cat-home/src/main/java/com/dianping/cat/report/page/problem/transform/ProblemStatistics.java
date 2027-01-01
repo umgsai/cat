@@ -35,6 +35,9 @@ import com.dianping.cat.consumer.problem.model.transform.BaseVisitor;
 import com.dianping.cat.helper.SortHelper;
 import com.dianping.cat.report.page.problem.LongConfig;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class ProblemStatistics extends BaseVisitor {
 
 	private Map<String, TypeStatistics> m_status = new TreeMap<String, TypeStatistics>(new Comparator<String>() {
@@ -60,12 +63,20 @@ public class ProblemStatistics extends BaseVisitor {
 		}
 	});
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private boolean m_allIp = false;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_ip = "";
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private List<String> m_ips;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private LongConfig m_longConfig = new LongConfig();
 
 	private List<Duration> getDurationsByType(String type, Entity entity) {
@@ -110,27 +121,8 @@ public class ProblemStatistics extends BaseVisitor {
 		return m_ips;
 	}
 
-	public void setIps(List<String> ips) {
-		m_ips = ips;
-	}
-
 	public Map<String, TypeStatistics> getStatus() {
 		return m_status;
-	}
-
-	public ProblemStatistics setAllIp(boolean allIp) {
-		m_allIp = allIp;
-		return this;
-	}
-
-	public ProblemStatistics setIp(String ip) {
-		m_ip = ip;
-		return this;
-	}
-
-	public ProblemStatistics setLongConfig(LongConfig config) {
-		m_longConfig = config;
-		return this;
 	}
 
 	private void statisticsDuration(Entity entity) {
@@ -159,11 +151,15 @@ public class ProblemStatistics extends BaseVisitor {
 		}
 	}
 
+	@Accessors(chain = true, prefix = "m_")
 	public static class StatusStatistics {
+		@Setter
 		private int m_count;
 
+		@Setter
 		private List<String> m_links = new ArrayList<String>();
 
+		@Setter
 		private String m_status;
 
 		private StatusStatistics(String status) {
@@ -178,11 +174,6 @@ public class ProblemStatistics extends BaseVisitor {
 			return m_count;
 		}
 
-		public StatusStatistics setCount(int count) {
-			m_count = count;
-			return this;
-		}
-
 		public String getEncodeStatus() {
 			try {
 				return URLEncoder.encode(m_status, "utf-8");
@@ -195,18 +186,8 @@ public class ProblemStatistics extends BaseVisitor {
 			return m_links;
 		}
 
-		public StatusStatistics setLinks(List<String> links) {
-			m_links = links;
-			return this;
-		}
-
 		public String getStatus() {
 			return m_status;
-		}
-
-		public StatusStatistics setStatus(String status) {
-			m_status = status;
-			return this;
 		}
 
 		public void statics(Duration duration) {
@@ -221,10 +202,16 @@ public class ProblemStatistics extends BaseVisitor {
 	}
 
 	public static class TypeStatistics {
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private int m_count;
 
+		@Setter
+		@Accessors(prefix = "m_")
 		private Map<String, StatusStatistics> m_status = new LinkedHashMap<String, StatusStatistics>();
 
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private String m_type;
 
 		public TypeStatistics(String type) {
@@ -233,11 +220,6 @@ public class ProblemStatistics extends BaseVisitor {
 
 		public int getCount() {
 			return m_count;
-		}
-
-		public TypeStatistics setCount(int count) {
-			m_count = count;
-			return this;
 		}
 
 		public Map<String, StatusStatistics> getStatus() {
@@ -252,17 +234,8 @@ public class ProblemStatistics extends BaseVisitor {
 			return result;
 		}
 
-		public void setStatus(Map<String, StatusStatistics> status) {
-			m_status = status;
-		}
-
 		public String getType() {
 			return m_type;
-		}
-
-		public TypeStatistics setType(String type) {
-			m_type = type;
-			return this;
 		}
 
 		public void statics(String status, Duration duration) {

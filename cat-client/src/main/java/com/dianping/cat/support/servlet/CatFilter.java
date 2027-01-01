@@ -42,12 +42,13 @@ import com.dianping.cat.message.MessageTree;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContextHelper;
 import com.dianping.cat.message.internal.DefaultTransaction;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class CatFilter implements Filter {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CatFilter.class);
-
 	private static Map<MessageFormat, String> s_patterns = new LinkedHashMap<MessageFormat, String>();
 
 	private List<Handler> m_handlers = new ArrayList<Handler>();
@@ -82,7 +83,7 @@ public class CatFilter implements Filter {
 					s_patterns.put(new MessageFormat(temps[0].trim()), temps[1].trim());
 				}
 			} catch (Exception e) {
-				LOGGER.warn("Unable to initialize CAT filter pattern({}).", pattern, e);
+				log.warn("Unable to initialize CAT filter pattern({}).", pattern, e);
 			}
 		}
 
@@ -258,6 +259,7 @@ public class CatFilter implements Filter {
 		};
 	}
 
+	@Accessors(prefix = "m_")
 	private static class Context {
 		private FilterChain m_chain;
 
@@ -269,8 +271,10 @@ public class CatFilter implements Filter {
 
 		private HttpServletResponse m_response;
 
+		@Setter
 		private boolean m_top;
 
+		@Setter
 		private String m_type;
 
 		public Context(HttpServletRequest request, HttpServletResponse response, FilterChain chain,
@@ -303,13 +307,6 @@ public class CatFilter implements Filter {
 			return m_top;
 		}
 
-		public void setTop(boolean top) {
-			m_top = top;
-		}
-
-		public void setType(String type) {
-			m_type = type;
-		}
 	}
 
 	private static interface Handler {

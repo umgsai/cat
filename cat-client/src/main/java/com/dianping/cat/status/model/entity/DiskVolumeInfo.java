@@ -6,13 +6,21 @@ import static com.dianping.cat.status.model.Constants.ENTITY_DISK_VOLUME;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class DiskVolumeInfo extends BaseEntity<DiskVolumeInfo> {
+   @Setter
    private String m_id;
 
+   @Setter
    private long m_total;
 
+   @Setter
    private long m_free;
 
+   @Setter
    private long m_usable;
 
    public DiskVolumeInfo() {
@@ -76,26 +84,6 @@ public class DiskVolumeInfo extends BaseEntity<DiskVolumeInfo> {
       m_free = other.getFree();
 
       m_usable = other.getUsable();
-   }
-
-   public DiskVolumeInfo setFree(long free) {
-      m_free = free;
-      return this;
-   }
-
-   public DiskVolumeInfo setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public DiskVolumeInfo setTotal(long total) {
-      m_total = total;
-      return this;
-   }
-
-   public DiskVolumeInfo setUsable(long usable) {
-      m_usable = usable;
-      return this;
    }
 
 }

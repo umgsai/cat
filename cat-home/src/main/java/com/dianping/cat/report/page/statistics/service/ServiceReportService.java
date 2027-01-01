@@ -21,9 +21,7 @@ package com.dianping.cat.report.page.statistics.service;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -42,10 +40,11 @@ import com.dianping.cat.home.service.transform.DefaultNativeParser;
 import com.dianping.cat.report.page.statistics.task.service.ServiceReportMerger;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ServiceReportService extends AbstractReportService<ServiceReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ServiceReportService.class);
-
 	@Override
 	public ServiceReport makeReport(String domain, Date start, Date end) {
 		ServiceReport report = new ServiceReport(domain);
@@ -70,9 +69,9 @@ public class ServiceReportService extends AbstractReportService<ServiceReport> {
 
 				reportModel.accept(merger);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Service daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
+				log.warn("Service daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to query service daily report, domain={}, period={}.", domain, new Date(startTime),
+				log.error("Unable to query service daily report, domain={}, period={}.", domain, new Date(startTime),
 						e);
 				Cat.logError(e);
 			}
@@ -138,7 +137,7 @@ public class ServiceReportService extends AbstractReportService<ServiceReport> {
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query service hourly report list, domain={}, period={}.", domain,
+				log.error("Unable to query service hourly report list, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -148,10 +147,10 @@ public class ServiceReportService extends AbstractReportService<ServiceReport> {
 						ServiceReport reportModel = queryFromHourlyBinary(report.getId(), report.getPeriod(), domain);
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("Service hourly report content is missing, domain={}, reportId={}, period={}.", domain,
+						log.warn("Service hourly report content is missing, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse service hourly report, domain={}, reportId={}, period={}.", domain,
+						log.error("Unable to parse service hourly report, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}
@@ -173,9 +172,9 @@ public class ServiceReportService extends AbstractReportService<ServiceReport> {
 									.findReportByDomainNamePeriod(start, domain,	Constants.REPORT_SERVICE);
 			return queryFromMonthlyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Service monthly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Service monthly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query service monthly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query service monthly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new ServiceReport(domain);
@@ -189,9 +188,9 @@ public class ServiceReportService extends AbstractReportService<ServiceReport> {
 
 			return queryFromWeeklyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Service weekly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Service weekly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query service weekly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query service weekly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new ServiceReport(domain);

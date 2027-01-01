@@ -2,16 +2,15 @@ package com.dianping.cat.mybatis;
 
 import com.dianping.cat.mybatis.data.AlertSummaryDO;
 import com.dianping.cat.mybatis.mapper.AlertSummaryMapper;
-import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("alertSummaryRepository")
 public class AlertSummaryRepository extends SpringBackedRepositorySupport<AlertSummaryMapper> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlertSummaryRepository.class);
-
 	private static final String MAPPER_RESOURCE = "mybatis/mapper/AlertSummaryMapper.xml";
 
 	public AlertSummaryRepository() {
@@ -27,7 +26,7 @@ public class AlertSummaryRepository extends SpringBackedRepositorySupport<AlertS
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).deleteByPrimaryKey(proto.getId()));
+			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing deleteByPK for AlertSummary.", e);
 		}
@@ -38,7 +37,7 @@ public class AlertSummaryRepository extends SpringBackedRepositorySupport<AlertS
 	}
 
 	public AlertSummaryDO findByPK(long id) {
-		AlertSummaryMapper mapper = springMapper(LOGGER);
+		AlertSummaryMapper mapper = springMapper(log);
 
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
@@ -53,7 +52,7 @@ public class AlertSummaryRepository extends SpringBackedRepositorySupport<AlertS
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).insert(proto));
+			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing insert for AlertSummary.", e);
 		}
@@ -63,7 +62,7 @@ public class AlertSummaryRepository extends SpringBackedRepositorySupport<AlertS
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).updateByPrimaryKey(proto));
+			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing updateByPK for AlertSummary.", e);
 		}

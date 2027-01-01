@@ -2,16 +2,15 @@ package com.dianping.cat.mybatis;
 
 import com.dianping.cat.mybatis.data.ConfigModificationDO;
 import com.dianping.cat.mybatis.mapper.ConfigModificationMapper;
-import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("configModificationRepository")
 public class ConfigModificationRepository extends SpringBackedRepositorySupport<ConfigModificationMapper> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ConfigModificationRepository.class);
-
 	private static final String MAPPER_RESOURCE = "mybatis/mapper/ConfigModificationMapper.xml";
 
 	public ConfigModificationRepository() {
@@ -27,7 +26,7 @@ public class ConfigModificationRepository extends SpringBackedRepositorySupport<
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).deleteByPrimaryKey(proto.getId()));
+			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing deleteByPK for ConfigModification.", e);
 		}
@@ -38,7 +37,7 @@ public class ConfigModificationRepository extends SpringBackedRepositorySupport<
 	}
 
 	public ConfigModificationDO findByPK(long id) {
-		ConfigModificationMapper mapper = springMapper(LOGGER);
+		ConfigModificationMapper mapper = springMapper(log);
 
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
@@ -53,7 +52,7 @@ public class ConfigModificationRepository extends SpringBackedRepositorySupport<
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).insert(proto));
+			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing insert for ConfigModification.", e);
 		}
@@ -63,7 +62,7 @@ public class ConfigModificationRepository extends SpringBackedRepositorySupport<
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).updateByPrimaryKey(proto));
+			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing updateByPK for ConfigModification.", e);
 		}

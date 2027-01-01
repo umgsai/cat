@@ -24,9 +24,7 @@ import java.util.List;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -39,10 +37,11 @@ import com.dianping.cat.home.group.entity.DomainGroup;
 import com.dianping.cat.home.group.entity.Group;
 import com.dianping.cat.home.group.transform.DefaultSaxParser;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class DomainGroupConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DomainGroupConfigManager.class);
-
 	private static final String CONFIG_NAME = "domainGroup";
 
 	@Resource
@@ -77,9 +76,9 @@ public class DomainGroupConfigManager {
 
 			configId = configDO.getId();
 			domainGroup = DefaultSaxParser.parse(content);
-			LOGGER.info("Loaded domain group config from repository, configId={}.", configId);
+			log.info("Loaded domain group config from repository, configId={}.", configId);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Domain group config is missing in repository, loading default content from fetcher.", e);
+			log.warn("Domain group config is missing in repository, loading default content from fetcher.", e);
 
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -91,18 +90,18 @@ public class DomainGroupConfigManager {
 
 				configId = configDO.getId();
 				domainGroup = DefaultSaxParser.parse(content);
-				LOGGER.info("Initialized domain group config from default content, configId={}.", configId);
+				log.info("Initialized domain group config from default content, configId={}.", configId);
 			} catch (Exception ex) {
-				LOGGER.error("Unable to initialize domain group config from default content.", ex);
+				log.error("Unable to initialize domain group config from default content.", ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to load domain group config from repository.", e);
+			log.error("Unable to load domain group config from repository.", e);
 			Cat.logError(e);
 		}
 		if (domainGroup == null) {
 			domainGroup = new DomainGroup();
-			LOGGER.warn("Domain group config is empty after initialization, using a new empty config.");
+			log.warn("Domain group config is empty after initialization, using a new empty config.");
 		}
 	}
 
@@ -112,7 +111,7 @@ public class DomainGroupConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse domain group xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(), e);
+			log.error("Unable to parse domain group xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
 		}
@@ -125,7 +124,7 @@ public class DomainGroupConfigManager {
 			domainGroup.addDomain(domain);
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse domain group json for insert. jsonLength={}.", json == null ? 0 : json.length(), e);
+			log.error("Unable to parse domain group json for insert. jsonLength={}.", json == null ? 0 : json.length(), e);
 			Cat.logError(e);
 			return false;
 		}
@@ -186,7 +185,7 @@ public class DomainGroupConfigManager {
 		if (domainGroup == null) {
 			synchronized (this) {
 				if (domainGroup == null) {
-					LOGGER.warn("Domain group config is not initialized yet, loading it lazily.");
+					log.warn("Domain group config is not initialized yet, loading it lazily.");
 					initialize();
 				}
 			}
@@ -202,10 +201,10 @@ public class DomainGroupConfigManager {
 				configDO.setName(CONFIG_NAME);
 				configDO.setContent(domainGroup.toString());
 				configRepository.updateByPK(configDO);
-				LOGGER.info("Stored domain group config, configId={}, domainCount={}.", configId,
+				log.info("Stored domain group config, configId={}, domainCount={}.", configId,
 						domainGroup.getDomains().size());
 			} catch (Exception e) {
-				LOGGER.error("Unable to store domain group config, configId={}.", configId, e);
+				log.error("Unable to store domain group config, configId={}.", configId, e);
 				Cat.logError(e);
 				return false;
 			}

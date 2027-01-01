@@ -18,81 +18,63 @@
  */
 package com.dianping.cat.config.business;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class ConfigItem {
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private int m_count;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private double m_value;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private boolean m_showCount = false;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private boolean m_showAvg = false;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private boolean m_showSum = false;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_title;
 
+	@Setter
 	private double viewOrder = 1;
 
 	public int getCount() {
 		return m_count;
 	}
 
-	public ConfigItem setCount(int count) {
-		m_count = count;
-		return this;
-	}
-
 	public String getTitle() {
 		return m_title;
-	}
-
-	public ConfigItem setTitle(String title) {
-		m_title = title;
-		return this;
 	}
 
 	public double getValue() {
 		return m_value;
 	}
 
-	public ConfigItem setValue(double value) {
-		m_value = value;
-		return this;
-	}
-
 	public boolean isShowAvg() {
 		return m_showAvg;
-	}
-
-	public ConfigItem setShowAvg(boolean showAvg) {
-		m_showAvg = showAvg;
-		return this;
 	}
 
 	public boolean isShowCount() {
 		return m_showCount;
 	}
 
-	public ConfigItem setShowCount(boolean showCount) {
-		m_showCount = showCount;
-		return this;
-	}
-
 	public boolean isShowSum() {
 		return m_showSum;
 	}
 
-	public ConfigItem setShowSum(boolean showSum) {
-		m_showSum = showSum;
-		return this;
-	}
-
 	public double getViewOrder() {
 		return viewOrder;
-	}
-
-	public void setViewOrder(double viewOrder) {
-		this.viewOrder = viewOrder;
 	}
 
 }

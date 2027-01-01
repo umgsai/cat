@@ -27,10 +27,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public enum NetworkInterfaceManager {
 	INSTANCE;
-
-	private static final org.slf4j.Logger LOGGER = org.slf4j.LoggerFactory.getLogger(NetworkInterfaceManager.class);
 
 	private InetAddress m_local;
 
@@ -98,7 +99,7 @@ public enum NetworkInterfaceManager {
 				m_local = InetAddress.getByName(ip);
 				return;
 			} catch (Exception e) {
-				LOGGER.warn("Invalid CAT host.ip({}), continue detecting local network interface.", ip, e);
+				log.warn("Invalid CAT host.ip({}), continue detecting local network interface.", ip, e);
 			}
 		}
 

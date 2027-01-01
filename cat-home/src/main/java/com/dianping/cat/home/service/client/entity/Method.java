@@ -6,23 +6,36 @@ import static com.dianping.cat.home.service.client.Constants.ENTITY_METHOD;
 import com.dianping.cat.home.service.client.BaseEntity;
 import com.dianping.cat.home.service.client.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Method extends BaseEntity<Method> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_service;
 
+   @Setter
    private long m_totalCount;
 
+   @Setter
    private long m_failureCount;
 
+   @Setter
    private double m_failurePercent;
 
+   @Setter
    private double m_sum;
 
+   @Setter
    private double m_avg;
 
+   @Setter
    private double m_qps;
 
+   @Setter
    private double m_timeout;
 
    public Method() {
@@ -148,51 +161,6 @@ public class Method extends BaseEntity<Method> {
       m_qps = other.getQps();
 
       m_timeout = other.getTimeout();
-   }
-
-   public Method setAvg(double avg) {
-      m_avg = avg;
-      return this;
-   }
-
-   public Method setFailureCount(long failureCount) {
-      m_failureCount = failureCount;
-      return this;
-   }
-
-   public Method setFailurePercent(double failurePercent) {
-      m_failurePercent = failurePercent;
-      return this;
-   }
-
-   public Method setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Method setQps(double qps) {
-      m_qps = qps;
-      return this;
-   }
-
-   public Method setService(String service) {
-      m_service = service;
-      return this;
-   }
-
-   public Method setSum(double sum) {
-      m_sum = sum;
-      return this;
-   }
-
-   public Method setTimeout(double timeout) {
-      m_timeout = timeout;
-      return this;
-   }
-
-   public Method setTotalCount(long totalCount) {
-      m_totalCount = totalCount;
-      return this;
    }
 
 }

@@ -40,6 +40,10 @@ import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class HdfsMessageBucketManager implements MessageBucketManager {
 
 	public static final String ID = "hdfs";
@@ -50,10 +54,13 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 
 	private FileSystemManager m_manager;
 
+	@Setter
 	private PathBuilder m_pathBuilder;
 
+	@Setter
 	private ServerConfigManager m_serverConfigManager;
 
+	@Setter
 	private HdfsMessageBucketFactory m_bucketFactory;
 
 	private Map<String, MessageBucket> m_buckets = new ConcurrentHashMap<String, MessageBucket>();
@@ -211,20 +218,8 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 		return m_bucketFactory.createBucket(type, dataFile, date);
 	}
 
-	public void setBucketFactory(HdfsMessageBucketFactory bucketFactory) {
-		m_bucketFactory = bucketFactory;
-	}
-
 	public void setFileSystemManager(FileSystemManager manager) {
 		m_manager = manager;
-	}
-
-	public void setPathBuilder(PathBuilder pathBuilder) {
-		m_pathBuilder = pathBuilder;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		m_serverConfigManager = serverConfigManager;
 	}
 
 	@Override

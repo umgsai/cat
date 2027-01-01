@@ -42,9 +42,15 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class DefaultMessageProcessor implements MessageProcessor, MessageFinder {
+	@Setter
 	private BlockDumperManager m_blockDumperManager;
 
+	@Setter
 	private MessageFinderManager m_finderManager;
 
 	private ServerConfigManager m_configManger;
@@ -186,15 +192,7 @@ public class DefaultMessageProcessor implements MessageProcessor, MessageFinder 
 		}
 	}
 
-	public void setBlockDumperManager(BlockDumperManager blockDumperManager) {
-		m_blockDumperManager = blockDumperManager;
-	}
-
 	public void setConfigManager(ServerConfigManager configManger) {
 		m_configManger = configManger;
-	}
-
-	public void setFinderManager(MessageFinderManager finderManager) {
-		m_finderManager = finderManager;
 	}
 }

@@ -30,24 +30,28 @@ import com.dianping.cat.report.DefaultReportManager.StoragePolicy;
 import com.dianping.cat.report.ReportManager;
 import jakarta.annotation.Resource;
 import org.apache.commons.lang.StringUtils;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + CrossAnalyzer.ID)
 @Scope("prototype")
 public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
-	private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(CrossAnalyzer.class);
-
 	public static final String ID = "cross";
 
 	public static final String DEFAULT = "unknown";
 
+	@Setter
 	@Resource(name = "crossReportManager")
 	protected ReportManager<CrossReport> reportManager;
 
+	@Setter
 	@Resource(name = "ipConvertManager")
 	protected IpConvertManager ipConvertManager;
 
@@ -87,7 +91,7 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 		if (atEnd && !isLocalMode()) {
 			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, m_index);
 
-			LOGGER.info("discard server logview count {}, errorAppName {}", m_discardLogs, m_errorAppName);
+			log.info("discard server logview count {}, errorAppName {}", m_discardLogs, m_errorAppName);
 		} else {
 			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
 		}
@@ -216,14 +220,6 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 		}
 	}
 
-	public void setIpConvertManager(IpConvertManager ipConvertManager) {
-		this.ipConvertManager = ipConvertManager;
-	}
-
-	public void setReportManager(ReportManager<CrossReport> reportManager) {
-		this.reportManager = reportManager;
-	}
-
 	@Resource(name = "serverConfigManager")
 	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
 		m_serverConfigManager = serverConfigManager;
@@ -277,17 +273,24 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 		}
 	}
 
+	@Accessors(prefix = "m_")
 	public static class CrossInfo {
+		@Setter
 		private String m_remoteRole;
 
+		@Setter
 		private String m_localAddress;
 
+		@Setter
 		private String m_remoteAddress;
 
+		@Setter
 		private String m_detailType;
 
+		@Setter
 		private String m_app;
 
+		@Setter
 		private String m_clientPort;
 
 		public String getApp() {
@@ -298,48 +301,24 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 			}
 		}
 
-		public void setApp(String app) {
-			m_app = app;
-		}
-
 		public String getClientPort() {
 			return m_clientPort;
-		}
-
-		public void setClientPort(String clientPort) {
-			m_clientPort = clientPort;
 		}
 
 		public String getDetailType() {
 			return m_detailType;
 		}
 
-		public void setDetailType(String detailType) {
-			m_detailType = detailType;
-		}
-
 		public String getLocalAddress() {
 			return m_localAddress;
-		}
-
-		public void setLocalAddress(String localAddress) {
-			m_localAddress = localAddress;
 		}
 
 		public String getRemoteAddress() {
 			return m_remoteAddress;
 		}
 
-		public void setRemoteAddress(String remoteAddress) {
-			m_remoteAddress = remoteAddress;
-		}
-
 		public String getRemoteRole() {
 			return m_remoteRole;
-		}
-
-		public void setRemoteRole(String remoteRole) {
-			m_remoteRole = remoteRole;
 		}
 
 		public boolean validate() {

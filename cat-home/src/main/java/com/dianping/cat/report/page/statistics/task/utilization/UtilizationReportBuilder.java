@@ -24,8 +24,6 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -55,21 +53,27 @@ import com.dianping.cat.report.page.transaction.transform.TransactionMergeHelper
 import com.dianping.cat.report.task.TaskBuilder;
 import com.dianping.cat.report.task.TaskHelper;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(UtilizationReportBuilder.ID)
 public class UtilizationReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(UtilizationReportBuilder.class);
-
 	public static final String ID = Constants.REPORT_UTILIZATION;
 
+	@Setter
 	@Resource
 	protected UtilizationReportService reportService;
 
+	@Setter
 	@Resource
 	protected TransactionReportService transactionReportService;
 
+	@Setter
 	@Resource
 	protected HeartbeatReportService heartbeatReportService;
 
+	@Setter
 	@Resource
 	protected CrossReportService crossReportService;
 
@@ -81,7 +85,7 @@ public class UtilizationReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildDailyTask(String name, String domain, Date period) {
-		LOGGER.info("Building utilization daily report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building utilization daily report, name={}, domain={}, period={}.", name, domain, period);
 
 		UtilizationReport utilizationReport = queryHourlyReportsByDuration(name, domain, period,
 								TaskHelper.tomorrowZero(period));
@@ -100,7 +104,7 @@ public class UtilizationReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildHourlyTask(String name, String domain, Date start) {
-		LOGGER.info("Building utilization hourly report, name={}, domain={}, period={}.", name, domain, start);
+		log.info("Building utilization hourly report, name={}, domain={}, period={}.", name, domain, start);
 
 		UtilizationReport utilizationReport = new UtilizationReport(Constants.CAT);
 		Date end = new Date(start.getTime() + TimeHelper.ONE_HOUR);
@@ -175,7 +179,7 @@ public class UtilizationReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildMonthlyTask(String name, String domain, Date period) {
-		LOGGER.info("Building utilization monthly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building utilization monthly report, name={}, domain={}, period={}.", name, domain, period);
 
 		UtilizationReport utilizationReport = queryDailyReportsByDuration(domain, period,	TaskHelper.nextMonthStart(period));
 		MonthReportDO report = new MonthReportDO();
@@ -193,7 +197,7 @@ public class UtilizationReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildWeeklyTask(String name, String domain, Date period) {
-		LOGGER.info("Building utilization weekly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building utilization weekly report, name={}, domain={}, period={}.", name, domain, period);
 
 		UtilizationReport utilizationReport = queryDailyReportsByDuration(domain, period,
 								new Date(period.getTime()	+ TimeHelper.ONE_WEEK));
@@ -221,7 +225,7 @@ public class UtilizationReportBuilder implements TaskBuilder {
 										.queryReport(domain, new Date(startTime), new Date(startTime	+ TimeHelper.ONE_DAY));
 				reportModel.accept(merger);
 			} catch (Exception e) {
-				LOGGER.error("Unable to merge utilization daily report into duration report, domain={}, period={}.",
+				log.error("Unable to merge utilization daily report into duration report, domain={}, period={}.",
 						domain, new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -260,24 +264,8 @@ public class UtilizationReportBuilder implements TaskBuilder {
 		this.serverFilterConfigManager = configManager;
 	}
 
-	public void setCrossReportService(CrossReportService crossReportService) {
-		this.crossReportService = crossReportService;
-	}
-
-	public void setHeartbeatReportService(HeartbeatReportService heartbeatReportService) {
-		this.heartbeatReportService = heartbeatReportService;
-	}
-
 	public void setMergeHelper(TransactionMergeHelper mergeHelper) {
 		this.transactionMergeHelper = mergeHelper;
-	}
-
-	public void setReportService(UtilizationReportService reportService) {
-		this.reportService = reportService;
-	}
-
-	public void setTransactionReportService(TransactionReportService transactionReportService) {
-		this.transactionReportService = transactionReportService;
 	}
 
 }

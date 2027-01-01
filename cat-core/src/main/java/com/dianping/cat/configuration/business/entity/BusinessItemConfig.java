@@ -6,21 +6,33 @@ import static com.dianping.cat.configuration.business.Constants.ENTITY_BUSINESS_
 import com.dianping.cat.configuration.business.BaseEntity;
 import com.dianping.cat.configuration.business.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class BusinessItemConfig extends BaseEntity<BusinessItemConfig> {
+   @Setter
    private String m_id;
 
+   @Setter
    private double m_viewOrder;
 
+   @Setter
    private String m_title;
 
+   @Setter
    private boolean m_showCount;
 
+   @Setter
    private boolean m_showAvg;
 
+   @Setter
    private boolean m_showSum;
 
+   @Setter
    private boolean m_alarm = false;
 
+   @Setter
    private boolean m_privilege = false;
 
    public BusinessItemConfig() {
@@ -130,46 +142,6 @@ public class BusinessItemConfig extends BaseEntity<BusinessItemConfig> {
       m_alarm = other.getAlarm();
 
       m_privilege = other.getPrivilege();
-   }
-
-   public BusinessItemConfig setAlarm(boolean alarm) {
-      m_alarm = alarm;
-      return this;
-   }
-
-   public BusinessItemConfig setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public BusinessItemConfig setPrivilege(boolean privilege) {
-      m_privilege = privilege;
-      return this;
-   }
-
-   public BusinessItemConfig setShowAvg(boolean showAvg) {
-      m_showAvg = showAvg;
-      return this;
-   }
-
-   public BusinessItemConfig setShowCount(boolean showCount) {
-      m_showCount = showCount;
-      return this;
-   }
-
-   public BusinessItemConfig setShowSum(boolean showSum) {
-      m_showSum = showSum;
-      return this;
-   }
-
-   public BusinessItemConfig setTitle(String title) {
-      m_title = title;
-      return this;
-   }
-
-   public BusinessItemConfig setViewOrder(double viewOrder) {
-      m_viewOrder = viewOrder;
-      return this;
    }
 
 }

@@ -28,9 +28,12 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component("matrix-historical")
 public class HistoricalMatrixService extends BaseHistoricalModelService<MatrixReport> {
 
+	@Setter
 	@Resource
 	private MatrixReportService reportService;
 
@@ -49,10 +52,6 @@ public class HistoricalMatrixService extends BaseHistoricalModelService<MatrixRe
 
 	private MatrixReport getReportFromDatabase(long timestamp, String domain) throws Exception {
 		return reportService.queryReport(domain, new Date(timestamp), new Date(timestamp + TimeHelper.ONE_HOUR));
-	}
-
-	public void setReportService(MatrixReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

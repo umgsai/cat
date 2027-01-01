@@ -11,8 +11,6 @@ import jakarta.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
@@ -30,10 +28,13 @@ import com.dianping.cat.system.page.router.config.RouterConfigHandler;
 import com.dianping.cat.system.page.router.config.RouterConfigManager;
 import com.dianping.cat.system.page.router.service.CachedRouterConfigService;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Controller
 public class SpringMvcRouterController {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringMvcRouterController.class);
-
 	@Resource
 	private CachedRouterConfigService cachedRouterConfigService;
 
@@ -46,6 +47,7 @@ public class SpringMvcRouterController {
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private RouterConfigHandler routerConfigHandler;
 
@@ -168,7 +170,7 @@ public class SpringMvcRouterController {
 					servers = d.findGroup(group).getServers();
 
 					if (servers.isEmpty()) {
-						LOGGER.warn("Router report has empty servers for domain={}, group={}, ip={}.", domain, group, ip);
+						log.warn("Router report has empty servers for domain={}, group={}, ip={}.", domain, group, ip);
 						Cat.logError(new RuntimeException("Error when build router config, domain: " + domain));
 					}
 				}
@@ -186,10 +188,6 @@ public class SpringMvcRouterController {
 	private boolean domainConfigNotExist(String group, Domain domainConfig) {
 		return domainConfig == null || domainConfig.findGroup(group) == null
 				|| domainConfig.findGroup(group).getServers().isEmpty();
-	}
-
-	void setRouterConfigHandler(RouterConfigHandler routerConfigHandler) {
-		this.routerConfigHandler = routerConfigHandler;
 	}
 
 	private void writeText(HttpServletResponse response, String content) throws IOException {

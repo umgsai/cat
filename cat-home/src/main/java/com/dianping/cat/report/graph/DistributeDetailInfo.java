@@ -23,8 +23,13 @@ import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class DistributeDetailInfo {
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private List<DistributeDetail> m_items = new LinkedList<DistributeDetail>();
 
 	public void add(DistributeDetail item) {
@@ -33,10 +38,6 @@ public class DistributeDetailInfo {
 
 	public List<DistributeDetail> getItems() {
 		return m_items;
-	}
-
-	public void setItems(List<DistributeDetail> items) {
-		m_items = items;
 	}
 
 	public List<DistributeDetail> getRequestSortedItems() {
@@ -60,59 +61,46 @@ public class DistributeDetailInfo {
 	}
 
 	public static class DistributeDetail {
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private int m_id;
 
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private String m_title;
 
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private double m_requestSum;
 
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private double m_ratio;
 
+		@Setter
+		@Accessors(prefix = "m_")
 		private double m_delayAvg;
 
 		public int getId() {
 			return m_id;
 		}
 
-		public DistributeDetail setId(int id) {
-			m_id = id;
-			return this;
-		}
-
 		public double getRequestSum() {
 			return m_requestSum;
-		}
-
-		public DistributeDetail setRequestSum(double requestSum) {
-			m_requestSum = requestSum;
-			return this;
 		}
 
 		public double getRatio() {
 			return m_ratio;
 		}
 
-		public DistributeDetail setRatio(double ratio) {
-			m_ratio = ratio;
-			return this;
-		}
-
 		public String getTitle() {
 			return m_title;
-		}
-
-		public DistributeDetail setTitle(String title) {
-			m_title = title;
-			return this;
 		}
 
 		public double getDelayAvg() {
 			return m_delayAvg;
 		}
 
-		public void setDelayAvg(double delayAvg) {
-			m_delayAvg = delayAvg;
-		}
 	}
 
 }

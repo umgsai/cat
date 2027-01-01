@@ -21,10 +21,8 @@ package com.dianping.cat.report.page.problem.service;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.consumer.problem.ProblemAnalyzer;
@@ -43,10 +41,11 @@ import com.dianping.cat.mybatis.data.WeeklyReportContentDO;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ProblemReportService extends AbstractReportService<ProblemReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ProblemReportService.class);
-
 	@Override
 	public ProblemReport makeReport(String domain, Date start, Date end) {
 		ProblemReport report = new ProblemReport(domain);
@@ -71,9 +70,9 @@ public class ProblemReportService extends AbstractReportService<ProblemReport> {
 
 				reportModel.accept(merger);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Problem daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
+				log.warn("Problem daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to query problem daily report, domain={}, period={}.", domain, new Date(startTime),
+				log.error("Unable to query problem daily report, domain={}, period={}.", domain, new Date(startTime),
 						e);
 				Cat.logError(e);
 			}
@@ -141,7 +140,7 @@ public class ProblemReportService extends AbstractReportService<ProblemReport> {
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query problem hourly report list, domain={}, period={}.", domain,
+				log.error("Unable to query problem hourly report list, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -152,10 +151,10 @@ public class ProblemReportService extends AbstractReportService<ProblemReport> {
 
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("Problem hourly report content is missing, domain={}, reportId={}, period={}.",
+						log.warn("Problem hourly report content is missing, domain={}, reportId={}, period={}.",
 								domain, report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse problem hourly report, domain={}, reportId={}, period={}.", domain,
+						log.error("Unable to parse problem hourly report, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}
@@ -182,9 +181,9 @@ public class ProblemReportService extends AbstractReportService<ProblemReport> {
 
 			problemReport = queryFromMonthlyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Problem monthly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Problem monthly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query problem monthly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query problem monthly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		ProblemReportConvertor convertor = new ProblemReportConvertor();
@@ -203,9 +202,9 @@ public class ProblemReportService extends AbstractReportService<ProblemReport> {
 
 			problemReport = queryFromWeeklyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Problem weekly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Problem weekly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query problem weekly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query problem weekly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		ProblemReportConvertor convertor = new ProblemReportConvertor();

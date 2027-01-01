@@ -25,14 +25,14 @@ import java.io.InputStreamReader;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 
-public class IpService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(IpService.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class IpService {
 	private static final String OTHER = "其他";
 
 	private int[] m_areaIds;
@@ -162,7 +162,7 @@ public class IpService {
 
 			return findIpInfo(ip_num);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to parse ip string, ip={}.", ip, e);
+			log.warn("Unable to parse ip string, ip={}.", ip, e);
 			return null;
 		}
 	}
@@ -195,7 +195,7 @@ public class IpService {
 			}
 			areaReader.close();
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize China area map.", e);
+			log.error("Unable to initialize China area map.", e);
 			Cat.logError(e);
 		}
 	}
@@ -219,7 +219,7 @@ public class IpService {
 			}
 			corpReader.close();
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize China corporation map.", e);
+			log.error("Unable to initialize China corporation map.", e);
 			Cat.logError(e);
 		}
 	}
@@ -246,7 +246,7 @@ public class IpService {
 			}
 			areaReader.close();
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize foreign area map.", e);
+			log.error("Unable to initialize foreign area map.", e);
 			Cat.logError(e);
 		}
 	}
@@ -272,7 +272,7 @@ public class IpService {
 			}
 
 		} catch (IOException e) {
-			LOGGER.error("Unable to initialize foreign ip table.", e);
+			log.error("Unable to initialize foreign ip table.", e);
 			Cat.logError(e);
 		} finally {
 			try {
@@ -280,7 +280,7 @@ public class IpService {
 					reader.close();
 				}
 			} catch (Exception e) {
-				LOGGER.warn("Unable to close foreign ip table reader.", e);
+				log.warn("Unable to close foreign ip table reader.", e);
 				Cat.logError(e);
 			}
 		}
@@ -305,7 +305,7 @@ public class IpService {
 		initForeignAreaMap(foreignAreaFile);
 		initForeignIpTable(foreignIpFile);
 		m_initialized = true;
-		LOGGER.info("IpService initialized.");
+		log.info("IpService initialized.");
 	}
 
 	public void initIpTable(InputStream ipFile) {
@@ -331,7 +331,7 @@ public class IpService {
 			}
 
 		} catch (IOException e) {
-			LOGGER.error("Unable to initialize China ip table.", e);
+			log.error("Unable to initialize China ip table.", e);
 			Cat.logError(e);
 		} finally {
 			try {
@@ -339,137 +339,104 @@ public class IpService {
 					reader.close();
 				}
 			} catch (Exception e) {
-				LOGGER.warn("Unable to close China ip table reader.", e);
+				log.warn("Unable to close China ip table reader.", e);
 				Cat.logError(e);
 			}
 		}
 	}
 
+	@Accessors(prefix = "m_")
 	public static class Area {
+		@Setter
 		private Integer m_areaId;
 
+		@Setter
 		private String m_city;
 
+		@Setter
 		private String m_nation;
 
+		@Setter
 		private String m_province;
 
 		public Integer getAreaId() {
 			return m_areaId;
 		}
 
-		public void setAreaId(Integer areaId) {
-			m_areaId = areaId;
-		}
-
 		public String getCity() {
 			return m_city;
-		}
-
-		public void setCity(String city) {
-			m_city = city;
 		}
 
 		public String getNation() {
 			return m_nation;
 		}
 
-		public void setNation(String nation) {
-			m_nation = nation;
-		}
-
 		public String getProvince() {
 			return m_province;
 		}
 
-		public void setProvince(String province) {
-			m_province = province;
-		}
-
 	}
 
+	@Accessors(prefix = "m_")
 	public static class Corporation {
+		@Setter
 		private Integer m_corporationId;
 
+		@Setter
 		private String m_name;
 
 		public Integer getCorporationId() {
 			return m_corporationId;
 		}
 
-		public void setCorporationId(Integer corporationId) {
-			m_corporationId = corporationId;
-		}
-
 		public String getName() {
 			return m_name;
 		}
 
-		public void setName(String name) {
-			m_name = name;
-		}
-
 	}
 
+	@Accessors(prefix = "m_")
 	public static class IpInfo {
+		@Setter
 		private String m_channel;
 
+		@Setter
 		private String m_city;
 
+		@Setter
 		private String m_nation;
 
+		@Setter
 		private String m_province;
 
+		@Setter
 		private String m_longitude;
 
+		@Setter
 		private String m_latitude;
 
 		public String getChannel() {
 			return m_channel;
 		}
 
-		public void setChannel(String name) {
-			m_channel = name;
-		}
-
 		public String getCity() {
 			return m_city;
-		}
-
-		public void setCity(String city) {
-			m_city = city;
 		}
 
 		public String getNation() {
 			return m_nation;
 		}
 
-		public void setNation(String nation) {
-			m_nation = nation;
-		}
-
 		public String getProvince() {
 			return m_province;
-		}
-
-		public void setProvince(String province) {
-			m_province = province;
 		}
 
 		public String getLongitude() {
 			return m_longitude;
 		}
 
-		public void setLongitude(String longitude) {
-			m_longitude = longitude;
-		}
-
 		public String getLatitude() {
 			return m_latitude;
-		}
-
-		public void setLatitude(String latitude) {
-			m_latitude = latitude;
 		}
 
 	}

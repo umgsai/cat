@@ -26,23 +26,24 @@ import java.util.TreeMap;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.home.alert.summary.entity.AlertSummary;
 import com.dianping.cat.report.alert.summary.AlertSummaryService;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(RelatedSummaryBuilder.ID)
 public class RelatedSummaryBuilder extends SummaryBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(RelatedSummaryBuilder.class);
-
 	public static final String ID = "AlertSummaryContentGenerator";
 
 	@Resource
 	private AlertInfoBuilder alertInfoBuilder;
 
+	@Setter
 	@Resource
 	private AlertSummaryService alertSummaryService;
 
@@ -68,7 +69,7 @@ public class RelatedSummaryBuilder extends SummaryBuilder {
 			categories.put(AlertInfoBuilder.LONG_CALL, longCallMap);
 			map.put(AlertInfoBuilder.LONG_CALL + "_length", alerts.size());
 		} catch (Exception ex) {
-			LOGGER.error("Unable to gather dependent business domains for alert summary, keys={}.", map.keySet(), ex);
+			log.error("Unable to gather dependent business domains for alert summary, keys={}.", map.keySet(), ex);
 			Cat.logError("gather dependent business domains for alert summary error", ex);
 		}
 
@@ -77,7 +78,7 @@ public class RelatedSummaryBuilder extends SummaryBuilder {
 
 	@Override
 	public Map<Object, Object> generateModel(String domain, Date date) {
-		LOGGER.info("Generating related alert summary model, domain={}, date={}.", domain, date);
+		log.info("Generating related alert summary model, domain={}, date={}.", domain, date);
 		AlertSummary alertSummary = alertInfoBuilder.generateAlertSummary(domain, date);
 		AlertSummaryVisitor visitor = new AlertSummaryVisitor(alertSummary.getDomain());
 
@@ -98,10 +99,6 @@ public class RelatedSummaryBuilder extends SummaryBuilder {
 
 	public void setAlertSummaryManager(AlertInfoBuilder alertSummaryManager) {
 		alertInfoBuilder = alertSummaryManager;
-	}
-
-	public void setAlertSummaryService(AlertSummaryService alertSummaryService) {
-		this.alertSummaryService = alertSummaryService;
 	}
 
 }

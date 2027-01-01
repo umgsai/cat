@@ -7,8 +7,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import jakarta.annotation.Resource;
 
 import org.mybatis.spring.SqlSessionTemplate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -16,15 +14,19 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.dianping.cat.mybatis.mapper.HostInfoMapper;
 import com.dianping.cat.mybatis.data.HostInfoDO;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("hostinfoRepository")
 public class HostInfoRepository {
-	private static final Logger LOGGER = LoggerFactory.getLogger(HostInfoRepository.class);
-
 	private static final AtomicBoolean SPRING_MAPPER_LOGGED = new AtomicBoolean();
 
+	@Setter
 	@Resource(name = "sqlSessionTemplate")
 	private SqlSessionTemplate sqlSessionTemplate;
 
+	@Setter
 	@Resource(name = "transactionTemplate")
 	private TransactionTemplate transactionTemplate;
 
@@ -93,7 +95,7 @@ public class HostInfoRepository {
 		}
 
 		if (SPRING_MAPPER_LOGGED.compareAndSet(false, true)) {
-			LOGGER.info("HostinfoRepository is using Spring managed HostinfoMapper.");
+			log.info("HostinfoRepository is using Spring managed HostinfoMapper.");
 		}
 
 		return template.getMapper(HostInfoMapper.class);
@@ -104,14 +106,6 @@ public class HostInfoRepository {
 			throw new IllegalStateException("Spring TransactionTemplate is not configured for HostinfoMapper.");
 		}
 		return transactionTemplate;
-	}
-
-	public void setSqlSessionTemplate(SqlSessionTemplate sqlSessionTemplate) {
-		this.sqlSessionTemplate = sqlSessionTemplate;
-	}
-
-	public void setTransactionTemplate(TransactionTemplate transactionTemplate) {
-		this.transactionTemplate = transactionTemplate;
 	}
 
 	private HostInfoDO requireFound(HostInfoDO record, String field, String value) {

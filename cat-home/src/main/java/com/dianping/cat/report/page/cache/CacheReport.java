@@ -35,20 +35,29 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.helper.JsonBuilder;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class CacheReport {
 
 	private static final String ALL = "ALL";
 
+	@Setter
 	private String m_domain;
 
+	@Setter
 	private java.util.Date m_endTime;
 
+	@Setter
 	private Set<String> m_ips = new LinkedHashSet<String>();
 
 	private Map<String, CacheNameItem> m_nameItems = new HashMap<String, CacheNameItem>();
 
+	@Setter
 	private String m_sortBy;
 
+	@Setter
 	private java.util.Date m_startTime;
 
 	private Map<String, CacheTypeItem> m_typeItems = new HashMap<String, CacheTypeItem>();
@@ -103,24 +112,12 @@ public class CacheReport {
 		return m_domain;
 	}
 
-	public void setDomain(String domain) {
-		m_domain = domain;
-	}
-
 	public java.util.Date getEndTime() {
 		return m_endTime;
 	}
 
-	public void setEndTime(java.util.Date endTime) {
-		m_endTime = endTime;
-	}
-
 	public Set<String> getIps() {
 		return m_ips;
-	}
-
-	public void setIps(Set<String> ips) {
-		m_ips = ips;
 	}
 
 	public Set<String> getMethods() {
@@ -137,31 +134,27 @@ public class CacheReport {
 		return m_startTime;
 	}
 
-	public void setStartTime(java.util.Date startTime) {
-		m_startTime = startTime;
-	}
-
 	public List<CacheTypeItem> getTypeItems() {
 		List<CacheTypeItem> result = new ArrayList<CacheTypeItem>(m_typeItems.values());
 		Collections.sort(result, new CacheTypeItemCompator(m_sortBy));
 		return result;
 	}
 
-	public void setSortBy(String sortBy) {
-		m_sortBy = sortBy;
-	}
-
 	public String toString() {
 		return new JsonBuilder().toJson(this);
 	}
 
+	@Accessors(prefix = "m_")
 	public static class CacheNameItem {
+		@Setter
 		private double m_hited = 1;
 
+		@Setter
 		private long m_missed;
 
 		private Map<String, Long> m_methodCounts = new HashMap<String, Long>();
 
+		@Setter
 		private TransactionName m_name;
 
 		private String m_category;
@@ -192,10 +185,6 @@ public class CacheReport {
 			return m_hited;
 		}
 
-		public void setHited(double hited) {
-			m_hited = hited;
-		}
-
 		private Long getMethodCount(String field) {
 			Long value = m_methodCounts.get(field);
 
@@ -215,16 +204,8 @@ public class CacheReport {
 			return m_missed;
 		}
 
-		public void setMissed(long missed) {
-			m_missed = missed;
-		}
-
 		public TransactionName getName() {
 			return m_name;
-		}
-
-		public void setName(TransactionName name) {
-			m_name = name;
 		}
 
 		private long incMethodCount(String method, Long value) {
@@ -278,36 +259,29 @@ public class CacheReport {
 		}
 	}
 
+	@Accessors(prefix = "m_")
 	public static class CacheTypeItem {
+		@Setter
 		private double m_hited;
 
+		@Setter
 		private long m_missed;
 
+		@Setter
 		private TransactionType m_type;
 
 		public double getHited() {
 			return m_hited;
 		}
 
-		public void setHited(double hited) {
-			m_hited = hited;
-		}
-
 		public long getMissed() {
 			return m_missed;
-		}
-
-		public void setMissed(long missed) {
-			m_missed = missed;
 		}
 
 		public TransactionType getType() {
 			return m_type;
 		}
 
-		public void setType(TransactionType type) {
-			m_type = type;
-		}
 	}
 
 	public static class CacheTypeItemCompator implements Comparator<CacheTypeItem> {

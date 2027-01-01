@@ -6,13 +6,21 @@ import static com.dianping.cat.configuration.model.Constants.ENTITY_SERVER;
 import com.dianping.cat.configuration.model.BaseEntity;
 import com.dianping.cat.configuration.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Server extends BaseEntity<Server> {
+   @Setter
    private String m_ip;
 
+   @Setter
    private int m_port = 2280;
 
+   @Setter
    private int m_httpPort = 8080;
 
+   @Setter
    private boolean m_enabled = true;
 
    public Server() {
@@ -80,26 +88,6 @@ public class Server extends BaseEntity<Server> {
       m_httpPort = other.getHttpPort();
 
       m_enabled = other.getEnabled();
-   }
-
-   public Server setEnabled(boolean enabled) {
-      m_enabled = enabled;
-      return this;
-   }
-
-   public Server setHttpPort(int httpPort) {
-      m_httpPort = httpPort;
-      return this;
-   }
-
-   public Server setIp(String ip) {
-      m_ip = ip;
-      return this;
-   }
-
-   public Server setPort(int port) {
-      m_port = port;
-      return this;
    }
 
 }

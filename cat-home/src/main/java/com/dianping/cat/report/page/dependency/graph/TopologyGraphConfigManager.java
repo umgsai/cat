@@ -32,8 +32,6 @@ import jakarta.annotation.Resource;
 import org.apache.commons.io.FileUtils;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.apache.commons.lang3.tuple.Pair;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -49,10 +47,12 @@ import com.dianping.cat.home.dependency.config.entity.NodeConfig;
 import com.dianping.cat.home.dependency.config.entity.TopologyGraphConfig;
 import com.dianping.cat.home.dependency.config.transform.DefaultSaxParser;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class TopologyGraphConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(TopologyGraphConfigManager.class);
-
 	private static final String AVG_STR = Chinese.RESPONSE_TIME;
 
 	private static final String ERROR_STR = Chinese.EXCEPTION_COUNT;
@@ -81,6 +81,7 @@ public class TopologyGraphConfigManager {
 
 	private long configId;
 
+	@Setter
 	private String fileName;
 
 	private Set<String> pigeonCalls = new HashSet<String>(Arrays.asList("Call", "PigeonCall", "PigeonClient"));
@@ -259,7 +260,7 @@ public class TopologyGraphConfigManager {
 				String content = FileUtils.readFileToString(new File(fileName), StandardCharsets.UTF_8);
 				config = DefaultSaxParser.parse(content);
 			} catch (Exception e) {
-				LOGGER.error("Unable to initialize topology graph config from file, fileName={}.", fileName, e);
+				log.error("Unable to initialize topology graph config from file, fileName={}.", fileName, e);
 				Cat.logError(e);
 			}
 		} else {
@@ -281,11 +282,11 @@ public class TopologyGraphConfigManager {
 					configId = configDO.getId();
 					config = DefaultSaxParser.parse(content);
 				} catch (Exception ex) {
-					LOGGER.error("Unable to create default topology graph config, configName={}.", CONFIG_NAME, ex);
+					log.error("Unable to create default topology graph config, configName={}.", CONFIG_NAME, ex);
 					Cat.logError(ex);
 				}
 			} catch (Exception e) {
-				LOGGER.error("Unable to initialize topology graph config, configName={}.", CONFIG_NAME, e);
+				log.error("Unable to initialize topology graph config, configName={}.", CONFIG_NAME, e);
 				Cat.logError(e);
 			}
 			if (config == null) {
@@ -365,10 +366,6 @@ public class TopologyGraphConfigManager {
 		return null;
 	}
 
-	public void setFileName(String file) {
-		fileName = file;
-	}
-
 	private void ensureInitialized() {
 		if (config == null) {
 			synchronized (this) {
@@ -386,7 +383,7 @@ public class TopologyGraphConfigManager {
 			try {
 				FileUtils.writeStringToFile(new File(fileName), config.toString(), StandardCharsets.UTF_8);
 			} catch (IOException e) {
-				LOGGER.error("Unable to store topology graph config to file, fileName={}.", fileName, e);
+				log.error("Unable to store topology graph config to file, fileName={}.", fileName, e);
 				Cat.logError(e);
 				return false;
 			}
@@ -398,7 +395,7 @@ public class TopologyGraphConfigManager {
 				configDO.setContent(config.toString());
 				configRepository.updateByPK(configDO);
 			} catch (Exception e) {
-				LOGGER.error("Unable to store topology graph config, configName={}, configId={}.", CONFIG_NAME,
+				log.error("Unable to store topology graph config, configName={}, configId={}.", CONFIG_NAME,
 				      configId, e);
 				Cat.logError(e);
 				return false;

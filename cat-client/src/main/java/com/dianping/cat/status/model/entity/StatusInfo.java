@@ -6,19 +6,30 @@ import java.util.Map;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class StatusInfo extends BaseEntity<StatusInfo> {
+   @Setter
    private java.util.Date m_timestamp;
 
+   @Setter
    private RuntimeInfo m_runtime;
 
+   @Setter
    private OsInfo m_os;
 
+   @Setter
    private DiskInfo m_disk;
 
+   @Setter
    private MemoryInfo m_memory;
 
+   @Setter
    private ThreadsInfo m_thread;
 
+   @Setter
    private MessageInfo m_message;
 
    private Map<String, Extension> m_extensions = new LinkedHashMap<String, Extension>();
@@ -158,41 +169,6 @@ public class StatusInfo extends BaseEntity<StatusInfo> {
 
    public Extension removeExtension(String id) {
       return m_extensions.remove(id);
-   }
-
-   public StatusInfo setDisk(DiskInfo disk) {
-      m_disk = disk;
-      return this;
-   }
-
-   public StatusInfo setMemory(MemoryInfo memory) {
-      m_memory = memory;
-      return this;
-   }
-
-   public StatusInfo setMessage(MessageInfo message) {
-      m_message = message;
-      return this;
-   }
-
-   public StatusInfo setOs(OsInfo os) {
-      m_os = os;
-      return this;
-   }
-
-   public StatusInfo setRuntime(RuntimeInfo runtime) {
-      m_runtime = runtime;
-      return this;
-   }
-
-   public StatusInfo setThread(ThreadsInfo thread) {
-      m_thread = thread;
-      return this;
-   }
-
-   public StatusInfo setTimestamp(java.util.Date timestamp) {
-      m_timestamp = timestamp;
-      return this;
    }
 
 }

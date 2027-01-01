@@ -37,6 +37,9 @@ import com.dianping.cat.message.storage.TokenMappingManager;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class HdfsIndex implements Index {
 	public static final String ID = "hdfs";
 
@@ -44,6 +47,8 @@ public class HdfsIndex implements Index {
 
 	protected HdfsSystemManager m_manager;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private ServerConfigManager m_serverConfigManager;
 
 	private PathBuilder m_bulider;
@@ -127,10 +132,6 @@ public class HdfsIndex implements Index {
 
 	public void setPathBuilder(PathBuilder bulider) {
 		m_bulider = bulider;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		m_serverConfigManager = serverConfigManager;
 	}
 
 	public void setTokenMappingManager(TokenMappingManager hdfsTokenManager) {

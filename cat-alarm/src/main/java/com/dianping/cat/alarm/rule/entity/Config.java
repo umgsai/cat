@@ -6,9 +6,15 @@ import java.util.List;
 import com.dianping.cat.alarm.rule.BaseEntity;
 import com.dianping.cat.alarm.rule.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Config extends BaseEntity<Config> {
+   @Setter
    private String m_starttime;
 
+   @Setter
    private String m_endtime;
 
    private List<Condition> m_conditions = new ArrayList<Condition>();
@@ -85,16 +91,6 @@ public class Config extends BaseEntity<Config> {
       if (other.getEndtime() != null) {
          m_endtime = other.getEndtime();
       }
-   }
-
-   public Config setEndtime(String endtime) {
-      m_endtime = endtime;
-      return this;
-   }
-
-   public Config setStarttime(String starttime) {
-      m_starttime = starttime;
-      return this;
    }
 
 }

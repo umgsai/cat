@@ -24,12 +24,16 @@ import org.springframework.stereotype.Component;
 
 import com.dianping.cat.system.page.login.spi.ISigninService;
 
+import lombok.Setter;
+
 @Component
 public class SigninService implements ISigninService<SigninContext, Credential, Session> {
 
+	@Setter
 	@Resource
 	private TokenManager tokenManager;
 
+	@Setter
 	@Resource
 	private SessionManager sessionManager;
 
@@ -65,13 +69,5 @@ public class SigninService implements ISigninService<SigninContext, Credential, 
 		} else {
 			return null;
 		}
-	}
-
-	public void setSessionManager(SessionManager sessionManager) {
-		this.sessionManager = sessionManager;
-	}
-
-	public void setTokenManager(TokenManager tokenManager) {
-		this.tokenManager = tokenManager;
 	}
 }

@@ -8,6 +8,8 @@ import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import lombok.Setter;
+
 public abstract class SpringBackedRepositorySupport<T> {
 	private final Class<T> mapperClass;
 
@@ -15,9 +17,11 @@ public abstract class SpringBackedRepositorySupport<T> {
 
 	private final AtomicBoolean springMapperLogged = new AtomicBoolean();
 
+	@Setter
 	@Resource(name = "sqlSessionTemplate")
 	private SqlSessionTemplate sqlSessionTemplate;
 
+	@Setter
 	@Resource(name = "transactionTemplate")
 	private TransactionTemplate transactionTemplate;
 
@@ -46,13 +50,5 @@ public abstract class SpringBackedRepositorySupport<T> {
 					+ mapperClass.getName() + ".");
 		}
 		return transactionTemplate;
-	}
-
-	public void setSqlSessionTemplate(SqlSessionTemplate sqlSessionTemplate) {
-		this.sqlSessionTemplate = sqlSessionTemplate;
-	}
-
-	public void setTransactionTemplate(TransactionTemplate transactionTemplate) {
-		this.transactionTemplate = transactionTemplate;
 	}
 }

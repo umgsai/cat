@@ -23,16 +23,15 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class IpConvertManager {
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(IpConvertManager.class);
 
 	private Map<String, String> hosts = new HashMap<String, String>();
 
@@ -48,7 +47,7 @@ public class IpConvertManager {
 
 					result = address.getHostAddress();
 				} catch (Exception e) {
-					LOGGER.warn("Unable to resolve host name to ip, hostName={}", hostName, e);
+					log.warn("Unable to resolve host name to ip, hostName={}", hostName, e);
 					Cat.logError(e);
 					result = "";
 				}

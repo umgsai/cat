@@ -30,8 +30,6 @@ import java.util.Set;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 
 import com.dianping.cat.Cat;
@@ -54,9 +52,10 @@ import com.dianping.cat.mybatis.DailyReportRepository;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.message.Event;
 
-public abstract class AbstractReportService<T> implements ReportService<T> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AbstractReportService.class);
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public abstract class AbstractReportService<T> implements ReportService<T> {
 	public static final int s_hourly = 1;
 
 	public static final int s_daily = 2;
@@ -139,7 +138,7 @@ public abstract class AbstractReportService<T> implements ReportService<T> {
 			dailyReportContentRepository.insert(proto);
 			return true;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to insert daily report, domain={}, name={}, period={}.", report.getDomain(),
+			log.error("Unable to insert daily report, domain={}, name={}, period={}.", report.getDomain(),
 					report.getName(), report.getPeriod(), e);
 			Cat.logError(e);
 			return false;
@@ -161,7 +160,7 @@ public abstract class AbstractReportService<T> implements ReportService<T> {
 			hourlyReportContentRepository.insert(proto);
 			return true;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to insert hourly report, domain={}, name={}, period={}.", report.getDomain(),
+			log.error("Unable to insert hourly report, domain={}, name={}, period={}.", report.getDomain(),
 					report.getName(), report.getPeriod(), e);
 			Cat.logError(e);
 			return false;
@@ -184,7 +183,7 @@ public abstract class AbstractReportService<T> implements ReportService<T> {
 			}
 		} catch (EmptyResultDataAccessException e) {
 		} catch (Exception e) {
-			LOGGER.error("Unable to clear existing monthly report, domain={}, name={}, period={}.", report.getDomain(),
+			log.error("Unable to clear existing monthly report, domain={}, name={}, period={}.", report.getDomain(),
 					report.getName(), report.getPeriod(), e);
 			Cat.logError(e);
 		}
@@ -201,7 +200,7 @@ public abstract class AbstractReportService<T> implements ReportService<T> {
 
 			return true;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to insert monthly report, domain={}, name={}, period={}.", report.getDomain(),
+			log.error("Unable to insert monthly report, domain={}, name={}, period={}.", report.getDomain(),
 					report.getName(), report.getPeriod(), e);
 			Cat.logError(e);
 			return false;
@@ -224,7 +223,7 @@ public abstract class AbstractReportService<T> implements ReportService<T> {
 			}
 		} catch (EmptyResultDataAccessException e) {
 		} catch (Exception e) {
-			LOGGER.error("Unable to clear existing weekly report, domain={}, name={}, period={}.", report.getDomain(),
+			log.error("Unable to clear existing weekly report, domain={}, name={}, period={}.", report.getDomain(),
 					report.getName(), report.getPeriod(), e);
 			Cat.logError(e);
 		}
@@ -240,7 +239,7 @@ public abstract class AbstractReportService<T> implements ReportService<T> {
 			weeklyReportContentRepository.insert(proto);
 			return true;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to insert weekly report, domain={}, name={}, period={}.", report.getDomain(),
+			log.error("Unable to insert weekly report, domain={}, name={}, period={}.", report.getDomain(),
 					report.getName(), report.getPeriod(), e);
 			Cat.logError(e);
 			return false;
@@ -279,7 +278,7 @@ public abstract class AbstractReportService<T> implements ReportService<T> {
 				Cat.logEvent("FindDomain", key, Event.SUCCESS, domains.toString());
 				domainCache.put(key, domains);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query report domains, date={}, name={}.", date, name, e);
+				log.error("Unable to query report domains, date={}, name={}.", date, name, e);
 				Cat.logError(e);
 			}
 		}

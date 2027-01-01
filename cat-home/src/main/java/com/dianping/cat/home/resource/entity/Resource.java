@@ -3,11 +3,18 @@ package com.dianping.cat.home.resource.entity;
 import com.dianping.cat.home.resource.BaseEntity;
 import com.dianping.cat.home.resource.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Resource extends BaseEntity<Resource> {
+   @Setter
    private String m_path;
 
+   @Setter
    private String m_op;
 
+   @Setter
    private int m_role;
 
    public Resource() {
@@ -76,21 +83,6 @@ public class Resource extends BaseEntity<Resource> {
       }
 
       m_role = other.getRole();
-   }
-
-   public Resource setOp(String op) {
-      m_op = op;
-      return this;
-   }
-
-   public Resource setPath(String path) {
-      m_path = path;
-      return this;
-   }
-
-   public Resource setRole(int role) {
-      m_role = role;
-      return this;
    }
 
 }

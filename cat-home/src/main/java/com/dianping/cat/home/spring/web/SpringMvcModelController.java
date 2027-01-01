@@ -20,16 +20,15 @@ import com.dianping.cat.report.service.LocalModelService;
 import com.dianping.cat.report.service.ModelPeriod;
 import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Controller
 @SuppressWarnings({ "rawtypes" })
 public class SpringMvcModelController {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringMvcModelController.class);
-
 	@Resource(name = "localProblemService")
 	private LocalModelService problemService;
 
@@ -98,7 +97,7 @@ public class SpringMvcModelController {
 			}
 			return service.getReport(request, path.getPeriod(), path.getDomain(), payload);
 		} catch (Throwable e) {
-			LOGGER.error("Unable to render model report, report={}, domain={}, period={}, messageId={}.",
+			log.error("Unable to render model report, report={}, domain={}, period={}, messageId={}.",
 					path.getReport(), path.getDomain(), path.getPeriod(), payload.getMessageId(), e);
 			Cat.logError(e);
 			return null;
@@ -112,14 +111,14 @@ public class SpringMvcModelController {
 
 	private void addLocalService(Map<String, LocalModelService> services, LocalModelService service) {
 		if (service == null) {
-			LOGGER.warn("Ignoring null local model service while building model service map.");
+			log.warn("Ignoring null local model service while building model service map.");
 			return;
 		}
 
 		String name = service.getName();
 
 		if (name == null || name.length() == 0) {
-			LOGGER.warn("Ignoring local model service with empty name, serviceClass={}.", service.getClass().getName());
+			log.warn("Ignoring local model service with empty name, serviceClass={}.", service.getClass().getName());
 			return;
 		}
 		services.put(name, service);
@@ -155,7 +154,7 @@ public class SpringMvcModelController {
 	private synchronized void initialize() {
 		if (!initialized) {
 			localServices = buildLocalServices();
-			LOGGER.info("Initialized Spring MVC model controller, localServiceCount={}.", localServices.size());
+			log.info("Initialized Spring MVC model controller, localServiceCount={}.", localServices.size());
 			initialized = true;
 		}
 	}

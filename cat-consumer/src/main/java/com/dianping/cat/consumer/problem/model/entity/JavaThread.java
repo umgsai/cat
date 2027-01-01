@@ -9,11 +9,18 @@ import java.util.Map;
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class JavaThread extends BaseEntity<JavaThread> {
+   @Setter
    private String m_groupName;
 
+   @Setter
    private String m_name;
 
+   @Setter
    private String m_id;
 
    private Map<Integer, Segment> m_segments = new LinkedHashMap<Integer, Segment>();
@@ -111,21 +118,6 @@ public class JavaThread extends BaseEntity<JavaThread> {
 
    public Segment removeSegment(Integer id) {
       return m_segments.remove(id);
-   }
-
-   public JavaThread setGroupName(String groupName) {
-      m_groupName = groupName;
-      return this;
-   }
-
-   public JavaThread setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public JavaThread setName(String name) {
-      m_name = name;
-      return this;
    }
 
 }

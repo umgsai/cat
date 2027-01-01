@@ -26,7 +26,6 @@ import java.util.Map;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 import org.xml.sax.SAXException;
@@ -43,10 +42,11 @@ import com.dianping.cat.mybatis.ConfigRepository;
 import com.dianping.cat.task.TimerSyncTask;
 import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class AllReportConfigManager {
-	private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(AllReportConfigManager.class);
-
 	private static final String CONFIG_NAME = "all-report-config";
 
 	@Resource
@@ -87,9 +87,9 @@ public class AllReportConfigManager {
 			configId = config.getId();
 			this.config = DefaultSaxParser.parse(content);
 			modifyTime = config.getUpdateTime().getTime();
-			LOGGER.info("Loaded all report config from repository, configId={}, modifyTime={}.", configId, modifyTime);
+			log.info("Loaded all report config from repository, configId={}, modifyTime={}.", configId, modifyTime);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("All report config is missing in repository, loading default content from fetcher.", e);
+			log.warn("All report config is missing in repository, loading default content from fetcher.", e);
 
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -104,18 +104,18 @@ public class AllReportConfigManager {
 				configId = config.getId();
 				this.config = DefaultSaxParser.parse(content);
 				modifyTime = now.getTime();
-				LOGGER.info("Initialized all report config from default content, configId={}.", configId);
+				log.info("Initialized all report config from default content, configId={}.", configId);
 			} catch (Exception ex) {
-				LOGGER.error("Unable to initialize all report config from default content.", ex);
+				log.error("Unable to initialize all report config from default content.", ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to load all report config from repository.", e);
+			log.error("Unable to load all report config from repository.", e);
 			Cat.logError(e);
 		}
 		if (config == null) {
 			config = new AllConfig();
-			LOGGER.warn("All report config is empty after initialization, using a new empty config.");
+			log.warn("All report config is empty after initialization, using a new empty config.");
 		}
 
 		TimerSyncTask.getInstance().register(new SyncHandler() {
@@ -143,7 +143,7 @@ public class AllReportConfigManager {
 			return result;
 		} catch (Exception e) {
 			Cat.logError(e);
-			LOGGER.error("Unable to insert all report config.", e);
+			log.error("Unable to insert all report config.", e);
 			return false;
 		}
 	}
@@ -159,7 +159,7 @@ public class AllReportConfigManager {
 
 				this.config = allConfig;
 				this.modifyTime = modifyTime;
-				LOGGER.info("Refreshed all report config, configId={}, modifyTime={}.", configId, this.modifyTime);
+				log.info("Refreshed all report config, configId={}, modifyTime={}.", configId, this.modifyTime);
 			}
 		}
 	}
@@ -173,9 +173,9 @@ public class AllReportConfigManager {
 				config.setName(CONFIG_NAME);
 				config.setContent(this.config.toString());
 				configRepository.updateByPK(config);
-				LOGGER.info("Stored all report config, configId={}.", configId);
+				log.info("Stored all report config, configId={}.", configId);
 			} catch (Exception e) {
-				LOGGER.error("Unable to store all report config, configId={}.", configId, e);
+				log.error("Unable to store all report config, configId={}.", configId, e);
 				Cat.logError(e);
 				return false;
 			}

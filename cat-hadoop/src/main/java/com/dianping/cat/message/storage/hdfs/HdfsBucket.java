@@ -38,6 +38,9 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class HdfsBucket implements Bucket {
 	public static final String ID = "hdfs";
 
@@ -45,6 +48,8 @@ public class HdfsBucket implements Bucket {
 
 	protected HdfsSystemManager m_manager;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private ServerConfigManager m_serverConfigManager;
 
 	private PathBuilder m_bulider;
@@ -133,10 +138,6 @@ public class HdfsBucket implements Bucket {
 
 	public void setPathBuilder(PathBuilder bulider) {
 		m_bulider = bulider;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		m_serverConfigManager = serverConfigManager;
 	}
 
 	private class DataHelper {

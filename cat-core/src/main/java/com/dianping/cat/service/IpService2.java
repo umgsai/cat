@@ -25,15 +25,13 @@ import java.nio.ByteOrder;
 import java.nio.charset.Charset;
 import java.util.concurrent.locks.ReentrantLock;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.service.IpService.IpInfo;
 
-public class IpService2 {
-	private static final Logger LOGGER = LoggerFactory.getLogger(IpService2.class);
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class IpService2 {
 	private int m_offset;
 
 	private int[] m_index = new int[65536];
@@ -153,7 +151,7 @@ public class IpService2 {
 			}
 			m_indexBuffer.order(ByteOrder.BIG_ENDIAN);
 		} catch (Exception e) {
-			LOGGER.error("Unable to load ip data, filename={}.", filename, e);
+			log.error("Unable to load ip data, filename={}.", filename, e);
 			Cat.logError(e);
 		} finally {
 			m_lock.unlock();

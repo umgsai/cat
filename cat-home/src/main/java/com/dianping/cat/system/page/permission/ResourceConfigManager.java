@@ -22,9 +22,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import jakarta.annotation.PostConstruct;
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -37,10 +35,11 @@ import com.dianping.cat.home.resource.transform.DefaultSaxParser;
 import com.dianping.cat.task.TimerSyncTask;
 import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ResourceConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ResourceConfigManager.class);
-
 	public static final int DEFAULT_RESOURCE_ROLE = 1;
 
 	private static final String CONFIG_NAME = "resource-config";
@@ -108,10 +107,10 @@ public class ResourceConfigManager {
 			configId = config.getId();
 			modifyTime = config.getUpdateTime().getTime();
 			this.config = DefaultSaxParser.parse(content);
-			LOGGER.info("Loaded resource config from repository, configId={}, modifyTime={}.", configId,
+			log.info("Loaded resource config from repository, configId={}, modifyTime={}.", configId,
 					modifyTime);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Resource config is missing in repository, loading default content from fetcher.", e);
+			log.warn("Resource config is missing in repository, loading default content from fetcher.", e);
 
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -122,18 +121,18 @@ public class ResourceConfigManager {
 				configRepository.insert(config);
 				configId = config.getId();
 				this.config = DefaultSaxParser.parse(content);
-				LOGGER.info("Initialized resource config from default content, configId={}.", configId);
+				log.info("Initialized resource config from default content, configId={}.", configId);
 			} catch (Exception ex) {
-				LOGGER.error("Unable to initialize resource config from default content.", ex);
+				log.error("Unable to initialize resource config from default content.", ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to load resource config from repository.", e);
+			log.error("Unable to load resource config from repository.", e);
 			Cat.logError(e);
 		}
 		if (config == null) {
 			config = new ResourceConfig();
-			LOGGER.warn("Resource config is empty after initialization, using a new empty config.");
+			log.warn("Resource config is empty after initialization, using a new empty config.");
 		}
 		refreshData();
 
@@ -158,7 +157,7 @@ public class ResourceConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse resource config xml for insert. xmlLength={}.",
+			log.error("Unable to parse resource config xml for insert. xmlLength={}.",
 					xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
@@ -177,7 +176,7 @@ public class ResourceConfigManager {
 				this.modifyTime = modifyTime;
 
 				refreshData();
-				LOGGER.info("Refreshed resource config, configId={}, modifyTime={}, resourceCount={}.", configId,
+				log.info("Refreshed resource config, configId={}, modifyTime={}, resourceCount={}.", configId,
 						this.modifyTime, this.config.getResources().size());
 			}
 		}
@@ -187,7 +186,7 @@ public class ResourceConfigManager {
 		if (config == null) {
 			synchronized (this) {
 				if (config == null) {
-					LOGGER.warn("Resource config is not initialized yet, loading it lazily.");
+					log.warn("Resource config is not initialized yet, loading it lazily.");
 					initialize();
 				}
 			}
@@ -210,7 +209,7 @@ public class ResourceConfigManager {
 		}
 
 		this.permissions = permissions;
-		LOGGER.info("Rebuilt resource permissions cache, pathCount={}.", permissions.size());
+		log.info("Rebuilt resource permissions cache, pathCount={}.", permissions.size());
 	}
 
 	private boolean storeConfig() {
@@ -224,10 +223,10 @@ public class ResourceConfigManager {
 				configRepository.updateByPK(config);
 
 				refreshData();
-				LOGGER.info("Stored resource config, configId={}, resourceCount={}.", configId,
+				log.info("Stored resource config, configId={}, resourceCount={}.", configId,
 						this.config.getResources().size());
 			} catch (Exception e) {
-				LOGGER.error("Unable to store resource config, configId={}.", configId, e);
+				log.error("Unable to store resource config, configId={}.", configId, e);
 				Cat.logError(e);
 				return false;
 			}

@@ -6,13 +6,21 @@ import java.util.Map;
 import com.dianping.cat.home.dependency.graph.BaseEntity;
 import com.dianping.cat.home.dependency.graph.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class TopologyGraph extends BaseEntity<TopologyGraph> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_type;
 
+   @Setter
    private int m_status;
 
+   @Setter
    private String m_des;
 
    private Map<String, TopologyNode> m_nodes = new LinkedHashMap<String, TopologyNode>();
@@ -176,26 +184,6 @@ public class TopologyGraph extends BaseEntity<TopologyGraph> {
 
    public TopologyNode removeTopologyNode(String id) {
       return m_nodes.remove(id);
-   }
-
-   public TopologyGraph setDes(String des) {
-      m_des = des;
-      return this;
-   }
-
-   public TopologyGraph setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public TopologyGraph setStatus(int status) {
-      m_status = status;
-      return this;
-   }
-
-   public TopologyGraph setType(String type) {
-      m_type = type;
-      return this;
    }
 
 }

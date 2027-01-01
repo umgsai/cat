@@ -26,12 +26,19 @@ import com.dianping.cat.consumer.business.model.entity.BusinessReport;
 import com.dianping.cat.consumer.business.model.entity.Segment;
 import com.dianping.cat.helper.MetricType;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class BusinessReportGroup {
 
+	@Setter
 	private BusinessReport m_last;
 
+	@Setter
 	private BusinessReport m_current;
 
+	@Setter
 	private boolean m_dataReady;
 
 	public double[] extractData(int currentMinute, int ruleMinute, String key, MetricType type) {
@@ -65,27 +72,12 @@ public class BusinessReportGroup {
 		return m_current;
 	}
 
-	public BusinessReportGroup setCurrent(BusinessReport current) {
-		m_current = current;
-		return this;
-	}
-
 	public BusinessReport getLast() {
 		return m_last;
 	}
 
-	public BusinessReportGroup setLast(BusinessReport last) {
-		m_last = last;
-		return this;
-	}
-
 	public boolean isDataReady() {
 		return m_dataReady;
-	}
-
-	public BusinessReportGroup setDataReady(boolean dataReady) {
-		m_dataReady = dataReady;
-		return this;
 	}
 
 	public double[] mergerArray(double[] from, double[] to) {

@@ -30,7 +30,12 @@ import com.dianping.cat.message.storage.TokenMapping;
 import com.dianping.cat.message.storage.TokenMappingFactory;
 import com.dianping.cat.message.storage.TokenMappingManager;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class HdfsTokenMappingManager implements TokenMappingManager {
+	@Setter
+	@Accessors(prefix = "m_")
 	private TokenMappingFactory m_tokenMappingFactory;
 
 	private Map<Pair<Integer, String>, TokenMapping> m_cache = new LinkedHashMap<Pair<Integer, String>, TokenMapping>() {
@@ -94,10 +99,6 @@ public class HdfsTokenMappingManager implements TokenMappingManager {
 			throw new IllegalStateException("TokenMappingFactory is required for HDFS token mapping storage.");
 		}
 		return m_tokenMappingFactory.createTokenMapping(hour, ip);
-	}
-
-	public void setTokenMappingFactory(TokenMappingFactory tokenMappingFactory) {
-		m_tokenMappingFactory = tokenMappingFactory;
 	}
 
 }

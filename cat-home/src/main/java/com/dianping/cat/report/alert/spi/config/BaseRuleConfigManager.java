@@ -28,9 +28,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.xml.sax.SAXException;
@@ -58,12 +56,15 @@ import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-public abstract class BaseRuleConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(BaseRuleConfigManager.class);
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public abstract class BaseRuleConfigManager {
 	@Resource
 	protected ConfigRepository configRepository;
 
+	@Setter
 	@Resource
 	protected UserDefinedRuleManager userDefinedRuleManager;
 
@@ -93,10 +94,6 @@ public abstract class BaseRuleConfigManager {
 		baseRuleHelper = helper;
 	}
 
-	public void setUserDefinedRuleManager(UserDefinedRuleManager manager) {
-		userDefinedRuleManager = manager;
-	}
-
 	@PostConstruct
 	public void initialize() {
 		if (initialized) {
@@ -107,7 +104,7 @@ public abstract class BaseRuleConfigManager {
 				return;
 			}
 
-			LOGGER.info("Initializing alert rule config manager, configName={}.", getConfigName());
+			log.info("Initializing alert rule config manager, configName={}.", getConfigName());
 			try {
 				ConfigDO config = configRepository.findByName(getConfigName());
 				String content = config.getContent();
@@ -115,7 +112,7 @@ public abstract class BaseRuleConfigManager {
 				configId = config.getId();
 				monitorRules = DefaultSaxParser.parse(content);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Alert rule config not found in repository, loading default content, configName={}.",
+				log.warn("Alert rule config not found in repository, loading default content, configName={}.",
 				      getConfigName());
 				try {
 					String content = contentFetcher.getConfigContent(getConfigName());
@@ -128,15 +125,15 @@ public abstract class BaseRuleConfigManager {
 					configId = config.getId();
 					monitorRules = DefaultSaxParser.parse(content);
 				} catch (Exception ex) {
-					LOGGER.error("Unable to create default alert rule config, configName={}.", getConfigName(), ex);
+					log.error("Unable to create default alert rule config, configName={}.", getConfigName(), ex);
 					Cat.logError(ex);
 				}
 			} catch (Exception e) {
-				LOGGER.error("Unable to initialize alert rule config, configName={}.", getConfigName(), e);
+				log.error("Unable to initialize alert rule config, configName={}.", getConfigName(), e);
 				Cat.logError(e);
 			}
 			if (monitorRules == null) {
-				LOGGER.warn("Alert rule config is empty after initialization, using an empty config, configName={}.",
+				log.warn("Alert rule config is empty after initialization, using an empty config, configName={}.",
 				      getConfigName());
 				monitorRules = new MonitorRules();
 			}
@@ -179,7 +176,7 @@ public abstract class BaseRuleConfigManager {
 
 				monitorRules = DefaultSaxParser.parse(content);
 				this.modifyTime = modifyTime;
-				LOGGER.info("Refreshed alert rule config, configName={}, modifyTime={}.", getConfigName(), modifyTime);
+				log.info("Refreshed alert rule config, configName={}, modifyTime={}.", getConfigName(), modifyTime);
 			}
 		}
 	}
@@ -204,7 +201,7 @@ public abstract class BaseRuleConfigManager {
 		try {
 			return DefaultSaxParser.parseEntity(Rule.class, rule.toString());
 		} catch (Exception e) {
-			LOGGER.error("Unable to copy alert rule, configName={}, ruleId={}.", getConfigName(), rule.getId(), e);
+			log.error("Unable to copy alert rule, configName={}, ruleId={}.", getConfigName(), rule.getId(), e);
 			Cat.logError(e);
 			return null;
 		}
@@ -220,7 +217,7 @@ public abstract class BaseRuleConfigManager {
 
 							userDefinedRuleManager.removeById(id);
 						} catch (RuntimeException e) {
-							LOGGER.error("Unable to remove user defined alert rule text, configName={}, id={}.",
+							log.error("Unable to remove user defined alert rule text, configName={}, id={}.",
 							      getConfigName(), subCondition.getText(), e);
 							Cat.logError(e);
 						}
@@ -242,7 +239,7 @@ public abstract class BaseRuleConfigManager {
 
 							subCondition.setText(userDefinedRuleManager.getUserDefineText(id));
 						} catch (RuntimeException e) {
-							LOGGER.error("Unable to read user defined alert rule text, configName={}, id={}.",
+							log.error("Unable to read user defined alert rule text, configName={}, id={}.",
 							      getConfigName(), subCondition.getText(), e);
 							Cat.logError(e);
 						}
@@ -272,7 +269,7 @@ public abstract class BaseRuleConfigManager {
 
 							subCondition.setText(userDefinedRuleManager.addUserDefineText(userDefinedText));
 						} catch (RuntimeException e) {
-							LOGGER.error("Unable to store user defined alert rule text, configName={}.",
+							log.error("Unable to store user defined alert rule text, configName={}.",
 							      getConfigName(), e);
 							Cat.logError(e);
 						}
@@ -291,7 +288,7 @@ public abstract class BaseRuleConfigManager {
 
 				result.add(copiedConfig);
 			} catch (Exception e) {
-				LOGGER.error("Unable to copy alert rule config item, configName={}, item={}.", getConfigName(), config,
+				log.error("Unable to copy alert rule config item, configName={}, item={}.", getConfigName(), config,
 				      e);
 				Cat.logError(e);
 			}
@@ -392,7 +389,7 @@ public abstract class BaseRuleConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to insert alert rule config, configName={}, xmlLength={}.", getConfigName(),
+			log.error("Unable to insert alert rule config, configName={}, xmlLength={}.", getConfigName(),
 			      xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
@@ -432,7 +429,7 @@ public abstract class BaseRuleConfigManager {
 				config.setContent(monitorRules.toString());
 				configRepository.updateByPK(config);
 			} catch (Exception e) {
-				LOGGER.error("Unable to store alert rule config, configName={}, configId={}.", getConfigName(),
+				log.error("Unable to store alert rule config, configName={}, configId={}.", getConfigName(),
 				      configId, e);
 				Cat.logError(e);
 				return false;

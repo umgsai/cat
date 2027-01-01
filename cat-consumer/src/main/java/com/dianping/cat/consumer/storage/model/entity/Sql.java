@@ -6,11 +6,18 @@ import static com.dianping.cat.consumer.storage.model.Constants.ENTITY_SQL;
 import com.dianping.cat.consumer.storage.model.BaseEntity;
 import com.dianping.cat.consumer.storage.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Sql extends BaseEntity<Sql> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_statement;
 
+   @Setter
    private int m_count;
 
    public Sql() {
@@ -80,21 +87,6 @@ public class Sql extends BaseEntity<Sql> {
       }
 
       m_count = other.getCount();
-   }
-
-   public Sql setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public Sql setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Sql setStatement(String statement) {
-      m_statement = statement;
-      return this;
    }
 
 }

@@ -22,8 +22,6 @@ import java.util.List;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.CatConstants;
@@ -49,10 +47,13 @@ import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.codec.ByteToMessageDecoder;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("tcpSocketReceiver")
 public final class TcpSocketReceiver {
-	private static final Logger LOGGER = LoggerFactory.getLogger(TcpSocketReceiver.class);
-
+	@Setter
 	@Resource(name = "serverConfigManager")
 	protected ServerConfigManager serverConfigManager;
 
@@ -147,24 +148,20 @@ public final class TcpSocketReceiver {
 		messageHandler = handler;
 	}
 
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
-	}
-
 	public void setServerStateManager(ServerStatisticManager serverStateManager) {
 		serverStatisticManager = serverStateManager;
 	}
 
 	private void error(String message, Throwable cause) {
-		LOGGER.error(message, cause);
+		log.error(message, cause);
 	}
 
 	private void info(String message) {
-		LOGGER.info(message);
+		log.info(message);
 	}
 
 	private void warn(String message, Throwable cause) {
-		LOGGER.warn(message, cause);
+		log.warn(message, cause);
 	}
 
 	private class MessageDecoder extends ByteToMessageDecoder {

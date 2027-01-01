@@ -21,9 +21,7 @@ package com.dianping.cat.config;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -36,10 +34,11 @@ import com.dianping.cat.mybatis.data.ConfigDO;
 import com.dianping.cat.mybatis.ConfigRepository;
 import com.dianping.cat.task.TimerSyncTask;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class AtomicMessageConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AtomicMessageConfigManager.class);
-
 	private static final String CONFIG_NAME = "atomic-message-config";
 
 	private static final String DEFAULT_DOMAIN = "default";
@@ -82,10 +81,10 @@ public class AtomicMessageConfigManager {
 			configId = config.getId();
 			modifyTime = config.getUpdateTime().getTime();
 			this.config = DefaultSaxParser.parse(content);
-			LOGGER.info("Loaded atomic message config from repository, configId={}, modifyTime={}.", configId,
+			log.info("Loaded atomic message config from repository, configId={}, modifyTime={}.", configId,
 					modifyTime);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Atomic message config is missing in repository, loading default content from fetcher.", e);
+			log.warn("Atomic message config is missing in repository, loading default content from fetcher.", e);
 
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -96,18 +95,18 @@ public class AtomicMessageConfigManager {
 				configRepository.insert(config);
 				configId = config.getId();
 				this.config = DefaultSaxParser.parse(content);
-				LOGGER.info("Initialized atomic message config from default content, configId={}.", configId);
+				log.info("Initialized atomic message config from default content, configId={}.", configId);
 			} catch (Exception ex) {
-				LOGGER.error("Unable to initialize atomic message config from default content.", ex);
+				log.error("Unable to initialize atomic message config from default content.", ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to load atomic message config from repository.", e);
+			log.error("Unable to load atomic message config from repository.", e);
 			Cat.logError(e);
 		}
 		if (config == null) {
 			config = new AtomicMessageConfig();
-			LOGGER.warn("Atomic message config is empty after initialization, using a new empty config.");
+			log.warn("Atomic message config is empty after initialization, using a new empty config.");
 		}
 
 		TimerSyncTask.getInstance().register(new TimerSyncTask.SyncHandler() {
@@ -133,7 +132,7 @@ public class AtomicMessageConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse atomic message config xml for insert. xmlLength={}.",
+			log.error("Unable to parse atomic message config xml for insert. xmlLength={}.",
 					xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
@@ -217,7 +216,7 @@ public class AtomicMessageConfigManager {
 				try {
 					result = Integer.parseInt(property.getValue());
 				} catch (Exception e) {
-					LOGGER.warn("Unable to parse atomic message property, domain={}, propertyName={}, value={}; "
+					log.warn("Unable to parse atomic message property, domain={}, propertyName={}, value={}; "
 							+ "using defaultValue={}.", domain, propertyName, property.getValue(), defaultValue, e);
 				}
 			}
@@ -248,7 +247,7 @@ public class AtomicMessageConfigManager {
 
 				this.config = messageConfig;
 				this.modifyTime = modifyTime;
-				LOGGER.info("Refreshed atomic message config, configId={}, modifyTime={}.", configId,
+				log.info("Refreshed atomic message config, configId={}, modifyTime={}.", configId,
 						this.modifyTime);
 			}
 		}
@@ -263,9 +262,9 @@ public class AtomicMessageConfigManager {
 				config.setName(CONFIG_NAME);
 				config.setContent(this.config.toString());
 				configRepository.updateByPK(config);
-				LOGGER.info("Stored atomic message config, configId={}.", configId);
+				log.info("Stored atomic message config, configId={}.", configId);
 			} catch (Exception e) {
-				LOGGER.error("Unable to store atomic message config, configId={}.", configId, e);
+				log.error("Unable to store atomic message config, configId={}.", configId, e);
 				Cat.logError(e);
 				return false;
 			}

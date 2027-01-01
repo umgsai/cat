@@ -9,7 +9,12 @@ import java.util.List;
 import com.dianping.cat.home.business.BaseEntity;
 import com.dianping.cat.home.business.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Tag extends BaseEntity<Tag> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    private List<BusinessItem> m_businessItems = new ArrayList<BusinessItem>();
@@ -67,11 +72,6 @@ public class Tag extends BaseEntity<Tag> {
    public void mergeAttributes(Tag other) {
       assertAttributeEquals(other, ENTITY_TAG, ATTR_ID, m_id, other.getId());
 
-   }
-
-   public Tag setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

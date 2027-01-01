@@ -22,34 +22,33 @@ import java.util.List;
 
 import com.dianping.cat.helper.JsonBuilder;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class BarChart {
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_title;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_serieName;
 
 	private String m_yAxis;
 
 	private List<String> m_xAxis;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private List<Double> m_values;
 
 	public String getTitle() {
 		return m_title;
 	}
 
-	public BarChart setTitle(String title) {
-		m_title = title;
-		return this;
-	}
-
 	public String getSerieName() {
 		return m_serieName;
-	}
-
-	public BarChart setSerieName(String serieName) {
-		m_serieName = serieName;
-		return this;
 	}
 
 	public String getyAxis() {
@@ -79,10 +78,6 @@ public class BarChart {
 
 	public List<Double> getValues() {
 		return m_values;
-	}
-
-	public void setValues(List<Double> values) {
-		m_values = values;
 	}
 
 }

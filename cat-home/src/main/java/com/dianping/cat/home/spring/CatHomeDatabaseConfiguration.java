@@ -6,8 +6,6 @@ import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.annotation.MapperScan;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.Resource;
@@ -16,11 +14,12 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Configuration
 @MapperScan(basePackages = "com.dianping.cat.mybatis.mapper")
 public class CatHomeDatabaseConfiguration {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CatHomeDatabaseConfiguration.class);
-
 	private static final String[] MAPPER_LOCATIONS = {
 			"classpath:mybatis/mapper/ConfigMapper.xml",
 			"classpath:mybatis/mapper/DailyReportMapper.xml",
@@ -50,13 +49,13 @@ public class CatHomeDatabaseConfiguration {
 
 	@Bean
 	public DataSource catDataSource() {
-		LOGGER.info("Creating CAT datasource.");
+		log.info("Creating CAT datasource.");
 		return CatHomeSpringDataSourceFactory.createCatDataSource();
 	}
 
 	@Bean
 	public SqlSessionFactory sqlSessionFactory(DataSource catDataSource) throws Exception {
-		LOGGER.info("Creating CAT SqlSessionFactory.");
+		log.info("Creating CAT SqlSessionFactory.");
 
 		SqlSessionFactoryBean factory = new SqlSessionFactoryBean();
 		PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
@@ -69,19 +68,19 @@ public class CatHomeDatabaseConfiguration {
 
 	@Bean
 	public SqlSessionTemplate sqlSessionTemplate(SqlSessionFactory sqlSessionFactory) {
-		LOGGER.info("Creating CAT SqlSessionTemplate.");
+		log.info("Creating CAT SqlSessionTemplate.");
 		return new SqlSessionTemplate(sqlSessionFactory);
 	}
 
 	@Bean
 	public PlatformTransactionManager transactionManager(DataSource catDataSource) {
-		LOGGER.info("Creating CAT transaction manager.");
+		log.info("Creating CAT transaction manager.");
 		return new DataSourceTransactionManager(catDataSource);
 	}
 
 	@Bean
 	public TransactionTemplate transactionTemplate(PlatformTransactionManager transactionManager) {
-		LOGGER.info("Creating CAT transaction template.");
+		log.info("Creating CAT transaction template.");
 		return new TransactionTemplate(transactionManager);
 	}
 
@@ -92,7 +91,7 @@ public class CatHomeDatabaseConfiguration {
 			resources[i] = resolver.getResource(MAPPER_LOCATIONS[i]);
 		}
 
-		LOGGER.info("Configured {} MyBatis mapper resources.", resources.length);
+		log.info("Configured {} MyBatis mapper resources.", resources.length);
 		return resources;
 	}
 }

@@ -23,8 +23,6 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.report.server.RemoteServersManager;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.xml.sax.SAXException;
 
 import java.io.IOException;
@@ -38,19 +36,28 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
-public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSupport implements ModelService<T> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(BaseRemoteModelService.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+@Accessors(prefix = "m_")
+public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSupport implements ModelService<T> {
+	@Setter
 	private RemoteServersManager m_remoteServersManager;
 
+	@Setter
 	private ServerConfigManager m_serverConfigManager;
 
+	@Setter
 	private String m_host;
 
 	private String m_name;
 
+	@Setter
 	private int m_port = 2281; // default admin port
 
+	@Setter
 	private String m_serviceUri = "/cat/r/model";
 
 	public BaseRemoteModelService(String name) {
@@ -68,7 +75,7 @@ public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSuppo
 					sb.append('&');
 					sb.append(e.getKey()).append('=').append(URLEncoder.encode(e.getValue(), "utf-8"));
 				} catch (Exception ex) {
-					LOGGER.warn("Failed to encode remote model request parameter, request={}, key={}, value={}.",
+					log.warn("Failed to encode remote model request parameter, request={}, key={}, value={}.",
 					      request, e.getKey(), e.getValue(), ex);
 					Cat.logError(ex);
 				}
@@ -151,26 +158,6 @@ public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSuppo
 		      InputStream in = "gzip".equalsIgnoreCase(connection.getContentEncoding()) ? new GZIPInputStream(raw) : raw) {
 			return new String(in.readAllBytes(), StandardCharsets.UTF_8);
 		}
-	}
-
-	public void setHost(String host) {
-		m_host = host;
-	}
-
-	public void setPort(int port) {
-		m_port = port;
-	}
-
-	public void setRemoteServersManager(RemoteServersManager remoteServersManager) {
-		m_remoteServersManager = remoteServersManager;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		m_serverConfigManager = serverConfigManager;
-	}
-
-	public void setServiceUri(String serviceUri) {
-		m_serviceUri = serviceUri;
 	}
 
 	@Override

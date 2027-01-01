@@ -33,6 +33,9 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.storage.MessageBucket;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public abstract class AbstractHdfsMessageBucket implements MessageBucket {
 
 	protected FileSystemManager m_manager;
@@ -41,6 +44,8 @@ public abstract class AbstractHdfsMessageBucket implements MessageBucket {
 
 	protected long m_lastAccessTime;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	protected String m_id = ServerConfigManager.DUMP_DIR;
 
 	@Override
@@ -78,10 +83,6 @@ public abstract class AbstractHdfsMessageBucket implements MessageBucket {
 
 	public void setFileSystemManager(FileSystemManager manager) {
 		m_manager = manager;
-	}
-
-	public void setId(String id) {
-		m_id = id;
 	}
 
 	@Override

@@ -9,9 +9,15 @@ import java.util.Map;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class ExtensionDetail extends BaseEntity<ExtensionDetail> {
+   @Setter
    private String m_id;
 
+   @Setter
    private double m_value;
 
    private Map<String, String> m_dynamicAttributes = new LinkedHashMap<String, String>();
@@ -81,16 +87,6 @@ public class ExtensionDetail extends BaseEntity<ExtensionDetail> {
 
    public ExtensionDetail setDynamicAttribute(String name, String value) {
       m_dynamicAttributes.put(name, value);
-      return this;
-   }
-
-   public ExtensionDetail setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public ExtensionDetail setValue(double value) {
-      m_value = value;
       return this;
    }
 

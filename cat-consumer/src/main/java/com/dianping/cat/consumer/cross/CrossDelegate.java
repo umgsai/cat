@@ -34,12 +34,16 @@ import com.dianping.cat.report.ReportDelegate;
 import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
+import lombok.Setter;
+
 @Component("crossDelegate")
 public class CrossDelegate implements ReportDelegate<CrossReport> {
 
+	@Setter
 	@Resource
 	private TaskManager taskManager;
 
+	@Setter
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
@@ -103,13 +107,5 @@ public class CrossDelegate implements ReportDelegate<CrossReport> {
 	@Override
 	public CrossReport parseXml(String xml) throws Exception {
 		return DefaultSaxParser.parse(xml);
-	}
-
-	public void setTaskManager(TaskManager taskManager) {
-		this.taskManager = taskManager;
-	}
-
-	public void setServerFilterConfigManager(ServerFilterConfigManager serverFilterConfigManager) {
-		this.serverFilterConfigManager = serverFilterConfigManager;
 	}
 }

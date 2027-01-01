@@ -1,12 +1,17 @@
 package com.dianping.cat.component.lifecycle;
 
 import com.dianping.cat.apiguardian.api.API;
-import org.slf4j.LoggerFactory;
+
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
 @API(status = API.Status.INTERNAL, since = "3.1")
 public class DefaultLogger implements Logger {
 	private Output m_output = new ConsoleOutput();
 
+	@Setter(onMethod_ = @Override)
+	@Accessors(prefix = "m_")
 	private Level m_level = Level.INFO;
 
 	@Override
@@ -86,11 +91,6 @@ public class DefaultLogger implements Logger {
 	}
 
 	@Override
-	public void setLevel(Level level) {
-		m_level = level;
-	}
-
-	@Override
 	public void warn(String format, Object... args) {
 		if (m_level.isWarnEnabled()) {
 			if (args.length == 0) {
@@ -112,22 +112,21 @@ public class DefaultLogger implements Logger {
 		}
 	}
 
+	@Slf4j(topic = "com.dianping.cat.client")
 	public static class ConsoleOutput implements Output {
-		private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger("com.dianping.cat.client");
-
 		@Override
 		public void write(Level level, String message, Throwable cause) {
 			try {
 				if (level == Level.ERROR) {
-					LOGGER.error(message, cause);
+					log.error(message, cause);
 				} else if (level == Level.WARN) {
-					LOGGER.warn(message, cause);
+					log.warn(message, cause);
 				} else if (cause != null) {
-					LOGGER.warn(message, cause);
+					log.warn(message, cause);
 				} else if (level == Level.INFO) {
-					LOGGER.info(message);
+					log.info(message);
 				} else {
-					LOGGER.debug(message);
+					log.debug(message);
 				}
 			} catch (Throwable e) {
 				// ignore it

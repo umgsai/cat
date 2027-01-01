@@ -6,9 +6,15 @@ import static com.dianping.cat.home.storage.alert.Constants.ENTITY_DETAIL;
 import com.dianping.cat.home.storage.alert.BaseEntity;
 import com.dianping.cat.home.storage.alert.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Detail extends BaseEntity<Detail> {
+   @Setter
    private String m_content;
 
+   @Setter
    private int m_level;
 
    public Detail() {
@@ -60,16 +66,6 @@ public class Detail extends BaseEntity<Detail> {
       assertAttributeEquals(other, ENTITY_DETAIL, ATTR_CONTENT, m_content, other.getContent());
 
       m_level = other.getLevel();
-   }
-
-   public Detail setContent(String content) {
-      m_content = content;
-      return this;
-   }
-
-   public Detail setLevel(int level) {
-      m_level = level;
-      return this;
    }
 
 }

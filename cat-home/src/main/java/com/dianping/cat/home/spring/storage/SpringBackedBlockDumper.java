@@ -6,8 +6,6 @@ import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.dianping.cat.message.storage.Block;
 import com.dianping.cat.message.storage.BlockDumper;
 import com.dianping.cat.message.storage.BlockWriter;
@@ -18,13 +16,20 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.statistic.ServerStatisticManager;
 import com.dianping.cat.support.Threads;
 
-public class SpringBackedBlockDumper implements BlockDumper {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringBackedBlockDumper.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+@Accessors(prefix = "m_")
+public class SpringBackedBlockDumper implements BlockDumper {
+	@Setter
 	private BucketManager m_bucketManager;
 
+	@Setter
 	private ServerConfigManager m_configManager;
 
+	@Setter
 	private ServerStatisticManager m_statisticManager;
 
 	private final List<BlockingQueue<Block>> m_queues = new ArrayList<BlockingQueue<Block>>();
@@ -66,7 +71,7 @@ public class SpringBackedBlockDumper implements BlockDumper {
 
 		if (!success) {
 			m_statisticManager.addBlockLoss(1);
-			LOGGER.warn("Block dump queue is full, index={}.", index);
+			log.warn("Block dump queue is full, index={}.", index);
 			Cat.logError(new IllegalStateException("Block dump queue is full, index=" + index));
 		} else {
 			m_statisticManager.addBlockTotal(1);
@@ -95,17 +100,5 @@ public class SpringBackedBlockDumper implements BlockDumper {
 		writer.setBucketManager(m_bucketManager);
 		writer.setStatisticManager(m_statisticManager);
 		return writer;
-	}
-
-	public void setBucketManager(BucketManager bucketManager) {
-		m_bucketManager = bucketManager;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
-	}
-
-	public void setStatisticManager(ServerStatisticManager statisticManager) {
-		m_statisticManager = statisticManager;
 	}
 }

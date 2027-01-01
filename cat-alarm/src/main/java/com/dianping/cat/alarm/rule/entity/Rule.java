@@ -11,9 +11,15 @@ import java.util.Map;
 import com.dianping.cat.alarm.rule.BaseEntity;
 import com.dianping.cat.alarm.rule.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Rule extends BaseEntity<Rule> {
+   @Setter
    private String m_id;
 
+   @Setter
    private Boolean m_available;
 
    private List<MetricItem> m_metricItems = new ArrayList<MetricItem>();
@@ -111,16 +117,6 @@ public class Rule extends BaseEntity<Rule> {
 
    public void setDynamicAttribute(String name, String value) {
       m_dynamicAttributes.put(name, value);
-   }
-
-   public Rule setAvailable(Boolean available) {
-      m_available = available;
-      return this;
-   }
-
-   public Rule setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

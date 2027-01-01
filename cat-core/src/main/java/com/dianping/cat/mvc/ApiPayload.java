@@ -18,156 +18,115 @@
  */
 package com.dianping.cat.mvc;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class ApiPayload {
 
+	@Setter
 	private String m_ipAddress;
 
+	@Setter
 	private String m_messageId;
 
+	@Setter
 	private boolean m_waterfall;
 
+	@Setter
 	private String m_name;
 
+	@Setter
 	private String m_city;
 
+	@Setter
 	private String m_channel;
 
+	@Setter
 	private String m_threadId;
 
+	@Setter
 	private String m_type;
 
+	@Setter
 	private String m_metricType;
 
+	@Setter
 	private String m_database;
 
+	@Setter
 	private String m_province;
 
+	@Setter
 	private String m_queryType;
 
+	@Setter
 	private int m_min = -1;
 
+	@Setter
 	private int m_max = -1;
 
+	@Setter
 	private String m_cdn = "ALL";
 
 	public String getCdn() {
 		return m_cdn;
 	}
 
-	public void setCdn(String cdn) {
-		m_cdn = cdn;
-	}
-
 	public String getChannel() {
 		return m_channel;
-	}
-
-	public void setChannel(String channel) {
-		m_channel = channel;
 	}
 
 	public String getCity() {
 		return m_city;
 	}
 
-	public void setCity(String city) {
-		m_city = city;
-	}
-
 	public String getDatabase() {
 		return m_database;
-	}
-
-	public void setDatabase(String database) {
-		m_database = database;
 	}
 
 	public String getIpAddress() {
 		return m_ipAddress;
 	}
 
-	public void setIpAddress(String ipAddress) {
-		m_ipAddress = ipAddress;
-	}
-
 	public int getMax() {
 		return m_max;
-	}
-
-	public void setMax(int max) {
-		m_max = max;
 	}
 
 	public String getMessageId() {
 		return m_messageId;
 	}
 
-	public void setMessageId(String messageId) {
-		m_messageId = messageId;
-	}
-
 	public String getMetricType() {
 		return m_metricType;
-	}
-
-	public void setMetricType(String metricType) {
-		m_metricType = metricType;
 	}
 
 	public int getMin() {
 		return m_min;
 	}
 
-	public void setMin(int min) {
-		m_min = min;
-	}
-
 	public String getName() {
 		return m_name;
-	}
-
-	public void setName(String name) {
-		m_name = name;
 	}
 
 	public String getProvince() {
 		return m_province;
 	}
 
-	public void setProvince(String province) {
-		m_province = province;
-	}
-
 	public String getQueryType() {
 		return m_queryType;
-	}
-
-	public void setQueryType(String queryType) {
-		m_queryType = queryType;
 	}
 
 	public String getThreadId() {
 		return m_threadId;
 	}
 
-	public void setThreadId(String threadId) {
-		m_threadId = threadId;
-	}
-
 	public String getType() {
 		return m_type;
 	}
 
-	public void setType(String type) {
-		m_type = type;
-	}
-
 	public boolean isWaterfall() {
 		return m_waterfall;
-	}
-
-	public void setWaterfall(boolean waterfall) {
-		m_waterfall = waterfall;
 	}
 
 	public void setMeticType(String metricType) {

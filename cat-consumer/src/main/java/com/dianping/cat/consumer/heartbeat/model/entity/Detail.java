@@ -6,9 +6,15 @@ import static com.dianping.cat.consumer.heartbeat.model.Constants.ENTITY_DETAIL;
 import com.dianping.cat.consumer.heartbeat.model.BaseEntity;
 import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Detail extends BaseEntity<Detail> {
+   @Setter
    private String m_id;
 
+   @Setter
    private double m_value;
 
    public Detail() {
@@ -60,16 +66,6 @@ public class Detail extends BaseEntity<Detail> {
       assertAttributeEquals(other, ENTITY_DETAIL, ATTR_ID, m_id, other.getId());
 
       m_value = other.getValue();
-   }
-
-   public Detail setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Detail setValue(double value) {
-      m_value = value;
-      return this;
    }
 
 }

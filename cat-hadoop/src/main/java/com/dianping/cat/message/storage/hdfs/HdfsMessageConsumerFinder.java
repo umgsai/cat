@@ -33,8 +33,13 @@ import org.apache.hadoop.fs.PathFilter;
 import com.dianping.cat.Cat;
 import com.dianping.cat.helper.TimeHelper;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class HdfsMessageConsumerFinder implements MessageConsumerFinder {
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private HdfsSystemManager m_fileSystemManager;
 
 	private Map<String, Set<String>> m_caches = new HashMap<String, Set<String>>();
@@ -97,10 +102,6 @@ public class HdfsMessageConsumerFinder implements MessageConsumerFinder {
 			Cat.logError(e);
 		}
 		return result;
-	}
-
-	public void setFileSystemManager(HdfsSystemManager fileSystemManager) {
-		m_fileSystemManager = fileSystemManager;
 	}
 
 }

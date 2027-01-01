@@ -6,17 +6,27 @@ import static com.dianping.cat.home.dependency.config.Constants.ENTITY_DOMAIN_CO
 import com.dianping.cat.home.dependency.config.BaseEntity;
 import com.dianping.cat.home.dependency.config.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class DomainConfig extends BaseEntity<DomainConfig> {
+   @Setter
    private String m_id;
 
+   @Setter
    private int m_warningThreshold;
 
+   @Setter
    private int m_errorThreshold;
 
+   @Setter
    private double m_warningResponseTime;
 
+   @Setter
    private double m_errorResponseTime;
 
+   @Setter
    private int m_minCountThreshold = 100;
 
    public DomainConfig() {
@@ -92,36 +102,6 @@ public class DomainConfig extends BaseEntity<DomainConfig> {
       m_errorResponseTime = other.getErrorResponseTime();
 
       m_minCountThreshold = other.getMinCountThreshold();
-   }
-
-   public DomainConfig setErrorResponseTime(double errorResponseTime) {
-      m_errorResponseTime = errorResponseTime;
-      return this;
-   }
-
-   public DomainConfig setErrorThreshold(int errorThreshold) {
-      m_errorThreshold = errorThreshold;
-      return this;
-   }
-
-   public DomainConfig setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public DomainConfig setMinCountThreshold(int minCountThreshold) {
-      m_minCountThreshold = minCountThreshold;
-      return this;
-   }
-
-   public DomainConfig setWarningResponseTime(double warningResponseTime) {
-      m_warningResponseTime = warningResponseTime;
-      return this;
-   }
-
-   public DomainConfig setWarningThreshold(int warningThreshold) {
-      m_warningThreshold = warningThreshold;
-      return this;
    }
 
 }

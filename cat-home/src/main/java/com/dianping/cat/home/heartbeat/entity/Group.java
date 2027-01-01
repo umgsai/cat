@@ -9,9 +9,15 @@ import java.util.Map;
 import com.dianping.cat.home.heartbeat.BaseEntity;
 import com.dianping.cat.home.heartbeat.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Group extends BaseEntity<Group> {
+   @Setter
    private String m_id;
 
+   @Setter
    private int m_order;
 
    private Map<String, Metric> m_metrics = new LinkedHashMap<String, Metric>();
@@ -82,16 +88,6 @@ public class Group extends BaseEntity<Group> {
 
    public Metric removeMetric(String id) {
       return m_metrics.remove(id);
-   }
-
-   public Group setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Group setOrder(int order) {
-      m_order = order;
-      return this;
    }
 
 }

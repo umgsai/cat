@@ -11,37 +11,57 @@ import java.util.Map;
 import com.dianping.cat.consumer.heartbeat.model.BaseEntity;
 import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Period extends BaseEntity<Period> {
+   @Setter
    private int m_minute;
 
+   @Setter
    private int m_threadCount;
 
+   @Setter
    private int m_daemonCount;
 
+   @Setter
    private int m_totalStartedCount;
 
+   @Setter
    private int m_catThreadCount;
 
+   @Setter
    private int m_pigeonThreadCount;
 
+   @Setter
    private int m_httpThreadCount;
 
+   @Setter
    private long m_newGcCount;
 
+   @Setter
    private long m_oldGcCount;
 
+   @Setter
    private long m_memoryFree;
 
+   @Setter
    private long m_heapUsage;
 
+   @Setter
    private long m_noneHeapUsage;
 
+   @Setter
    private double m_systemLoadAverage;
 
+   @Setter
    private long m_catMessageProduced;
 
+   @Setter
    private long m_catMessageOverflow;
 
+   @Setter
    private double m_catMessageSize;
 
    private List<Disk> m_disks = new ArrayList<Disk>();
@@ -270,86 +290,6 @@ public class Period extends BaseEntity<Period> {
 
    public void setDynamicAttribute(String name, String value) {
       m_dynamicAttributes.put(name, value);
-   }
-
-   public Period setCatMessageOverflow(long catMessageOverflow) {
-      m_catMessageOverflow = catMessageOverflow;
-      return this;
-   }
-
-   public Period setCatMessageProduced(long catMessageProduced) {
-      m_catMessageProduced = catMessageProduced;
-      return this;
-   }
-
-   public Period setCatMessageSize(double catMessageSize) {
-      m_catMessageSize = catMessageSize;
-      return this;
-   }
-
-   public Period setCatThreadCount(int catThreadCount) {
-      m_catThreadCount = catThreadCount;
-      return this;
-   }
-
-   public Period setDaemonCount(int daemonCount) {
-      m_daemonCount = daemonCount;
-      return this;
-   }
-
-   public Period setHeapUsage(long heapUsage) {
-      m_heapUsage = heapUsage;
-      return this;
-   }
-
-   public Period setHttpThreadCount(int httpThreadCount) {
-      m_httpThreadCount = httpThreadCount;
-      return this;
-   }
-
-   public Period setMemoryFree(long memoryFree) {
-      m_memoryFree = memoryFree;
-      return this;
-   }
-
-   public Period setMinute(int minute) {
-      m_minute = minute;
-      return this;
-   }
-
-   public Period setNewGcCount(long newGcCount) {
-      m_newGcCount = newGcCount;
-      return this;
-   }
-
-   public Period setNoneHeapUsage(long noneHeapUsage) {
-      m_noneHeapUsage = noneHeapUsage;
-      return this;
-   }
-
-   public Period setOldGcCount(long oldGcCount) {
-      m_oldGcCount = oldGcCount;
-      return this;
-   }
-
-   public Period setPigeonThreadCount(int pigeonThreadCount) {
-      m_pigeonThreadCount = pigeonThreadCount;
-      return this;
-   }
-
-   public Period setSystemLoadAverage(double systemLoadAverage) {
-      m_systemLoadAverage = systemLoadAverage;
-      return this;
-   }
-
-   public Period setThreadCount(int threadCount) {
-      m_threadCount = threadCount;
-      return this;
-   }
-
-   public Period setTotalStartedCount(int totalStartedCount) {
-      m_totalStartedCount = totalStartedCount;
-      return this;
    }
 
 }

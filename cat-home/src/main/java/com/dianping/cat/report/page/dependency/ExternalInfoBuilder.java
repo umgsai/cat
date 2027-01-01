@@ -20,8 +20,6 @@ package com.dianping.cat.report.page.dependency;
 
 import java.util.Objects;
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.consumer.problem.model.entity.ProblemReport;
@@ -32,17 +30,15 @@ import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ExternalInfoBuilder {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ExternalInfoBuilder.class);
-
+	@Setter(onMethod_ = @Resource(name = "problemModelService"))
 	private ModelService<ProblemReport> problemModelService;
-
-	@Resource(name = "problemModelService")
-	public void setProblemModelService(ModelService<ProblemReport> service) {
-		problemModelService = service;
-	}
 
 	public void buildExceptionInfoOnGraph(long hour, TopologyGraph graph) {
 		if (graph.getStatus() != GraphConstrant.OK) {
@@ -60,7 +56,7 @@ public class ExternalInfoBuilder {
 				.setProperty("type", "view");
 		try {
 			if (!problemModelService.isEligible(request)) {
-				LOGGER.error("No eligible problem model service registered, request={}", request);
+				log.error("No eligible problem model service registered, request={}", request);
 				return "";
 			}
 			ModelResponse<ProblemReport> response = problemModelService.invoke(request);
@@ -74,7 +70,7 @@ public class ExternalInfoBuilder {
 			visitor.visitProblemReport(report);
 			return visitor.buildExceptionInfo();
 		} catch (RuntimeException e) {
-			LOGGER.warn("Unable to load topology exception details, request={}", request, e);
+			log.warn("Unable to load topology exception details, request={}", request, e);
 			return "";
 		}
 	}

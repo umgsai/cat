@@ -9,35 +9,53 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Range2 extends BaseEntity<Range2> {
+   @Setter
    private int m_value;
 
+   @Setter
    private int m_count;
 
+   @Setter
    private double m_sum;
 
+   @Setter
    private double m_avg;
 
+   @Setter
    private int m_fails;
 
+   @Setter
    private double m_min = 86400000d;
 
+   @Setter
    private double m_max = -1d;
 
+   @Setter
    private double m_line95Value;
 
+   @Setter
    private double m_line99Value;
 
+   @Setter
    private double m_line999Value;
 
+   @Setter
    private double m_line90Value;
 
    private transient Map<Integer, AllDuration> m_allDurations = new ConcurrentHashMap<Integer, AllDuration>();
 
+   @Setter
    private transient boolean m_clearDuration;
 
+   @Setter
    private double m_line50Value;
 
+   @Setter
    private double m_line9999Value;
 
    public Range2() {
@@ -219,76 +237,6 @@ public class Range2 extends BaseEntity<Range2> {
 
    public AllDuration removeAllDuration(int value) {
       return m_allDurations.remove(value);
-   }
-
-   public Range2 setAvg(double avg) {
-      m_avg = avg;
-      return this;
-   }
-
-   public Range2 setClearDuration(boolean clearDuration) {
-      m_clearDuration = clearDuration;
-      return this;
-   }
-
-   public Range2 setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public Range2 setFails(int fails) {
-      m_fails = fails;
-      return this;
-   }
-
-   public Range2 setLine50Value(double line50Value) {
-      m_line50Value = line50Value;
-      return this;
-   }
-
-   public Range2 setLine90Value(double line90Value) {
-      m_line90Value = line90Value;
-      return this;
-   }
-
-   public Range2 setLine95Value(double line95Value) {
-      m_line95Value = line95Value;
-      return this;
-   }
-
-   public Range2 setLine9999Value(double line9999Value) {
-      m_line9999Value = line9999Value;
-      return this;
-   }
-
-   public Range2 setLine999Value(double line999Value) {
-      m_line999Value = line999Value;
-      return this;
-   }
-
-   public Range2 setLine99Value(double line99Value) {
-      m_line99Value = line99Value;
-      return this;
-   }
-
-   public Range2 setMax(double max) {
-      m_max = max;
-      return this;
-   }
-
-   public Range2 setMin(double min) {
-      m_min = min;
-      return this;
-   }
-
-   public Range2 setSum(double sum) {
-      m_sum = sum;
-      return this;
-   }
-
-   public Range2 setValue(int value) {
-      m_value = value;
-      return this;
    }
 
 }

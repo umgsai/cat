@@ -20,9 +20,7 @@ package com.dianping.cat.alarm.spi.config;
 
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -37,10 +35,11 @@ import com.dianping.cat.mybatis.ConfigRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class SenderConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SenderConfigManager.class);
-
 	private static final String CONFIG_NAME = "senderConfig";
 
 	@Resource
@@ -83,9 +82,9 @@ public class SenderConfigManager {
 
 				senderConfig = DefaultSaxParser.parse(content);
 				configId = config.getId();
-				LOGGER.info("Loaded sender config from repository, configId={}.", configId);
+				log.info("Loaded sender config from repository, configId={}.", configId);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Sender config is missing in repository, loading default content from fetcher.", e);
+				log.warn("Sender config is missing in repository, loading default content from fetcher.", e);
 
 				try {
 					String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -97,18 +96,18 @@ public class SenderConfigManager {
 
 					senderConfig = DefaultSaxParser.parse(content);
 					configId = config.getId();
-					LOGGER.info("Initialized sender config from default content, configId={}.", configId);
+					log.info("Initialized sender config from default content, configId={}.", configId);
 				} catch (Exception ex) {
-					LOGGER.error("Unable to initialize sender config from default content.", ex);
+					log.error("Unable to initialize sender config from default content.", ex);
 					Cat.logError(ex);
 				}
 			} catch (Exception e) {
-				LOGGER.error("Unable to load sender config from repository.", e);
+				log.error("Unable to load sender config from repository.", e);
 				Cat.logError(e);
 			}
 			if (senderConfig == null) {
 				senderConfig = new SenderConfig();
-				LOGGER.warn("Sender config is empty after initialization, using a new empty config.");
+				log.warn("Sender config is empty after initialization, using a new empty config.");
 			}
 			initialized = true;
 		}
@@ -134,7 +133,7 @@ public class SenderConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse sender config xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(), e);
+			log.error("Unable to parse sender config xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
 		}
@@ -189,10 +188,10 @@ public class SenderConfigManager {
 				config.setName(CONFIG_NAME);
 				config.setContent(senderConfig.toString());
 				configRepository.updateByPK(config);
-				LOGGER.info("Stored sender config, configId={}, senderCount={}.", configId,
+				log.info("Stored sender config, configId={}, senderCount={}.", configId,
 						senderConfig.getSenders().size());
 			} catch (Exception e) {
-				LOGGER.error("Unable to store sender config, configId={}.", configId, e);
+				log.error("Unable to store sender config, configId={}.", configId, e);
 				Cat.logError(e);
 				return false;
 			}

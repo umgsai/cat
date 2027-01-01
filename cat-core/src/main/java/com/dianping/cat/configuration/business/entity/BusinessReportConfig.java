@@ -6,7 +6,12 @@ import java.util.Map;
 import com.dianping.cat.configuration.business.BaseEntity;
 import com.dianping.cat.configuration.business.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class BusinessReportConfig extends BaseEntity<BusinessReportConfig> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    private Map<String, BusinessItemConfig> m_businessItemConfigs = new LinkedHashMap<String, BusinessItemConfig>();
@@ -99,11 +104,6 @@ public class BusinessReportConfig extends BaseEntity<BusinessReportConfig> {
 
    public CustomConfig removeCustomConfig(String id) {
       return m_customConfigs.remove(id);
-   }
-
-   public BusinessReportConfig setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

@@ -6,15 +6,24 @@ import static com.dianping.cat.home.heavy.Constants.ENTITY_URL;
 import com.dianping.cat.home.heavy.BaseEntity;
 import com.dianping.cat.home.heavy.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Url extends BaseEntity<Url> {
+   @Setter
    private String m_domain;
 
+   @Setter
    private String m_name;
 
+   @Setter
    private String m_logview;
 
+   @Setter
    private long m_count;
 
+   @Setter
    private String m_key;
 
    public Url() {
@@ -90,31 +99,6 @@ public class Url extends BaseEntity<Url> {
       }
 
       m_count = other.getCount();
-   }
-
-   public Url setCount(long count) {
-      m_count = count;
-      return this;
-   }
-
-   public Url setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public Url setKey(String key) {
-      m_key = key;
-      return this;
-   }
-
-   public Url setLogview(String logview) {
-      m_logview = logview;
-      return this;
-   }
-
-   public Url setName(String name) {
-      m_name = name;
-      return this;
    }
 
 }

@@ -9,7 +9,12 @@ import java.util.Map;
 import com.dianping.cat.alarm.policy.BaseEntity;
 import com.dianping.cat.alarm.policy.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Group extends BaseEntity<Group> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    private Map<String, Level> m_levels = new LinkedHashMap<String, Level>();
@@ -92,11 +97,6 @@ public class Group extends BaseEntity<Group> {
 
    public Level removeLevel(String id) {
       return m_levels.remove(id);
-   }
-
-   public Group setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

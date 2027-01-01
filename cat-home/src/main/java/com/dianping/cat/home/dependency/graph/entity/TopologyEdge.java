@@ -6,25 +6,39 @@ import static com.dianping.cat.home.dependency.graph.Constants.ENTITY_TOPOLOGY_E
 import com.dianping.cat.home.dependency.graph.BaseEntity;
 import com.dianping.cat.home.dependency.graph.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class TopologyEdge extends BaseEntity<TopologyEdge> {
+   @Setter
    private String m_key;
 
+   @Setter
    private String m_type;
 
+   @Setter
    private String m_target;
 
+   @Setter
    private boolean m_opposite;
 
+   @Setter
    private int m_weight;
 
+   @Setter
    private int m_status;
 
+   @Setter
    private String m_des = "";
 
+   @Setter
    private String m_link = "";
 
+   @Setter
    private String m_self;
 
+   @Setter
    private boolean m_dashed = false;
 
    public TopologyEdge() {
@@ -142,56 +156,6 @@ public class TopologyEdge extends BaseEntity<TopologyEdge> {
       }
 
       m_dashed = other.getDashed();
-   }
-
-   public TopologyEdge setDashed(boolean dashed) {
-      m_dashed = dashed;
-      return this;
-   }
-
-   public TopologyEdge setDes(String des) {
-      m_des = des;
-      return this;
-   }
-
-   public TopologyEdge setKey(String key) {
-      m_key = key;
-      return this;
-   }
-
-   public TopologyEdge setLink(String link) {
-      m_link = link;
-      return this;
-   }
-
-   public TopologyEdge setOpposite(boolean opposite) {
-      m_opposite = opposite;
-      return this;
-   }
-
-   public TopologyEdge setSelf(String self) {
-      m_self = self;
-      return this;
-   }
-
-   public TopologyEdge setStatus(int status) {
-      m_status = status;
-      return this;
-   }
-
-   public TopologyEdge setTarget(String target) {
-      m_target = target;
-      return this;
-   }
-
-   public TopologyEdge setType(String type) {
-      m_type = type;
-      return this;
-   }
-
-   public TopologyEdge setWeight(int weight) {
-      m_weight = weight;
-      return this;
    }
 
 }

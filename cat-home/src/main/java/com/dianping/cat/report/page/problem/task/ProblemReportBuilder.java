@@ -25,9 +25,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Date;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.consumer.problem.ProblemAnalyzer;
@@ -45,12 +42,15 @@ import com.dianping.cat.report.task.TaskHelper;
 import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask;
 import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask.CurrentWeeklyMonthlyTask;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ProblemReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ProblemReportBuilder.class);
-
 	public static final String ID = ProblemAnalyzer.ID;
 
+	@Setter
 	@Resource
 	protected ProblemReportService reportService;
 
@@ -71,7 +71,7 @@ public class ProblemReportBuilder implements TaskBuilder {
 
 			return reportService.insertDailyReport(report, binaryContent);
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to build problem daily report, name={}, domain={}, period={}.", name, domain, period, e);
+			log.error("Unable to build problem daily report, name={}, domain={}, period={}.", name, domain, period, e);
 			Cat.logError(e);
 			return false;
 		}
@@ -84,7 +84,7 @@ public class ProblemReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildMonthlyTask(String name, String domain, Date period) {
-		LOGGER.info("Building problem monthly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building problem monthly report, name={}, domain={}, period={}.", name, domain, period);
 		ProblemReport problemReport = queryDailyReportsByDuration(domain, period, TaskHelper.nextMonthStart(period));
 
 		new ProblemReportFilter().visitProblemReport(problemReport);
@@ -103,7 +103,7 @@ public class ProblemReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildWeeklyTask(String name, String domain, Date period) {
-		LOGGER.info("Building problem weekly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building problem weekly report, name={}, domain={}, period={}.", name, domain, period);
 		ProblemReport problemReport = queryDailyReportsByDuration(domain, period,
 								new Date(period.getTime()	+ TimeHelper.ONE_WEEK));
 		WeeklyReportDO report = new WeeklyReportDO();
@@ -157,7 +157,7 @@ public class ProblemReportBuilder implements TaskBuilder {
 				creator.createGraph(reportModel);
 				reportModel.accept(merger);
 			} catch (Exception e) {
-				LOGGER.error("Unable to merge problem daily report into duration report, domain={}, period={}.", domain,
+				log.error("Unable to merge problem daily report into duration report, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -190,9 +190,5 @@ public class ProblemReportBuilder implements TaskBuilder {
 		dailyReport.setStartTime(TaskHelper.todayZero(date));
 		dailyReport.setEndTime(end);
 		return dailyReport;
-	}
-
-	public void setReportService(ProblemReportService reportService) {
-		this.reportService = reportService;
 	}
 }

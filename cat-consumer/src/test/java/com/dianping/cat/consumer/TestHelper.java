@@ -10,8 +10,6 @@ import java.util.Map;
 
 import org.custommonkey.xmlunit.Diff;
 import org.custommonkey.xmlunit.XMLUnit;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 
@@ -26,12 +24,10 @@ import com.dianping.cat.consumer.transaction.model.transform.DefaultSaxParser;
 
 import org.junit.Assert;
 
-public class TestHelper {
-	/**
-	 * Logger for this class
-	 */
-	private static final Logger LOG = LoggerFactory.getLogger(TestHelper.class.getName());
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class TestHelper {
 	// public static void main(String[] args) throws Exception {
 	// Diff diff = XMLUnit.compareXML(toInputSource(new File("R:/t1.xml")), toInputSource(new File("R:/t2.xml")));
 	//
@@ -81,7 +77,7 @@ public class TestHelper {
 		Diff diff = XMLUnit.compareXML(xml1, xml2);
 		boolean similar = diff.similar();
 		if (!similar) {
-			LOG.info("diff:{}", diff);
+			log.info("diff:{}", diff);
 		}
 		return similar;
 	}

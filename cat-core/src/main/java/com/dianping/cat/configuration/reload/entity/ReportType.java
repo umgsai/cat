@@ -9,7 +9,12 @@ import java.util.List;
 import com.dianping.cat.configuration.reload.BaseEntity;
 import com.dianping.cat.configuration.reload.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class ReportType extends BaseEntity<ReportType> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    private List<ReportPeriod> m_reportPeriods = new ArrayList<ReportPeriod>();
@@ -67,11 +72,6 @@ public class ReportType extends BaseEntity<ReportType> {
    public void mergeAttributes(ReportType other) {
       assertAttributeEquals(other, ENTITY_REPORT_TYPE, ATTR_ID, m_id, other.getId());
 
-   }
-
-   public ReportType setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

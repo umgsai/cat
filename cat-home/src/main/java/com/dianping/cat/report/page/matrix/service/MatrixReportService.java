@@ -21,10 +21,8 @@ package com.dianping.cat.report.page.matrix.service;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.consumer.matrix.MatrixAnalyzer;
@@ -42,10 +40,11 @@ import com.dianping.cat.mybatis.data.WeeklyReportContentDO;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class MatrixReportService extends AbstractReportService<MatrixReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(MatrixReportService.class);
-
 	@Override
 	public MatrixReport makeReport(String domain, Date start, Date end) {
 		MatrixReport report = new MatrixReport(domain);
@@ -70,9 +69,9 @@ public class MatrixReportService extends AbstractReportService<MatrixReport> {
 
 				reportModel.accept(merger);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Matrix daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
+				log.warn("Matrix daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to query matrix daily report, domain={}, period={}.", domain, new Date(startTime),
+				log.error("Unable to query matrix daily report, domain={}, period={}.", domain, new Date(startTime),
 						e);
 				Cat.logError(e);
 			}
@@ -138,7 +137,7 @@ public class MatrixReportService extends AbstractReportService<MatrixReport> {
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query matrix hourly report list, domain={}, period={}.", domain,
+				log.error("Unable to query matrix hourly report list, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -149,10 +148,10 @@ public class MatrixReportService extends AbstractReportService<MatrixReport> {
 
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("Matrix hourly report content is missing, domain={}, reportId={}, period={}.", domain,
+						log.warn("Matrix hourly report content is missing, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse matrix hourly report, domain={}, reportId={}, period={}.", domain,
+						log.error("Unable to parse matrix hourly report, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}
@@ -174,9 +173,9 @@ public class MatrixReportService extends AbstractReportService<MatrixReport> {
 									.findReportByDomainNamePeriod(start, domain, MatrixAnalyzer.ID);
 			return queryFromMonthlyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Matrix monthly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Matrix monthly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query matrix monthly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query matrix monthly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new MatrixReport(domain);
@@ -189,9 +188,9 @@ public class MatrixReportService extends AbstractReportService<MatrixReport> {
 									.findReportByDomainNamePeriod(start, domain, MatrixAnalyzer.ID);
 			return queryFromWeeklyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Matrix weekly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Matrix weekly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query matrix weekly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query matrix weekly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new MatrixReport(domain);

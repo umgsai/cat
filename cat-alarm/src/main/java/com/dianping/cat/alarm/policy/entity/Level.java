@@ -6,13 +6,21 @@ import static com.dianping.cat.alarm.policy.Constants.ENTITY_LEVEL;
 import com.dianping.cat.alarm.policy.BaseEntity;
 import com.dianping.cat.alarm.policy.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Level extends BaseEntity<Level> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_send;
 
+   @Setter
    private Integer m_suspendMinute;
 
+   @Setter
    private Integer m_recoverMinute;
 
    public Level() {
@@ -82,26 +90,6 @@ public class Level extends BaseEntity<Level> {
       if (other.getRecoverMinute() != null) {
          m_recoverMinute = other.getRecoverMinute();
       }
-   }
-
-   public Level setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Level setRecoverMinute(Integer recoverMinute) {
-      m_recoverMinute = recoverMinute;
-      return this;
-   }
-
-   public Level setSend(String send) {
-      m_send = send;
-      return this;
-   }
-
-   public Level setSuspendMinute(Integer suspendMinute) {
-      m_suspendMinute = suspendMinute;
-      return this;
    }
 
 }

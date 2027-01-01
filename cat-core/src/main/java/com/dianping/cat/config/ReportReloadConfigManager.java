@@ -27,9 +27,7 @@ import java.util.List;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -43,10 +41,11 @@ import com.dianping.cat.mybatis.ConfigRepository;
 import com.dianping.cat.task.TimerSyncTask;
 import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ReportReloadConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ReportReloadConfigManager.class);
-
 	private static final String CONFIG_NAME = "report-reload-config";
 
 	private static final String DEFAULT = "default";
@@ -89,10 +88,10 @@ public class ReportReloadConfigManager {
 			configId = config.getId();
 			modifyTime = config.getUpdateTime().getTime();
 			this.config = DefaultSaxParser.parse(content);
-			LOGGER.info("Loaded report reload config from repository, configId={}, modifyTime={}.", configId,
+			log.info("Loaded report reload config from repository, configId={}, modifyTime={}.", configId,
 					modifyTime);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Report reload config is missing in repository, loading default content from fetcher.", e);
+			log.warn("Report reload config is missing in repository, loading default content from fetcher.", e);
 
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -103,18 +102,18 @@ public class ReportReloadConfigManager {
 				configRepository.insert(config);
 				configId = config.getId();
 				this.config = DefaultSaxParser.parse(content);
-				LOGGER.info("Initialized report reload config from default content, configId={}.", configId);
+				log.info("Initialized report reload config from default content, configId={}.", configId);
 			} catch (Exception ex) {
-				LOGGER.error("Unable to initialize report reload config from default content.", ex);
+				log.error("Unable to initialize report reload config from default content.", ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to load report reload config from repository.", e);
+			log.error("Unable to load report reload config from repository.", e);
 			Cat.logError(e);
 		}
 		if (config == null) {
 			config = new ReportReloadConfig();
-			LOGGER.warn("Report reload config is empty after initialization, using a new empty config.");
+			log.warn("Report reload config is empty after initialization, using a new empty config.");
 		}
 
 		TimerSyncTask.getInstance().register(new SyncHandler() {
@@ -140,7 +139,7 @@ public class ReportReloadConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse report reload config xml for insert. xmlLength={}.",
+			log.error("Unable to parse report reload config xml for insert. xmlLength={}.",
 					xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
@@ -167,7 +166,7 @@ public class ReportReloadConfigManager {
 
 					results.add(period);
 				} catch (ParseException e) {
-					LOGGER.warn("Unable to parse report reload period, type={}, periodId={}.", type, rp.getId(), e);
+					log.warn("Unable to parse report reload period, type={}, periodId={}.", type, rp.getId(), e);
 					Cat.logError(e);
 				}
 			}
@@ -195,7 +194,7 @@ public class ReportReloadConfigManager {
 
 				this.config = reportReloadConfig;
 				this.modifyTime = modifyTime;
-				LOGGER.info("Refreshed report reload config, configId={}, modifyTime={}.", configId, this.modifyTime);
+				log.info("Refreshed report reload config, configId={}, modifyTime={}.", configId, this.modifyTime);
 			}
 		}
 	}
@@ -209,9 +208,9 @@ public class ReportReloadConfigManager {
 				config.setName(CONFIG_NAME);
 				config.setContent(this.config.toString());
 				configRepository.updateByPK(config);
-				LOGGER.info("Stored report reload config, configId={}.", configId);
+				log.info("Stored report reload config, configId={}.", configId);
 			} catch (Exception e) {
-				LOGGER.error("Unable to store report reload config, configId={}.", configId, e);
+				log.error("Unable to store report reload config, configId={}.", configId, e);
 				Cat.logError(e);
 				return false;
 			}

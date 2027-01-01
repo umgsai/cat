@@ -39,13 +39,14 @@ import com.dianping.cat.message.internal.MilliSecondTimer;
 import com.dianping.cat.status.model.entity.Extension;
 import com.dianping.cat.status.model.entity.StatusInfo;
 import com.dianping.cat.support.Threads.Task;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
 // Component
+@Slf4j
 public class StatusUpdateTask implements Task, Initializable {
-	private static final Logger LOGGER = LoggerFactory.getLogger(StatusUpdateTask.class);
-
 	// Inject
 	private MessageStatistics m_statistics;
 
@@ -56,6 +57,8 @@ public class StatusUpdateTask implements Task, Initializable {
 
 	private String m_ipAddress;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private long m_interval = 60 * 1000; // 60 seconds
 
 	private String m_jars;
@@ -160,7 +163,7 @@ public class StatusUpdateTask implements Task, Initializable {
 		try {
 			buildClasspath();
 		} catch (Exception e) {
-			LOGGER.warn("Unable to build CAT client classpath status.", e);
+			log.warn("Unable to build CAT client classpath status.", e);
 		}
 
 		Transaction reboot = Cat.newTransaction("System", "Reboot");
@@ -209,10 +212,6 @@ public class StatusUpdateTask implements Task, Initializable {
 				}
 			}
 		}
-	}
-
-	public void setInterval(long interval) {
-		m_interval = interval;
 	}
 
 	@Override

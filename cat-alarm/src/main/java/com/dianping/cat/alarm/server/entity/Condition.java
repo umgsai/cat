@@ -6,11 +6,18 @@ import java.util.List;
 import com.dianping.cat.alarm.server.BaseEntity;
 import com.dianping.cat.alarm.server.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Condition extends BaseEntity<Condition> {
+   @Setter
    private String m_interval;
 
+   @Setter
    private int m_duration;
 
+   @Setter
    private String m_alertType;
 
    private List<SubCondition> m_subConditions = new ArrayList<SubCondition>();
@@ -98,21 +105,6 @@ public class Condition extends BaseEntity<Condition> {
       if (other.getAlertType() != null) {
          m_alertType = other.getAlertType();
       }
-   }
-
-   public Condition setAlertType(String alertType) {
-      m_alertType = alertType;
-      return this;
-   }
-
-   public Condition setDuration(int duration) {
-      m_duration = duration;
-      return this;
-   }
-
-   public Condition setInterval(String interval) {
-      m_interval = interval;
-      return this;
    }
 
 }

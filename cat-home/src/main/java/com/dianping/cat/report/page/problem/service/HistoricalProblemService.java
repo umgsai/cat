@@ -28,9 +28,12 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component("problem-historical")
 public class HistoricalProblemService extends BaseHistoricalModelService<ProblemReport> {
 
+	@Setter
 	@Resource
 	private ProblemReportService reportService;
 
@@ -57,10 +60,6 @@ public class HistoricalProblemService extends BaseHistoricalModelService<Problem
 
 	private ProblemReportService getReportService() {
 		return reportService;
-	}
-
-	public void setReportService(ProblemReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

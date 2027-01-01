@@ -26,8 +26,6 @@ import java.util.Map;
 
 import freemarker.template.Configuration;
 import freemarker.template.Template;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.alarm.spi.AlertEntity;
@@ -36,10 +34,11 @@ import com.dianping.cat.alarm.spi.decorator.Decorator;
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Component;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("transactionDecorator")
 public class TransactionDecorator extends Decorator {
-	private static final Logger LOGGER = LoggerFactory.getLogger(TransactionDecorator.class);
-
 	public static final String ID = AlertType.Transaction.getName();
 
 	public Configuration m_configuration;
@@ -64,7 +63,7 @@ public class TransactionDecorator extends Decorator {
 			Template t = getConfiguration().getTemplate("transactionAlert.ftl");
 			t.process(datas, sw);
 		} catch (Exception e) {
-			LOGGER.error("Unable to build transaction alert content, group={}, metric={}, date={}.", alert.getGroup(),
+			log.error("Unable to build transaction alert content, group={}, metric={}, date={}.", alert.getGroup(),
 			      alert.getMetric(), alert.getDate(), e);
 			Cat.logError("build front end content error:" + alert.toString(), e);
 		}
@@ -103,7 +102,7 @@ public class TransactionDecorator extends Decorator {
 		try {
 			m_configuration.setClassForTemplateLoading(this.getClass(), "/freemaker");
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize transaction alert decorator template loading.", e);
+			log.error("Unable to initialize transaction alert decorator template loading.", e);
 			Cat.logError(e);
 		}
 	}

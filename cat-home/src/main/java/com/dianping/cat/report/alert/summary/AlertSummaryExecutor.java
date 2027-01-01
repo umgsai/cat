@@ -26,8 +26,6 @@ import java.util.List;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.google.common.base.Splitter;
@@ -40,20 +38,25 @@ import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.report.alert.summary.build.SummaryBuilder;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class AlertSummaryExecutor {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlertSummaryExecutor.class);
-
 	public static final long SUMMARY_DURATION = 5 * TimeHelper.ONE_MINUTE;
 
 	public static final long ALTERATION_DURATION = 30 * TimeHelper.ONE_MINUTE;
 
+	@Setter
 	@Resource(name = "AlertSummaryContentGenerator")
 	private SummaryBuilder relatedBuilder;
 
+	@Setter
 	@Resource(name = "FailureDecorator")
 	private SummaryBuilder failureBuilder;
 
+	@Setter
 	@Resource(name = "AlterationSummaryContentGenerator")
 	private SummaryBuilder alterationBuilder;
 
@@ -84,7 +87,7 @@ public class AlertSummaryExecutor {
 
 		date = normalizeDate(date);
 		try {
-			LOGGER.info("Generating alert summary, domain={}, date={}.", domain, date);
+			log.info("Generating alert summary, domain={}, date={}.", domain, date);
 			StringBuilder builder = new StringBuilder();
 
 			appendSummary(builder, relatedBuilder, domain, date);
@@ -95,7 +98,7 @@ public class AlertSummaryExecutor {
 			return builder.toString();
 		} catch (Exception e) {
 			t.setStatus(e);
-			LOGGER.error("Unable to generate alert summary, domain={}, date={}.", domain, date, e);
+			log.error("Unable to generate alert summary, domain={}, date={}.", domain, date, e);
 			Cat.logError("generate alert summary fail:" + domain + " " + date, e);
 		} finally {
 			t.complete();
@@ -105,7 +108,7 @@ public class AlertSummaryExecutor {
 
 	private void appendSummary(StringBuilder builder, SummaryBuilder summaryBuilder, String domain, Date date) {
 		if (summaryBuilder == null) {
-			LOGGER.warn("Alert summary builder is not configured, domain={}, date={}.", domain, date);
+			log.warn("Alert summary builder is not configured, domain={}, date={}.", domain, date);
 			return;
 		}
 		builder.append(summaryBuilder.generateHtml(domain, date));
@@ -122,11 +125,11 @@ public class AlertSummaryExecutor {
 			SendMessageEntity message = new SendMessageEntity(domain, title, "alertSummary", content, receivers);
 
 			if (receivers.size() > 0) {
-				LOGGER.info("Sending alert summary mail, domain={}, date={}, receiverCount={}.", domain, date,
+				log.info("Sending alert summary mail, domain={}, date={}, receiverCount={}.", domain, date,
 						receivers.size());
 
 				if (senderManager == null) {
-					LOGGER.warn("Alert summary sender manager is not configured, skip summary mail, domain={}, date={}.",
+					log.warn("Alert summary sender manager is not configured, skip summary mail, domain={}, date={}.",
 					      domain, date);
 				} else {
 					senderManager.sendAlert(AlertChannel.MAIL, message);
@@ -144,18 +147,6 @@ public class AlertSummaryExecutor {
 		cal.set(Calendar.MILLISECOND, 0);
 
 		return cal.getTime();
-	}
-
-	public void setAlterationBuilder(SummaryBuilder alterationBuilder) {
-		this.alterationBuilder = alterationBuilder;
-	}
-
-	public void setFailureBuilder(SummaryBuilder failureBuilder) {
-		this.failureBuilder = failureBuilder;
-	}
-
-	public void setRelatedBuilder(SummaryBuilder relatedBuilder) {
-		this.relatedBuilder = relatedBuilder;
 	}
 
 	public void setSendManager(SenderManager sendManager) {

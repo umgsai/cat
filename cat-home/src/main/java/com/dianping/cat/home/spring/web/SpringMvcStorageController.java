@@ -59,6 +59,9 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 @Controller
 public class SpringMvcStorageController {
 	private final SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd");
@@ -67,30 +70,39 @@ public class SpringMvcStorageController {
 
 	private final SimpleDateFormat hourlyFormat = new SimpleDateFormat("yyyyMMddHH");
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private AlertService alertService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private AlterationRepository alterationRepository;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private JsonBuilder jsonBuilder;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private StorageAlertInfoBuilder storageAlertInfoBuilder;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private StorageBuilderManager storageBuilderManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private StorageGroupConfigManager storageGroupConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private StorageMergeHelper storageMergeHelper;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource(name = "storageModelService")
 	private ModelService<StorageReport> storageModelService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private StorageReportService storageReportService;
 
@@ -166,42 +178,6 @@ public class SpringMvcStorageController {
 			buildLineCharts(model, mergedReport);
 		}
 		return model;
-	}
-
-	void setAlertService(AlertService service) {
-		alertService = service;
-	}
-
-	void setAlterationRepository(AlterationRepository repository) {
-		alterationRepository = repository;
-	}
-
-	void setJsonBuilder(JsonBuilder builder) {
-		jsonBuilder = builder;
-	}
-
-	void setStorageAlertInfoBuilder(StorageAlertInfoBuilder builder) {
-		storageAlertInfoBuilder = builder;
-	}
-
-	void setStorageBuilderManager(StorageBuilderManager manager) {
-		storageBuilderManager = manager;
-	}
-
-	void setStorageGroupConfigManager(StorageGroupConfigManager manager) {
-		storageGroupConfigManager = manager;
-	}
-
-	void setStorageMergeHelper(StorageMergeHelper helper) {
-		storageMergeHelper = helper;
-	}
-
-	void setStorageModelService(ModelService<StorageReport> service) {
-		storageModelService = service;
-	}
-
-	void setStorageReportService(StorageReportService service) {
-		storageReportService = service;
 	}
 
 	private Map<String, Object> baseModel(HttpServletRequest request) {

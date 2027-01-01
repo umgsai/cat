@@ -24,8 +24,6 @@ import java.nio.charset.StandardCharsets;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.message.storage.hdfs.HdfsBucketManager;
 
@@ -42,13 +40,17 @@ import com.dianping.cat.message.tree.MessageId;
 import com.dianping.cat.report.service.BaseHistoricalModelService;
 import com.dianping.cat.report.service.ModelRequest;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("historicalMessageService")
 public class HistoricalMessageService extends BaseHistoricalModelService<String> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(HistoricalMessageService.class);
-
+	@Setter
 	@Resource
 	private HdfsBucketManager bucketManager;
 
+	@Setter
 	@Resource(name = "hdfsMessageBucketManager")
 	private MessageBucketManager hdfsBucketManager;
 
@@ -74,7 +76,7 @@ public class HistoricalMessageService extends BaseHistoricalModelService<String>
 		String messageId = request.getProperty("messageId");
 		Cat.logEvent("LoadMessage", "messageTree", Event.SUCCESS, messageId);
 		if (hdfsBucketManager == null) {
-			LOGGER.warn("HDFS message bucket manager is not configured for historical old logview lookup, request={}.",
+			log.warn("HDFS message bucket manager is not configured for historical old logview lookup, request={}.",
 					request);
 			return null;
 		}
@@ -83,7 +85,7 @@ public class HistoricalMessageService extends BaseHistoricalModelService<String>
 		if (tree != null) {
 			return toString(request, tree);
 		} else {
-			LOGGER.warn("Historical old logview message not found, messageId={}, request={}.", messageId, request);
+			log.warn("Historical old logview message not found, messageId={}, request={}.", messageId, request);
 			return null;
 		}
 	}
@@ -93,7 +95,7 @@ public class HistoricalMessageService extends BaseHistoricalModelService<String>
 		Cat.logEvent("LoadMessage", "messageTree", Event.SUCCESS, messageId);
 		MessageId id = MessageId.parse(messageId);
 		if (bucketManager == null) {
-			LOGGER.warn("HDFS bucket manager is not configured for historical new logview lookup, request={}.", request);
+			log.warn("HDFS bucket manager is not configured for historical new logview lookup, request={}.", request);
 			return null;
 		}
 		MessageTree tree = bucketManager.loadMessage(id);
@@ -101,7 +103,7 @@ public class HistoricalMessageService extends BaseHistoricalModelService<String>
 		if (tree != null) {
 			return toString(request, tree);
 		} else {
-			LOGGER.warn("Historical new logview message not found, messageId={}, request={}.", messageId, request);
+			log.warn("Historical new logview message not found, messageId={}, request={}.", messageId, request);
 			return null;
 		}
 	}
@@ -125,19 +127,11 @@ public class HistoricalMessageService extends BaseHistoricalModelService<String>
 			buf.readInt(); // get rid of length
 			return buf.toString(StandardCharsets.UTF_8);
 		} catch (Exception e) {
-			LOGGER.error("Unable to render historical logview message, messageId={}, waterfall={}.",
+			log.error("Unable to render historical logview message, messageId={}, waterfall={}.",
 					request.getProperty("messageId"), request.getProperty("waterfall", "false"), e);
 		} finally {
 			BufReleaseHelper.release(buf);
 		}
 		return null;
-	}
-
-	public void setBucketManager(HdfsBucketManager bucketManager) {
-		this.bucketManager = bucketManager;
-	}
-
-	public void setHdfsBucketManager(MessageBucketManager hdfsBucketManager) {
-		this.hdfsBucketManager = hdfsBucketManager;
 	}
 }

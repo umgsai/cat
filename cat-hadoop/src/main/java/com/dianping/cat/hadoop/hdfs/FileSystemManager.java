@@ -33,7 +33,12 @@ import org.apache.hadoop.security.UserGroupInformation;
 import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class FileSystemManager {
+	@Setter
+	@Accessors(prefix = "m_")
 	private ServerConfigManager m_configManager;
 
 	private String m_defaultBaseDir;
@@ -152,9 +157,5 @@ public class FileSystemManager {
 
 	public Configuration getConfig() {
 		return m_config;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
 	}
 }

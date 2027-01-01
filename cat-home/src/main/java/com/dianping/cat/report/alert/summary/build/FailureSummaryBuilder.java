@@ -25,8 +25,6 @@ import java.util.Map;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -40,10 +38,11 @@ import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(FailureSummaryBuilder.ID)
 public class FailureSummaryBuilder extends SummaryBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(FailureSummaryBuilder.class);
-
 	public static final String ID = "FailureDecorator";
 
 	@Resource(name = "problemModelService")
@@ -87,7 +86,7 @@ public class FailureSummaryBuilder extends SummaryBuilder {
 		ModelService<ProblemReport> service = problemModelService;
 
 		if (service == null) {
-			LOGGER.warn("Problem report service is not configured for alert failure summary, domain={}, date={}.", domain,
+			log.warn("Problem report service is not configured for alert failure summary, domain={}, date={}.", domain,
 			      endTime);
 			return result;
 		}
@@ -95,7 +94,7 @@ public class FailureSummaryBuilder extends SummaryBuilder {
 			ModelResponse<ProblemReport> response = service.invoke(request);
 			report = response == null ? null : response.getModel();
 		} else {
-			LOGGER.warn("Problem report service is not eligible for alert failure summary, domain={}, date={}.", domain,
+			log.warn("Problem report service is not eligible for alert failure summary, domain={}, date={}.", domain,
 			      endTime);
 		}
 
@@ -103,7 +102,7 @@ public class FailureSummaryBuilder extends SummaryBuilder {
 			addFailureInfo(result, report);
 			addDistributeInfo(result, report);
 		} catch (Exception ex) {
-			LOGGER.error("Unable to build failure summary model, domain={}, date={}.", domain, endTime, ex);
+			log.error("Unable to build failure summary model, domain={}, date={}.", domain, endTime, ex);
 			Cat.logError(ex);
 		}
 		return result;

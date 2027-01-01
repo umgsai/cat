@@ -6,17 +6,27 @@ import static com.dianping.cat.configuration.business.Constants.ENTITY_CUSTOM_CO
 import com.dianping.cat.configuration.business.BaseEntity;
 import com.dianping.cat.configuration.business.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class CustomConfig extends BaseEntity<CustomConfig> {
+   @Setter
    private String m_id;
 
+   @Setter
    private double m_viewOrder;
 
+   @Setter
    private String m_title;
 
+   @Setter
    private boolean m_alarm = false;
 
+   @Setter
    private boolean m_privilege = false;
 
+   @Setter
    private String m_pattern;
 
    public CustomConfig() {
@@ -100,36 +110,6 @@ public class CustomConfig extends BaseEntity<CustomConfig> {
       m_alarm = other.getAlarm();
 
       m_privilege = other.getPrivilege();
-   }
-
-   public CustomConfig setAlarm(boolean alarm) {
-      m_alarm = alarm;
-      return this;
-   }
-
-   public CustomConfig setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public CustomConfig setPattern(String pattern) {
-      m_pattern = pattern;
-      return this;
-   }
-
-   public CustomConfig setPrivilege(boolean privilege) {
-      m_privilege = privilege;
-      return this;
-   }
-
-   public CustomConfig setTitle(String title) {
-      m_title = title;
-      return this;
-   }
-
-   public CustomConfig setViewOrder(double viewOrder) {
-      m_viewOrder = viewOrder;
-      return this;
    }
 
 }

@@ -6,8 +6,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import jakarta.annotation.Resource;
 
 import org.mybatis.spring.SqlSessionTemplate;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -15,15 +13,19 @@ import org.springframework.transaction.support.TransactionTemplate;
 import com.dianping.cat.mybatis.data.WeeklyReportContentDO;
 import com.dianping.cat.mybatis.mapper.WeeklyReportContentMapper;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("weeklyReportContentRepository")
 public class WeeklyReportContentRepository {
-	private static final Logger LOGGER = LoggerFactory.getLogger(WeeklyReportContentRepository.class);
-
 	private static final AtomicBoolean SPRING_MAPPER_LOGGED = new AtomicBoolean();
 
+	@Setter
 	@Resource(name = "sqlSessionTemplate")
 	private SqlSessionTemplate sqlSessionTemplate;
 
+	@Setter
 	@Resource(name = "transactionTemplate")
 	private TransactionTemplate transactionTemplate;
 
@@ -90,7 +92,7 @@ public class WeeklyReportContentRepository {
 			throw new IllegalStateException("Spring SqlSessionTemplate is not configured for WeeklyReportContentMapper.");
 		}
 		if (SPRING_MAPPER_LOGGED.compareAndSet(false, true)) {
-			LOGGER.info("WeeklyReportContentRepository is using Spring managed WeeklyReportContentMapper.");
+			log.info("WeeklyReportContentRepository is using Spring managed WeeklyReportContentMapper.");
 		}
 		return sqlSessionTemplate.getMapper(WeeklyReportContentMapper.class);
 	}
@@ -100,14 +102,6 @@ public class WeeklyReportContentRepository {
 			throw new IllegalStateException("Spring TransactionTemplate is not configured for WeeklyReportContentMapper.");
 		}
 		return transactionTemplate;
-	}
-
-	public void setSqlSessionTemplate(SqlSessionTemplate sqlSessionTemplate) {
-		this.sqlSessionTemplate = sqlSessionTemplate;
-	}
-
-	public void setTransactionTemplate(TransactionTemplate transactionTemplate) {
-		this.transactionTemplate = transactionTemplate;
 	}
 
 	private WeeklyReportContentDO requireFound(WeeklyReportContentDO record, String field, String value) {

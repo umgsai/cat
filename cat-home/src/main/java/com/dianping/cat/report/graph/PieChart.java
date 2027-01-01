@@ -25,8 +25,13 @@ import java.util.List;
 
 import com.dianping.cat.helper.JsonBuilder;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class PieChart {
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_title;
 
 	private List<Item> m_items = new ArrayList<Item>();
@@ -67,48 +72,36 @@ public class PieChart {
 		return m_title;
 	}
 
-	public PieChart setTitle(String title) {
-		m_title = title;
-		return this;
-	}
-
 	public PieChart setMaxSize(int size) {
 		m_size = size;
 		return this;
 	}
 
 	public static class Item {
+		@Setter
+		@Accessors(prefix = "m_")
 		private int m_id;
 
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private String m_title;
 
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private double m_number;
 
 		public int getId() {
 			return m_id;
 		}
 
-		public void setId(int id) {
-			m_id = id;
-		}
-
 		public double getNumber() {
 			return m_number;
-		}
-
-		public Item setNumber(double number) {
-			m_number = number;
-			return this;
 		}
 
 		public String getTitle() {
 			return m_title;
 		}
 
-		public Item setTitle(String title) {
-			m_title = title;
-			return this;
-		}
 	}
 
 	public static class ItemCompartor implements Comparator<Item> {

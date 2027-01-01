@@ -63,82 +63,106 @@ import com.dianping.cat.config.sample.SampleConfigManager;
 import com.dianping.cat.system.page.router.config.RouterConfigManager;
 import com.alibaba.fastjson2.JSON;
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Controller
 public class SpringMvcConfigController {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringMvcConfigController.class);
-
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ProjectService projectService;
 
 	@Resource
 	private ConfigModificationRepository configModificationRepository;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private DomainGroupConfigManager domainGroupConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private HeartbeatDisplayPolicyManager displayPolicyManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private HeartbeatRuleConfigManager heartbeatRuleConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private AlertPolicyManager alertPolicyManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private AlertConfigManager alertConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private SenderConfigManager senderConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ConfigHtmlParser configHtmlParser;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private SampleConfigManager sampleConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private StorageGroupConfigManager storageGroupConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private RouterConfigManager routerConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private AllReportConfigManager allReportConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ReportReloadConfigManager reportReloadConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private TopologyGraphConfigManager topologyGraphConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private TopoGraphFormatConfigManager topoGraphFormatConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private TransactionRuleConfigManager transactionRuleConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private EventRuleConfigManager eventRuleConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ExceptionRuleConfigManager exceptionRuleConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private RuleFTLDecorator ruleDecorator;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private SigninService signinService;
 
@@ -216,7 +240,7 @@ public class SpringMvcConfigController {
 			entry.setArgument(JSON.toJSONString(arguments));
 			configModificationRepository.insert(entry);
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to record configuration change for action {}.", action, e);
+			log.error("Unable to record configuration change for action {}.", action, e);
 		}
 	}
 
@@ -641,94 +665,6 @@ public class SpringMvcConfigController {
 		response.setCharacterEncoding("utf-8");
 		response.setContentType("application/json;charset=utf-8");
 		response.getWriter().write(body);
-	}
-
-	void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
-	}
-
-	void setDomainGroupConfigManager(DomainGroupConfigManager domainGroupConfigManager) {
-		this.domainGroupConfigManager = domainGroupConfigManager;
-	}
-
-	void setDisplayPolicyManager(HeartbeatDisplayPolicyManager displayPolicyManager) {
-		this.displayPolicyManager = displayPolicyManager;
-	}
-
-	void setHeartbeatRuleConfigManager(HeartbeatRuleConfigManager heartbeatRuleConfigManager) {
-		this.heartbeatRuleConfigManager = heartbeatRuleConfigManager;
-	}
-
-	void setAlertPolicyManager(AlertPolicyManager alertPolicyManager) {
-		this.alertPolicyManager = alertPolicyManager;
-	}
-
-	void setAlertConfigManager(AlertConfigManager alertConfigManager) {
-		this.alertConfigManager = alertConfigManager;
-	}
-
-	void setAllReportConfigManager(AllReportConfigManager allReportConfigManager) {
-		this.allReportConfigManager = allReportConfigManager;
-	}
-
-	void setSenderConfigManager(SenderConfigManager senderConfigManager) {
-		this.senderConfigManager = senderConfigManager;
-	}
-
-	void setConfigHtmlParser(ConfigHtmlParser configHtmlParser) {
-		this.configHtmlParser = configHtmlParser;
-	}
-
-	void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
-	}
-
-	void setServerFilterConfigManager(ServerFilterConfigManager serverFilterConfigManager) {
-		this.serverFilterConfigManager = serverFilterConfigManager;
-	}
-
-	void setSampleConfigManager(SampleConfigManager sampleConfigManager) {
-		this.sampleConfigManager = sampleConfigManager;
-	}
-
-	void setStorageGroupConfigManager(StorageGroupConfigManager storageGroupConfigManager) {
-		this.storageGroupConfigManager = storageGroupConfigManager;
-	}
-
-	void setRouterConfigManager(RouterConfigManager routerConfigManager) {
-		this.routerConfigManager = routerConfigManager;
-	}
-
-	void setReportReloadConfigManager(ReportReloadConfigManager reportReloadConfigManager) {
-		this.reportReloadConfigManager = reportReloadConfigManager;
-	}
-
-	void setTopologyGraphConfigManager(TopologyGraphConfigManager topologyGraphConfigManager) {
-		this.topologyGraphConfigManager = topologyGraphConfigManager;
-	}
-
-	void setTopoGraphFormatConfigManager(TopoGraphFormatConfigManager topoGraphFormatConfigManager) {
-		this.topoGraphFormatConfigManager = topoGraphFormatConfigManager;
-	}
-
-	void setTransactionRuleConfigManager(TransactionRuleConfigManager transactionRuleConfigManager) {
-		this.transactionRuleConfigManager = transactionRuleConfigManager;
-	}
-
-	void setEventRuleConfigManager(EventRuleConfigManager eventRuleConfigManager) {
-		this.eventRuleConfigManager = eventRuleConfigManager;
-	}
-
-	void setExceptionRuleConfigManager(ExceptionRuleConfigManager exceptionRuleConfigManager) {
-		this.exceptionRuleConfigManager = exceptionRuleConfigManager;
-	}
-
-	void setRuleDecorator(RuleFTLDecorator ruleDecorator) {
-		this.ruleDecorator = ruleDecorator;
-	}
-
-	void setSigninService(SigninService signinService) {
-		this.signinService = signinService;
 	}
 
 	private boolean deleteProject(long id) {
@@ -1365,7 +1301,7 @@ public class SpringMvcConfigController {
 
 			return transactionRuleConfigManager.insert(xml);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to update transaction rule, ruleId={}, available={}.", ruleId, available, e);
+			log.warn("Unable to update transaction rule, ruleId={}, available={}.", ruleId, available, e);
 			return false;
 		}
 	}
@@ -1376,7 +1312,7 @@ public class SpringMvcConfigController {
 
 			return transactionRuleConfigManager.insert(xml);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to delete transaction rule, ruleId={}.", ruleId, e);
+			log.warn("Unable to delete transaction rule, ruleId={}.", ruleId, e);
 			return false;
 		}
 	}
@@ -1387,7 +1323,7 @@ public class SpringMvcConfigController {
 
 			return eventRuleConfigManager.insert(xml);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to update event rule, ruleId={}, available={}.", ruleId, available, e);
+			log.warn("Unable to update event rule, ruleId={}, available={}.", ruleId, available, e);
 			return false;
 		}
 	}
@@ -1398,7 +1334,7 @@ public class SpringMvcConfigController {
 
 			return heartbeatRuleConfigManager.insert(xml);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to update heartbeat rule, ruleId={}, available={}.", ruleId, available, e);
+			log.warn("Unable to update heartbeat rule, ruleId={}, available={}.", ruleId, available, e);
 			return false;
 		}
 	}
@@ -1409,7 +1345,7 @@ public class SpringMvcConfigController {
 
 			return eventRuleConfigManager.insert(xml);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to delete event rule, ruleId={}.", ruleId, e);
+			log.warn("Unable to delete event rule, ruleId={}.", ruleId, e);
 			return false;
 		}
 	}
@@ -1420,7 +1356,7 @@ public class SpringMvcConfigController {
 
 			return heartbeatRuleConfigManager.insert(xml);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to delete heartbeat rule, ruleId={}.", ruleId, e);
+			log.warn("Unable to delete heartbeat rule, ruleId={}.", ruleId, e);
 			return false;
 		}
 	}
@@ -1439,7 +1375,7 @@ public class SpringMvcConfigController {
 			exceptionLimit.setAvailable(booleanParameter(request, "exceptionLimit.available", true));
 			return exceptionRuleConfigManager.insertExceptionLimit(exceptionLimit);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to update exception threshold.", e);
+			log.warn("Unable to update exception threshold.", e);
 			return false;
 		}
 	}
@@ -1455,7 +1391,7 @@ public class SpringMvcConfigController {
 			exceptionExclude.setId(exceptionExclude.getDomain() + ":" + exceptionExclude.getName());
 			return exceptionRuleConfigManager.insertExceptionExclude(exceptionExclude);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to update exception exclude.", e);
+			log.warn("Unable to update exception exclude.", e);
 			return false;
 		}
 	}
@@ -1464,7 +1400,7 @@ public class SpringMvcConfigController {
 		try {
 			return exceptionRuleConfigManager.deleteExceptionLimit(domain, exception);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to delete exception threshold, domain={}, exception={}.", domain, exception, e);
+			log.warn("Unable to delete exception threshold, domain={}, exception={}.", domain, exception, e);
 			return false;
 		}
 	}
@@ -1473,7 +1409,7 @@ public class SpringMvcConfigController {
 		try {
 			return exceptionRuleConfigManager.deleteExceptionExclude(domain, exception);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to delete exception exclude, domain={}, exception={}.", domain, exception, e);
+			log.warn("Unable to delete exception exclude, domain={}, exception={}.", domain, exception, e);
 			return false;
 		}
 	}
@@ -1725,6 +1661,8 @@ public class SpringMvcConfigController {
 
 		private final String m_metricText;
 
+		@Setter
+		@Accessors(prefix = "m_")
 		private Boolean m_available = true;
 
 		public HeartbeatRuleItem(String id, String productlineText, String metricText) {
@@ -1735,10 +1673,6 @@ public class SpringMvcConfigController {
 
 		public Boolean getAvailable() {
 			return m_available;
-		}
-
-		public void setAvailable(Boolean available) {
-			m_available = available;
 		}
 
 		public String getId() {

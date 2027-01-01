@@ -21,10 +21,8 @@ package com.dianping.cat.report.page.heartbeat.service;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.consumer.heartbeat.HeartbeatAnalyzer;
@@ -42,10 +40,11 @@ import com.dianping.cat.mybatis.data.HourlyReportContentDO;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class HeartbeatReportService extends AbstractReportService<HeartbeatReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(HeartbeatReportService.class);
-
 	@Override
 	public HeartbeatReport makeReport(String domain, Date start, Date end) {
 		HeartbeatReport report = new HeartbeatReport(domain);
@@ -70,9 +69,9 @@ public class HeartbeatReportService extends AbstractReportService<HeartbeatRepor
 
 				reportModel.accept(merger);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Heartbeat daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
+				log.warn("Heartbeat daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to query heartbeat daily report, domain={}, period={}.", domain,
+				log.error("Unable to query heartbeat daily report, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -120,7 +119,7 @@ public class HeartbeatReportService extends AbstractReportService<HeartbeatRepor
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query heartbeat hourly report list, domain={}, period={}.", domain,
+				log.error("Unable to query heartbeat hourly report list, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -130,10 +129,10 @@ public class HeartbeatReportService extends AbstractReportService<HeartbeatRepor
 						HeartbeatReport reportModel = queryFromHourlyBinary(report.getId(), report.getPeriod(), domain);
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("Heartbeat hourly report content is missing, domain={}, reportId={}, period={}.",
+						log.warn("Heartbeat hourly report content is missing, domain={}, reportId={}, period={}.",
 								domain, report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse heartbeat hourly report, domain={}, reportId={}, period={}.",
+						log.error("Unable to parse heartbeat hourly report, domain={}, reportId={}, period={}.",
 								domain, report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}

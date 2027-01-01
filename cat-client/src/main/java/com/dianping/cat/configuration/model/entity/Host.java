@@ -3,13 +3,21 @@ package com.dianping.cat.configuration.model.entity;
 import com.dianping.cat.configuration.model.BaseEntity;
 import com.dianping.cat.configuration.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Host extends BaseEntity<Host> {
+   @Setter
    private String m_name;
 
+   @Setter
    private String m_ip;
 
+   @Setter
    private Integer m_id;
 
+   @Setter
    private boolean m_enabled = true;
 
    public Host() {
@@ -95,26 +103,6 @@ public class Host extends BaseEntity<Host> {
       }
 
       m_enabled = other.getEnabled();
-   }
-
-   public Host setEnabled(boolean enabled) {
-      m_enabled = enabled;
-      return this;
-   }
-
-   public Host setId(Integer id) {
-      m_id = id;
-      return this;
-   }
-
-   public Host setIp(String ip) {
-      m_ip = ip;
-      return this;
-   }
-
-   public Host setName(String name) {
-      m_name = name;
-      return this;
    }
 
 }

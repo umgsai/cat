@@ -3,9 +3,15 @@ package com.dianping.cat.home.business.entity;
 import com.dianping.cat.home.business.BaseEntity;
 import com.dianping.cat.home.business.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class BusinessItem extends BaseEntity<BusinessItem> {
+   @Setter
    private String m_domain;
 
+   @Setter
    private String m_itemId;
 
    public BusinessItem() {
@@ -63,16 +69,6 @@ public class BusinessItem extends BaseEntity<BusinessItem> {
       if (other.getItemId() != null) {
          m_itemId = other.getItemId();
       }
-   }
-
-   public BusinessItem setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public BusinessItem setItemId(String itemId) {
-      m_itemId = itemId;
-      return this;
    }
 
 }

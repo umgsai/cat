@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.dianping.cat.message.storage.BlockDumperManager;
 import com.dianping.cat.message.storage.BucketManager;
 import com.dianping.cat.message.storage.MessageDumper;
@@ -20,17 +18,26 @@ import com.dianping.cat.message.tree.MessageId;
 import com.dianping.cat.statistic.ServerStatisticManager;
 import com.dianping.cat.support.Threads;
 
-public class SpringBackedMessageDumper implements MessageDumper {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringBackedMessageDumper.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+@Accessors(prefix = "m_")
+public class SpringBackedMessageDumper implements MessageDumper {
+	@Setter
 	private BlockDumperManager m_blockDumperManager;
 
+	@Setter
 	private BucketManager m_bucketManager;
 
+	@Setter
 	private ServerConfigManager m_configManager;
 
+	@Setter
 	private MessageFinderManager m_finderManager;
 
+	@Setter
 	private ServerStatisticManager m_statisticManager;
 
 	private final List<BlockingQueue<MessageTree>> m_queues = new ArrayList<BlockingQueue<MessageTree>>();
@@ -107,30 +114,10 @@ public class SpringBackedMessageDumper implements MessageDumper {
 
 		if (!success) {
 			m_statisticManager.addMessageDumpLoss(1);
-			LOGGER.warn("Message tree queue is full, index={}.", index);
+			log.warn("Message tree queue is full, index={}.", index);
 			BufReleaseHelper.release(tree.getBuffer());
 		} else {
 			m_statisticManager.addMessageSize(domain, size);
 		}
-	}
-
-	public void setBlockDumperManager(BlockDumperManager blockDumperManager) {
-		m_blockDumperManager = blockDumperManager;
-	}
-
-	public void setBucketManager(BucketManager bucketManager) {
-		m_bucketManager = bucketManager;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
-	}
-
-	public void setFinderManager(MessageFinderManager finderManager) {
-		m_finderManager = finderManager;
-	}
-
-	public void setStatisticManager(ServerStatisticManager statisticManager) {
-		m_statisticManager = statisticManager;
 	}
 }

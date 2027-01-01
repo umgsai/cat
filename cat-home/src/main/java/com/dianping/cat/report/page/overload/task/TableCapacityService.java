@@ -24,9 +24,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -41,10 +39,11 @@ import com.dianping.cat.mybatis.DailyReportRepository;
 import com.dianping.cat.mybatis.OverloadRepository;
 import com.dianping.cat.mybatis.data.OverloadDO;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class TableCapacityService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(TableCapacityService.class);
-
 	@Resource
 	private OverloadRepository overloadRepository;
 
@@ -129,16 +128,16 @@ public class TableCapacityService {
 					}
 					reports.add(generateOverloadReport(report, reportSize, reportType));
 				} catch (EmptyResultDataAccessException e) {
-					LOGGER.warn("Overload report target record not found, overloadId={}, reportId={}, reportType={}.",
+					log.warn("Overload report target record not found, overloadId={}, reportId={}, reportType={}.",
 					      overload.getId(), overload.getReportId(), overload.getReportType());
 				} catch (Exception ex) {
-					LOGGER.error("Unable to build overload report item, overloadId={}, reportId={}, reportType={}.",
+					log.error("Unable to build overload report item, overloadId={}, reportId={}, reportType={}.",
 					      overload.getId(), overload.getReportId(), overload.getReportType(), ex);
 					Cat.logError(ex);
 				}
 			}
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to query overload reports, startTime={}, endTime={}.", startTime, endTime, e);
+			log.error("Unable to query overload reports, startTime={}, endTime={}.", startTime, endTime, e);
 			Cat.logError(e);
 		}
 

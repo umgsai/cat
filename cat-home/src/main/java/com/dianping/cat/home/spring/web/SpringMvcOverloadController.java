@@ -19,17 +19,21 @@ import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.page.overload.task.OverloadReport;
 import com.dianping.cat.report.page.overload.task.TableCapacityService;
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Controller
 public class SpringMvcOverloadController {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringMvcOverloadController.class);
-
 	private final DateFormat m_format = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
+	@Setter(AccessLevel.PACKAGE)
+	@Accessors(prefix = "m_")
 	@Resource
 	private TableCapacityService m_tableCapacityService;
 
@@ -55,7 +59,7 @@ public class SpringMvcOverloadController {
 		try {
 			reports = m_tableCapacityService.queryOverloadReports(startTime, endTime);
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to query overload reports, startTime={}, endTime={}.", startTime, endTime, e);
+			log.error("Unable to query overload reports, startTime={}, endTime={}.", startTime, endTime, e);
 			Cat.logError(e);
 			reports = java.util.Collections.emptyList();
 		}
@@ -77,10 +81,6 @@ public class SpringMvcOverloadController {
 		return model;
 	}
 
-	void setTableCapacityService(TableCapacityService tableCapacityService) {
-		m_tableCapacityService = tableCapacityService;
-	}
-
 	private boolean booleanParameter(HttpServletRequest request, String name, boolean defaultValue) {
 		String value = request.getParameter(name);
 
@@ -94,7 +94,7 @@ public class SpringMvcOverloadController {
 		try {
 			return parse(value);
 		} catch (ParseException e) {
-			LOGGER.warn("Unable to parse overload endTime, value={}. Use current time.", value);
+			log.warn("Unable to parse overload endTime, value={}. Use current time.", value);
 			return new Date();
 		}
 	}
@@ -112,7 +112,7 @@ public class SpringMvcOverloadController {
 		try {
 			return parse(value);
 		} catch (ParseException e) {
-			LOGGER.warn("Unable to parse overload startTime, value={}. Use one day ago.", value);
+			log.warn("Unable to parse overload startTime, value={}. Use one day ago.", value);
 			return new Date(System.currentTimeMillis() - TimeHelper.ONE_DAY);
 		}
 	}

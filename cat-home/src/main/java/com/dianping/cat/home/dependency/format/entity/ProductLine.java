@@ -6,9 +6,15 @@ import java.util.List;
 import com.dianping.cat.home.dependency.format.BaseEntity;
 import com.dianping.cat.home.dependency.format.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class ProductLine extends BaseEntity<ProductLine> {
+   @Setter
    private String m_id;
 
+   @Setter
    private Integer m_colInside;
 
    private List<Domain> m_domains = new ArrayList<Domain>();
@@ -85,16 +91,6 @@ public class ProductLine extends BaseEntity<ProductLine> {
       if (other.getColInside() != null) {
          m_colInside = other.getColInside();
       }
-   }
-
-   public ProductLine setColInside(Integer colInside) {
-      m_colInside = colInside;
-      return this;
-   }
-
-   public ProductLine setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

@@ -9,23 +9,35 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.event.model.BaseEntity;
 import com.dianping.cat.consumer.event.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class EventType extends BaseEntity<EventType> {
+   @Setter
    private String m_id;
 
+   @Setter
    private long m_totalCount;
 
+   @Setter
    private long m_failCount;
 
+   @Setter
    private double m_failPercent;
 
+   @Setter
    private String m_successMessageUrl;
 
+   @Setter
    private String m_failMessageUrl;
 
    private Map<String, EventName> m_names = new ConcurrentHashMap<String, EventName>();
 
+   @Setter
    private double m_tps;
 
+   @Setter
    private GraphTrend m_graphTrend;
 
    public EventType() {
@@ -161,46 +173,6 @@ public class EventType extends BaseEntity<EventType> {
 
    public EventName removeName(String id) {
       return m_names.remove(id);
-   }
-
-   public EventType setFailCount(long failCount) {
-      m_failCount = failCount;
-      return this;
-   }
-
-   public EventType setFailMessageUrl(String failMessageUrl) {
-      m_failMessageUrl = failMessageUrl;
-      return this;
-   }
-
-   public EventType setFailPercent(double failPercent) {
-      m_failPercent = failPercent;
-      return this;
-   }
-
-   public EventType setGraphTrend(GraphTrend graphTrend) {
-      m_graphTrend = graphTrend;
-      return this;
-   }
-
-   public EventType setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public EventType setSuccessMessageUrl(String successMessageUrl) {
-      m_successMessageUrl = successMessageUrl;
-      return this;
-   }
-
-   public EventType setTotalCount(long totalCount) {
-      m_totalCount = totalCount;
-      return this;
-   }
-
-   public EventType setTps(double tps) {
-      m_tps = tps;
-      return this;
    }
 
 }

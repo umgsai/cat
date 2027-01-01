@@ -9,11 +9,18 @@ import java.util.Map;
 import com.dianping.cat.home.storage.alert.BaseEntity;
 import com.dianping.cat.home.storage.alert.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Operation extends BaseEntity<Operation> {
+   @Setter
    private String m_id;
 
+   @Setter
    private int m_level;
 
+   @Setter
    private int m_count;
 
    private Map<String, Target> m_targets = new LinkedHashMap<String, Target>();
@@ -117,21 +124,6 @@ public class Operation extends BaseEntity<Operation> {
 
    public Target removeTarget(String id) {
       return m_targets.remove(id);
-   }
-
-   public Operation setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public Operation setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Operation setLevel(int level) {
-      m_level = level;
-      return this;
    }
 
 }

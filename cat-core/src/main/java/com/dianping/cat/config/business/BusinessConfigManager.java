@@ -28,9 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -43,15 +41,18 @@ import com.dianping.cat.mybatis.BusinessConfigRepository;
 import com.dianping.cat.task.TimerSyncTask;
 import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class BusinessConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(BusinessConfigManager.class);
-
 	public final static String BASE_CONFIG = "base";
 
 	@Resource
 	private BusinessConfigRepository businessConfigRepository;
 
+	@Setter
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
@@ -92,7 +93,7 @@ public class BusinessConfigManager {
 			itemIds.remove(key);
 			cacheConfigs(businessReportConfig, domain);
 		} catch (Exception e) {
-			LOGGER.error("Unable to delete business item config, domain={}, key={}.", domain, key, e);
+			log.error("Unable to delete business item config, domain={}, key={}.", domain, key, e);
 			Cat.logError(e);
 			return false;
 		}
@@ -113,7 +114,7 @@ public class BusinessConfigManager {
 			businessConfigRepository.updateByPK(config);
 			cacheConfigs(businessReportConfig, domain);
 		} catch (Exception e) {
-			LOGGER.error("Unable to delete business custom config, domain={}, key={}.", domain, key, e);
+			log.error("Unable to delete business custom config, domain={}, key={}.", domain, key, e);
 			Cat.logError(e);
 			return false;
 		}
@@ -141,7 +142,7 @@ public class BusinessConfigManager {
 		}
 
 		alertMachine = serverConfigManager.isAlertMachine();
-		LOGGER.info("Initializing business config manager, alertMachine={}.", alertMachine);
+		log.info("Initializing business config manager, alertMachine={}.", alertMachine);
 
 		loadData();
 
@@ -164,10 +165,6 @@ public class BusinessConfigManager {
 		businessConfigRepository = configDao;
 	}
 
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
-	}
-
 	private void loadData() {
 		try {
 			List<BusinessConfigDO> configs = businessConfigRepository.findByName(BASE_CONFIG);
@@ -182,17 +179,17 @@ public class BusinessConfigManager {
 					domains.put(domain, itemIds);
 					cacheConfigs(businessReportConfig, domain);
 				} catch (Exception e) {
-					LOGGER.error("Unable to parse business config, configId={}, domain={}.", config.getId(),
+					log.error("Unable to parse business config, configId={}, domain={}.", config.getId(),
 							config.getDomain(), e);
 					Cat.logError(e);
 				}
 			}
 
 			this.domains = domains;
-			LOGGER.info("Loaded business configs, configCount={}, domainCount={}.", configs.size(),
+			log.info("Loaded business configs, configCount={}, domainCount={}.", configs.size(),
 					this.domains.size());
 		} catch (Exception e) {
-			LOGGER.error("Unable to load business configs.", e);
+			log.error("Unable to load business configs.", e);
 			Cat.logError(e);
 		}
 	}
@@ -225,7 +222,7 @@ public class BusinessConfigManager {
 				itemIds.add(key);
 				domains.put(domain, itemIds);
 				cacheConfigs(config, domain);
-				LOGGER.info("Inserted new business config, domain={}, key={}.", domain, key);
+				log.info("Inserted new business config, domain={}, key={}.", domain, key);
 			} else {
 				Set<String> itemIds = domains.get(domain);
 
@@ -241,13 +238,13 @@ public class BusinessConfigManager {
 
 					itemIds.add(key);
 					cacheConfigs(config, domain);
-					LOGGER.info("Inserted business item config, domain={}, key={}.", domain, key);
+					log.info("Inserted business item config, domain={}, key={}.", domain, key);
 				}
 			}
 
 			return true;
 		} catch (Exception e) {
-			LOGGER.error("Unable to insert business config if not exists, domain={}, key={}.", domain, key, e);
+			log.error("Unable to insert business config if not exists, domain={}, key={}.", domain, key, e);
 			Cat.logError(e);
 		}
 		return false;
@@ -267,9 +264,9 @@ public class BusinessConfigManager {
 				businessReportConfig = DefaultSaxParser.parse(config.getContent());
 			}
 		} catch (EmptyResultDataAccessException notFound) {
-			LOGGER.warn("Business config is missing, domain={}; returning empty config.", domain, notFound);
+			log.warn("Business config is missing, domain={}; returning empty config.", domain, notFound);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query business config by domain={}.", domain, e);
+			log.error("Unable to query business config by domain={}.", domain, e);
 			Cat.logError(e);
 		}
 
@@ -292,10 +289,10 @@ public class BusinessConfigManager {
 		try {
 			businessConfigRepository.updateBaseConfigByDomain(proto);
 			cacheConfigs(config, domain);
-			LOGGER.info("Updated business config, domain={}.", domain);
+			log.info("Updated business config, domain={}.", domain);
 			return true;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to update business config, domain={}.", domain, e);
+			log.error("Unable to update business config, domain={}.", domain, e);
 			Cat.logError(e);
 		}
 
@@ -316,10 +313,10 @@ public class BusinessConfigManager {
 		try {
 			businessConfigRepository.insert(proto);
 			cacheConfigs(config, domain);
-			LOGGER.info("Inserted business config, domain={}.", domain);
+			log.info("Inserted business config, domain={}.", domain);
 			return true;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to insert business config, domain={}.", domain, e);
+			log.error("Unable to insert business config, domain={}.", domain, e);
 			Cat.logError(e);
 		}
 

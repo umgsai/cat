@@ -22,70 +22,58 @@ package com.dianping.cat.report.graph;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class MapChart {
 
+	@Setter
 	private String m_title;
 
+	@Setter
 	private String m_subTitle;
 
+	@Setter
 	private int m_min;
 
+	@Setter
 	private int m_max;
 
+	@Setter
 	private List<Item> m_dataSeries = new ArrayList<Item>();
 
+	@Setter
 	private String m_data;
 
 	public String getData() {
 		return m_data;
 	}
 
-	public void setData(String data) {
-		m_data = data;
-	}
-
 	public String getTitle() {
 		return m_title;
-	}
-
-	public void setTitle(String title) {
-		m_title = title;
 	}
 
 	public String getSubTitle() {
 		return m_subTitle;
 	}
 
-	public void setSubTitle(String subTitle) {
-		m_subTitle = subTitle;
-	}
-
 	public int getMin() {
 		return m_min;
-	}
-
-	public void setMin(int min) {
-		m_min = min;
 	}
 
 	public int getMax() {
 		return m_max;
 	}
 
-	public void setMax(int max) {
-		m_max = max;
-	}
-
 	public List<Item> getDataSeries() {
 		return m_dataSeries;
 	}
 
-	public void setDataSeries(List<Item> items) {
-		m_dataSeries = items;
-	}
-
 	public static class Item {
 
+		@Setter
+		@Accessors(prefix = "m_")
 		private String m_name;
 
 		private double m_value;
@@ -97,10 +85,6 @@ public class MapChart {
 
 		public String getName() {
 			return m_name;
-		}
-
-		public void setName(String name) {
-			m_name = name;
 		}
 
 		public double getValue() {

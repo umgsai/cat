@@ -6,13 +6,21 @@ import static com.dianping.cat.configuration.server.Constants.ENTITY_DOMAIN;
 import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Domain extends BaseEntity<Domain> {
+   @Setter
    private String m_name;
 
+   @Setter
    private Integer m_urlThreshold;
 
+   @Setter
    private Integer m_sqlThreshold;
 
+   @Setter
    private Integer m_serviceThreshold;
 
    public Domain() {
@@ -82,26 +90,6 @@ public class Domain extends BaseEntity<Domain> {
       if (other.getServiceThreshold() != null) {
          m_serviceThreshold = other.getServiceThreshold();
       }
-   }
-
-   public Domain setName(String name) {
-      m_name = name;
-      return this;
-   }
-
-   public Domain setServiceThreshold(Integer serviceThreshold) {
-      m_serviceThreshold = serviceThreshold;
-      return this;
-   }
-
-   public Domain setSqlThreshold(Integer sqlThreshold) {
-      m_sqlThreshold = sqlThreshold;
-      return this;
-   }
-
-   public Domain setUrlThreshold(Integer urlThreshold) {
-      m_urlThreshold = urlThreshold;
-      return this;
    }
 
 }

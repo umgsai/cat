@@ -31,6 +31,9 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 @Controller
 public class SpringMvcMatrixController {
 	private final SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd");
@@ -39,12 +42,15 @@ public class SpringMvcMatrixController {
 
 	private final SimpleDateFormat subtitleFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private MatrixReportService matrixReportService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource(name = "matrixModelService")
 	private ModelService<MatrixReport> matrixModelService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ProjectService projectService;
 
@@ -105,18 +111,6 @@ public class SpringMvcMatrixController {
 		model.put("baseUri", contextPath + "/mvc/r/matrix");
 		model.put("domainGroups", domainGroups());
 		return model;
-	}
-
-	void setMatrixModelService(ModelService<MatrixReport> service) {
-		matrixModelService = service;
-	}
-
-	void setMatrixReportService(MatrixReportService service) {
-		matrixReportService = service;
-	}
-
-	void setProjectService(ProjectService service) {
-		projectService = service;
 	}
 
 	private long currentStartDay() {

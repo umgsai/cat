@@ -11,11 +11,18 @@ import com.dianping.cat.message.encoder.PlainTextMetricBagEncoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.PooledByteBufAllocator;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class DefaultMetricBag implements MetricBag {
+	@Setter
 	private String m_domain;
 
+	@Setter
 	private String m_hostName;
 
+	@Setter
 	private String m_ipAddress;
 
 	private List<Metric> m_metrics = new ArrayList<>();
@@ -37,18 +44,6 @@ public class DefaultMetricBag implements MetricBag {
 
 	public List<Metric> getMetrics() {
 		return m_metrics;
-	}
-
-	public void setDomain(String domain) {
-		m_domain = domain;
-	}
-
-	public void setHostName(String hostName) {
-		m_hostName = hostName;
-	}
-
-	public void setIpAddress(String ipAddress) {
-		m_ipAddress = ipAddress;
 	}
 
 	@Override

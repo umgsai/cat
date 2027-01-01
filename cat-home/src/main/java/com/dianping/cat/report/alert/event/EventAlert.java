@@ -26,7 +26,6 @@ import java.util.Map.Entry;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads.Task;
 
@@ -58,10 +57,12 @@ import com.dianping.cat.report.service.ModelService;
 
 import jakarta.annotation.Resource;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class EventAlert implements Task {
-	private static final org.slf4j.Logger SLF4J_LOGGER = LoggerFactory.getLogger(EventAlert.class);
-
 	protected static final long DURATION = TimeHelper.ONE_MINUTE;
 
 	private static final int DATA_ALREADY_MINUTE = 1;
@@ -77,6 +78,7 @@ public class EventAlert implements Task {
 	@Resource
 	protected EventRuleConfigManager eventRuleConfigManager;
 
+	@Setter
 	@Resource
 	protected DataChecker dataChecker;
 
@@ -242,7 +244,7 @@ public class EventAlert implements Task {
 
 		List<DataCheckEntity> alertResults = computeAlertForRule(domain, type, name, monitor, rule.getConfigs());
 		if (!alertResults.isEmpty()) {
-			SLF4J_LOGGER.info("Event alerts queued, ruleId={}, domain={}, metric={}, alertCount={}.", rule.getId(),
+			log.info("Event alerts queued, ruleId={}, domain={}, metric={}, alertCount={}.", rule.getId(),
 					domain, type + "-" + name + "-" + monitor, alertResults.size());
 		}
 		for (DataCheckEntity alertResult : alertResults) {
@@ -267,7 +269,7 @@ public class EventAlert implements Task {
 				MonitorRules monitorRules = eventRuleConfigManager.getMonitorRules();
 				Map<String, Rule> rules = monitorRules.getRules();
 
-				SLF4J_LOGGER.info("Event alert cycle started, ruleCount={}.", rules.size());
+				log.info("Event alert cycle started, ruleCount={}.", rules.size());
 				for (Entry<String, Rule> entry : rules.entrySet()) {
 					//Event告警开关
 					if (null != entry.getValue().getAvailable() && !entry.getValue().getAvailable()) {
@@ -276,14 +278,14 @@ public class EventAlert implements Task {
 					try {
 						processRule(entry.getValue());
 					} catch (Exception e) {
-						SLF4J_LOGGER.error("Unable to process event alert rule, ruleId={}.", entry.getKey(), e);
+						log.error("Unable to process event alert rule, ruleId={}.", entry.getKey(), e);
 						Cat.logError(e);
 					}
 				}
 				t.setStatus(Transaction.SUCCESS);
 			} catch (Exception e) {
 				t.setStatus(e);
-				SLF4J_LOGGER.error("Event alert cycle failed.", e);
+				log.error("Event alert cycle failed.", e);
 				Cat.logError(e);
 			} finally {
 				t.complete();
@@ -295,7 +297,7 @@ public class EventAlert implements Task {
 					Thread.sleep(DURATION - duration);
 				}
 			} catch (InterruptedException e) {
-				SLF4J_LOGGER.warn("Event alert task interrupted.");
+				log.warn("Event alert task interrupted.");
 				active = false;
 			}
 		}
@@ -303,10 +305,6 @@ public class EventAlert implements Task {
 
 	@Override
 	public void shutdown() {
-	}
-
-	public void setDataChecker(DataChecker dataChecker) {
-		this.dataChecker = dataChecker;
 	}
 
 	public void setMergeHelper(EventMergeHelper mergeHelper) {

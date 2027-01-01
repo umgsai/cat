@@ -9,41 +9,61 @@ import java.util.Map;
 import com.dianping.cat.consumer.state.model.BaseEntity;
 import com.dianping.cat.consumer.state.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Machine extends BaseEntity<Machine> {
+   @Setter
    private String m_ip;
 
    private Map<String, ProcessDomain> m_processDomains = new LinkedHashMap<String, ProcessDomain>();
 
    private Map<Long, Message> m_messages = new LinkedHashMap<Long, Message>();
 
+   @Setter
    private long m_total;
 
+   @Setter
    private long m_totalLoss;
 
+   @Setter
    private double m_maxTps;
 
+   @Setter
    private double m_avgTps;
 
+   @Setter
    private long m_blockTotal;
 
+   @Setter
    private long m_blockLoss;
 
+   @Setter
    private long m_blockTime;
 
+   @Setter
    private long m_pigeonTimeError;
 
+   @Setter
    private long m_networkTimeError;
 
+   @Setter
    private long m_dump;
 
+   @Setter
    private long m_dumpLoss;
 
+   @Setter
    private double m_size;
 
+   @Setter
    private double m_delaySum;
 
+   @Setter
    private double m_delayAvg;
 
+   @Setter
    private int m_delayCount;
 
    public Machine() {
@@ -247,86 +267,6 @@ public class Machine extends BaseEntity<Machine> {
 
    public ProcessDomain removeProcessDomain(String name) {
       return m_processDomains.remove(name);
-   }
-
-   public Machine setAvgTps(double avgTps) {
-      m_avgTps = avgTps;
-      return this;
-   }
-
-   public Machine setBlockLoss(long blockLoss) {
-      m_blockLoss = blockLoss;
-      return this;
-   }
-
-   public Machine setBlockTime(long blockTime) {
-      m_blockTime = blockTime;
-      return this;
-   }
-
-   public Machine setBlockTotal(long blockTotal) {
-      m_blockTotal = blockTotal;
-      return this;
-   }
-
-   public Machine setDelayAvg(double delayAvg) {
-      m_delayAvg = delayAvg;
-      return this;
-   }
-
-   public Machine setDelayCount(int delayCount) {
-      m_delayCount = delayCount;
-      return this;
-   }
-
-   public Machine setDelaySum(double delaySum) {
-      m_delaySum = delaySum;
-      return this;
-   }
-
-   public Machine setDump(long dump) {
-      m_dump = dump;
-      return this;
-   }
-
-   public Machine setDumpLoss(long dumpLoss) {
-      m_dumpLoss = dumpLoss;
-      return this;
-   }
-
-   public Machine setIp(String ip) {
-      m_ip = ip;
-      return this;
-   }
-
-   public Machine setMaxTps(double maxTps) {
-      m_maxTps = maxTps;
-      return this;
-   }
-
-   public Machine setNetworkTimeError(long networkTimeError) {
-      m_networkTimeError = networkTimeError;
-      return this;
-   }
-
-   public Machine setPigeonTimeError(long pigeonTimeError) {
-      m_pigeonTimeError = pigeonTimeError;
-      return this;
-   }
-
-   public Machine setSize(double size) {
-      m_size = size;
-      return this;
-   }
-
-   public Machine setTotal(long total) {
-      m_total = total;
-      return this;
-   }
-
-   public Machine setTotalLoss(long totalLoss) {
-      m_totalLoss = totalLoss;
-      return this;
    }
 
 }

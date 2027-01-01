@@ -21,9 +21,7 @@ package com.dianping.cat.report.alert.exception;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -38,10 +36,11 @@ import com.dianping.cat.home.exception.transform.DefaultSaxParser;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ExceptionRuleConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ExceptionRuleConfigManager.class);
-
 	private static final String CONFIG_NAME = "exceptionRuleConfig";
 
 	public static String DEFAULT_STRING = "Default";
@@ -91,13 +90,13 @@ public class ExceptionRuleConfigManager {
 			}
 
 			try {
-				LOGGER.info("Initializing exception rule config manager, configName={}.", CONFIG_NAME);
+				log.info("Initializing exception rule config manager, configName={}.", CONFIG_NAME);
 				ConfigDO config = configRepository.findByName(CONFIG_NAME);
 				String content = config.getContent();
 				configId = config.getId();
 				exceptionRuleConfig = DefaultSaxParser.parse(content);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Exception rule config not found in repository, loading default content, configName={}.",
+				log.warn("Exception rule config not found in repository, loading default content, configName={}.",
 				      CONFIG_NAME);
 				try {
 					String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -110,15 +109,15 @@ public class ExceptionRuleConfigManager {
 					configId = config.getId();
 					exceptionRuleConfig = DefaultSaxParser.parse(content);
 				} catch (Exception ex) {
-					LOGGER.error("Unable to create default exception rule config, configName={}.", CONFIG_NAME, ex);
+					log.error("Unable to create default exception rule config, configName={}.", CONFIG_NAME, ex);
 					Cat.logError(ex);
 				}
 			} catch (Exception e) {
-				LOGGER.error("Unable to initialize exception rule config, configName={}.", CONFIG_NAME, e);
+				log.error("Unable to initialize exception rule config, configName={}.", CONFIG_NAME, e);
 				Cat.logError(e);
 			}
 			if (exceptionRuleConfig == null) {
-				LOGGER.warn("Exception rule config is empty after initialization, using an empty config.");
+				log.warn("Exception rule config is empty after initialization, using an empty config.");
 				exceptionRuleConfig = new ExceptionRuleConfig();
 			}
 			initialized = true;
@@ -198,7 +197,7 @@ public class ExceptionRuleConfigManager {
 				config.setContent(exceptionRuleConfig.toString());
 				configRepository.updateByPK(config);
 			} catch (Exception e) {
-				LOGGER.error("Unable to store exception rule config, configName={}, configId={}.", CONFIG_NAME,
+				log.error("Unable to store exception rule config, configName={}, configId={}.", CONFIG_NAME,
 				      configId, e);
 				Cat.logError(e);
 				return false;

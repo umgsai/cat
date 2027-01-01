@@ -32,19 +32,22 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.Event;
 import com.dianping.cat.message.Transaction;
 
-public class DefaultReportBucketManager implements ReportBucketManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultReportBucketManager.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+@Accessors(prefix = "m_")
+public class DefaultReportBucketManager implements ReportBucketManager {
+	@Setter
 	private ServerConfigManager m_configManager;
 
+	@Setter
 	private ReportBucketFactory m_bucketFactory;
 
 	private Set<ReportBucket> m_factoryBuckets = Collections.synchronizedSet(
@@ -77,7 +80,7 @@ public class DefaultReportBucketManager implements ReportBucketManager {
 			removeEmptyDir(m_reportBaseDir);
 			t.setStatus(Transaction.SUCCESS);
 		} catch (Exception e) {
-			LOGGER.error("Unable to clear old report buckets, baseDir={}.", m_reportBaseDir, e);
+			log.error("Unable to clear old report buckets, baseDir={}.", m_reportBaseDir, e);
 			Cat.logError(e);
 			t.setStatus(e);
 		} finally {
@@ -90,12 +93,12 @@ public class DefaultReportBucketManager implements ReportBucketManager {
 		try {
 			bucket.close();
 		} catch (Exception e) {
-			LOGGER.warn("Unable to close report bucket, bucket={}.", bucket, e);
+			log.warn("Unable to close report bucket, bucket={}.", bucket, e);
 		} finally {
 			if (m_factoryBuckets.remove(bucket)) {
-				LOGGER.debug("Closed Spring-created report bucket, bucket={}.", bucket);
+				log.debug("Closed Spring-created report bucket, bucket={}.", bucket);
 			} else {
-				LOGGER.debug("Closed externally-created report bucket, bucket={}.", bucket);
+				log.debug("Closed externally-created report bucket, bucket={}.", bucket);
 			}
 		}
 	}
@@ -124,7 +127,7 @@ public class DefaultReportBucketManager implements ReportBucketManager {
 				throw new IllegalStateException("ReportBucketFactory is required for report bucket manager.");
 			}
 			m_reportBaseDir = new File(Cat.getCatHome(), "bucket/report");
-			LOGGER.info("Initialized report bucket manager, baseDir={}, springBucketFactoryConfigured={}.",
+			log.info("Initialized report bucket manager, baseDir={}, springBucketFactoryConfigured={}.",
 			      m_reportBaseDir.getAbsolutePath(), m_bucketFactory != null);
 			m_initialized = true;
 		}
@@ -156,7 +159,7 @@ public class DefaultReportBucketManager implements ReportBucketManager {
 			      .map(path -> relativePath(baseFile, path))
 			      .forEach(paths::add);
 		} catch (IOException e) {
-			LOGGER.warn("Unable to list report directories, baseDir={}.", baseFile, e);
+			log.warn("Unable to list report directories, baseDir={}.", baseFile, e);
 			Cat.logError(e);
 		}
 		return paths;
@@ -174,7 +177,7 @@ public class DefaultReportBucketManager implements ReportBucketManager {
 			      .map(path -> relativePath(baseFile, path))
 			      .forEach(paths::add);
 		} catch (IOException e) {
-			LOGGER.warn("Unable to list report files, baseDir={}.", baseFile, e);
+			log.warn("Unable to list report files, baseDir={}.", baseFile, e);
 			Cat.logError(e);
 		}
 		return paths;
@@ -192,10 +195,10 @@ public class DefaultReportBucketManager implements ReportBucketManager {
 					File file = new File(baseFile, path);
 
 					if (!file.delete()) {
-						LOGGER.debug("Report directory is not empty, path={}.", file.getAbsolutePath());
+						log.debug("Report directory is not empty, path={}.", file.getAbsolutePath());
 					}
 				} catch (Exception e) {
-					LOGGER.warn("Unable to remove empty report directory, baseDir={}, path={}.", baseFile, path, e);
+					log.warn("Unable to remove empty report directory, baseDir={}, path={}.", baseFile, path, e);
 				}
 			}
 		}
@@ -208,14 +211,6 @@ public class DefaultReportBucketManager implements ReportBucketManager {
 			}
 		}
 		return true;
-	}
-
-	public void setBucketFactory(ReportBucketFactory bucketFactory) {
-		m_bucketFactory = bucketFactory;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
 	}
 
 }

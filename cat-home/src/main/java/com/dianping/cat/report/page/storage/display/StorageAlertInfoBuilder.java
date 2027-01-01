@@ -27,8 +27,6 @@ import java.util.Map;
 import com.google.common.base.Splitter;
 
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -44,10 +42,11 @@ import com.dianping.cat.home.storage.alert.entity.StorageAlertInfo;
 import com.dianping.cat.home.storage.alert.entity.Target;
 import com.dianping.cat.report.page.storage.StorageConstants;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class StorageAlertInfoBuilder {
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(StorageAlertInfoBuilder.class);
 
 	@Resource
 	private AlertService alertService;
@@ -74,7 +73,7 @@ public class StorageAlertInfoBuilder {
 				RuntimeException exception =
 				      new RuntimeException("Error date in alert: " + alert.toString() + ", alert date: " + date);
 
-				LOGGER.warn("Storage alert date is outside prepared range, alert={}, alertDate={}, start={}, end={}, type={}",
+				log.warn("Storage alert date is outside prepared range, alert={}, alertDate={}, start={}, end={}, type={}",
 				      alert, date, start, end, type, exception);
 				Cat.logError(exception);
 			}

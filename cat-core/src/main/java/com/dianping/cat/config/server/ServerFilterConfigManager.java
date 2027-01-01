@@ -25,8 +25,6 @@ import java.util.Set;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.xml.sax.SAXException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
@@ -41,10 +39,11 @@ import com.dianping.cat.mybatis.ConfigRepository;
 import com.dianping.cat.task.TimerSyncTask;
 import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ServerFilterConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ServerFilterConfigManager.class);
-
 	private static final String CONFIG_NAME = "serverFilter";
 
 	@Resource
@@ -130,10 +129,10 @@ public class ServerFilterConfigManager {
 			configId = config.getId();
 			modifyTime = config.getUpdateTime().getTime();
 			this.config = DefaultSaxParser.parse(content);
-			LOGGER.info("Loaded server filter config from repository, configId={}, modifyTime={}.", configId,
+			log.info("Loaded server filter config from repository, configId={}, modifyTime={}.", configId,
 					modifyTime);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Server filter config is missing in repository, loading default content from fetcher.", e);
+			log.warn("Server filter config is missing in repository, loading default content from fetcher.", e);
 
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -144,18 +143,18 @@ public class ServerFilterConfigManager {
 				configRepository.insert(config);
 				configId = config.getId();
 				this.config = DefaultSaxParser.parse(content);
-				LOGGER.info("Initialized server filter config from default content, configId={}.", configId);
+				log.info("Initialized server filter config from default content, configId={}.", configId);
 			} catch (Exception ex) {
-				LOGGER.error("Unable to initialize server filter config from default content.", ex);
+				log.error("Unable to initialize server filter config from default content.", ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to load server filter config from repository.", e);
+			log.error("Unable to load server filter config from repository.", e);
 			Cat.logError(e);
 		}
 		if (config == null) {
 			config = new ServerFilterConfig();
-			LOGGER.warn("Server filter config is empty after initialization, using a new empty config.");
+			log.warn("Server filter config is empty after initialization, using a new empty config.");
 		}
 		TimerSyncTask.getInstance().register(new SyncHandler() {
 
@@ -188,7 +187,7 @@ public class ServerFilterConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse server filter config xml for insert. xmlLength={}.",
+			log.error("Unable to parse server filter config xml for insert. xmlLength={}.",
 					xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
@@ -206,7 +205,7 @@ public class ServerFilterConfigManager {
 
 				this.config = serverConfig;
 				this.modifyTime = modifyTime;
-				LOGGER.info("Refreshed server filter config, configId={}, modifyTime={}.", configId,
+				log.info("Refreshed server filter config, configId={}, modifyTime={}.", configId,
 						this.modifyTime);
 			}
 		}
@@ -222,9 +221,9 @@ public class ServerFilterConfigManager {
 			config.setName(CONFIG_NAME);
 			config.setContent(this.config.toString());
 			configRepository.updateByPK(config);
-			LOGGER.info("Stored server filter config, configId={}.", configId);
+			log.info("Stored server filter config, configId={}.", configId);
 		} catch (Exception e) {
-			LOGGER.error("Unable to store server filter config, configId={}.", configId, e);
+			log.error("Unable to store server filter config, configId={}.", configId, e);
 			Cat.logError(e);
 			return false;
 		}

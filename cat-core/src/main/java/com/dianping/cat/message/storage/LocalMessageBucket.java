@@ -34,11 +34,16 @@ import com.dianping.cat.message.CodecHandler;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class LocalMessageBucket implements MessageBucket {
 	public static final String ID = "local";
 
 	private static final int MAX_BLOCK_SIZE = 1 << 16; // 64K
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private File m_baseDir = new File(".");
 
 	private MessageBlockWriter m_writer;
@@ -143,10 +148,6 @@ public class LocalMessageBucket implements MessageBucket {
 		m_block = new MessageBlock(m_dataFile);
 		m_buf = new ByteArrayOutputStream(16384);
 		m_out = new SnappyOutputStream(m_buf);
-	}
-
-	public void setBaseDir(File baseDir) {
-		m_baseDir = baseDir;
 	}
 
 	public MessageBlock storeMessage(final ByteBuf buf, final MessageId id) throws IOException {

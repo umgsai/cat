@@ -41,6 +41,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 @Controller
 public class SpringMvcCacheController {
 	private final SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd");
@@ -49,15 +52,19 @@ public class SpringMvcCacheController {
 
 	private final SimpleDateFormat subtitleFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource(name = "eventModelService")
 	private ModelService<EventReport> eventModelService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private EventReportService eventReportService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource(name = "transactionModelService")
 	private ModelService<TransactionReport> transactionModelService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private TransactionReportService transactionReportService;
 
@@ -146,22 +153,6 @@ public class SpringMvcCacheController {
 		model.put("baseUri", contextPath + "/mvc/r/cache");
 		model.put("activeReport", "Cache");
 		return model;
-	}
-
-	void setEventModelService(ModelService<EventReport> service) {
-		eventModelService = service;
-	}
-
-	void setEventReportService(EventReportService service) {
-		eventReportService = service;
-	}
-
-	void setTransactionModelService(ModelService<TransactionReport> service) {
-		transactionModelService = service;
-	}
-
-	void setTransactionReportService(TransactionReportService service) {
-		transactionReportService = service;
 	}
 
 	private CacheReport buildCacheReport(TransactionReport transactionReport, EventReport eventReport, String type,

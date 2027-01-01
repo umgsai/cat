@@ -9,7 +9,12 @@ import java.util.List;
 import com.dianping.cat.home.alert.summary.BaseEntity;
 import com.dianping.cat.home.alert.summary.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Category extends BaseEntity<Category> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_name;
 
    private List<Alert> m_alerts = new ArrayList<Alert>();
@@ -67,11 +72,6 @@ public class Category extends BaseEntity<Category> {
    public void mergeAttributes(Category other) {
       assertAttributeEquals(other, ENTITY_CATEGORY, ATTR_NAME, m_name, other.getName());
 
-   }
-
-   public Category setName(String name) {
-      m_name = name;
-      return this;
    }
 
 }

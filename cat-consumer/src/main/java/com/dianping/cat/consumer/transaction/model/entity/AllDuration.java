@@ -6,9 +6,15 @@ import static com.dianping.cat.consumer.transaction.model.Constants.ENTITY_ALL_D
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class AllDuration extends BaseEntity<AllDuration> {
+   @Setter
    private int m_value;
 
+   @Setter
    private int m_count;
 
    public AllDuration() {
@@ -70,16 +76,6 @@ public class AllDuration extends BaseEntity<AllDuration> {
       assertAttributeEquals(other, ENTITY_ALL_DURATION, ATTR_VALUE, m_value, other.getValue());
 
       m_count = other.getCount();
-   }
-
-   public AllDuration setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public AllDuration setValue(int value) {
-      m_value = value;
-      return this;
    }
 
 }

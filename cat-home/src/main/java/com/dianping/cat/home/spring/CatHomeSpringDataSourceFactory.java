@@ -9,17 +9,16 @@ import java.util.Properties;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 
-final class CatHomeSpringDataSourceFactory {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CatHomeSpringDataSourceFactory.class);
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+final class CatHomeSpringDataSourceFactory {
 	private static final String CAT_DATA_SOURCE_ID = "cat";
 
 	private CatHomeSpringDataSourceFactory() {
@@ -64,7 +63,7 @@ final class CatHomeSpringDataSourceFactory {
 		IllegalStateException error = new IllegalStateException(
 				"Missing data-source id=" + CAT_DATA_SOURCE_ID + " in " + dataSourcesPath());
 
-		LOGGER.error("Unable to find CAT datasource definition in Spring datasource config.", error);
+		log.error("Unable to find CAT datasource definition in Spring datasource config.", error);
 		throw error;
 	}
 
@@ -78,10 +77,10 @@ final class CatHomeSpringDataSourceFactory {
 			factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
 			return factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml)));
 		} catch (IOException e) {
-			LOGGER.error("Unable to read Spring datasource config: {}.", path, e);
+			log.error("Unable to read Spring datasource config: {}.", path, e);
 			throw new IllegalStateException("Unable to read Spring datasource config: " + path, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse Spring datasource config: {}.", path, e);
+			log.error("Unable to parse Spring datasource config: {}.", path, e);
 			throw new IllegalStateException("Unable to parse Spring datasource config: " + path, e);
 		}
 	}
@@ -99,7 +98,7 @@ final class CatHomeSpringDataSourceFactory {
 			IllegalStateException error = new IllegalStateException(
 					"Missing properties in data-source id=" + CAT_DATA_SOURCE_ID);
 
-			LOGGER.error("CAT datasource definition is missing properties.", error);
+			log.error("CAT datasource definition is missing properties.", error);
 			throw error;
 		}
 

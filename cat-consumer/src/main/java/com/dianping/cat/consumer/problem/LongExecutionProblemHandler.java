@@ -23,8 +23,6 @@ import java.util.List;
 import java.util.Map;
 
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.config.server.ServerConfigManager;
@@ -35,10 +33,11 @@ import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(LongExecutionProblemHandler.ID)
 public class LongExecutionProblemHandler extends ProblemHandler {
-	private static final Logger LOGGER = LoggerFactory.getLogger(LongExecutionProblemHandler.class);
-
 	public static final String ID = "long-execution";
 
 	@Resource
@@ -109,7 +108,7 @@ public class LongExecutionProblemHandler extends ProblemHandler {
 			return;
 		}
 		if (serverConfigManager == null) {
-			LOGGER.warn("Server config manager is not configured for long execution problem handler.");
+			log.warn("Server config manager is not configured for long execution problem handler.");
 			initialized = true;
 			return;
 		}

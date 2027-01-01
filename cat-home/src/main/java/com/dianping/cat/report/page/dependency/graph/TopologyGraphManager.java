@@ -30,8 +30,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.support.Threads;
@@ -58,10 +56,12 @@ import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 import com.dianping.cat.service.ProjectService;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class TopologyGraphManager {
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(TopologyGraphManager.class);
 
 	@Resource(name = "dependencyModelService")
 	private ModelService<DependencyReport> dependencyModelService;
@@ -75,9 +75,11 @@ public class TopologyGraphManager {
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
+	@Setter
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
+	@Setter
 	@Resource
 	private ProjectService projectService;
 
@@ -206,10 +208,10 @@ public class TopologyGraphManager {
 	@PostConstruct
 	public void initialize() {
 		if (serverConfigManager.isJobMachine()) {
-			LOGGER.info("Starting dependency topology graph reload task.");
+			log.info("Starting dependency topology graph reload task.");
 			Threads.forGroup("cat").start(new DependencyReloadTask());
 		} else {
-			LOGGER.info("Skip dependency topology graph reload task because current node is not job machine.");
+			log.info("Skip dependency topology graph reload task because current node is not job machine.");
 		}
 	}
 
@@ -224,7 +226,7 @@ public class TopologyGraphManager {
 				return DefaultNativeParser.parse(content);
 			}
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to query dependency topology graph from database, time={}.", time, e);
+			log.error("Unable to query dependency topology graph from database, time={}.", time, e);
 			Cat.logError(e);
 		}
 		return null;
@@ -269,7 +271,7 @@ public class TopologyGraphManager {
 						builder.visitDependencyReport(report);
 					}
 				} else {
-					LOGGER.warn("Can't get dependency report, domain={}.", domain);
+					log.warn("Can't get dependency report, domain={}.", domain);
 				}
 			}
 		}
@@ -294,7 +296,7 @@ public class TopologyGraphManager {
 						try {
 							buildDependencyInfo(builder, domain);
 						} catch (Exception e) {
-							LOGGER.error("Unable to build dependency topology info, domain={}.", domain, e);
+							log.error("Unable to build dependency topology info, domain={}.", domain, e);
 							Cat.logError(e);
 						}
 					}
@@ -308,7 +310,7 @@ public class TopologyGraphManager {
 					currentBuilder = builder;
 					t.setStatus(Transaction.SUCCESS);
 				} catch (Exception e) {
-					LOGGER.error("Unable to reload dependency topology graph.", e);
+					log.error("Unable to reload dependency topology graph.", e);
 					t.setStatus(e);
 				} finally {
 					t.complete();
@@ -341,14 +343,6 @@ public class TopologyGraphManager {
 
 	public void setManager(ServerConfigManager manager) {
 		serverConfigManager = manager;
-	}
-
-	public void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
-	}
-
-	public void setServerFilterConfigManager(ServerFilterConfigManager serverFilterConfigManager) {
-		this.serverFilterConfigManager = serverFilterConfigManager;
 	}
 
 	public void setService(ModelService<DependencyReport> service) {

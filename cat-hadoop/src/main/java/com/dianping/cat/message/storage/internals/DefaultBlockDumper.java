@@ -25,8 +25,6 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.dianping.cat.message.storage.Block;
 import com.dianping.cat.message.storage.BlockDumper;
 import com.dianping.cat.message.storage.BlockWriter;
@@ -38,13 +36,20 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
-public class DefaultBlockDumper implements BlockDumper {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultBlockDumper.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+@Accessors(prefix = "m_")
+public class DefaultBlockDumper implements BlockDumper {
+	@Setter
 	private ServerStatisticManager m_statisticManager;
 
+	@Setter
 	private ServerConfigManager m_configManager;
 
+	@Setter
 	private BlockWriterFactory m_blockWriterFactory;
 
 	private List<BlockingQueue<Block>> m_queues = new ArrayList<BlockingQueue<Block>>();
@@ -94,7 +99,7 @@ public class DefaultBlockDumper implements BlockDumper {
 
 			if ((++m_failCount % 100) == 0) {
 				Cat.logError(new BlockQueueFullException("Error when adding block to queue, fails: " + m_failCount));
-					LOGGER.info("Block dump queue is full, failCount={}, index={}.", m_failCount, index);
+					log.info("Block dump queue is full, failCount={}, index={}.", m_failCount, index);
 			}
 		} else {
 			m_statisticManager.addBlockTotal(1);
@@ -121,17 +126,5 @@ public class DefaultBlockDumper implements BlockDumper {
 			throw new IllegalStateException("BlockWriterFactory is required.");
 		}
 		return m_blockWriterFactory.createBlockWriter(hour, index, queue);
-	}
-
-	public void setBlockWriterFactory(BlockWriterFactory blockWriterFactory) {
-		m_blockWriterFactory = blockWriterFactory;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
-	}
-
-	public void setStatisticManager(ServerStatisticManager statisticManager) {
-		m_statisticManager = statisticManager;
 	}
 }

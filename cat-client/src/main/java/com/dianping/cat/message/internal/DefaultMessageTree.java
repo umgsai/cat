@@ -28,27 +28,42 @@ import com.dianping.cat.message.encoder.PlainTextMessageTreeEncoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.PooledByteBufAllocator;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class DefaultMessageTree implements MessageTree {
+	@Setter(onMethod_ = @Override)
 	private String m_domain;
 
+	@Setter(onMethod_ = @Override)
 	private String m_hostName;
 
+	@Setter(onMethod_ = @Override)
 	private String m_ipAddress;
 
+	@Setter(onMethod_ = @Override)
 	private Message m_message;
 
+	@Setter(onMethod_ = @Override)
 	private String m_messageId;
 
+	@Setter(onMethod_ = @Override)
 	private String m_parentMessageId;
 
+	@Setter(onMethod_ = @Override)
 	private String m_rootMessageId;
 
+	@Setter(onMethod_ = @Override)
 	private String m_sessionToken;
 
+	@Setter(onMethod_ = @Override)
 	private String m_threadGroupName;
 
+	@Setter(onMethod_ = @Override)
 	private String m_threadId;
 
+	@Setter(onMethod_ = @Override)
 	private String m_threadName;
 
 	private MessageIdFactory m_factory;
@@ -140,61 +155,6 @@ public class DefaultMessageTree implements MessageTree {
 		m_parentMessageId = null;
 		m_rootMessageId = null;
 		m_sessionToken = null;
-	}
-
-	@Override
-	public void setDomain(String domain) {
-		m_domain = domain;
-	}
-
-	@Override
-	public void setHostName(String hostName) {
-		m_hostName = hostName;
-	}
-
-	@Override
-	public void setIpAddress(String ipAddress) {
-		m_ipAddress = ipAddress;
-	}
-
-	@Override
-	public void setMessage(Message message) {
-		m_message = message;
-	}
-
-	@Override
-	public void setMessageId(String messageId) {
-		m_messageId = messageId;
-	}
-
-	@Override
-	public void setParentMessageId(String parentMessageId) {
-		m_parentMessageId = parentMessageId;
-	}
-
-	@Override
-	public void setRootMessageId(String rootMessageId) {
-		m_rootMessageId = rootMessageId;
-	}
-
-	@Override
-	public void setSessionToken(String sessionToken) {
-		m_sessionToken = sessionToken;
-	}
-
-	@Override
-	public void setThreadGroupName(String threadGroupName) {
-		m_threadGroupName = threadGroupName;
-	}
-
-	@Override
-	public void setThreadId(String threadId) {
-		m_threadId = threadId;
-	}
-
-	@Override
-	public void setThreadName(String threadName) {
-		m_threadName = threadName;
 	}
 
 	@Override

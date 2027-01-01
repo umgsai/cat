@@ -9,7 +9,12 @@ import java.util.Map;
 import com.dianping.cat.consumer.storage.model.BaseEntity;
 import com.dianping.cat.consumer.storage.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Machine extends BaseEntity<Machine> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    private Map<String, Domain> m_domains = new LinkedHashMap<String, Domain>();
@@ -92,11 +97,6 @@ public class Machine extends BaseEntity<Machine> {
 
    public Domain removeDomain(String id) {
       return m_domains.remove(id);
-   }
-
-   public Machine setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

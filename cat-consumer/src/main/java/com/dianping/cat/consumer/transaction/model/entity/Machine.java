@@ -9,7 +9,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Machine extends BaseEntity<Machine> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_ip;
 
    private Map<String, TransactionType> m_types = new ConcurrentHashMap<String, TransactionType>();
@@ -92,11 +97,6 @@ public class Machine extends BaseEntity<Machine> {
 
    public TransactionType removeType(String id) {
       return m_types.remove(id);
-   }
-
-   public Machine setIp(String ip) {
-      m_ip = ip;
-      return this;
    }
 
 }

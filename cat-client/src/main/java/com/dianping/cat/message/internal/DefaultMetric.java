@@ -21,11 +21,16 @@ package com.dianping.cat.message.internal;
 import com.dianping.cat.message.Metric;
 import com.dianping.cat.message.context.MetricContext;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class DefaultMetric implements Metric {
 	private MetricContext m_ctx;
 
 	private String m_name;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private long m_timestamp;
 
 	private Kind m_kind;
@@ -85,10 +90,6 @@ public class DefaultMetric implements Metric {
 	@Override
 	public Kind getKind() {
 		return m_kind;
-	}
-
-	public void setTimestamp(long timestamp) {
-		m_timestamp = timestamp;
 	}
 
 	@Override

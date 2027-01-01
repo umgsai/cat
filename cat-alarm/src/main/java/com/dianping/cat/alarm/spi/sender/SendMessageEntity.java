@@ -20,6 +20,9 @@ package com.dianping.cat.alarm.spi.sender;
 
 import java.util.List;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class SendMessageEntity {
 	private String m_group;
 
@@ -27,6 +30,8 @@ public class SendMessageEntity {
 
 	private String m_type;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private String m_content;
 
 	private List<String> m_receivers;
@@ -41,10 +46,6 @@ public class SendMessageEntity {
 
 	public String getContent() {
 		return m_content;
-	}
-
-	public void setContent(String content) {
-		m_content = content;
 	}
 
 	public String getGroup() {

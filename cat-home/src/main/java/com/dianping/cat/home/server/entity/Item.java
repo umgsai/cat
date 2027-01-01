@@ -9,7 +9,12 @@ import java.util.Map;
 import com.dianping.cat.home.server.BaseEntity;
 import com.dianping.cat.home.server.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Item extends BaseEntity<Item> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    private Map<String, Segment> m_segments = new LinkedHashMap<String, Segment>();
@@ -92,11 +97,6 @@ public class Item extends BaseEntity<Item> {
 
    public Segment removeSegment(String id) {
       return m_segments.remove(id);
-   }
-
-   public Item setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

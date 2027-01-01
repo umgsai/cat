@@ -21,8 +21,6 @@ package com.dianping.cat.report.page.heartbeat.config;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 
@@ -43,10 +41,11 @@ import com.dianping.cat.home.heartbeat.entity.HeartbeatDisplayPolicy;
 import com.dianping.cat.home.heartbeat.entity.Metric;
 import com.dianping.cat.home.heartbeat.transform.DefaultSaxParser;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class HeartbeatDisplayPolicyManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(HeartbeatDisplayPolicyManager.class);
-
 	private static final int K = 1024;
 
 	private static final String CONFIG_NAME = "heartbeat-display-policy";
@@ -95,11 +94,11 @@ public class HeartbeatDisplayPolicyManager {
 				configId = configDO.getId();
 				config = DefaultSaxParser.parse(content);
 			} catch (Exception ex) {
-				LOGGER.error("Unable to create default heartbeat display policy, configName={}.", CONFIG_NAME, ex);
+				log.error("Unable to create default heartbeat display policy, configName={}.", CONFIG_NAME, ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize heartbeat display policy, configName={}.", CONFIG_NAME, e);
+			log.error("Unable to initialize heartbeat display policy, configName={}.", CONFIG_NAME, e);
 			Cat.logError(e);
 		}
 		if (config == null) {
@@ -113,7 +112,7 @@ public class HeartbeatDisplayPolicyManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to insert heartbeat display policy, xmlLength={}.", xml == null ? 0 : xml.length(), e);
+			log.error("Unable to insert heartbeat display policy, xmlLength={}.", xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
 		}
@@ -284,7 +283,7 @@ public class HeartbeatDisplayPolicyManager {
 				configDO.setContent(config.toString());
 				configRepository.updateByPK(configDO);
 			} catch (Exception e) {
-				LOGGER.error("Unable to store heartbeat display policy, configName={}, configId={}.", CONFIG_NAME,
+				log.error("Unable to store heartbeat display policy, configName={}, configId={}.", CONFIG_NAME,
 				      configId, e);
 				Cat.logError(e);
 				return false;

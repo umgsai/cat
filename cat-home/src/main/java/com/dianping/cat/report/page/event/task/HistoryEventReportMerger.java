@@ -23,8 +23,13 @@ import com.dianping.cat.consumer.event.model.entity.EventName;
 import com.dianping.cat.consumer.event.model.entity.EventReport;
 import com.dianping.cat.consumer.event.model.entity.EventType;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class HistoryEventReportMerger extends EventReportMerger {
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	double m_duration = 1;
 
 	public HistoryEventReportMerger(EventReport eventReport) {
@@ -49,10 +54,5 @@ public class HistoryEventReportMerger extends EventReportMerger {
 	public void mergeType(EventType old, EventType other) {
 		super.mergeType(old, other);
 		old.setTps(old.getTotalCount() / (m_duration * 24 * 3600));
-	}
-
-	public HistoryEventReportMerger setDuration(double duration) {
-		m_duration = duration;
-		return this;
 	}
 }

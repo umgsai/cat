@@ -9,7 +9,12 @@ import java.util.List;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Group extends BaseEntity<Group> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    private List<Server> m_servers = new ArrayList<Server>();
@@ -67,11 +72,6 @@ public class Group extends BaseEntity<Group> {
    public void mergeAttributes(Group other) {
       assertAttributeEquals(other, ENTITY_GROUP, ATTR_ID, m_id, other.getId());
 
-   }
-
-   public Group setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

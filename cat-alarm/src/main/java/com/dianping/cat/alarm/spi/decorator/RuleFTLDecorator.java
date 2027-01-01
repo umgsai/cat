@@ -25,16 +25,15 @@ import java.util.Map;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
 import jakarta.annotation.PostConstruct;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("ruleFTLDecorator")
 public class RuleFTLDecorator {
-	private static final Logger LOGGER = LoggerFactory.getLogger(RuleFTLDecorator.class);
-
 	public volatile Configuration configuration;
 
 	public String generateConfigsHtml(String templateValue) {
@@ -46,7 +45,7 @@ public class RuleFTLDecorator {
 			Template configsTemplate = getConfiguration().getTemplate("rule_configs.ftl");
 			configsTemplate.process(dataMap, sw);
 		} catch (Exception e) {
-			LOGGER.error("Unable to render alert rule config html, template=rule_configs.ftl.", e);
+			log.error("Unable to render alert rule config html, template=rule_configs.ftl.", e);
 			Cat.logError(e);
 		}
 		return sw.toString();
@@ -72,7 +71,7 @@ public class RuleFTLDecorator {
 			configuration.setClassForTemplateLoading(this.getClass(), "/freemaker");
 			this.configuration = configuration;
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize alert rule FTL decorator template loading.", e);
+			log.error("Unable to initialize alert rule FTL decorator template loading.", e);
 			Cat.logError(e);
 		}
 	}

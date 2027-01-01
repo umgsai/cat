@@ -6,23 +6,36 @@ import static com.dianping.cat.home.dependency.config.Constants.ENTITY_EDGE_CONF
 import com.dianping.cat.home.dependency.config.BaseEntity;
 import com.dianping.cat.home.dependency.config.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class EdgeConfig extends BaseEntity<EdgeConfig> {
+   @Setter
    private String m_key;
 
+   @Setter
    private String m_type;
 
+   @Setter
    private String m_from;
 
+   @Setter
    private String m_to;
 
+   @Setter
    private int m_warningThreshold;
 
+   @Setter
    private int m_errorThreshold;
 
+   @Setter
    private double m_warningResponseTime;
 
+   @Setter
    private double m_errorResponseTime;
 
+   @Setter
    private int m_minCountThreshold = 100;
 
    public EdgeConfig() {
@@ -122,51 +135,6 @@ public class EdgeConfig extends BaseEntity<EdgeConfig> {
       m_errorResponseTime = other.getErrorResponseTime();
 
       m_minCountThreshold = other.getMinCountThreshold();
-   }
-
-   public EdgeConfig setErrorResponseTime(double errorResponseTime) {
-      m_errorResponseTime = errorResponseTime;
-      return this;
-   }
-
-   public EdgeConfig setErrorThreshold(int errorThreshold) {
-      m_errorThreshold = errorThreshold;
-      return this;
-   }
-
-   public EdgeConfig setFrom(String from) {
-      m_from = from;
-      return this;
-   }
-
-   public EdgeConfig setKey(String key) {
-      m_key = key;
-      return this;
-   }
-
-   public EdgeConfig setMinCountThreshold(int minCountThreshold) {
-      m_minCountThreshold = minCountThreshold;
-      return this;
-   }
-
-   public EdgeConfig setTo(String to) {
-      m_to = to;
-      return this;
-   }
-
-   public EdgeConfig setType(String type) {
-      m_type = type;
-      return this;
-   }
-
-   public EdgeConfig setWarningResponseTime(double warningResponseTime) {
-      m_warningResponseTime = warningResponseTime;
-      return this;
-   }
-
-   public EdgeConfig setWarningThreshold(int warningThreshold) {
-      m_warningThreshold = warningThreshold;
-      return this;
    }
 
 }

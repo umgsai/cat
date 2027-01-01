@@ -28,8 +28,6 @@ import java.util.Map.Entry;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.google.common.base.Splitter;
@@ -55,19 +53,24 @@ import com.dianping.cat.report.page.state.service.StateReportService;
 import com.dianping.cat.system.page.router.service.RouterConfigService;
 import com.dianping.cat.system.page.router.task.RouterConfigBuilder;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class RouterConfigAdjustor {
-	private static final Logger LOGGER = LoggerFactory.getLogger(RouterConfigAdjustor.class);
-
+	@Setter
 	@Resource
 	private StateReportService stateReportService;
 
+	@Setter
 	@Resource
 	private RouterConfigManager routerConfigManager;
 
 	@Resource
 	private RouterConfigService routerConfigService;
 
+	@Setter
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
@@ -299,7 +302,7 @@ public class RouterConfigAdjustor {
 			routerConfigService.insertDailyReport(dailyReport, binaryContent);
 			return true;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to update router config to database.", e);
+			log.error("Unable to update router config to database.", e);
 			Cat.logError(e);
 			return false;
 		}
@@ -309,19 +312,7 @@ public class RouterConfigAdjustor {
 		dailyReportRepository = dailyReportDao;
 	}
 
-	public void setRouterConfigManager(RouterConfigManager configManager) {
-		this.routerConfigManager = configManager;
-	}
-
 	public void setRouterService(RouterConfigService routerService) {
 		this.routerConfigService = routerService;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
-	}
-
-	public void setStateReportService(StateReportService stateReportService) {
-		this.stateReportService = stateReportService;
 	}
 }

@@ -6,17 +6,27 @@ import static com.dianping.cat.home.dependency.graph.Constants.ENTITY_TOPOLOGY_N
 import com.dianping.cat.home.dependency.graph.BaseEntity;
 import com.dianping.cat.home.dependency.graph.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class TopologyNode extends BaseEntity<TopologyNode> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_type;
 
+   @Setter
    private int m_status;
 
+   @Setter
    private String m_des = "";
 
+   @Setter
    private String m_link = "";
 
+   @Setter
    private int m_weight;
 
    public TopologyNode() {
@@ -98,36 +108,6 @@ public class TopologyNode extends BaseEntity<TopologyNode> {
       }
 
       m_weight = other.getWeight();
-   }
-
-   public TopologyNode setDes(String des) {
-      m_des = des;
-      return this;
-   }
-
-   public TopologyNode setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public TopologyNode setLink(String link) {
-      m_link = link;
-      return this;
-   }
-
-   public TopologyNode setStatus(int status) {
-      m_status = status;
-      return this;
-   }
-
-   public TopologyNode setType(String type) {
-      m_type = type;
-      return this;
-   }
-
-   public TopologyNode setWeight(int weight) {
-      m_weight = weight;
-      return this;
    }
 
 }

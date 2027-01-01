@@ -36,9 +36,12 @@ import com.dianping.cat.report.ReportDelegate;
 import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
+import lombok.Setter;
+
 @Component("stateDelegate")
 public class StateDelegate implements ReportDelegate<StateReport> {
 
+	@Setter
 	@Resource
 	private TaskManager taskManager;
 
@@ -124,10 +127,6 @@ public class StateDelegate implements ReportDelegate<StateReport> {
 	@Override
 	public StateReport parseXml(String xml) throws Exception {
 		return DefaultSaxParser.parse(xml);
-	}
-
-	public void setTaskManager(TaskManager taskManager) {
-		this.taskManager = taskManager;
 	}
 
 	public void setBucketManager(ReportBucketManager bucketManager) {

@@ -28,38 +28,63 @@ import java.util.Map;
 
 import com.dianping.cat.helper.JsonBuilder;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class LineChart {
 
 	private transient SimpleDateFormat m_sdf = new SimpleDateFormat("yyyy/MM/dd HH:mm");
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private int m_size;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private long m_step;
 
 	private String m_start;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private List<String> m_subTitles = new ArrayList<String>();
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_title;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_unit = "Value/分钟";
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_id;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_htmlTitle;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private List<double[]> m_values = new ArrayList<double[]>();
 
 	private List<Double[]> m_valueObjects = new ArrayList<Double[]>();
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private List<Map<Long, Double>> m_datas = new ArrayList<Map<Long, Double>>();
 
 	private double[] m_ylabel;
 
 	private Double m_minYlabel = 0D;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private Double m_maxYlabel;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private long m_minTickInterval;
 
 	private boolean m_yEnabled = true;
@@ -93,11 +118,6 @@ public class LineChart {
 		return m_datas;
 	}
 
-	public LineChart setDatas(List<Map<Long, Double>> datas) {
-		m_datas = datas;
-		return this;
-	}
-
 	public String getHtmlTitle() {
 		if (m_htmlTitle == null) {
 			return m_title;
@@ -106,18 +126,8 @@ public class LineChart {
 		}
 	}
 
-	public LineChart setHtmlTitle(String htmlTitle) {
-		m_htmlTitle = htmlTitle;
-		return this;
-	}
-
 	public String getId() {
 		return m_id;
-	}
-
-	public LineChart setId(String id) {
-		m_id = id;
-		return this;
 	}
 
 	public String getJsonString() {
@@ -127,11 +137,6 @@ public class LineChart {
 
 	public Double getMaxYlabel() {
 		return m_maxYlabel;
-	}
-
-	public LineChart setMaxYlabel(Double maxYlabel) {
-		m_maxYlabel = maxYlabel;
-		return this;
 	}
 
 	public Double getMinYlable() {
@@ -147,11 +152,6 @@ public class LineChart {
 		return m_size;
 	}
 
-	public LineChart setSize(int size) {
-		m_size = size;
-		return this;
-	}
-
 	public String getStart() {
 		return m_start;
 	}
@@ -165,36 +165,16 @@ public class LineChart {
 		return m_step;
 	}
 
-	public LineChart setStep(long step) {
-		m_step = step;
-		return this;
-	}
-
 	public List<String> getSubTitles() {
 		return m_subTitles;
-	}
-
-	public LineChart setSubTitles(List<String> subTitles) {
-		m_subTitles = subTitles;
-		return this;
 	}
 
 	public String getTitle() {
 		return m_title;
 	}
 
-	public LineChart setTitle(String title) {
-		m_title = title;
-		return this;
-	}
-
 	public String getUnit() {
 		return m_unit;
-	}
-
-	public LineChart setUnit(String unit) {
-		m_unit = unit;
-		return this;
 	}
 
 	public List<Double[]> getValueObjects() {
@@ -203,11 +183,6 @@ public class LineChart {
 
 	public List<double[]> getValues() {
 		return m_values;
-	}
-
-	public LineChart setValues(List<double[]> values) {
-		m_values = values;
-		return this;
 	}
 
 	public double[] getValues(int index) {
@@ -243,10 +218,6 @@ public class LineChart {
 
 	public long getMinTickInterval() {
 		return m_minTickInterval;
-	}
-
-	public void setMinTickInterval(long minTickInterval) {
-		m_minTickInterval = minTickInterval;
 	}
 
 	public double queryMinYlable(final Map<String, Double[]> datas) {

@@ -29,9 +29,12 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component("storage-historical")
 public class HistoricalStorageService extends BaseHistoricalModelService<StorageReport> {
 
+	@Setter
 	@Resource
 	private StorageReportService reportService;
 
@@ -50,10 +53,6 @@ public class HistoricalStorageService extends BaseHistoricalModelService<Storage
 
 	private StorageReport getReportFromDatabase(long timestamp, String id) throws Exception {
 		return reportService.queryReport(id, new Date(timestamp), new Date(timestamp + TimeHelper.ONE_HOUR));
-	}
-
-	public void setReportService(StorageReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

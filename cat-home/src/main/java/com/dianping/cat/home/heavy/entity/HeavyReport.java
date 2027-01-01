@@ -6,17 +6,27 @@ import static com.dianping.cat.home.heavy.Constants.ENTITY_HEAVY_REPORT;
 import com.dianping.cat.home.heavy.BaseEntity;
 import com.dianping.cat.home.heavy.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class HeavyReport extends BaseEntity<HeavyReport> {
+   @Setter
    private String m_domain;
 
+   @Setter
    private java.util.Date m_startTime;
 
+   @Setter
    private java.util.Date m_endTime;
 
+   @Setter
    private HeavySql m_heavySql;
 
+   @Setter
    private HeavyCall m_heavyCall;
 
+   @Setter
    private HeavyCache m_heavyCache;
 
    public HeavyReport() {
@@ -90,36 +100,6 @@ public class HeavyReport extends BaseEntity<HeavyReport> {
       if (other.getEndTime() != null) {
          m_endTime = other.getEndTime();
       }
-   }
-
-   public HeavyReport setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public HeavyReport setEndTime(java.util.Date endTime) {
-      m_endTime = endTime;
-      return this;
-   }
-
-   public HeavyReport setHeavyCache(HeavyCache heavyCache) {
-      m_heavyCache = heavyCache;
-      return this;
-   }
-
-   public HeavyReport setHeavyCall(HeavyCall heavyCall) {
-      m_heavyCall = heavyCall;
-      return this;
-   }
-
-   public HeavyReport setHeavySql(HeavySql heavySql) {
-      m_heavySql = heavySql;
-      return this;
-   }
-
-   public HeavyReport setStartTime(java.util.Date startTime) {
-      m_startTime = startTime;
-      return this;
    }
 
 }

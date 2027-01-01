@@ -24,8 +24,6 @@ import java.util.Map.Entry;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -38,10 +36,13 @@ import com.dianping.cat.report.ReportDelegate;
 import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("problemDelegate")
 public class ProblemDelegate implements ReportDelegate<ProblemReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ProblemDelegate.class);
-
+	@Setter
 	@Resource
 	private TaskManager taskManager;
 
@@ -63,7 +64,7 @@ public class ProblemDelegate implements ReportDelegate<ProblemReport> {
 				problemReportURLFilter.visitProblemReport(report);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to filter problem reports before saving, reportCount={}.",
+			log.error("Unable to filter problem reports before saving, reportCount={}.",
 					reports == null ? 0 : reports.size(), e);
 			Cat.logError(e);
 		}
@@ -121,10 +122,6 @@ public class ProblemDelegate implements ReportDelegate<ProblemReport> {
 	@Override
 	public ProblemReport parseXml(String xml) throws Exception {
 		return DefaultSaxParser.parse(xml);
-	}
-
-	public void setTaskManager(TaskManager taskManager) {
-		this.taskManager = taskManager;
 	}
 
 	public void setConfigManager(ServerFilterConfigManager configManager) {

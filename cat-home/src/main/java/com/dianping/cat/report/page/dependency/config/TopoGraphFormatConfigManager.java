@@ -21,8 +21,6 @@ package com.dianping.cat.report.page.dependency.config;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 
@@ -40,10 +38,11 @@ import com.dianping.cat.home.dependency.format.entity.ProductLine;
 import com.dianping.cat.home.dependency.format.entity.TopoGraphFormatConfig;
 import com.dianping.cat.home.dependency.format.transform.DefaultSaxParser;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class TopoGraphFormatConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(TopoGraphFormatConfigManager.class);
-
 	private static final String CONFIG_NAME = "topoGraphFormat";
 
 	@Resource
@@ -104,11 +103,11 @@ public class TopoGraphFormatConfigManager {
 				configId = configDO.getId();
 				config = DefaultSaxParser.parse(content);
 			} catch (Exception ex) {
-				LOGGER.error("Unable to create default topology graph format config, configName={}.", CONFIG_NAME, ex);
+				log.error("Unable to create default topology graph format config, configName={}.", CONFIG_NAME, ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize topology graph format config, configName={}.", CONFIG_NAME, e);
+			log.error("Unable to initialize topology graph format config, configName={}.", CONFIG_NAME, e);
 			Cat.logError(e);
 		}
 		if (config == null) {
@@ -121,7 +120,7 @@ public class TopoGraphFormatConfigManager {
 			config = DefaultSaxParser.parse(xml);
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to insert topology graph format config, xmlLength={}.", xml == null ? 0 : xml.length(),
+			log.error("Unable to insert topology graph format config, xmlLength={}.", xml == null ? 0 : xml.length(),
 			      e);
 			Cat.logError(e);
 			return false;
@@ -154,7 +153,7 @@ public class TopoGraphFormatConfigManager {
 				configDO.setContent(config.toString());
 				configRepository.updateByPK(configDO);
 			} catch (Exception e) {
-				LOGGER.error("Unable to store topology graph format config, configName={}, configId={}.", CONFIG_NAME,
+				log.error("Unable to store topology graph format config, configName={}, configId={}.", CONFIG_NAME,
 				      configId, e);
 				Cat.logError(e);
 				return false;

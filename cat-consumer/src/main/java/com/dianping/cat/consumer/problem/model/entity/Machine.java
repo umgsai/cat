@@ -11,7 +11,12 @@ import java.util.Map;
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Machine extends BaseEntity<Machine> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_ip;
 
    private List<Entry> m_entries = new ArrayList<Entry>();
@@ -105,11 +110,6 @@ public class Machine extends BaseEntity<Machine> {
 
    public Entity removeEntity(String id) {
       return m_entities.remove(id);
-   }
-
-   public Machine setIp(String ip) {
-      m_ip = ip;
-      return this;
    }
 
 }

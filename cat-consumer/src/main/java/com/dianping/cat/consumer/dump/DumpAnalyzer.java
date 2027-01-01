@@ -30,7 +30,6 @@ import com.dianping.cat.report.ReportManager;
 import com.dianping.cat.statistic.ServerStatisticManager;
 import com.dianping.cat.support.Threads;
 import jakarta.annotation.Resource;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.message.storage.MessageDumper;
@@ -39,20 +38,25 @@ import com.dianping.cat.message.storage.MessageFinderManager;
 
 import java.util.concurrent.TimeUnit;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + DumpAnalyzer.ID)
 @Scope("prototype")
 public class DumpAnalyzer extends AbstractMessageAnalyzer<Object> {
-	private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(DumpAnalyzer.class);
-
 	public static final String ID = "dump";
 
 
+	@Setter
 	@Resource(name = "serverStatisticManager")
 	private ServerStatisticManager serverStatisticManager;
 
+	@Setter
 	@Resource(name = "messageDumperManager")
 	private MessageDumperManager dumperManager;
 
+	@Setter
 	@Resource(name = "messageFinderManager")
 	private MessageFinderManager finderManager;
 
@@ -73,7 +77,7 @@ public class DumpAnalyzer extends AbstractMessageAnalyzer<Object> {
 			dumperManager.close(hour);
 			t.setStatus(Transaction.SUCCESS);
 		} catch (Exception e) {
-			LOGGER.error("Unable to close message storage, hour={}.", hour, e);
+			log.error("Unable to close message storage, hour={}.", hour, e);
 			t.setStatus(e);
 		} finally {
 			t.complete();
@@ -128,7 +132,7 @@ public class DumpAnalyzer extends AbstractMessageAnalyzer<Object> {
 				handledByDumper = processWithStorage(tree, messageId, messageId.getHour());
 			}
 		} catch (Exception e) {
-			LOGGER.warn("Unable to dump message tree, domain={}, messageId={}.", tree.getDomain(), tree.getMessageId(), e);
+			log.warn("Unable to dump message tree, domain={}, messageId={}.", tree.getDomain(), tree.getMessageId(), e);
 		} finally {
 			if (!handledByDumper) {
 				BufReleaseHelper.release(tree.getBuffer());
@@ -148,18 +152,6 @@ public class DumpAnalyzer extends AbstractMessageAnalyzer<Object> {
 			serverStatisticManager.addPigeonTimeError(1);
 			return false;
 		}
-	}
-
-	public void setDumperManager(MessageDumperManager dumperManager) {
-		this.dumperManager = dumperManager;
-	}
-
-	public void setFinderManager(MessageFinderManager finderManager) {
-		this.finderManager = finderManager;
-	}
-
-	public void setServerStatisticManager(ServerStatisticManager serverStatisticManager) {
-		this.serverStatisticManager = serverStatisticManager;
 	}
 
 	private boolean shouldDiscard(MessageId id) {

@@ -23,9 +23,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.analysis.AbstractMessageAnalyzer;
 import com.dianping.cat.analysis.ContainerMessageAnalyzerFactory;
 import com.dianping.cat.analysis.MessageAnalyzer;
@@ -39,11 +36,12 @@ import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + ProblemAnalyzer.ID)
 @Scope("prototype")
 public class ProblemAnalyzer extends AbstractMessageAnalyzer<ProblemReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ProblemAnalyzer.class);
-
 	public static final String ID = "problem";
 
 	@Resource(name = ProblemAnalyzer.ID + "ReportManager")
@@ -89,7 +87,7 @@ public class ProblemAnalyzer extends AbstractMessageAnalyzer<ProblemReport> {
 		}
 		if (problemHandlers == null) {
 			problemHandlers = Collections.emptyList();
-			LOGGER.warn("Problem analyzer has no configured handlers, keep empty handler list.");
+			log.warn("Problem analyzer has no configured handlers, keep empty handler list.");
 		} else {
 			// Copy the container-provided list before it is read on the hot path.
 			problemHandlers = new ArrayList<ProblemHandler>(problemHandlers);

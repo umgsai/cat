@@ -31,7 +31,12 @@ import com.dianping.cat.alarm.rule.entity.Condition;
 import com.dianping.cat.alarm.rule.entity.Config;
 import com.dianping.cat.helper.MetricType;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class AlarmRule {
+	@Setter
+	@Accessors(prefix = "m_")
 	private Map<String, Map<MetricType, List<Config>>> m_configs;
 
 	public AlarmRule(Map<String, Map<MetricType, List<Config>>> configs) {
@@ -72,10 +77,6 @@ public class AlarmRule {
 
 	public Map<String, Map<MetricType, List<Config>>> getConfigs() {
 		return m_configs;
-	}
-
-	public void setConfigs(Map<String, Map<MetricType, List<Config>>> configs) {
-		this.m_configs = configs;
 	}
 
 	/**

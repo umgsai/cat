@@ -25,22 +25,19 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.nio.charset.StandardCharsets;
 
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.alarm.spi.config.SenderConfigManager;
 
 import jakarta.annotation.Resource;
 
-public abstract class AbstractSender implements Sender {
-    private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(AbstractSender.class);
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public abstract class AbstractSender implements Sender {
+    @Setter
     @Resource
     protected SenderConfigManager senderConfigManager;
-
-    public void setSenderConfigManager(SenderConfigManager senderConfigManager) {
-        this.senderConfigManager = senderConfigManager;
-    }
 
     private boolean httpGetSend(String successCode, String urlPrefix, String urlPars) {
         URL url = null;
@@ -62,12 +59,12 @@ public abstract class AbstractSender implements Sender {
                 sendSuccess = true;
                 return true;
             } else {
-                LOGGER.warn("Alert HTTP GET returned unexpected response, urlPrefix={}, successCode={}, response={}.",
+                log.warn("Alert HTTP GET returned unexpected response, urlPrefix={}, successCode={}, response={}.",
                         urlPrefix, successCode, response);
                 return false;
             }
         } catch (Exception e) {
-            LOGGER.error("Unable to send alert by HTTP GET, urlPrefix={}, urlPars={}.", urlPrefix, urlPars, e);
+            log.error("Unable to send alert by HTTP GET, urlPrefix={}, urlPars={}.", urlPrefix, urlPars, e);
             return false;
         } finally {
             try {
@@ -75,7 +72,7 @@ public abstract class AbstractSender implements Sender {
                     in.close();
                 }
             } catch (IOException e) {
-                LOGGER.warn("Unable to close alert HTTP GET response stream, urlPrefix={}.", urlPrefix, e);
+                log.warn("Unable to close alert HTTP GET response stream, urlPrefix={}.", urlPrefix, e);
             }
             if (!sendSuccess) {
                 recordSendLog(urlPrefix, urlPars);
@@ -110,12 +107,12 @@ public abstract class AbstractSender implements Sender {
                 sendSuccess = true;
                 return true;
             } else {
-                LOGGER.warn("Alert HTTP POST returned unexpected response, urlPrefix={}, successCode={}, response={}.",
+                log.warn("Alert HTTP POST returned unexpected response, urlPrefix={}, successCode={}, response={}.",
                         urlPrefix, successCode, response);
                 return false;
             }
         } catch (Exception e) {
-            LOGGER.error("Unable to send alert by HTTP POST, urlPrefix={}, contentLength={}.", urlPrefix,
+            log.error("Unable to send alert by HTTP POST, urlPrefix={}, contentLength={}.", urlPrefix,
                     content == null ? 0 : content.length(), e);
             return false;
         } finally {
@@ -127,7 +124,7 @@ public abstract class AbstractSender implements Sender {
                     writer.close();
                 }
             } catch (IOException e) {
-                LOGGER.warn("Unable to close alert HTTP POST resources, urlPrefix={}.", urlPrefix, e);
+                log.warn("Unable to close alert HTTP POST resources, urlPrefix={}.", urlPrefix, e);
             }
             if (!sendSuccess) {
                 recordSendLog(urlPrefix, content);
@@ -141,7 +138,7 @@ public abstract class AbstractSender implements Sender {
         } else if ("post".equalsIgnoreCase(type)) {
             return httpPostSend(successCode, urlPrefix, urlPars);
         } else {
-            LOGGER.error("Illegal alert sender request type, type={}, urlPrefix={}.", type, urlPrefix);
+            log.error("Illegal alert sender request type, type={}, urlPrefix={}.", type, urlPrefix);
             Cat.logError(new RuntimeException("Illegal request type: " + type));
             return false;
         }
@@ -154,7 +151,7 @@ public abstract class AbstractSender implements Sender {
     }
 
     private void recordSendLog(String urlPrefix, String paras) {
-        LOGGER.error("Alert send failed, urlPrefix={}, paras={}.", urlPrefix, paras, new AlertSendException());
+        log.error("Alert send failed, urlPrefix={}, paras={}.", urlPrefix, paras, new AlertSendException());
         Cat.logError(urlPrefix + "---" + paras, new AlertSendException());
     }
 

@@ -6,9 +6,15 @@ import static com.dianping.cat.consumer.transaction.model.Constants.ENTITY_DURAT
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Duration extends BaseEntity<Duration> {
+   @Setter
    private int m_value;
 
+   @Setter
    private int m_count;
 
    public Duration() {
@@ -70,16 +76,6 @@ public class Duration extends BaseEntity<Duration> {
       assertAttributeEquals(other, ENTITY_DURATION, ATTR_VALUE, m_value, other.getValue());
 
       m_count = other.getCount();
-   }
-
-   public Duration setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public Duration setValue(int value) {
-      m_value = value;
-      return this;
    }
 
 }

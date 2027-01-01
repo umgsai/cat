@@ -6,15 +6,24 @@ import static com.dianping.cat.configuration.web.url.Constants.ENTITY_PATTERN_IT
 import com.dianping.cat.configuration.web.url.BaseEntity;
 import com.dianping.cat.configuration.web.url.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class PatternItem extends BaseEntity<PatternItem> {
+   @Setter
    private String m_group;
 
+   @Setter
    private String m_name;
 
+   @Setter
    private String m_pattern;
 
+   @Setter
    private String m_domain;
 
+   @Setter
    private int m_id;
 
    public PatternItem() {
@@ -90,31 +99,6 @@ public class PatternItem extends BaseEntity<PatternItem> {
       }
 
       m_id = other.getId();
-   }
-
-   public PatternItem setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public PatternItem setGroup(String group) {
-      m_group = group;
-      return this;
-   }
-
-   public PatternItem setId(int id) {
-      m_id = id;
-      return this;
-   }
-
-   public PatternItem setName(String name) {
-      m_name = name;
-      return this;
-   }
-
-   public PatternItem setPattern(String pattern) {
-      m_pattern = pattern;
-      return this;
    }
 
 }

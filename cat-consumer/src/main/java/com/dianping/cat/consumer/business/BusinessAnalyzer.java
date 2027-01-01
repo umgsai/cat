@@ -32,17 +32,17 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.report.DefaultReportManager.StoragePolicy;
 import com.dianping.cat.report.ReportManager;
 import jakarta.annotation.Resource;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + BusinessAnalyzer.ID)
 @Scope("prototype")
 public class BusinessAnalyzer extends AbstractMessageAnalyzer<BusinessReport> {
-	private static final org.slf4j.Logger LOGGER = LoggerFactory.getLogger(BusinessAnalyzer.class);
-
 	public static final String ID = "business";
 
 	@Resource(name = BusinessAnalyzer.ID + "ReportManager")
@@ -136,7 +136,7 @@ public class BusinessAnalyzer extends AbstractMessageAnalyzer<BusinessReport> {
 			boolean result = businessConfigManager.insertBusinessConfigIfNotExist(domain, name, config);
 
 			if (!result) {
-				LOGGER.error("error when insert business config info, domain {}, metricName {}", domain, name);
+				log.error("error when insert business config info, domain {}, metricName {}", domain, name);
 			}
 		}
 	}

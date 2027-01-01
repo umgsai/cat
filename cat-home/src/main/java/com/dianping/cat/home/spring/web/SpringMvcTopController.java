@@ -50,6 +50,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 @Controller
 public class SpringMvcTopController {
 	private final SimpleDateFormat hourlyFormat = new SimpleDateFormat("yyyyMMddHH");
@@ -71,21 +74,27 @@ public class SpringMvcTopController {
 	@Resource
 	private StateBuilder stateBuilder;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private TopReportService topReportService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource(name = "topModelService")
 	private ModelService<TopReport> topModelService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource(name = "transactionModelService")
 	private ModelService<TransactionReport> transactionModelService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource(name = "problemModelService")
 	private ModelService<ProblemReport> problemModelService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private TransactionMergeHelper transactionMergeHelper;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private JsonBuilder jsonBuilder;
 
@@ -413,30 +422,6 @@ public class SpringMvcTopController {
 			}
 		}
 		return date;
-	}
-
-	void setJsonBuilder(JsonBuilder jsonBuilder) {
-		this.jsonBuilder = jsonBuilder;
-	}
-
-	void setProblemModelService(ModelService<ProblemReport> problemModelService) {
-		this.problemModelService = problemModelService;
-	}
-
-	void setTopModelService(ModelService<TopReport> topModelService) {
-		this.topModelService = topModelService;
-	}
-
-	void setTopReportService(TopReportService topReportService) {
-		this.topReportService = topReportService;
-	}
-
-	void setTransactionMergeHelper(TransactionMergeHelper transactionMergeHelper) {
-		this.transactionMergeHelper = transactionMergeHelper;
-	}
-
-	void setTransactionModelService(ModelService<TransactionReport> transactionModelService) {
-		this.transactionModelService = transactionModelService;
 	}
 
 	private TopMetric topMetric(long date, int minute, int minuteCount, int topCount) {

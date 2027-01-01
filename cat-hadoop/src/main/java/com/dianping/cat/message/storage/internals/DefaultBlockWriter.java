@@ -35,10 +35,16 @@ import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class DefaultBlockWriter implements BlockWriter {
 
+	@Setter
 	private BucketManager m_bucketManager;
 
+	@Setter
 	private ServerStatisticManager m_statisticManager;
 
 	private int m_index;
@@ -143,14 +149,6 @@ public class DefaultBlockWriter implements BlockWriter {
 				break;
 			}
 		}
-	}
-
-	public void setBucketManager(BucketManager bucketManager) {
-		m_bucketManager = bucketManager;
-	}
-
-	public void setStatisticManager(ServerStatisticManager statisticManager) {
-		m_statisticManager = statisticManager;
 	}
 
 }

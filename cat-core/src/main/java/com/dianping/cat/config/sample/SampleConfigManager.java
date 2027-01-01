@@ -21,9 +21,7 @@ package com.dianping.cat.config.sample;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -35,10 +33,11 @@ import com.dianping.cat.sample.transform.DefaultSaxParser;
 import com.dianping.cat.task.TimerSyncTask;
 import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class SampleConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SampleConfigManager.class);
-
 	private static final String CONFIG_NAME = "sampleConfig";
 
 	@Resource
@@ -79,10 +78,10 @@ public class SampleConfigManager {
 			configId = config.getId();
 			modifyTime = config.getUpdateTime().getTime();
 			this.config = DefaultSaxParser.parse(content);
-			LOGGER.info("Loaded sample config from repository, configId={}, modifyTime={}.", configId,
+			log.info("Loaded sample config from repository, configId={}, modifyTime={}.", configId,
 					modifyTime);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Sample config is missing in repository, loading default content from fetcher.", e);
+			log.warn("Sample config is missing in repository, loading default content from fetcher.", e);
 
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -93,18 +92,18 @@ public class SampleConfigManager {
 				configRepository.insert(config);
 				configId = config.getId();
 				this.config = DefaultSaxParser.parse(content);
-				LOGGER.info("Initialized sample config from default content, configId={}.", configId);
+				log.info("Initialized sample config from default content, configId={}.", configId);
 			} catch (Exception ex) {
-				LOGGER.error("Unable to initialize sample config from default content.", ex);
+				log.error("Unable to initialize sample config from default content.", ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to load sample config from repository.", e);
+			log.error("Unable to load sample config from repository.", e);
 			Cat.logError(e);
 		}
 		if (config == null) {
 			config = new SampleConfig();
-			LOGGER.warn("Sample config is empty after initialization, using a new empty config.");
+			log.warn("Sample config is empty after initialization, using a new empty config.");
 		}
 
 		TimerSyncTask.getInstance().register(new SyncHandler() {
@@ -138,7 +137,7 @@ public class SampleConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse sample config xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(),
+			log.error("Unable to parse sample config xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(),
 					e);
 			Cat.logError(e);
 			return false;
@@ -155,7 +154,7 @@ public class SampleConfigManager {
 
 				this.config = DefaultSaxParser.parse(content);
 				this.modifyTime = modifyTime;
-				LOGGER.info("Refreshed sample config, configId={}, modifyTime={}.", configId, this.modifyTime);
+				log.info("Refreshed sample config, configId={}, modifyTime={}.", configId, this.modifyTime);
 			}
 		}
 	}
@@ -169,9 +168,9 @@ public class SampleConfigManager {
 				config.setName(CONFIG_NAME);
 				config.setContent(this.config.toString());
 				configRepository.updateByPK(config);
-				LOGGER.info("Stored sample config, configId={}.", configId);
+				log.info("Stored sample config, configId={}.", configId);
 			} catch (Exception e) {
-				LOGGER.error("Unable to store sample config, configId={}.", configId, e);
+				log.error("Unable to store sample config, configId={}.", configId, e);
 				Cat.logError(e);
 				return false;
 			}

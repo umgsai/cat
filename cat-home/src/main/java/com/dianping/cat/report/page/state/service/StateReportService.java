@@ -21,10 +21,8 @@ package com.dianping.cat.report.page.state.service;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.consumer.state.StateAnalyzer;
@@ -42,10 +40,11 @@ import com.dianping.cat.mybatis.data.WeeklyReportContentDO;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class StateReportService extends AbstractReportService<StateReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(StateReportService.class);
-
 	@Override
 	public StateReport makeReport(String domain, Date start, Date end) {
 		StateReport report = new StateReport(domain);
@@ -70,9 +69,9 @@ public class StateReportService extends AbstractReportService<StateReport> {
 
 				reportModel.accept(merger);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("State daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
+				log.warn("State daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to query state daily report, domain={}, period={}.", domain, new Date(startTime),
+				log.error("Unable to query state daily report, domain={}, period={}.", domain, new Date(startTime),
 						e);
 				Cat.logError(e);
 			}
@@ -138,7 +137,7 @@ public class StateReportService extends AbstractReportService<StateReport> {
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query state hourly report list, domain={}, period={}.", domain,
+				log.error("Unable to query state hourly report list, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -149,10 +148,10 @@ public class StateReportService extends AbstractReportService<StateReport> {
 
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("State hourly report content is missing, domain={}, reportId={}, period={}.", domain,
+						log.warn("State hourly report content is missing, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse state hourly report, domain={}, reportId={}, period={}.", domain,
+						log.error("Unable to parse state hourly report, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}
@@ -174,9 +173,9 @@ public class StateReportService extends AbstractReportService<StateReport> {
 
 			return queryFromMonthlyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("State monthly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("State monthly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query state monthly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query state monthly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new StateReport(domain);
@@ -190,9 +189,9 @@ public class StateReportService extends AbstractReportService<StateReport> {
 
 			return queryFromWeeklyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("State weekly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("State weekly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query state weekly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query state weekly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new StateReport(domain);

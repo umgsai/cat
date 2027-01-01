@@ -3,27 +3,42 @@ package com.dianping.cat.status.model.entity;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class OsInfo extends BaseEntity<OsInfo> {
+   @Setter
    private String m_name;
 
+   @Setter
    private String m_arch;
 
+   @Setter
    private String m_version;
 
+   @Setter
    private int m_availableProcessors;
 
+   @Setter
    private double m_systemLoadAverage;
 
+   @Setter
    private long m_processTime;
 
+   @Setter
    private long m_totalPhysicalMemory;
 
+   @Setter
    private long m_freePhysicalMemory;
 
+   @Setter
    private long m_committedVirtualMemory;
 
+   @Setter
    private long m_totalSwapSpace;
 
+   @Setter
    private long m_freeSwapSpace;
 
    public OsInfo() {
@@ -182,61 +197,6 @@ public class OsInfo extends BaseEntity<OsInfo> {
       m_totalSwapSpace = other.getTotalSwapSpace();
 
       m_freeSwapSpace = other.getFreeSwapSpace();
-   }
-
-   public OsInfo setArch(String arch) {
-      m_arch = arch;
-      return this;
-   }
-
-   public OsInfo setAvailableProcessors(int availableProcessors) {
-      m_availableProcessors = availableProcessors;
-      return this;
-   }
-
-   public OsInfo setCommittedVirtualMemory(long committedVirtualMemory) {
-      m_committedVirtualMemory = committedVirtualMemory;
-      return this;
-   }
-
-   public OsInfo setFreePhysicalMemory(long freePhysicalMemory) {
-      m_freePhysicalMemory = freePhysicalMemory;
-      return this;
-   }
-
-   public OsInfo setFreeSwapSpace(long freeSwapSpace) {
-      m_freeSwapSpace = freeSwapSpace;
-      return this;
-   }
-
-   public OsInfo setName(String name) {
-      m_name = name;
-      return this;
-   }
-
-   public OsInfo setProcessTime(long processTime) {
-      m_processTime = processTime;
-      return this;
-   }
-
-   public OsInfo setSystemLoadAverage(double systemLoadAverage) {
-      m_systemLoadAverage = systemLoadAverage;
-      return this;
-   }
-
-   public OsInfo setTotalPhysicalMemory(long totalPhysicalMemory) {
-      m_totalPhysicalMemory = totalPhysicalMemory;
-      return this;
-   }
-
-   public OsInfo setTotalSwapSpace(long totalSwapSpace) {
-      m_totalSwapSpace = totalSwapSpace;
-      return this;
-   }
-
-   public OsInfo setVersion(String version) {
-      m_version = version;
-      return this;
    }
 
 }

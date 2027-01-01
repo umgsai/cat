@@ -6,9 +6,15 @@ import static com.dianping.cat.consumer.transaction.model.Constants.ENTITY_STATU
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class StatusCode extends BaseEntity<StatusCode> {
+   @Setter
    private String m_id;
 
+   @Setter
    private long m_count;
 
    public StatusCode() {
@@ -70,16 +76,6 @@ public class StatusCode extends BaseEntity<StatusCode> {
       assertAttributeEquals(other, ENTITY_STATUSCODE, ATTR_ID, m_id, other.getId());
 
       m_count = other.getCount();
-   }
-
-   public StatusCode setCount(long count) {
-      m_count = count;
-      return this;
-   }
-
-   public StatusCode setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

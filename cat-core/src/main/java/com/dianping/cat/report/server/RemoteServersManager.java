@@ -26,11 +26,15 @@ import org.springframework.stereotype.Component;
 
 import com.dianping.cat.report.service.ModelPeriod;
 
+import lombok.Setter;
+
 @Component
 public class RemoteServersManager {
 
+	@Setter
 	private volatile Map<String, Set<String>> currentServers = new ConcurrentHashMap<String, Set<String>>();
 
+	@Setter
 	private volatile Map<String, Set<String>> lastServers = new ConcurrentHashMap<String, Set<String>>();
 
 	public Set<String> queryServers(String domain, long time) {
@@ -43,14 +47,6 @@ public class RemoteServersManager {
 		} else {
 			return null;
 		}
-	}
-
-	public void setCurrentServers(Map<String, Set<String>> currentServers) {
-		this.currentServers = currentServers;
-	}
-
-	public void setLastServers(Map<String, Set<String>> lastServers) {
-		this.lastServers = lastServers;
 	}
 
 }

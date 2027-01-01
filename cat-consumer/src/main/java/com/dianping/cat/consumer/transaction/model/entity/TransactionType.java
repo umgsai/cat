@@ -10,55 +10,80 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class TransactionType extends BaseEntity<TransactionType> {
+   @Setter
    private String m_id;
 
+   @Setter
    private long m_totalCount;
 
+   @Setter
    private long m_failCount;
 
+   @Setter
    private double m_failPercent;
 
+   @Setter
    private double m_min = 86400000d;
 
+   @Setter
    private double m_max = -1d;
 
+   @Setter
    private double m_avg;
 
+   @Setter
    private double m_sum;
 
+   @Setter
    private double m_sum2;
 
+   @Setter
    private double m_std;
 
+   @Setter
    private String m_successMessageUrl;
 
+   @Setter
    private String m_failMessageUrl;
 
    private Map<String, TransactionName> m_names = new ConcurrentHashMap<String, TransactionName>();
 
+   @Setter
    private double m_tps;
 
+   @Setter
    private double m_line95Value;
 
+   @Setter
    private double m_line99Value;
 
+   @Setter
    private double m_line999Value;
 
+   @Setter
    private double m_line90Value;
 
    private Map<Integer, Graph2> m_graph2s = new ConcurrentHashMap<Integer, Graph2>();
 
    private transient Map<Integer, AllDuration> m_allDurations = new ConcurrentHashMap<Integer, AllDuration>();
 
+   @Setter
    private GraphTrend m_graphTrend;
 
    private Map<Integer, Range2> m_range2s = new ConcurrentHashMap<Integer, Range2>();
 
+   @Setter
    private double m_line50Value;
 
+   @Setter
    private double m_line9999Value;
 
+   @Setter
    private String m_longestMessageUrl;
 
    private Map<String, String> m_dynamicAttributes = new LinkedHashMap<String, String>();
@@ -390,111 +415,6 @@ public class TransactionType extends BaseEntity<TransactionType> {
 
    public void setDynamicAttribute(String name, String value) {
       m_dynamicAttributes.put(name, value);
-   }
-
-   public TransactionType setAvg(double avg) {
-      m_avg = avg;
-      return this;
-   }
-
-   public TransactionType setFailCount(long failCount) {
-      m_failCount = failCount;
-      return this;
-   }
-
-   public TransactionType setFailMessageUrl(String failMessageUrl) {
-      m_failMessageUrl = failMessageUrl;
-      return this;
-   }
-
-   public TransactionType setFailPercent(double failPercent) {
-      m_failPercent = failPercent;
-      return this;
-   }
-
-   public TransactionType setGraphTrend(GraphTrend graphTrend) {
-      m_graphTrend = graphTrend;
-      return this;
-   }
-
-   public TransactionType setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public TransactionType setLine50Value(double line50Value) {
-      m_line50Value = line50Value;
-      return this;
-   }
-
-   public TransactionType setLine90Value(double line90Value) {
-      m_line90Value = line90Value;
-      return this;
-   }
-
-   public TransactionType setLine95Value(double line95Value) {
-      m_line95Value = line95Value;
-      return this;
-   }
-
-   public TransactionType setLine9999Value(double line9999Value) {
-      m_line9999Value = line9999Value;
-      return this;
-   }
-
-   public TransactionType setLine999Value(double line999Value) {
-      m_line999Value = line999Value;
-      return this;
-   }
-
-   public TransactionType setLine99Value(double line99Value) {
-      m_line99Value = line99Value;
-      return this;
-   }
-
-   public TransactionType setLongestMessageUrl(String longestMessageUrl) {
-      m_longestMessageUrl = longestMessageUrl;
-      return this;
-   }
-
-   public TransactionType setMax(double max) {
-      m_max = max;
-      return this;
-   }
-
-   public TransactionType setMin(double min) {
-      m_min = min;
-      return this;
-   }
-
-   public TransactionType setStd(double std) {
-      m_std = std;
-      return this;
-   }
-
-   public TransactionType setSuccessMessageUrl(String successMessageUrl) {
-      m_successMessageUrl = successMessageUrl;
-      return this;
-   }
-
-   public TransactionType setSum(double sum) {
-      m_sum = sum;
-      return this;
-   }
-
-   public TransactionType setSum2(double sum2) {
-      m_sum2 = sum2;
-      return this;
-   }
-
-   public TransactionType setTotalCount(long totalCount) {
-      m_totalCount = totalCount;
-      return this;
-   }
-
-   public TransactionType setTps(double tps) {
-      m_tps = tps;
-      return this;
    }
 
 }

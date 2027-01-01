@@ -30,8 +30,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Component;
@@ -59,10 +57,11 @@ import com.dianping.cat.system.page.business.config.BusinessTagConfigManager;
 
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class BusinessGraphCreator extends AbstractGraphCreator {
-	private static final Logger LOGGER = LoggerFactory.getLogger(BusinessGraphCreator.class);
-
 	@Resource
 	private CachedBusinessReportService cachedBusinessReportService;
 
@@ -137,7 +136,7 @@ public class BusinessGraphCreator extends AbstractGraphCreator {
 				lineChart.add(Chinese.BASELINE_VALUE, convertToMap(dataExtractor.extract(baselines), start, step));
 				charts.put(key, lineChart);
 			} catch (Exception e) {
-				LOGGER.error("Unable to build business line chart, key={}, start={}, end={}.", entry.getKey(), start, end,
+				log.error("Unable to build business line chart, key={}, start={}, end={}.", entry.getKey(), start, end,
 						e);
 				Cat.logError(e);
 			}
@@ -164,14 +163,14 @@ public class BusinessGraphCreator extends AbstractGraphCreator {
 				return builder.toString();
 			}
 		} catch (Exception ex) {
-			LOGGER.error("Unable to build business contact info, domain={}.", domainName, ex);
+			log.error("Unable to build business contact info, domain={}.", domainName, ex);
 			Cat.logError("build contact info error for doamin: " + domainName, ex);
 		}
 		return null;
 	}
 
 	public Map<String, LineChart> buildGraphByDomain(Date start, Date end, String domain) {
-		LOGGER.info("Building business graph by domain, domain={}, start={}, end={}.", domain, start, end);
+		log.info("Building business graph by domain, domain={}, start={}, end={}.", domain, start, end);
 
 		BusinessReportConfig config = businessConfigManager.queryConfigByDomain(domain);
 		HashMap<String, LineChart> result = new LinkedHashMap<String, LineChart>();
@@ -190,14 +189,14 @@ public class BusinessGraphCreator extends AbstractGraphCreator {
 			result.putAll(buildCharts(datas, baseLines, start, end, configs));
 			result.putAll(buildCharts(customDatas, customBaseLines, start, end, configs));
 		} else {
-			LOGGER.warn("Business report config is null while building graph by domain, domain={}.", domain);
+			log.warn("Business report config is null while building graph by domain, domain={}.", domain);
 		}
 
 		return result;
 	}
 
 	public Map<String, LineChart> buildGraphByTag(Date start, Date end, String tag) {
-		LOGGER.info("Building business graph by tag, tag={}, start={}, end={}.", tag, start, end);
+		log.info("Building business graph by tag, tag={}, start={}, end={}.", tag, start, end);
 
 		Tag tagConfig = businessTagConfigManager.findTag(tag);
 
@@ -243,7 +242,7 @@ public class BusinessGraphCreator extends AbstractGraphCreator {
 
 			return buildCharts(needed, baseLines, start, end, configs);
 		} else {
-			LOGGER.warn("Business tag config is missing while building graph, tag={}.", tag);
+			log.warn("Business tag config is missing while building graph, tag={}.", tag);
 			return new HashMap<String, LineChart>();
 		}
 	}
@@ -286,7 +285,7 @@ public class BusinessGraphCreator extends AbstractGraphCreator {
 
 	private Map<String, double[]> buildGraphData(BusinessReport report, BusinessReportConfig config) {
 		if (report == null) {
-			LOGGER.error("Business report is null before graph data extraction, configDomain={}, itemCount={}.",
+			log.error("Business report is null before graph data extraction, configDomain={}, itemCount={}.",
 					config == null ? null : config.getId(),
 					config == null ? 0 : config.getBusinessItemConfigs().size());
 		}
@@ -406,7 +405,7 @@ public class BusinessGraphCreator extends AbstractGraphCreator {
 
 				customBaseLines.put(key, baseLine);
 			} catch (Exception e) {
-				LOGGER.error("Unable to prepare custom baseline, currentDomain={}, customConfigId={}, start={}, end={}.",
+				log.error("Unable to prepare custom baseline, currentDomain={}, customConfigId={}, start={}, end={}.",
 						currentDomain, customConfig.getId(), start, end, e);
 				Cat.logError(e);
 			}
@@ -444,7 +443,7 @@ public class BusinessGraphCreator extends AbstractGraphCreator {
 
 				customDatas.put(key, data);
 			} catch (Exception e) {
-				LOGGER.error("Unable to prepare custom business data, currentDomain={}, customConfigId={}, start={}, end={}.",
+				log.error("Unable to prepare custom business data, currentDomain={}, customConfigId={}, start={}, end={}.",
 						currentDomain, customConfig.getId(), start, end, e);
 				Cat.logError(e);
 			}

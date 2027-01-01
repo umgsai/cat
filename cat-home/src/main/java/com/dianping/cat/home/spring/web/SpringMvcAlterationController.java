@@ -1,48 +1,41 @@
 package com.dianping.cat.home.spring.web;
 
-import java.io.IOException;
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
-import java.text.DateFormat;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
-import javax.servlet.RequestDispatcher;
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.consumer.storage.builder.StorageSQLBuilder;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.mybatis.AlterationRepository;
 import com.dianping.cat.mybatis.data.AlterationDO;
 import jakarta.annotation.Resource;
+import lombok.AccessLevel;
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+import javax.servlet.RequestDispatcher;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.io.UnsupportedEncodingException;
+import java.net.URLDecoder;
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+@Slf4j
 @Controller
 public class SpringMvcAlterationController {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringMvcAlterationController.class);
-
 	private static final String EMPTY = "N/A";
 
 	private final SimpleDateFormat minuteFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
 	private final SimpleDateFormat secondFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private AlterationRepository alterationRepository;
 
@@ -86,7 +79,7 @@ public class SpringMvcAlterationController {
 		} catch (EmptyResultDataAccessException e) {
 			// ignore it
 		} catch (Exception e) {
-			LOGGER.error("Unable to query alterations, startTime={}, endTime={}, type={}, domain={}, hostname={}.",
+			log.error("Unable to query alterations, startTime={}, endTime={}, type={}, domain={}, hostname={}.",
 					startTime, endTime, type, domain, hostname, e);
 			Cat.logError(e);
 		}
@@ -106,10 +99,6 @@ public class SpringMvcAlterationController {
 		model.put("startTime", startTime);
 		model.put("type", type);
 		return model;
-	}
-
-	void setAlterationRepository(AlterationRepository repository) {
-		alterationRepository = repository;
 	}
 
 	private String action(HttpServletRequest request) {
@@ -141,7 +130,7 @@ public class SpringMvcAlterationController {
 		try {
 			alt.setUrl(URLDecoder.decode(payload.url, "UTF-8"));
 		} catch (UnsupportedEncodingException e) {
-			LOGGER.warn("Unable to decode alteration url, domain={}, type={}, title={}.", payload.domain, payload.type,
+			log.warn("Unable to decode alteration url, domain={}, type={}, title={}.", payload.domain, payload.type,
 					payload.title, e);
 			Cat.logError(e);
 			alt.setUrl("");
@@ -162,7 +151,7 @@ public class SpringMvcAlterationController {
 				return minuteFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			LOGGER.warn("Unable to parse alteration endTime, value={}. Use current time.", value);
+			log.warn("Unable to parse alteration endTime, value={}. Use current time.", value);
 			return new Date();
 		}
 	}
@@ -292,7 +281,7 @@ public class SpringMvcAlterationController {
 				return secondFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			LOGGER.warn("Unable to parse alterationDate, value={}. Use current time.", value);
+			log.warn("Unable to parse alterationDate, value={}. Use current time.", value);
 			return new Date();
 		}
 	}
@@ -306,7 +295,7 @@ public class SpringMvcAlterationController {
 				return minuteFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			LOGGER.warn("Unable to parse alteration startTime, value={}. Use current time.", value);
+			log.warn("Unable to parse alteration startTime, value={}. Use current time.", value);
 			return new Date();
 		}
 	}
@@ -323,7 +312,7 @@ public class SpringMvcAlterationController {
 		String result;
 
 		if (isIllegalArgs(payload)) {
-			LOGGER.warn("Illegal alteration insert request, type={}, domain={}, hostname={}, title={}.", payload.type,
+			log.warn("Illegal alteration insert request, type={}, domain={}, hostname={}, title={}.", payload.type,
 					payload.domain, payload.hostname, payload.title);
 			result = "{\"status\":500, \"errorMessage\":\"lack args\"}";
 		} else {
@@ -333,14 +322,14 @@ public class SpringMvcAlterationController {
 				int count = alterationRepository.insert(alteration);
 
 				if (count == 0) {
-					LOGGER.warn("Alteration insert returned zero, type={}, domain={}, title={}.", alteration.getType(),
+					log.warn("Alteration insert returned zero, type={}, domain={}, title={}.", alteration.getType(),
 							alteration.getDomain(), alteration.getTitle());
 					result = "{\"status\":500}";
 				} else {
 					result = "{\"status\":200}";
 				}
 			} catch (Exception e) {
-				LOGGER.error("Unable to insert alteration, type={}, domain={}, title={}.", alteration.getType(),
+				log.error("Unable to insert alteration, type={}, domain={}, title={}.", alteration.getType(),
 						alteration.getDomain(), alteration.getTitle(), e);
 				Cat.logError(e);
 				result = "{\"status\":500}";

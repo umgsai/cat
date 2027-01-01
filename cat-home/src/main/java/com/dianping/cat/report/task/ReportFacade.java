@@ -26,7 +26,6 @@ import java.util.Map;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -52,10 +51,11 @@ import com.dianping.cat.report.task.current.CurrentReportBuilder;
 import com.dianping.cat.system.page.router.task.RouterConfigBuilder;
 import com.dianping.cat.task.TaskManager;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ReportFacade {
-	private static final org.slf4j.Logger SLF4J_LOGGER = LoggerFactory.getLogger(ReportFacade.class);
-
 	private static final int EXPECTED_REPORT_BUILDER_COUNT = 19;
 
 	@Resource(name = BusinessBaselineReportBuilder.ID)
@@ -120,7 +120,7 @@ public class ReportFacade {
 	public boolean builderReport(TaskDO task) {
 		try {
 			if (task == null) {
-				SLF4J_LOGGER.warn("Report build skipped because task is null.");
+				log.warn("Report build skipped because task is null.");
 				return false;
 			}
 			int type = task.getTaskType();
@@ -130,14 +130,14 @@ public class ReportFacade {
 			TaskBuilder reportBuilder = getReportBuilder(reportName);
 
 			if (reportBuilder == null) {
-				SLF4J_LOGGER.error("No report builder found, reportName={}, domain={}, type={}, period={}, taskId={}.",
+				log.error("No report builder found, reportName={}, domain={}, type={}, period={}, taskId={}.",
 						reportName, reportDomain, type, reportPeriod, task.getId());
 				Cat.logError(new RuntimeException("no report builder for type:" + " " + reportName));
 				return false;
 			} else {
 				boolean result = false;
 
-				SLF4J_LOGGER.info("Building report task, reportName={}, domain={}, type={}, period={}, taskId={}.",
+				log.info("Building report task, reportName={}, domain={}, type={}, period={}, taskId={}.",
 						reportName, reportDomain, type, reportPeriod, task.getId());
 				if (type == TaskManager.REPORT_HOUR) {
 					result = reportBuilder.buildHourlyTask(reportName, reportDomain, reportPeriod);
@@ -151,12 +151,12 @@ public class ReportFacade {
 				if (result) {
 					return result;
 				} else {
-					SLF4J_LOGGER.error("Report builder returned false, reportName={}, domain={}, type={}, period={}, taskId={}.",
+					log.error("Report builder returned false, reportName={}, domain={}, type={}, period={}, taskId={}.",
 							reportName, reportDomain, type, reportPeriod, task.getId());
 				}
 			}
 		} catch (Exception e) {
-			SLF4J_LOGGER.error("Error when building report, task={}.", task, e);
+			log.error("Error when building report, task={}.", task, e);
 			Cat.logError(e);
 			return false;
 		}
@@ -179,11 +179,11 @@ public class ReportFacade {
 			String message = String.format("Report facade requires %s Spring task builders but found %s, builders=%s.",
 					EXPECTED_REPORT_BUILDER_COUNT, taskBuilders.size(), taskBuilders.keySet());
 
-			SLF4J_LOGGER.error(message);
+			log.error(message);
 			throw new IllegalStateException(message);
 		}
 
-		SLF4J_LOGGER.info("Initialized report facade from Spring, builderCount={}, builders={}.",
+		log.info("Initialized report facade from Spring, builderCount={}, builders={}.",
 				taskBuilders.size(), taskBuilders.keySet());
 	}
 
@@ -246,11 +246,11 @@ public class ReportFacade {
 			return;
 		}
 		if (builder == null) {
-			SLF4J_LOGGER.error("Report task builder is not injected, key={}.", key);
+			log.error("Report task builder is not injected, key={}.", key);
 			return;
 		}
 		if (reportBuilders.containsKey(key) && reportBuilders.get(key) != builder) {
-			SLF4J_LOGGER.warn("Duplicate report task builder key found, key={}, oldClass={}, newClass={}.", key,
+			log.warn("Duplicate report task builder key found, key={}, oldClass={}, newClass={}.", key,
 					reportBuilders.get(key).getClass().getName(), builder.getClass().getName());
 		}
 		reportBuilders.put(key, builder);

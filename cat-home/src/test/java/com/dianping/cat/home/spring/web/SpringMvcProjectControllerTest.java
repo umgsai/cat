@@ -14,6 +14,10 @@ import org.junit.Test;
 import com.dianping.cat.mybatis.data.ProjectDO;
 import com.dianping.cat.service.ProjectService;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class SpringMvcProjectControllerTest {
 	@Test
 	public void shouldDefaultToDomainsAction() {
@@ -132,6 +136,8 @@ public class SpringMvcProjectControllerTest {
 	private static class StubProjectService extends ProjectService {
 		private final ConcurrentHashMap<String, String> m_domains = new ConcurrentHashMap<String, String>();
 
+		@Setter(AccessLevel.PACKAGE)
+		@Accessors(prefix = "m_")
 		private boolean m_failInsert;
 
 		private ProjectDO m_inserted;
@@ -178,10 +184,6 @@ public class SpringMvcProjectControllerTest {
 			m_inserted = project;
 			m_domains.put(project.getDomain(), project.getDomain());
 			return true;
-		}
-
-		void setFailInsert(boolean failInsert) {
-			m_failInsert = failInsert;
 		}
 
 		@Override

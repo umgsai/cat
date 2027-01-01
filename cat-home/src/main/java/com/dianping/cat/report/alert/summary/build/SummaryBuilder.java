@@ -25,14 +25,13 @@ import java.util.Map;
 import freemarker.template.Configuration;
 import freemarker.template.Template;
 import jakarta.annotation.PostConstruct;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 
-public abstract class SummaryBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SummaryBuilder.class);
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public abstract class SummaryBuilder {
 	public Configuration configuration;
 
 	protected abstract Map<Object, Object> generateModel(String domain, Date date);
@@ -45,7 +44,7 @@ public abstract class SummaryBuilder {
 			Template t = getConfiguration().getTemplate(getTemplateAddress());
 			t.process(dataMap, sw);
 		} catch (Exception e) {
-			LOGGER.error("Unable to generate alert summary html, builder={}, template={}, domain={}, date={}.",
+			log.error("Unable to generate alert summary html, builder={}, template={}, domain={}, date={}.",
 			      getID(), getTemplateAddress(), domain, date, e);
 			Cat.logError(e);
 		}
@@ -70,7 +69,7 @@ public abstract class SummaryBuilder {
 		try {
 			configuration.setClassForTemplateLoading(this.getClass(), "/freemaker");
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize alert summary template loading, builder={}, template={}.", getID(),
+			log.error("Unable to initialize alert summary template loading, builder={}, template={}.", getID(),
 			      getTemplateAddress(), e);
 			Cat.logError(e);
 		}

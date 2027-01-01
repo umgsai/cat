@@ -21,9 +21,7 @@ package com.dianping.cat.report.page.statistics.service;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -42,10 +40,11 @@ import com.dianping.cat.home.utilization.transform.DefaultNativeParser;
 import com.dianping.cat.report.page.statistics.task.utilization.UtilizationReportMerger;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class UtilizationReportService extends AbstractReportService<UtilizationReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(UtilizationReportService.class);
-
 	@Override
 	public UtilizationReport makeReport(String domain, Date start, Date end) {
 		UtilizationReport report = new UtilizationReport(domain);
@@ -69,9 +68,9 @@ public class UtilizationReportService extends AbstractReportService<UtilizationR
 				UtilizationReport reportModel = queryFromDailyBinary(report.getId(), domain);
 				reportModel.accept(merger);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Utilization daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
+				log.warn("Utilization daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to query utilization daily report, domain={}, period={}.", domain,
+				log.error("Unable to query utilization daily report, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -137,7 +136,7 @@ public class UtilizationReportService extends AbstractReportService<UtilizationR
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query utilization hourly report list, domain={}, period={}.", domain,
+				log.error("Unable to query utilization hourly report list, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -147,10 +146,10 @@ public class UtilizationReportService extends AbstractReportService<UtilizationR
 						UtilizationReport reportModel = queryFromHourlyBinary(report.getId(), report.getPeriod(), domain);
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("Utilization hourly report content is missing, domain={}, reportId={}, period={}.",
+						log.warn("Utilization hourly report content is missing, domain={}, reportId={}, period={}.",
 								domain, report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse utilization hourly report, domain={}, reportId={}, period={}.",
+						log.error("Unable to parse utilization hourly report, domain={}, reportId={}, period={}.",
 								domain, report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}
@@ -172,9 +171,9 @@ public class UtilizationReportService extends AbstractReportService<UtilizationR
 									.findReportByDomainNamePeriod(start, domain,	Constants.REPORT_UTILIZATION);
 			return queryFromMonthlyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Utilization monthly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Utilization monthly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query utilization monthly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query utilization monthly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new UtilizationReport(domain);
@@ -187,9 +186,9 @@ public class UtilizationReportService extends AbstractReportService<UtilizationR
 									.findReportByDomainNamePeriod(start, domain,	Constants.REPORT_UTILIZATION);
 			return queryFromWeeklyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Utilization weekly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Utilization weekly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query utilization weekly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query utilization weekly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new UtilizationReport(domain);

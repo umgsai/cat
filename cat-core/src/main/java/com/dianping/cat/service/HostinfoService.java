@@ -27,8 +27,6 @@ import java.util.regex.Pattern;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads;
@@ -40,15 +38,18 @@ import com.dianping.cat.mybatis.HostInfoRepository;
 import com.dianping.cat.mybatis.data.HostInfoDO;
 import com.dianping.cat.helper.TimeHelper;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class HostinfoService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(HostinfoService.class);
-
 	public static final String UNKNOWN_PROJECT = "UnknownProject";
 
 	@Resource
 	private HostInfoRepository hostInfoRepository;
 
+	@Setter
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
@@ -86,9 +87,9 @@ public class HostinfoService {
 					return null;
 				}
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Host info is missing by ip={}.", ip, e);
+				log.warn("Host info is missing by ip={}.", ip, e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to find hostinfo by ip={}.", ip, e);
+				log.error("Unable to find hostinfo by ip={}.", ip, e);
 				Cat.logError(e);
 			}
 			return null;
@@ -115,7 +116,7 @@ public class HostinfoService {
 
 		Threads.forGroup("Cat").start(new RefreshHost());
 		initialized = true;
-		LOGGER.info("HostinfoService started refresh task.");
+		log.info("HostinfoService started refresh task.");
 	}
 
 	private boolean insert(HostInfoDO hostinfo) {
@@ -140,12 +141,12 @@ public class HostinfoService {
 			boolean inserted = insert(info);
 
 			if (inserted) {
-				LOGGER.info("Inserted hostinfo, domain={}, ip={}.", domain, ip);
+				log.info("Inserted hostinfo, domain={}, ip={}.", domain, ip);
 				return true;
 			}
-			LOGGER.warn("Host info insert affected no rows, domain={}, ip={}.", domain, ip);
+			log.warn("Host info insert affected no rows, domain={}, ip={}.", domain, ip);
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to insert hostinfo, domain={}, ip={}.", domain, ip, e);
+			log.error("Unable to insert hostinfo, domain={}, ip={}.", domain, ip, e);
 			Cat.logError(e);
 		}
 		return false;
@@ -188,7 +189,7 @@ public class HostinfoService {
 				return null;
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to query hostname by ip={}.", ip, e);
+			log.error("Unable to query hostname by ip={}.", ip, e);
 			Cat.logError(e);
 		}
 
@@ -228,9 +229,9 @@ public class HostinfoService {
 			}
 			this.hostinfos = tmpHostInfos;
 			ipDomains = tmpIpDomains;
-			LOGGER.info("Refreshed hostinfo cache, hostCount={}.", hostinfos.size());
+			log.info("Refreshed hostinfo cache, hostCount={}.", hostinfos.size());
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to refresh hostinfo cache.", e);
+			log.error("Unable to refresh hostinfo cache.", e);
 			Cat.logError("initialize HostService error", e);
 		}
 	}
@@ -256,11 +257,11 @@ public class HostinfoService {
 
 		try {
 			hostInfoRepository.updateByPK(hostinfo);
-			LOGGER.info("Updated hostinfo, id={}, domain={}, ip={}.", hostinfo.getId(), hostinfo.getDomain(),
+			log.info("Updated hostinfo, id={}, domain={}, ip={}.", hostinfo.getId(), hostinfo.getDomain(),
 					hostinfo.getIp());
 			return true;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to update hostinfo, id={}, domain={}, ip={}.", hostinfo.getId(),
+			log.error("Unable to update hostinfo, id={}, domain={}, ip={}.", hostinfo.getId(),
 					hostinfo.getDomain(), hostinfo.getIp(), e);
 			Cat.logError(e);
 			return false;
@@ -269,10 +270,6 @@ public class HostinfoService {
 
 	public void setHostinfoDao(HostInfoRepository hostinfoDao) {
 		hostInfoRepository = hostinfoDao;
-	}
-
-	public void setServerConfigManager(ServerConfigManager manager) {
-		serverConfigManager = manager;
 	}
 
 	private boolean validateIp(String str) {
@@ -299,7 +296,7 @@ public class HostinfoService {
 				try {
 					Thread.sleep(TimeHelper.ONE_MINUTE);
 				} catch (InterruptedException e) {
-					LOGGER.warn("Host info refresh task interrupted.", e);
+					log.warn("Host info refresh task interrupted.", e);
 					Cat.logError(e);
 				}
 			}

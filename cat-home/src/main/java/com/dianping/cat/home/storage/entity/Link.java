@@ -6,7 +6,12 @@ import java.util.List;
 import com.dianping.cat.home.storage.BaseEntity;
 import com.dianping.cat.home.storage.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Link extends BaseEntity<Link> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_url;
 
    private List<String> m_pars = new ArrayList<String>();
@@ -70,11 +75,6 @@ public class Link extends BaseEntity<Link> {
       if (other.getUrl() != null) {
          m_url = other.getUrl();
       }
-   }
-
-   public Link setUrl(String url) {
-      m_url = url;
-      return this;
    }
 
 }

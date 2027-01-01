@@ -18,6 +18,10 @@
  */
 package com.dianping.cat.server;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public enum MetricType {
 
 	AVG("mean", "平均值"),
@@ -30,8 +34,10 @@ public enum MetricType {
 
 	COUNT("count", "个数");
 
+	@Setter
 	private String m_name;
 
+	@Setter
 	private String m_title;
 
 	private MetricType(String name, String title) {
@@ -53,16 +59,8 @@ public enum MetricType {
 		return m_name;
 	}
 
-	public void setName(String name) {
-		m_name = name;
-	}
-
 	public String getTitle() {
 		return m_title;
-	}
-
-	public void setTitle(String title) {
-		m_title = title;
 	}
 
 }

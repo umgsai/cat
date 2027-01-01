@@ -55,6 +55,8 @@ import com.dianping.cat.report.ReportManager;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + TransactionAnalyzer.ID)
 @Scope("prototype")
 public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionReport> {
@@ -63,15 +65,19 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 
 	private static final int m_statusCodeCountLimit = 100;
 
+	@Setter
 	@Resource(name = TransactionAnalyzer.ID + "ReportManager")
 	private ReportManager<TransactionReport> transactionReportManager;
 
+	@Setter
 	@Resource(name = "serverFilterConfigManager")
 	private ServerFilterConfigManager serverFilterConfigManager;
 
+	@Setter
 	@Resource(name = "tpValueStatisticConfigManager")
 	private TpValueStatisticConfigManager tpValueStatisticConfigManager;
 
+	@Setter
 	@Resource(name = "atomicMessageConfigManager")
 	private AtomicMessageConfigManager atomicMessageConfigManager;
 
@@ -645,22 +651,6 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 		public double getMin() {
 			return m_min;
 		}
-	}
-
-	public void setAtomicMessageConfigManager(AtomicMessageConfigManager atomicMessageConfigManager) {
-		this.atomicMessageConfigManager = atomicMessageConfigManager;
-	}
-
-	public void setServerFilterConfigManager(ServerFilterConfigManager serverFilterConfigManager) {
-		this.serverFilterConfigManager = serverFilterConfigManager;
-	}
-
-	public void setTpValueStatisticConfigManager(TpValueStatisticConfigManager tpValueStatisticConfigManager) {
-		this.tpValueStatisticConfigManager = tpValueStatisticConfigManager;
-	}
-
-	public void setTransactionReportManager(ReportManager<TransactionReport> transactionReportManager) {
-		this.transactionReportManager = transactionReportManager;
 	}
 
 	@Resource(name = "serverConfigManager")

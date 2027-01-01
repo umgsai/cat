@@ -11,15 +11,24 @@ import java.util.Set;
 import com.dianping.cat.consumer.storage.model.BaseEntity;
 import com.dianping.cat.consumer.storage.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class StorageReport extends BaseEntity<StorageReport> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_name;
 
+   @Setter
    private String m_type;
 
+   @Setter
    private java.util.Date m_startTime;
 
+   @Setter
    private java.util.Date m_endTime;
 
    private Set<String> m_ids = new LinkedHashSet<String>();
@@ -166,31 +175,6 @@ public class StorageReport extends BaseEntity<StorageReport> {
 
    public Machine removeMachine(String id) {
       return m_machines.remove(id);
-   }
-
-   public StorageReport setEndTime(java.util.Date endTime) {
-      m_endTime = endTime;
-      return this;
-   }
-
-   public StorageReport setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public StorageReport setName(String name) {
-      m_name = name;
-      return this;
-   }
-
-   public StorageReport setStartTime(java.util.Date startTime) {
-      m_startTime = startTime;
-      return this;
-   }
-
-   public StorageReport setType(String type) {
-      m_type = type;
-      return this;
    }
 
 }

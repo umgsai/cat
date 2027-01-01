@@ -33,8 +33,6 @@ import org.apache.hadoop.hdfs.protocol.AlreadyBeingCreatedException;
 import org.apache.hadoop.ipc.RemoteException;
 import org.apache.hadoop.security.AccessControlException;
 import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.dianping.cat.message.storage.hdfs.HdfsSystemManager;
 import com.dianping.cat.support.Threads.Task;
 
@@ -43,11 +41,17 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 
-public class HdfsUploader {
-	private static final Logger LOGGER = LoggerFactory.getLogger(HdfsUploader.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+@Accessors(prefix = "m_")
+public class HdfsUploader {
+	@Setter
 	private HdfsSystemManager m_fileSystemManager;
 
+	@Setter
 	private ServerConfigManager m_serverConfigManager;
 
 	private ThreadPoolExecutor m_executors;
@@ -161,17 +165,17 @@ public class HdfsUploader {
 				t.setStatus(e);
 
 				deleteFile(path);
-				LOGGER.error(String.format("Already being created (%s)!", path), e);
+				log.error(String.format("Already being created (%s)!", path), e);
 			} catch (AccessControlException e) {
 				Cat.logError(e);
 				t.setStatus(e);
 
 				deleteFile(path);
-				LOGGER.error(String.format("No permission to create HDFS file(%s)!", path), e);
+				log.error(String.format("No permission to create HDFS file(%s)!", path), e);
 			} catch (Exception e) {
 				Cat.logError(e);
 				t.setStatus(e);
-				LOGGER.error(String.format("Uploading file(%s) to HDFS(%s) failed!", file, path), e);
+				log.error(String.format("Uploading file(%s) to HDFS(%s) failed!", file, path), e);
 			} finally {
 				t.complete();
 			}
@@ -185,14 +189,6 @@ public class HdfsUploader {
 		} catch (Exception e) {
 			Cat.logError(e);
 		}
-	}
-
-	public void setFileSystemManager(HdfsSystemManager fileSystemManager) {
-		m_fileSystemManager = fileSystemManager;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		m_serverConfigManager = serverConfigManager;
 	}
 
 	public class Uploader implements Task {

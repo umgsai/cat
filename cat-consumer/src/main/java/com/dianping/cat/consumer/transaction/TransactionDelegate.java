@@ -38,9 +38,12 @@ import com.dianping.cat.report.ReportDelegate;
 import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
+import lombok.Setter;
+
 @Component("transactionDelegate")
 public class TransactionDelegate implements ReportDelegate<TransactionReport> {
 
+	@Setter
 	@Resource
 	private TaskManager taskManager;
 
@@ -50,9 +53,11 @@ public class TransactionDelegate implements ReportDelegate<TransactionReport> {
 	@Resource
 	private AllReportConfigManager allReportConfigManager;
 
+	@Setter
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
+	@Setter
 	@Resource
 	private AtomicMessageConfigManager atomicMessageConfigManager;
 
@@ -127,23 +132,11 @@ public class TransactionDelegate implements ReportDelegate<TransactionReport> {
 		return DefaultSaxParser.parse(xml);
 	}
 
-	public void setTaskManager(TaskManager taskManager) {
-		this.taskManager = taskManager;
-	}
-
 	public void setConfigManager(ServerFilterConfigManager configManager) {
 		serverFilterConfigManager = configManager;
 	}
 
 	public void setTransactionManager(AllReportConfigManager transactionManager) {
 		allReportConfigManager = transactionManager;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
-	}
-
-	public void setAtomicMessageConfigManager(AtomicMessageConfigManager atomicMessageConfigManager) {
-		this.atomicMessageConfigManager = atomicMessageConfigManager;
 	}
 }

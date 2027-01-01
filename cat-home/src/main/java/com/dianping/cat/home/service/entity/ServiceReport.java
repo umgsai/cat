@@ -9,11 +9,18 @@ import java.util.Map;
 import com.dianping.cat.home.service.BaseEntity;
 import com.dianping.cat.home.service.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class ServiceReport extends BaseEntity<ServiceReport> {
+   @Setter
    private java.util.Date m_startTime;
 
+   @Setter
    private String m_domain;
 
+   @Setter
    private java.util.Date m_endTime;
 
    private Map<String, Domain> m_domains = new LinkedHashMap<String, Domain>();
@@ -111,21 +118,6 @@ public class ServiceReport extends BaseEntity<ServiceReport> {
 
    public Domain removeDomain(String id) {
       return m_domains.remove(id);
-   }
-
-   public ServiceReport setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public ServiceReport setEndTime(java.util.Date endTime) {
-      m_endTime = endTime;
-      return this;
-   }
-
-   public ServiceReport setStartTime(java.util.Date startTime) {
-      m_startTime = startTime;
-      return this;
    }
 
 }

@@ -18,6 +18,9 @@
  */
 package com.dianping.cat.alarm.spi;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public enum AlertType {
 
 	Business("Business", "业务告警"),
@@ -32,6 +35,8 @@ public enum AlertType {
 
 	private String m_name;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private String m_title;
 
 	private AlertType(String name, String title) {
@@ -54,10 +59,6 @@ public enum AlertType {
 
 	public String getTitle() {
 		return m_title;
-	}
-
-	public void setTitle(String title) {
-		m_title = title;
 	}
 
 }

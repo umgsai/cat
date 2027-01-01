@@ -6,9 +6,15 @@ import java.util.Map;
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Entry extends BaseEntity<Entry> {
+   @Setter
    private String m_type;
 
+   @Setter
    private String m_status;
 
    private Map<Integer, Duration> m_durations = new LinkedHashMap<Integer, Duration>();
@@ -148,16 +154,6 @@ public class Entry extends BaseEntity<Entry> {
 
    public JavaThread removeThread(String id) {
       return m_threads.remove(id);
-   }
-
-   public Entry setStatus(String status) {
-      m_status = status;
-      return this;
-   }
-
-   public Entry setType(String type) {
-      m_type = type;
-      return this;
    }
 
 }

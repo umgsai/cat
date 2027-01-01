@@ -52,6 +52,9 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 @Controller
 public class SpringMvcStatisticsController {
 	private final SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd");
@@ -64,24 +67,31 @@ public class SpringMvcStatisticsController {
 
 	private final SimpleDateFormat summaryTimeFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private AlertSummaryExecutor alertSummaryExecutor;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ClientReportService clientReportService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private HeavyReportService heavyReportService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private JarReportService jarReportService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ProjectService projectService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ServiceReportService serviceReportService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private UtilizationReportService utilizationReportService;
 
@@ -147,34 +157,6 @@ public class SpringMvcStatisticsController {
 			buildAlertSummary(model, request);
 		}
 		return model;
-	}
-
-	void setAlertSummaryExecutor(AlertSummaryExecutor executor) {
-		alertSummaryExecutor = executor;
-	}
-
-	void setClientReportService(ClientReportService service) {
-		clientReportService = service;
-	}
-
-	void setHeavyReportService(HeavyReportService service) {
-		heavyReportService = service;
-	}
-
-	void setJarReportService(JarReportService service) {
-		jarReportService = service;
-	}
-
-	void setProjectService(ProjectService service) {
-		projectService = service;
-	}
-
-	void setServiceReportService(ServiceReportService service) {
-		serviceReportService = service;
-	}
-
-	void setUtilizationReportService(UtilizationReportService service) {
-		utilizationReportService = service;
 	}
 
 	private void buildAlertSummary(Map<String, Object> model, HttpServletRequest request) {

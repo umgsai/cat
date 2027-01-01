@@ -23,9 +23,15 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class SpringBackedMessageProcessor implements MessageProcessor, MessageFinder {
+	@Setter
 	private BlockDumperManager m_blockDumperManager;
 
+	@Setter
 	private MessageFinderManager m_finderManager;
 
 	private BlockDumper m_dumper;
@@ -135,13 +141,5 @@ public class SpringBackedMessageProcessor implements MessageProcessor, MessageFi
 		} catch (InterruptedException e) {
 			Thread.currentThread().interrupt();
 		}
-	}
-
-	public void setBlockDumperManager(BlockDumperManager blockDumperManager) {
-		m_blockDumperManager = blockDumperManager;
-	}
-
-	public void setFinderManager(MessageFinderManager finderManager) {
-		m_finderManager = finderManager;
 	}
 }

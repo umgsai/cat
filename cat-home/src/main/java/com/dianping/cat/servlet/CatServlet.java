@@ -27,15 +27,14 @@ import java.io.IOException;
 import java.io.PrintWriter;
 
 import org.springframework.context.ApplicationContext;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.home.spring.CatHomeSpringContextListener;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class CatServlet extends HttpServlet {
 	private static final long serialVersionUID = 1L;
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(CatServlet.class);
 
 	private Exception m_exception;
 
@@ -50,10 +49,10 @@ public class CatServlet extends HttpServlet {
 			if (context == null) {
 				throw new IllegalStateException("CAT home Spring context is not initialized.");
 			}
-			LOGGER.info("CAT servlet initialized with Spring context, beanCount={}.", context.getBeanDefinitionCount());
+			log.info("CAT servlet initialized with Spring context, beanCount={}.", context.getBeanDefinitionCount());
 		} catch (Exception e) {
 			m_exception = e;
-			LOGGER.error("Unable to initialize CAT servlet components.", e);
+			log.error("Unable to initialize CAT servlet components.", e);
 			throw new ServletException(e);
 		}
 	}

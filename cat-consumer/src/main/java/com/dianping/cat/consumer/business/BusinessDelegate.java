@@ -33,9 +33,12 @@ import com.dianping.cat.report.ReportDelegate;
 import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
+import lombok.Setter;
+
 @Component("businessDelegate")
 public class BusinessDelegate implements ReportDelegate<BusinessReport> {
 
+	@Setter
 	@Resource
 	private TaskManager taskManager;
 
@@ -93,10 +96,6 @@ public class BusinessDelegate implements ReportDelegate<BusinessReport> {
 	@Override
 	public boolean createHourlyTask(BusinessReport report) {
 		return taskManager.createTask(report.getStartTime(), report.getDomain(), BusinessAnalyzer.ID, TaskPolicy.DAILY);
-	}
-
-	public void setTaskManager(TaskManager taskManager) {
-		this.taskManager = taskManager;
 	}
 
 }

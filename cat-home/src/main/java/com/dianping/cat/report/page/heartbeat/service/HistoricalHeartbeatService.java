@@ -28,9 +28,12 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component("heartbeat-historical")
 public class HistoricalHeartbeatService extends BaseHistoricalModelService<HeartbeatReport> {
 
+	@Setter
 	@Resource
 	private HeartbeatReportService reportService;
 
@@ -49,10 +52,6 @@ public class HistoricalHeartbeatService extends BaseHistoricalModelService<Heart
 
 	private HeartbeatReport getReportFromDatabase(long timestamp, String domain) throws Exception {
 		return reportService.queryReport(domain, new Date(timestamp), new Date(timestamp + TimeHelper.ONE_HOUR));
-	}
-
-	public void setReportService(HeartbeatReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

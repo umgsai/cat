@@ -22,8 +22,6 @@ import java.util.List;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.dianping.cat.Cat;
@@ -33,15 +31,18 @@ import com.dianping.cat.mybatis.data.HourlyReportContentDO;
 import com.dianping.cat.mybatis.HourlyReportContentRepository;
 import com.dianping.cat.mybatis.HourlyReportRepository;
 
-public abstract class AbstractReportReloader implements ReportReloader {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AbstractReportReloader.class);
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public abstract class AbstractReportReloader implements ReportReloader {
 	@Resource
 	protected HourlyReportRepository hourlyReportRepository;
 
 	@Resource
 	protected HourlyReportContentRepository hourlyReportContentRepository;
 
+	@Setter
 	@Resource
 	protected ServerConfigManager serverConfigManager;
 
@@ -58,7 +59,7 @@ public abstract class AbstractReportReloader implements ReportReloader {
 			return true;
 		} catch (RuntimeException e) {
 			HourlyReportDO report = entity == null ? null : entity.getReport();
-			LOGGER.error("Unable to insert reloaded hourly report, reloader={}, reportName={}, domain={}, period={}.",
+			log.error("Unable to insert reloaded hourly report, reloader={}, reportName={}, domain={}, period={}.",
 					getId(), report == null ? null : report.getName(), report == null ? null : report.getDomain(),
 					report == null ? null : report.getPeriod(), e);
 			Cat.logError(e);
@@ -95,10 +96,10 @@ public abstract class AbstractReportReloader implements ReportReloader {
 	@Override
 	public boolean reload(long time) {
 		try {
-			LOGGER.info("Reloading hourly reports, reloader={}, time={}.", getId(), time);
+			log.info("Reloading hourly reports, reloader={}, time={}.", getId(), time);
 			List<ReportReloadEntity> reports = loadReport(time);
 
-			LOGGER.info("Loaded reports for reload, reloader={}, time={}, reportCount={}.", getId(), time,
+			log.info("Loaded reports for reload, reloader={}, time={}, reportCount={}.", getId(), time,
 					reports == null ? 0 : reports.size());
 			boolean success = true;
 			for (ReportReloadEntity entity : reports) {
@@ -108,7 +109,7 @@ public abstract class AbstractReportReloader implements ReportReloader {
 			}
 			return success;
 		} catch (Exception e) {
-			LOGGER.error("Unable to reload hourly reports, reloader={}, time={}.", getId(), time, e);
+			log.error("Unable to reload hourly reports, reloader={}, time={}.", getId(), time, e);
 			Cat.logError(e);
 			return false;
 		}
@@ -120,10 +121,6 @@ public abstract class AbstractReportReloader implements ReportReloader {
 
 	public void setHourlyReportDao(HourlyReportRepository hourlyReportDao) {
 		hourlyReportRepository = hourlyReportDao;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
 	}
 
 }

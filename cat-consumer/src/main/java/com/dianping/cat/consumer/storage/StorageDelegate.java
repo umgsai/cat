@@ -23,8 +23,6 @@ import java.util.Map;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.config.server.ServerFilterConfigManager;
@@ -36,10 +34,13 @@ import com.dianping.cat.report.ReportDelegate;
 import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("storageDelegate")
 public class StorageDelegate implements ReportDelegate<StorageReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(StorageDelegate.class);
-
+	@Setter
 	@Resource
 	private TaskManager taskManager;
 
@@ -93,7 +94,7 @@ public class StorageDelegate implements ReportDelegate<StorageReport> {
 		int index = id.lastIndexOf("-");
 
 		if (index <= 0 || index >= id.length() - 1) {
-			LOGGER.warn("Invalid storage report id, id={}, expectedFormat=<name>-<type>, startTime={}, duration={}.",
+			log.warn("Invalid storage report id, id={}, expectedFormat=<name>-<type>, startTime={}, duration={}.",
 			      id, startTime, duration);
 			report.setName(id);
 		} else {
@@ -123,10 +124,6 @@ public class StorageDelegate implements ReportDelegate<StorageReport> {
 	@Override
 	public StorageReport parseXml(String xml) throws Exception {
 		return DefaultSaxParser.parse(xml);
-	}
-
-	public void setTaskManager(TaskManager taskManager) {
-		this.taskManager = taskManager;
 	}
 
 	public void setConfigManager(ServerFilterConfigManager configManager) {

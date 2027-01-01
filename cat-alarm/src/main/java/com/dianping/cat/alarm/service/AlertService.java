@@ -23,9 +23,7 @@ import java.util.LinkedList;
 import java.util.List;
 
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -34,10 +32,11 @@ import com.dianping.cat.alarm.spi.AlertEntity;
 import com.dianping.cat.alarm.spi.sender.SendMessageEntity;
 import com.dianping.cat.mybatis.AlertRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class AlertService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlertService.class);
-
 	@Resource
 	private AlertRepository alertRepository;
 
@@ -62,7 +61,7 @@ public class AlertService {
 		} catch (EmptyResultDataAccessException e) {
 			// ignore
 		} catch (Exception e) {
-			LOGGER.error("Unable to query alerts, start={}, end={}, type={}.", start, end, type, e);
+			log.error("Unable to query alerts, start={}, end={}, type={}.", start, end, type, e);
 			Cat.logError(e);
 		}
 
@@ -76,12 +75,12 @@ public class AlertService {
 			int count = alertRepository.insert(alert);
 
 			if (count != 1) {
-				LOGGER.error("Unexpected alert insert count, count={}, domain={}, category={}, metric={}.", count,
+				log.error("Unexpected alert insert count, count={}, domain={}, category={}, metric={}.", count,
 				      alert.getDomain(), alert.getCategory(), alert.getMetric());
 				Cat.logError("insert alert error: " + alert.toString(), new RuntimeException());
 			}
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to insert alert, domain={}, type={}, metric={}.", alertEntity.getDomain(),
+			log.error("Unable to insert alert, domain={}, type={}, metric={}.", alertEntity.getDomain(),
 			      alertEntity.getType().getName(), alertEntity.getMetric(), e);
 			Cat.logError(e);
 		}

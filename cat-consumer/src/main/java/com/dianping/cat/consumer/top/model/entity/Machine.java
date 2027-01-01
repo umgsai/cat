@@ -6,9 +6,15 @@ import static com.dianping.cat.consumer.top.model.Constants.ENTITY_MACHINE;
 import com.dianping.cat.consumer.top.model.BaseEntity;
 import com.dianping.cat.consumer.top.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Machine extends BaseEntity<Machine> {
+   @Setter
    private String m_id;
 
+   @Setter
    private int m_count;
 
    public Machine() {
@@ -70,16 +76,6 @@ public class Machine extends BaseEntity<Machine> {
       assertAttributeEquals(other, ENTITY_MACHINE, ATTR_ID, m_id, other.getId());
 
       m_count = other.getCount();
-   }
-
-   public Machine setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public Machine setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

@@ -23,8 +23,6 @@ import java.util.List;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.report.service.BaseCompositeModelService;
@@ -33,10 +31,11 @@ import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("logviewModelService")
 public class CompositeLogViewService extends BaseCompositeModelService<String> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CompositeLogViewService.class);
-
 	@Resource(name = "localMessageService")
 	private ModelService<String> localMessageService;
 
@@ -76,7 +75,7 @@ public class CompositeLogViewService extends BaseCompositeModelService<String> {
 			}
 		}
 
-		LOGGER.warn("Composite logview service returned empty result, messageId={}, domain={}, period={}, responseCount={}.",
+		log.warn("Composite logview service returned empty result, messageId={}, domain={}, period={}, responseCount={}.",
 				request.getProperty("messageId"), request.getDomain(), request.getPeriod(), responses.size());
 		return null;
 	}

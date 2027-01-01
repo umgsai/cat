@@ -18,8 +18,6 @@
  */
 package com.dianping.cat.report.alert;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads;
 
@@ -31,22 +29,29 @@ import com.dianping.cat.report.alert.transaction.TransactionAlert;
 
 import jakarta.annotation.Resource;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class AlarmManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlarmManager.class);
-
+	@Setter
 	@Resource
 	private BusinessAlert businessAlert;
 
+	@Setter
 	@Resource
 	private EventAlert eventAlert;
 
+	@Setter
 	@Resource
 	private ExceptionAlert exceptionAlert;
 
+	@Setter
 	@Resource
 	private HeartbeatAlert heartbeatAlert;
 
+	@Setter
 	@Resource
 	private TransactionAlert transactionAlert;
 
@@ -56,26 +61,6 @@ public class AlarmManager {
 		Threads.forGroup("cat").start(heartbeatAlert);
 		Threads.forGroup("cat").start(transactionAlert);
 		Threads.forGroup("cat").start(eventAlert);
-		LOGGER.info("Started alert tasks, alerts=[business,exception,heartbeat,transaction,event].");
-	}
-
-	public void setBusinessAlert(BusinessAlert businessAlert) {
-		this.businessAlert = businessAlert;
-	}
-
-	public void setEventAlert(EventAlert eventAlert) {
-		this.eventAlert = eventAlert;
-	}
-
-	public void setExceptionAlert(ExceptionAlert exceptionAlert) {
-		this.exceptionAlert = exceptionAlert;
-	}
-
-	public void setHeartbeatAlert(HeartbeatAlert heartbeatAlert) {
-		this.heartbeatAlert = heartbeatAlert;
-	}
-
-	public void setTransactionAlert(TransactionAlert transactionAlert) {
-		this.transactionAlert = transactionAlert;
+		log.info("Started alert tasks, alerts=[business,exception,heartbeat,transaction,event].");
 	}
 }

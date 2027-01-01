@@ -6,7 +6,12 @@ import static com.dianping.cat.home.router.Constants.ENTITY_GROUP_SERVER;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class GroupServer extends BaseEntity<GroupServer> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    public GroupServer() {
@@ -53,11 +58,6 @@ public class GroupServer extends BaseEntity<GroupServer> {
    public void mergeAttributes(GroupServer other) {
       assertAttributeEquals(other, ENTITY_GROUP_SERVER, ATTR_ID, m_id, other.getId());
 
-   }
-
-   public GroupServer setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

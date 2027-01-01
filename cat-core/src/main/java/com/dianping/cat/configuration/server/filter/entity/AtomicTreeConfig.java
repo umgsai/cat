@@ -3,9 +3,15 @@ package com.dianping.cat.configuration.server.filter.entity;
 import com.dianping.cat.configuration.server.filter.BaseEntity;
 import com.dianping.cat.configuration.server.filter.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class AtomicTreeConfig extends BaseEntity<AtomicTreeConfig> {
+   @Setter
    private String m_startTypes;
 
+   @Setter
    private String m_matchTypes;
 
    public AtomicTreeConfig() {
@@ -63,16 +69,6 @@ public class AtomicTreeConfig extends BaseEntity<AtomicTreeConfig> {
       if (other.getMatchTypes() != null) {
          m_matchTypes = other.getMatchTypes();
       }
-   }
-
-   public AtomicTreeConfig setMatchTypes(String matchTypes) {
-      m_matchTypes = matchTypes;
-      return this;
-   }
-
-   public AtomicTreeConfig setStartTypes(String startTypes) {
-      m_startTypes = startTypes;
-      return this;
    }
 
 }

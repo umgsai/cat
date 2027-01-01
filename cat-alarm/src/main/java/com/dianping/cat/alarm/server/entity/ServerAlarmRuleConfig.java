@@ -6,7 +6,12 @@ import java.util.List;
 import com.dianping.cat.alarm.server.BaseEntity;
 import com.dianping.cat.alarm.server.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class ServerAlarmRuleConfig extends BaseEntity<ServerAlarmRuleConfig> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    private List<Rule> m_rules = new ArrayList<Rule>();
@@ -70,11 +75,6 @@ public class ServerAlarmRuleConfig extends BaseEntity<ServerAlarmRuleConfig> {
       if (other.getId() != null) {
          m_id = other.getId();
       }
-   }
-
-   public ServerAlarmRuleConfig setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

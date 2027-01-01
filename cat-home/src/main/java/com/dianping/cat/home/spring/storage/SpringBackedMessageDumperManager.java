@@ -8,8 +8,6 @@ import java.util.concurrent.TimeUnit;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.message.storage.BlockDumperManager;
@@ -21,25 +19,32 @@ import com.dianping.cat.message.storage.MessageDumperManager;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Primary
 @Component("messageDumperManager")
 public class SpringBackedMessageDumperManager implements MessageDumperManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringBackedMessageDumperManager.class);
-
 	private final Map<Integer, MessageDumper> dumpers = new LinkedHashMap<Integer, MessageDumper>();
 
+	@Setter
 	@Resource(name = "blockDumperManager")
 	private BlockDumperManager blockDumperManager;
 
+	@Setter
 	@Resource(name = "local")
 	private BucketManager bucketManager;
 
+	@Setter
 	@Resource(name = "messageFinderManager")
 	private MessageFinderManager finderManager;
 
+	@Setter
 	@Resource(name = "serverConfigManager")
 	private ServerConfigManager configManager;
 
+	@Setter
 	@Resource(name = "serverStatisticManager")
 	private ServerStatisticManager statisticManager;
 
@@ -75,7 +80,7 @@ public class SpringBackedMessageDumperManager implements MessageDumperManager {
 					dumpers.put(hour, dumper);
 
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-					LOGGER.info("Created message dumper {}.", sdf.format(new Date(TimeUnit.HOURS.toMillis(hour))));
+					log.info("Created message dumper {}.", sdf.format(new Date(TimeUnit.HOURS.toMillis(hour))));
 				}
 			}
 		}
@@ -91,25 +96,5 @@ public class SpringBackedMessageDumperManager implements MessageDumperManager {
 		dumper.setFinderManager(finderManager);
 		dumper.setStatisticManager(statisticManager);
 		return dumper;
-	}
-
-	public void setBlockDumperManager(BlockDumperManager blockDumperManager) {
-		this.blockDumperManager = blockDumperManager;
-	}
-
-	public void setBucketManager(BucketManager bucketManager) {
-		this.bucketManager = bucketManager;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		this.configManager = configManager;
-	}
-
-	public void setFinderManager(MessageFinderManager finderManager) {
-		this.finderManager = finderManager;
-	}
-
-	public void setStatisticManager(ServerStatisticManager statisticManager) {
-		this.statisticManager = statisticManager;
 	}
 }

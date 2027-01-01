@@ -6,33 +6,51 @@ import static com.dianping.cat.consumer.state.model.Constants.ENTITY_MESSAGE;
 import com.dianping.cat.consumer.state.model.BaseEntity;
 import com.dianping.cat.consumer.state.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Message extends BaseEntity<Message> {
+   @Setter
    private Long m_id;
 
+   @Setter
    private java.util.Date m_time;
 
+   @Setter
    private long m_total;
 
+   @Setter
    private long m_totalLoss;
 
+   @Setter
    private long m_dump;
 
+   @Setter
    private long m_dumpLoss;
 
+   @Setter
    private double m_size;
 
+   @Setter
    private double m_delaySum;
 
+   @Setter
    private int m_delayCount;
 
+   @Setter
    private long m_pigeonTimeError;
 
+   @Setter
    private long m_networkTimeError;
 
+   @Setter
    private long m_blockTotal;
 
+   @Setter
    private long m_blockLoss;
 
+   @Setter
    private long m_blockTime;
 
    public Message() {
@@ -158,76 +176,6 @@ public class Message extends BaseEntity<Message> {
       m_blockLoss = other.getBlockLoss();
 
       m_blockTime = other.getBlockTime();
-   }
-
-   public Message setBlockLoss(long blockLoss) {
-      m_blockLoss = blockLoss;
-      return this;
-   }
-
-   public Message setBlockTime(long blockTime) {
-      m_blockTime = blockTime;
-      return this;
-   }
-
-   public Message setBlockTotal(long blockTotal) {
-      m_blockTotal = blockTotal;
-      return this;
-   }
-
-   public Message setDelayCount(int delayCount) {
-      m_delayCount = delayCount;
-      return this;
-   }
-
-   public Message setDelaySum(double delaySum) {
-      m_delaySum = delaySum;
-      return this;
-   }
-
-   public Message setDump(long dump) {
-      m_dump = dump;
-      return this;
-   }
-
-   public Message setDumpLoss(long dumpLoss) {
-      m_dumpLoss = dumpLoss;
-      return this;
-   }
-
-   public Message setId(Long id) {
-      m_id = id;
-      return this;
-   }
-
-   public Message setNetworkTimeError(long networkTimeError) {
-      m_networkTimeError = networkTimeError;
-      return this;
-   }
-
-   public Message setPigeonTimeError(long pigeonTimeError) {
-      m_pigeonTimeError = pigeonTimeError;
-      return this;
-   }
-
-   public Message setSize(double size) {
-      m_size = size;
-      return this;
-   }
-
-   public Message setTime(java.util.Date time) {
-      m_time = time;
-      return this;
-   }
-
-   public Message setTotal(long total) {
-      m_total = total;
-      return this;
-   }
-
-   public Message setTotalLoss(long totalLoss) {
-      m_totalLoss = totalLoss;
-      return this;
    }
 
 }

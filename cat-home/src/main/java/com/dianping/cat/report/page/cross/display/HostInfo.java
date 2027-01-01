@@ -34,6 +34,9 @@ import com.dianping.cat.consumer.cross.model.entity.Type;
 import com.dianping.cat.consumer.cross.model.transform.BaseVisitor;
 import com.dianping.cat.service.HostinfoService;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class HostInfo extends BaseVisitor {
 
 	public static final String ALL_CLIENT_IP = "AllClientIP";
@@ -46,16 +49,26 @@ public class HostInfo extends BaseVisitor {
 
 	private Map<String, TypeDetailInfo> m_callerProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_callSortBy = "Avg";
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_clientIp;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_projectName;
 
 	private long m_reportDuration;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_serviceSortBy = "Avg";
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private HostinfoService m_hostinfoService;
 
 	public HostInfo(long reportDuration) {
@@ -166,30 +179,6 @@ public class HostInfo extends BaseVisitor {
 			}
 		}
 		return false;
-	}
-
-	public HostInfo setCallSortBy(String callSoryBy) {
-		m_callSortBy = callSoryBy;
-		return this;
-	}
-
-	public HostInfo setClientIp(String clientIp) {
-		m_clientIp = clientIp;
-		return this;
-	}
-
-	public void setHostinfoService(HostinfoService hostinfoService) {
-		m_hostinfoService = hostinfoService;
-	}
-
-	public HostInfo setProjectName(String projectName) {
-		this.m_projectName = projectName;
-		return this;
-	}
-
-	public HostInfo setServiceSortBy(String serviceSortBy) {
-		m_serviceSortBy = serviceSortBy;
-		return this;
 	}
 
 	@Override

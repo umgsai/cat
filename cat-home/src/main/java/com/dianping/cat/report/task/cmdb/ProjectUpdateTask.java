@@ -36,8 +36,6 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads.Task;
 
@@ -53,10 +51,12 @@ import com.dianping.cat.report.page.transaction.service.TransactionReportService
 import com.dianping.cat.service.HostinfoService;
 import com.dianping.cat.service.ProjectService;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ProjectUpdateTask implements Task {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ProjectUpdateTask.class);
-
 	private static final String CMDB_DOMAIN_URL = "http://api.cmdb.dp/api/v0.1/projects/s?private_ip=%s";
 
 	private static final String CMDB_INFO_URL = "http://api.cmdb.dp/api/v0.1/projects/%s";
@@ -67,9 +67,11 @@ public class ProjectUpdateTask implements Task {
 
 	private static final String CMDB_HOSTNAME_URL = "http://api.cmdb.dp/api/v0.1/ci/s?q=_type:(vserver;server;tx-vserver),private_ip:%s&fl=hostname";
 
+	@Setter
 	@Resource
 	private HostinfoService hostInfoService;
 
+	@Setter
 	@Resource
 	private ProjectService projectService;
 
@@ -124,7 +126,7 @@ public class ProjectUpdateTask implements Task {
 				Cat.logEvent("DeleteDomainInfo", project.getDomain(), Event.SUCCESS, project.toString());
 			}
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to delete unused domain info.", e);
+			log.error("Unable to delete unused domain info.", e);
 			Cat.logError(e);
 		}
 	}
@@ -345,7 +347,7 @@ public class ProjectUpdateTask implements Task {
 			updateHostNameInfo();
 			t2.setStatus(Transaction.SUCCESS);
 		} catch (Exception e) {
-			LOGGER.error("Unable to update host names from CMDB.", e);
+			log.error("Unable to update host names from CMDB.", e);
 			t2.setStatus(e);
 		} finally {
 			t2.complete();
@@ -356,7 +358,7 @@ public class ProjectUpdateTask implements Task {
 			updateProjectInfo();
 			t3.setStatus(Transaction.SUCCESS);
 		} catch (Exception e) {
-			LOGGER.error("Unable to update project info from CMDB.", e);
+			log.error("Unable to update project info from CMDB.", e);
 			t3.setStatus(e);
 		} finally {
 			t3.complete();
@@ -386,13 +388,13 @@ public class ProjectUpdateTask implements Task {
 						hostInfoService.updateHostinfo(info);
 					}
 				} catch (Exception e) {
-					LOGGER.warn("Unable to update host name from CMDB, ip={}, domain={}.", info.getIp(),
+					log.warn("Unable to update host name from CMDB, ip={}, domain={}.", info.getIp(),
 							info.getDomain(), e);
 					Cat.logError(e);
 				}
 			}
 		} catch (Throwable e) {
-			LOGGER.error("Unable to update host name info from CMDB.", e);
+			log.error("Unable to update host name info from CMDB.", e);
 			Cat.logError(e);
 		}
 	}
@@ -471,23 +473,15 @@ public class ProjectUpdateTask implements Task {
 						}
 					}
 				} catch (Exception e) {
-					LOGGER.warn("Unable to update project info from CMDB, domain={}, cmdbDomain={}.", pro.getDomain(),
+					log.warn("Unable to update project info from CMDB, domain={}, cmdbDomain={}.", pro.getDomain(),
 							pro.getCmdbDomain(), e);
 					Cat.logError(e);
 				}
 			}
 		} catch (Throwable e) {
-			LOGGER.error("Unable to update project info from CMDB.", e);
+			log.error("Unable to update project info from CMDB.", e);
 			Cat.logError(e);
 		}
-	}
-
-	public void setHostInfoService(HostinfoService hostInfoService) {
-		this.hostInfoService = hostInfoService;
-	}
-
-	public void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
 	}
 
 	public void setReportService(TransactionReportService reportService) {

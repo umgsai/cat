@@ -39,7 +39,6 @@ import java.util.stream.Stream;
 
 import com.dianping.cat.support.Threads;
 import com.dianping.cat.support.Threads.Task;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.CatConstants;
@@ -60,17 +59,25 @@ import com.dianping.cat.statistic.ServerStatisticManager;
 
 import io.netty.buffer.ByteBuf;
 
-public class LocalMessageBucketManager implements MessageBucketManager {
-	private static final org.slf4j.Logger SLF4J_LOGGER = LoggerFactory.getLogger(LocalMessageBucketManager.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+@Accessors(prefix = "m_")
+public class LocalMessageBucketManager implements MessageBucketManager {
 	public static final String ID = "local";
 
+	@Setter
 	private ServerConfigManager m_configManager;
 
+	@Setter
 	private ServerStatisticManager m_serverStateManager;
 
+	@Setter
 	private PathBuilder m_pathBuilder;
 
+	@Setter
 	private MessageBucketFactory m_bucketFactory;
 
 	private ConcurrentHashMap<String, LocalMessageBucket> m_buckets = new ConcurrentHashMap<String, LocalMessageBucket>();
@@ -78,8 +85,10 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 	private Set<LocalMessageBucket> m_factoryBuckets = Collections.synchronizedSet(
 	      Collections.newSetFromMap(new IdentityHashMap<LocalMessageBucket, Boolean>()));
 
+	@Setter
 	private File m_baseDir;
 
+	@Setter
 	private String m_localIp = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
 
 	private long m_total;
@@ -300,30 +309,6 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 		return baseFile.toPath().relativize(path).toString().replace(File.separatorChar, '/');
 	}
 
-	public void setBaseDir(File baseDir) {
-		m_baseDir = baseDir;
-	}
-
-	public void setBucketFactory(MessageBucketFactory bucketFactory) {
-		m_bucketFactory = bucketFactory;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
-	}
-
-	public void setLocalIp(String localIp) {
-		m_localIp = localIp;
-	}
-
-	public void setPathBuilder(PathBuilder pathBuilder) {
-		m_pathBuilder = pathBuilder;
-	}
-
-	public void setServerStateManager(ServerStatisticManager serverStateManager) {
-		m_serverStateManager = serverStateManager;
-	}
-
 	private boolean shouldUpload(String path) {
 		long current = System.currentTimeMillis();
 		long currentHour = current - current % TimeHelper.ONE_HOUR;
@@ -516,9 +501,9 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 
 	private void releaseBucket(LocalMessageBucket bucket) {
 		if (m_factoryBuckets.remove(bucket)) {
-			SLF4J_LOGGER.debug("Closed Spring-created local message storage bucket, bucket={}.", bucket);
+			log.debug("Closed Spring-created local message storage bucket, bucket={}.", bucket);
 		} else {
-			SLF4J_LOGGER.debug("Closed externally-created local message storage bucket, bucket={}.", bucket);
+			log.debug("Closed externally-created local message storage bucket, bucket={}.", bucket);
 		}
 	}
 

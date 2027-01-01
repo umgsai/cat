@@ -25,8 +25,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -41,10 +39,11 @@ import com.dianping.cat.home.business.transform.DefaultSaxParser;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class BusinessTagConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(BusinessTagConfigManager.class);
-
 	public final static String TAG_CONFIG = "tag";
 
 	@Resource
@@ -122,7 +121,7 @@ public class BusinessTagConfigManager {
 				BusinessConfigDO config = result.get(0);
 				configId = config.getId();
 				tagConfig = DefaultSaxParser.parse(config.getContent());
-				LOGGER.info("Loaded business tag config from repository, configId={}, tagCount={}.", configId,
+				log.info("Loaded business tag config from repository, configId={}, tagCount={}.", configId,
 						tagConfig.getTags().size());
 			} else {
 				tagConfig = new BusinessTagConfig();
@@ -136,11 +135,11 @@ public class BusinessTagConfigManager {
 
 				businessConfigRepository.insert(config);
 				configId = config.getId();
-				LOGGER.info("Initialized empty business tag config, configId={}.", configId);
+				log.info("Initialized empty business tag config, configId={}.", configId);
 			}
 
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize business tag config.", e);
+			log.error("Unable to initialize business tag config.", e);
 			Cat.logError(e);
 		}
 		initialized = true;
@@ -154,7 +153,7 @@ public class BusinessTagConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse business tag config xml for store. xmlLength={}.",
+			log.error("Unable to parse business tag config xml for store. xmlLength={}.",
 					xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
@@ -172,10 +171,10 @@ public class BusinessTagConfigManager {
 				config.setContent(tagConfig.toString());
 				config.setUpdateTime(new Date());
 				businessConfigRepository.updateByPK(config);
-				LOGGER.info("Stored business tag config, configId={}, tagCount={}.", configId,
+				log.info("Stored business tag config, configId={}, tagCount={}.", configId,
 						tagConfig.getTags().size());
 			} catch (Exception e) {
-				LOGGER.error("Unable to store business tag config, configId={}.", configId, e);
+				log.error("Unable to store business tag config, configId={}.", configId, e);
 				Cat.logError(e);
 				return false;
 			}

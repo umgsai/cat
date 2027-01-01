@@ -22,10 +22,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.Constants;
@@ -47,10 +45,11 @@ import com.dianping.cat.mybatis.data.WeeklyReportContentDO;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class EventReportService extends AbstractReportService<EventReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(EventReportService.class);
-
 	private SimpleDateFormat m_sdf = new SimpleDateFormat("yyyy-MM-dd");
 
 	private EventReport convert(EventReport report) {
@@ -64,7 +63,7 @@ public class EventReportService extends AbstractReportService<EventReport> {
 				report.accept(statistics);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to convert event report, domain={}, start={}, end={}.", report.getDomain(), start, end,
+			log.error("Unable to convert event report, domain={}, start={}, end={}.", report.getDomain(), start, end,
 					e);
 			Cat.logError(e);
 		}
@@ -100,9 +99,9 @@ public class EventReportService extends AbstractReportService<EventReport> {
 
 				reportModel.accept(merger);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Event daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
+				log.warn("Event daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to query event daily report, domain={}, period={}.", domain, new Date(startTime), e);
+				log.error("Unable to query event daily report, domain={}, period={}.", domain, new Date(startTime), e);
 				Cat.logError(e);
 			}
 		}
@@ -167,7 +166,7 @@ public class EventReportService extends AbstractReportService<EventReport> {
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query event hourly report list, domain={}, period={}.", domain,
+				log.error("Unable to query event hourly report list, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -178,10 +177,10 @@ public class EventReportService extends AbstractReportService<EventReport> {
 
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("Event hourly report content is missing, domain={}, reportId={}, period={}.", domain,
+						log.warn("Event hourly report content is missing, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse event hourly report, domain={}, reportId={}, period={}.", domain,
+						log.error("Unable to parse event hourly report, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}
@@ -206,9 +205,9 @@ public class EventReportService extends AbstractReportService<EventReport> {
 
 			eventReport = queryFromMonthlyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Event monthly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Event monthly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query event monthly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query event monthly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return convert(eventReport);
@@ -224,9 +223,9 @@ public class EventReportService extends AbstractReportService<EventReport> {
 
 			eventReport = queryFromWeeklyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Event weekly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Event weekly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query event weekly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query event weekly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return convert(eventReport);

@@ -33,14 +33,22 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class HdfsBucketManager {
 
+	@Setter
 	private ServerConfigManager m_configManager;
 
+	@Setter
 	private HdfsSystemManager m_fileSystemManager;
 
+	@Setter
 	private MessageConsumerFinder m_consumerFinder;
 
+	@Setter
 	private com.dianping.cat.message.storage.BucketFactory m_bucketFactory;
 
 	private Map<String, HdfsBucket> m_buckets = new LinkedHashMap<String, HdfsBucket>() {
@@ -124,22 +132,6 @@ public class HdfsBucketManager {
 			throw new IllegalStateException("BucketFactory is required for HDFS message storage.");
 		}
 		return (HdfsBucket) m_bucketFactory.createBucket(domain, ip, hour, false);
-	}
-
-	public void setBucketFactory(com.dianping.cat.message.storage.BucketFactory bucketFactory) {
-		m_bucketFactory = bucketFactory;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
-	}
-
-	public void setConsumerFinder(MessageConsumerFinder consumerFinder) {
-		m_consumerFinder = consumerFinder;
-	}
-
-	public void setFileSystemManager(HdfsSystemManager fileSystemManager) {
-		m_fileSystemManager = fileSystemManager;
 	}
 
 }

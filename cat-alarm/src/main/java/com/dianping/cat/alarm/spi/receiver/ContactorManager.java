@@ -23,8 +23,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.alarm.spi.AlertChannel;
@@ -32,10 +30,11 @@ import com.dianping.cat.alarm.spi.AlertChannel;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ContactorManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ContactorManager.class);
-
 	@Resource
 	private List<Contactor> contactorList = Collections.emptyList();
 
@@ -58,9 +57,9 @@ public class ContactorManager {
 				contactors = copyContactors(contactors);
 			}
 			if (contactors.isEmpty()) {
-				LOGGER.warn("Alert contactor manager has no configured contactors.");
+				log.warn("Alert contactor manager has no configured contactors.");
 			} else {
-				LOGGER.info("Initialized alert contactor manager from Spring injection, contactorKeys={}.",
+				log.info("Initialized alert contactor manager from Spring injection, contactorKeys={}.",
 				      contactors.keySet());
 			}
 			initialized = true;
@@ -86,13 +85,13 @@ public class ContactorManager {
 			String id = contactor.getId();
 
 			if (id == null || id.length() == 0) {
-				LOGGER.warn("Ignore alert contactor without id, contactorClass={}.", contactor.getClass().getName());
+				log.warn("Ignore alert contactor without id, contactorClass={}.", contactor.getClass().getName());
 				continue;
 			}
 			Contactor previous = result.put(id, contactor);
 
 			if (previous != null) {
-				LOGGER.warn("Duplicate alert contactor id detected, id={}, previousClass={}, currentClass={}.", id,
+				log.warn("Duplicate alert contactor id detected, id={}, previousClass={}, currentClass={}.", id,
 				      previous.getClass().getName(), contactor.getClass().getName());
 			}
 		}
@@ -111,7 +110,7 @@ public class ContactorManager {
 		Contactor contactor = contactors.get(type);
 
 		if (contactor == null) {
-			LOGGER.error("Alert contactor is not configured, type={}, channel={}, group={}, availableContactors={}.", type,
+			log.error("Alert contactor is not configured, type={}, channel={}, group={}, availableContactors={}.", type,
 			      channel, group, contactors.keySet());
 			throw new IllegalStateException("Alert contactor is not configured for type: " + type);
 		}
@@ -124,14 +123,14 @@ public class ContactorManager {
 		} else if (AlertChannel.DX == channel) {
 			return contactor.queryDXContactors(group);
 		} else {
-			LOGGER.error("Unsupported alert receiver channel, type={}, channel={}, group={}.", type, channel, group);
+			log.error("Unsupported alert receiver channel, type={}, channel={}, group={}.", type, channel, group);
 			throw new RuntimeException("unsupported channel");
 		}
 	}
 
 	public void setContactors(Map<String, Contactor> contactors) {
 		this.contactors = copyContactors(contactors);
-		LOGGER.info("Configured alert contactors from Spring, contactorKeys={}.", this.contactors.keySet());
+		log.info("Configured alert contactors from Spring, contactorKeys={}.", this.contactors.keySet());
 	}
 
 	public Map<String, Contactor> getContactors() {

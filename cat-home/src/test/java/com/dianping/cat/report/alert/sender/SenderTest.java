@@ -32,6 +32,8 @@ import com.dianping.cat.alarm.spi.sender.Sender;
 import com.dianping.cat.alarm.spi.sender.SmsSender;
 import com.dianping.cat.alarm.spi.sender.WeixinSender;
 
+import lombok.Setter;
+
 public class SenderTest extends SpringCatHomeTestSupport {
 
 	@Test
@@ -65,37 +67,29 @@ public class SenderTest extends SpringCatHomeTestSupport {
 	//    }
 
 	public static class Item {
+		@Setter
 		private String test;
 
+		@Setter
 		private SubItem item;
 
 		public String getTest() {
 			return test;
 		}
 
-		public void setTest(String test) {
-			this.test = test;
-		}
-
 		public SubItem getItem() {
 			return item;
-		}
-
-		public void setItem(SubItem item) {
-			this.item = item;
 		}
 
 	}
 
 	public static class SubItem {
+		@Setter
 		private String test;
 
 		public String getTest() {
 			return test;
 		}
 
-		public void setTest(String test) {
-			this.test = test;
-		}
 	}
 }

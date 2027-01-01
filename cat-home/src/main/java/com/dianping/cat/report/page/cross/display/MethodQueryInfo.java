@@ -25,6 +25,9 @@ import java.util.Map;
 
 import com.dianping.cat.consumer.cross.model.entity.Name;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class MethodQueryInfo {
 
 	public Map<String, Item> m_items = new HashMap<String, Item>();
@@ -46,116 +49,77 @@ public class MethodQueryInfo {
 		return new ArrayList<Item>(m_items.values());
 	}
 
+	@Accessors(chain = true, prefix = "m_")
 	public static class Item {
 
+		@Setter
 		private String m_ip;
 
+		@Setter
 		private String m_domain;
 
+		@Setter
 		private String m_method;
 
+		@Setter
 		private String m_type;
 
+		@Setter
 		private double m_avg;
 
+		@Setter
 		private long m_failureCount;
 
+		@Setter
 		private double m_failurePercent;
 
+		@Setter
 		private double m_sum;
 
+		@Setter
 		private long m_totalCount;
 
+		@Setter
 		private double m_tps;
 
 		public double getAvg() {
 			return m_avg;
 		}
 
-		public Item setAvg(double avg) {
-			m_avg = avg;
-			return this;
-		}
-
 		public String getDomain() {
 			return m_domain;
-		}
-
-		public Item setDomain(String domain) {
-			m_domain = domain;
-			return this;
 		}
 
 		public long getFailureCount() {
 			return m_failureCount;
 		}
 
-		public Item setFailureCount(long failureCount) {
-			m_failureCount = failureCount;
-			return this;
-		}
-
 		public double getFailurePercent() {
 			return m_failurePercent;
-		}
-
-		public Item setFailurePercent(double failurePercent) {
-			m_failurePercent = failurePercent;
-			return this;
 		}
 
 		public String getIp() {
 			return m_ip;
 		}
 
-		public Item setIp(String ip) {
-			m_ip = ip;
-			return this;
-		}
-
 		public String getMethod() {
 			return m_method;
-		}
-
-		public Item setMethod(String method) {
-			m_method = method;
-			return this;
 		}
 
 		public double getSum() {
 			return m_sum;
 		}
 
-		public Item setSum(double sum) {
-			m_sum = sum;
-			return this;
-		}
-
 		public long getTotalCount() {
 			return m_totalCount;
-		}
-
-		public Item setTotalCount(long totalCount) {
-			m_totalCount = totalCount;
-			return this;
 		}
 
 		public double getTps() {
 			return m_tps;
 		}
 
-		public Item setTps(double tps) {
-			m_tps = tps;
-			return this;
-		}
-
 		public String getType() {
 			return m_type;
-		}
-
-		public Item setType(String type) {
-			m_type = type;
-			return this;
 		}
 
 		public void mergeName(Name name) {

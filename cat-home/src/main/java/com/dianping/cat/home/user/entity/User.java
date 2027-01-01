@@ -6,9 +6,15 @@ import static com.dianping.cat.home.user.Constants.ENTITY_USER;
 import com.dianping.cat.home.user.BaseEntity;
 import com.dianping.cat.home.user.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class User extends BaseEntity<User> {
+   @Setter
    private String m_id;
 
+   @Setter
    private int m_role;
 
    public User() {
@@ -60,16 +66,6 @@ public class User extends BaseEntity<User> {
       assertAttributeEquals(other, ENTITY_USER, ATTR_ID, m_id, other.getId());
 
       m_role = other.getRole();
-   }
-
-   public User setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public User setRole(int role) {
-      m_role = role;
-      return this;
    }
 
 }

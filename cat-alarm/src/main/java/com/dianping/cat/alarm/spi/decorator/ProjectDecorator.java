@@ -19,8 +19,6 @@
 package com.dianping.cat.alarm.spi.decorator;
 
 import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.mybatis.data.ProjectDO;
@@ -28,15 +26,14 @@ import com.dianping.cat.service.ProjectService;
 
 import jakarta.annotation.Resource;
 
-public abstract class ProjectDecorator extends Decorator {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ProjectDecorator.class);
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public abstract class ProjectDecorator extends Decorator {
+	@Setter
 	@Resource
 	protected ProjectService projectService;
-
-	public void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
-	}
 
 	private ProjectService getProjectService() {
 		return projectService;
@@ -62,7 +59,7 @@ public abstract class ProjectDecorator extends Decorator {
 				return builder.toString();
 			}
 		} catch (Exception ex) {
-			LOGGER.error("Unable to build project contact info, domain={}.", domainName, ex);
+			log.error("Unable to build project contact info, domain={}.", domainName, ex);
 			Cat.logError("build project contact info error for domain: " + domainName, ex);
 		}
 

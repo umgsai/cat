@@ -26,9 +26,6 @@ import org.springframework.stereotype.Component;
 import java.util.Date;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.Constants;
 import com.dianping.cat.config.server.ServerConfigManager;
@@ -52,30 +49,37 @@ import com.dianping.cat.report.task.current.CurrentWeeklyMonthlyReportTask.Curre
 import com.dianping.cat.service.HostinfoService;
 import com.dianping.cat.service.ProjectService;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(StateAnalyzer.ID)
 public class StateReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(StateReportBuilder.class);
-
 	public static final String ID = StateAnalyzer.ID;
 
+	@Setter
 	@Resource
 	protected StateReportService reportService;
 
+	@Setter
 	@Resource
 	protected ServerConfigManager serverConfigManager;
 
+	@Setter
 	@Resource
 	protected ServerFilterConfigManager serverFilterConfigManager;
 
+	@Setter
 	@Resource
 	private ProjectService projectService;
 
+	@Setter
 	@Resource
 	private HostinfoService hostinfoService;
 
 	@Override
 	public boolean buildDailyTask(String name, String domain, Date period) {
-		LOGGER.info("Building state daily report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building state daily report, name={}, domain={}, period={}.", name, domain, period);
 
 		StateReport stateReport = queryHourlyReportsByDuration(domain, period, TaskHelper.tomorrowZero(period));
 		DailyReportDO report = new DailyReportDO();
@@ -92,7 +96,7 @@ public class StateReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildHourlyTask(String name, String domain, Date period) {
-		LOGGER.info("Building state hourly report side effects, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building state hourly report side effects, name={}, domain={}, period={}.", name, domain, period);
 
 		StateReport stateReport = reportService
 								.queryReport(domain, period, new Date(period.getTime()	+ TimeHelper.ONE_HOUR));
@@ -104,7 +108,7 @@ public class StateReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildMonthlyTask(String name, String domain, Date period) {
-		LOGGER.info("Building state monthly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building state monthly report, name={}, domain={}, period={}.", name, domain, period);
 
 		StateReport stateReport = queryDailyReportsByDuration(domain, period, TaskHelper.nextMonthStart(period));
 		MonthReportDO report = new MonthReportDO();
@@ -121,7 +125,7 @@ public class StateReportBuilder implements TaskBuilder {
 
 	@Override
 	public boolean buildWeeklyTask(String name, String domain, Date period) {
-		LOGGER.info("Building state weekly report, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building state weekly report, name={}, domain={}, period={}.", name, domain, period);
 
 		Date start = period;
 		Date end = new Date(start.getTime() + TimeHelper.ONE_DAY * 7);
@@ -176,7 +180,7 @@ public class StateReportBuilder implements TaskBuilder {
 
 				reportModel.accept(merger);
 			} catch (Exception e) {
-				LOGGER.error("Unable to merge state daily report into duration report, domain={}, period={}.", domain,
+				log.error("Unable to merge state daily report into duration report, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -211,45 +215,25 @@ public class StateReportBuilder implements TaskBuilder {
 	private void updateProjectAndHost(String domain, String ip) {
 		if (serverFilterConfigManager.validateDomain(domain)) {
 			if (!projectService.contains(domain)) {
-				LOGGER.info("State report discovered new project domain, domain={}, ip={}.", domain, ip);
+				log.info("State report discovered new project domain, domain={}, ip={}.", domain, ip);
 				projectService.insert(domain);
 
 			}
 				HostInfoDO info = hostinfoService.findByIp(ip);
 
 			if (info == null) {
-				LOGGER.info("State report discovered new host, domain={}, ip={}.", domain, ip);
+				log.info("State report discovered new host, domain={}, ip={}.", domain, ip);
 				hostinfoService.insert(domain, ip);
 			} else {
 				String oldDomain = info.getDomain();
 
 				if (!domain.equals(oldDomain) && !Constants.CAT.equals(oldDomain)) {
-					LOGGER.warn("State report updates host domain, ip={}, oldDomain={}, newDomain={}.", ip, oldDomain,
+					log.warn("State report updates host domain, ip={}, oldDomain={}, newDomain={}.", ip, oldDomain,
 							domain);
 					hostinfoService.update(info.getId(), domain, ip);
 				}
 			}
 		}
-	}
-
-	public void setHostinfoService(HostinfoService hostinfoService) {
-		this.hostinfoService = hostinfoService;
-	}
-
-	public void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
-	}
-
-	public void setReportService(StateReportService reportService) {
-		this.reportService = reportService;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
-	}
-
-	public void setServerFilterConfigManager(ServerFilterConfigManager serverFilterConfigManager) {
-		this.serverFilterConfigManager = serverFilterConfigManager;
 	}
 
 	public static class ClearDetailInfo extends BaseVisitor {

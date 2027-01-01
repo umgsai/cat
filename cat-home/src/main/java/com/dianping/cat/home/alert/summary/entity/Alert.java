@@ -3,17 +3,27 @@ package com.dianping.cat.home.alert.summary.entity;
 import com.dianping.cat.home.alert.summary.BaseEntity;
 import com.dianping.cat.home.alert.summary.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Alert extends BaseEntity<Alert> {
+   @Setter
    private java.util.Date m_alertTime;
 
+   @Setter
    private String m_type;
 
+   @Setter
    private String m_metric;
 
+   @Setter
    private String m_context;
 
+   @Setter
    private String m_domain;
 
+   @Setter
    private Integer m_count;
 
    public Alert() {
@@ -123,36 +133,6 @@ public class Alert extends BaseEntity<Alert> {
       if (other.getCount() != null) {
          m_count = other.getCount();
       }
-   }
-
-   public Alert setAlertTime(java.util.Date alertTime) {
-      m_alertTime = alertTime;
-      return this;
-   }
-
-   public Alert setContext(String context) {
-      m_context = context;
-      return this;
-   }
-
-   public Alert setCount(Integer count) {
-      m_count = count;
-      return this;
-   }
-
-   public Alert setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public Alert setMetric(String metric) {
-      m_metric = metric;
-      return this;
-   }
-
-   public Alert setType(String type) {
-      m_type = type;
-      return this;
    }
 
 }

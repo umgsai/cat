@@ -13,6 +13,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContext;
 import com.dianping.cat.message.context.TraceContextHelper;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class DefaultForkedTransaction extends AbstractMessage implements ForkedTransaction {
 	private TraceContext m_ctx;
 
@@ -26,6 +29,8 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
 
 	private AtomicBoolean m_joined = new AtomicBoolean();
 
+	@Setter(onMethod_ = @Override)
+	@Accessors(prefix = "m_")
 	private String m_messageId;
 
 	public DefaultForkedTransaction(String rootMessageId, String parentMessageId) {
@@ -179,10 +184,5 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
 	@Override
 	public void setDurationInMillis(long durationInMillis) {
 		m_durationInMicros = durationInMillis * 1000L;
-	}
-
-	@Override
-	public void setMessageId(String messageId) {
-		m_messageId = messageId;
 	}
 }

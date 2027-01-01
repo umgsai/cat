@@ -21,8 +21,6 @@ package com.dianping.cat.task;
 import com.dianping.cat.Cat;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.message.Transaction;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.dianping.cat.support.Threads;
 import com.dianping.cat.support.Threads.Task;
 
@@ -30,9 +28,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 
-public class TimerSyncTask implements Task {
-	private static final Logger LOGGER = LoggerFactory.getLogger(TimerSyncTask.class);
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class TimerSyncTask implements Task {
 	private static final long DURATION = TimeHelper.ONE_MINUTE;
 
 	private static TimerSyncTask m_instance = new TimerSyncTask();
@@ -50,7 +49,7 @@ public class TimerSyncTask implements Task {
 					Threads.forGroup("Cat").start(m_instance);
 
 					m_active = true;
-					LOGGER.info("TimerSyncTask started.");
+					log.info("TimerSyncTask started.");
 				}
 			}
 		}
@@ -72,7 +71,7 @@ public class TimerSyncTask implements Task {
 				}
 			}
 			m_handlers.add(handler);
-			LOGGER.info("Registered timer sync handler, name={}, handlerCount={}.", name, m_handlers.size());
+			log.info("Registered timer sync handler, name={}, handlerCount={}.", name, m_handlers.size());
 		}
 	}
 
@@ -95,7 +94,7 @@ public class TimerSyncTask implements Task {
 							t.setStatus(Transaction.SUCCESS);
 						} catch (Exception e) {
 							t.setStatus(e);
-							LOGGER.error("Timer sync handler failed, name={}.", handler.getName(), e);
+							log.error("Timer sync handler failed, name={}.", handler.getName(), e);
 							Cat.logError(e);
 						} finally {
 							t.complete();
@@ -111,11 +110,11 @@ public class TimerSyncTask implements Task {
 					Thread.sleep(DURATION - duration);
 				}
 			} catch (InterruptedException e) {
-				LOGGER.warn("TimerSyncTask interrupted, shutting down.", e);
+				log.warn("TimerSyncTask interrupted, shutting down.", e);
 				active = false;
 			}
 		}
-		LOGGER.info("TimerSyncTask stopped.");
+		log.info("TimerSyncTask stopped.");
 	}
 
 	@Override

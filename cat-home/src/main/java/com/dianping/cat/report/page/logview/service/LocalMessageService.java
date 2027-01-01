@@ -24,8 +24,6 @@ import java.nio.charset.StandardCharsets;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.ByteBufAllocator;
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.message.storage.Bucket;
 import com.dianping.cat.message.storage.BucketManager;
@@ -51,18 +49,23 @@ import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("localMessageService")
 public class LocalMessageService extends LocalModelService<String> implements ModelService<String> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(LocalMessageService.class);
-
 	public static final String ID = DumpAnalyzer.ID;
 
+	@Setter
 	@Resource
 	private MessageFinderManager finderManager;
 
+	@Setter
 	@Resource(name = "local")
 	private BucketManager bucketManager;
 
+	@Setter
 	@Resource(name = "legacyLocalMessageBucketManager")
 	private MessageBucketManager messageBucketManager;
 
@@ -97,7 +100,7 @@ public class LocalMessageService extends LocalModelService<String> implements Mo
 		if (finderManager != null) {
 			buf = finderManager.find(id);
 		} else {
-			LOGGER.warn("Message finder manager is not configured for local logview lookup, messageId={}, period={}, domain={}.",
+			log.warn("Message finder manager is not configured for local logview lookup, messageId={}, period={}, domain={}.",
 					messageId, period, domain);
 		}
 		if (buf != null) {
@@ -116,12 +119,12 @@ public class LocalMessageService extends LocalModelService<String> implements Mo
 					tree = decode(data);
 				}
 			} else {
-				LOGGER.warn(
+				log.warn(
 						"Local bucket is not available for logview lookup, messageId={}, messageDomain={}, localHost={}, hour={}, period={}, domain={}.",
 						messageId, id.getDomain(), localHostAddress, id.getHour(), period, domain);
 			}
 		} else if (tree == null) {
-			LOGGER.warn("Local bucket manager is not configured for logview lookup, messageId={}, period={}, domain={}.",
+			log.warn("Local bucket manager is not configured for logview lookup, messageId={}, period={}, domain={}.",
 					messageId, period, domain);
 		}
 
@@ -137,14 +140,14 @@ public class LocalMessageService extends LocalModelService<String> implements Mo
 				content.readInt(); // get rid of length
 				return content.toString(StandardCharsets.UTF_8);
 			} catch (Exception e) {
-				LOGGER.error("Unable to render new local logview message, messageId={}, waterfall={}.", messageId,
+				log.error("Unable to render new local logview message, messageId={}, waterfall={}.", messageId,
 						waterfall, e);
 			} finally {
 				BufReleaseHelper.release(content);
 			}
 		}
 
-		LOGGER.warn(
+		log.warn(
 				"New local logview message not found, messageId={}, messageDomain={}, localHost={}, hour={}, period={}, domain={}, finderManagerConfigured={}, bucketManagerConfigured={}.",
 				messageId, id.getDomain(), localHostAddress, id.getHour(), period, domain, finderManager != null,
 				bucketManager != null);
@@ -183,7 +186,7 @@ public class LocalMessageService extends LocalModelService<String> implements Mo
 		if (messageBucketManager != null) {
 			tree = messageBucketManager.loadMessage(messageId);
 		} else {
-			LOGGER.warn("Old local message bucket manager is not configured for logview lookup, messageId={}, period={}, domain={}.",
+			log.warn("Old local message bucket manager is not configured for logview lookup, messageId={}, period={}, domain={}.",
 					messageId, period, domain);
 		}
 
@@ -199,28 +202,16 @@ public class LocalMessageService extends LocalModelService<String> implements Mo
 				buf.readInt(); // get rid of length
 				return buf.toString(Charset.forName("utf-8"));
 			} catch (Exception e) {
-				LOGGER.error("Unable to render old local logview message, messageId={}, waterfall={}.", messageId,
+				log.error("Unable to render old local logview message, messageId={}, waterfall={}.", messageId,
 						waterfall, e);
 			} finally {
 				BufReleaseHelper.release(buf);
 			}
 		}
-		LOGGER.warn(
+		log.warn(
 				"Old local logview message not found, messageId={}, period={}, domain={}, waterfall={}, messageBucketManagerConfigured={}.",
 				messageId, period, domain, waterfall, messageBucketManager != null);
 		return null;
-	}
-
-	public void setBucketManager(BucketManager bucketManager) {
-		this.bucketManager = bucketManager;
-	}
-
-	public void setFinderManager(MessageFinderManager finderManager) {
-		this.finderManager = finderManager;
-	}
-
-	public void setMessageBucketManager(MessageBucketManager messageBucketManager) {
-		this.messageBucketManager = messageBucketManager;
 	}
 
 	@Override
@@ -244,7 +235,7 @@ public class LocalMessageService extends LocalModelService<String> implements Mo
 			t.addData("domain", domain);
 			t.setStatus(Message.SUCCESS);
 		} catch (Exception e) {
-			LOGGER.error("Unable to invoke local logview service, request={}, domain={}.", request, request.getDomain(), e);
+			log.error("Unable to invoke local logview service, request={}, domain={}.", request, request.getDomain(), e);
 			Cat.logError(e);
 			t.setStatus(e);
 			response.setException(e);

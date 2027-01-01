@@ -6,7 +6,12 @@ import static com.dianping.cat.home.router.Constants.ENTITY_NETWORK;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Network extends BaseEntity<Network> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    public Network() {
@@ -53,11 +58,6 @@ public class Network extends BaseEntity<Network> {
    public void mergeAttributes(Network other) {
       assertAttributeEquals(other, ENTITY_NETWORK, ATTR_ID, m_id, other.getId());
 
-   }
-
-   public Network setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

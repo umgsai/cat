@@ -3,14 +3,13 @@ package com.dianping.cat.home.spring;
 import javax.servlet.ServletContextEvent;
 import javax.servlet.ServletContextListener;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.AnnotationConfigApplicationContext;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class CatHomeSpringContextListener implements ServletContextListener {
 	public static final String ATTRIBUTE_NAME = CatHomeSpringContextListener.class.getName() + ".context";
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(CatHomeSpringContextListener.class);
 
 	private AnnotationConfigApplicationContext m_context;
 
@@ -23,9 +22,9 @@ public class CatHomeSpringContextListener implements ServletContextListener {
 			context.refresh();
 			event.getServletContext().setAttribute(ATTRIBUTE_NAME, context);
 			m_context = context;
-			LOGGER.info("CAT home Spring context initialized, beanCount={}.", context.getBeanDefinitionCount());
+			log.info("CAT home Spring context initialized, beanCount={}.", context.getBeanDefinitionCount());
 		} catch (RuntimeException | Error e) {
-			LOGGER.error("Failed to initialize CAT home Spring context.", e);
+			log.error("Failed to initialize CAT home Spring context.", e);
 			context.close();
 			throw e;
 		}
@@ -37,7 +36,7 @@ public class CatHomeSpringContextListener implements ServletContextListener {
 
 		if (m_context != null) {
 			m_context.close();
-			LOGGER.info("CAT home Spring context closed.");
+			log.info("CAT home Spring context closed.");
 		}
 	}
 }

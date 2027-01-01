@@ -9,19 +9,29 @@ import java.util.Map;
 import com.dianping.cat.home.dependency.config.BaseEntity;
 import com.dianping.cat.home.dependency.config.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class NodeConfig extends BaseEntity<NodeConfig> {
+   @Setter
    private String m_type;
 
+   @Setter
    private Integer m_defaultWarningThreshold;
 
+   @Setter
    private Integer m_defaultErrorThreshold;
 
+   @Setter
    private Double m_defaultWarningResponseTime;
 
+   @Setter
    private Double m_defaultErrorResponseTime;
 
    private Map<String, DomainConfig> m_domainConfigs = new LinkedHashMap<String, DomainConfig>();
 
+   @Setter
    private int m_defaultMinCountThreshold = 100;
 
    public NodeConfig() {
@@ -139,36 +149,6 @@ public class NodeConfig extends BaseEntity<NodeConfig> {
 
    public DomainConfig removeDomainConfig(String id) {
       return m_domainConfigs.remove(id);
-   }
-
-   public NodeConfig setDefaultErrorResponseTime(Double defaultErrorResponseTime) {
-      m_defaultErrorResponseTime = defaultErrorResponseTime;
-      return this;
-   }
-
-   public NodeConfig setDefaultErrorThreshold(Integer defaultErrorThreshold) {
-      m_defaultErrorThreshold = defaultErrorThreshold;
-      return this;
-   }
-
-   public NodeConfig setDefaultMinCountThreshold(int defaultMinCountThreshold) {
-      m_defaultMinCountThreshold = defaultMinCountThreshold;
-      return this;
-   }
-
-   public NodeConfig setDefaultWarningResponseTime(Double defaultWarningResponseTime) {
-      m_defaultWarningResponseTime = defaultWarningResponseTime;
-      return this;
-   }
-
-   public NodeConfig setDefaultWarningThreshold(Integer defaultWarningThreshold) {
-      m_defaultWarningThreshold = defaultWarningThreshold;
-      return this;
-   }
-
-   public NodeConfig setType(String type) {
-      m_type = type;
-      return this;
    }
 
 }

@@ -18,25 +18,23 @@
  */
 package com.dianping.cat.system.page.login.service;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class LoginMember {
 
+	@Setter
 	private String m_userName;
 
+	@Setter
 	private String m_realName;
 
 	public String getRealName() {
 		return this.m_realName;
 	}
 
-	public void setRealName(String realName) {
-		this.m_realName = realName;
-	}
-
 	public String getUserName() {
 		return this.m_userName;
-	}
-
-	public void setUserName(String userName) {
-		this.m_userName = userName;
 	}
 }

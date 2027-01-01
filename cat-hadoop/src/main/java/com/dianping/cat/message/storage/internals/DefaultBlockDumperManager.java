@@ -24,15 +24,18 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.dianping.cat.message.storage.BlockDumper;
 import com.dianping.cat.message.storage.BlockDumperFactory;
 import com.dianping.cat.message.storage.BlockDumperManager;
 
-public class DefaultBlockDumperManager implements BlockDumperManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultBlockDumperManager.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class DefaultBlockDumperManager implements BlockDumperManager {
+	@Setter
+	@Accessors(prefix = "m_")
 	private BlockDumperFactory m_blockDumperFactory;
 
 	private Map<Integer, BlockDumper> m_map = new LinkedHashMap<Integer, BlockDumper>();
@@ -64,7 +67,7 @@ public class DefaultBlockDumperManager implements BlockDumperManager {
 					dumper = createDumper(hour);
 
 					m_map.put(hour, dumper);
-						LOGGER.info("Created block dumper, hour={}, startTime={}.", hour,
+						log.info("Created block dumper, hour={}, startTime={}.", hour,
 								sdf.format(new Date(TimeUnit.HOURS.toMillis(hour))));
 				}
 			}
@@ -78,9 +81,5 @@ public class DefaultBlockDumperManager implements BlockDumperManager {
 			throw new IllegalStateException("BlockDumperFactory is required.");
 		}
 		return m_blockDumperFactory.createBlockDumper(hour);
-	}
-
-	public void setBlockDumperFactory(BlockDumperFactory blockDumperFactory) {
-		m_blockDumperFactory = blockDumperFactory;
 	}
 }

@@ -21,8 +21,6 @@ package com.dianping.cat.report.page.statistics.service;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -34,10 +32,11 @@ import com.dianping.cat.home.jar.entity.JarReport;
 import com.dianping.cat.home.jar.transform.DefaultNativeParser;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class JarReportService extends AbstractReportService<JarReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(JarReportService.class);
-
 	@Override
 	public JarReport makeReport(String domain, Date start, Date end) {
 		throw new RuntimeException("JarReportService do not suppot makeReport feature");
@@ -70,7 +69,7 @@ public class JarReportService extends AbstractReportService<JarReport> {
 			try {
 				reports = hourlyReportRepository.findAllByDomainNamePeriod(start, domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query jar hourly report list, domain={}, period={}.", domain, new Date(startTime),
+				log.error("Unable to query jar hourly report list, domain={}, period={}.", domain, new Date(startTime),
 						e);
 				Cat.logError(e);
 			}
@@ -79,7 +78,7 @@ public class JarReportService extends AbstractReportService<JarReport> {
 					try {
 						return queryFromHourlyBinary(report.getId(), report.getPeriod(), domain);
 					} catch (RuntimeException e) {
-						LOGGER.error("Unable to parse jar hourly report, domain={}, reportId={}, period={}.", domain,
+						log.error("Unable to parse jar hourly report, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}

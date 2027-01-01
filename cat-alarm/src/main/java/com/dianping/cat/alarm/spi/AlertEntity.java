@@ -22,24 +22,43 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class AlertEntity {
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private Date m_date;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_type;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_group;
 
 	private AlertLevel m_level;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_metric;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_content;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private String m_domain;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private String m_contactGroup;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private Map<String, Object> m_paras = new HashMap<String, Object>();
 
 	public AlertEntity addPara(String key, Object value) {
@@ -66,26 +85,12 @@ public class AlertEntity {
 		}
 	}
 
-	public void setContactGroup(String contactGroup) {
-		m_contactGroup = contactGroup;
-	}
-
 	public String getContent() {
 		return m_content;
 	}
 
-	public AlertEntity setContent(String content) {
-		m_content = content;
-		return this;
-	}
-
 	public Date getDate() {
 		return m_date;
-	}
-
-	public AlertEntity setDate(Date alertDate) {
-		m_date = alertDate;
-		return this;
 	}
 
 	public String getDomain() {
@@ -96,18 +101,8 @@ public class AlertEntity {
 		}
 	}
 
-	public AlertEntity setDomain(String domain) {
-		m_domain = domain;
-		return this;
-	}
-
 	public String getGroup() {
 		return m_group;
-	}
-
-	public AlertEntity setGroup(String group) {
-		m_group = group;
-		return this;
 	}
 
 	public String getKey() {
@@ -127,11 +122,6 @@ public class AlertEntity {
 		return m_metric;
 	}
 
-	public AlertEntity setMetric(String metricName) {
-		m_metric = metricName;
-		return this;
-	}
-
 	public Object getPara(String key) {
 		return m_paras.get(key);
 	}
@@ -140,18 +130,8 @@ public class AlertEntity {
 		return m_paras;
 	}
 
-	public AlertEntity setParas(Map<String, Object> paras) {
-		m_paras = paras;
-		return this;
-	}
-
 	public AlertType getType() {
 		return AlertType.getTypeByName(m_type);
-	}
-
-	public AlertEntity setType(String type) {
-		m_type = type;
-		return this;
 	}
 
 	@Override

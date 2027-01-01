@@ -22,17 +22,18 @@ import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.dianping.cat.support.Threads.Task;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.CatConstants;
 import com.dianping.cat.message.spi.MessageTree;
 
-public class PeriodTask implements Task {
-	private static final Logger LOGGER = LoggerFactory.getLogger(PeriodTask.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class PeriodTask implements Task {
 	private MessageAnalyzer m_analyzer;
 
 	private MessageQueue m_queue;
@@ -41,16 +42,14 @@ public class PeriodTask implements Task {
 
 	private int m_queueOverflow;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private int m_index;
 
 	public PeriodTask(MessageAnalyzer analyzer, MessageQueue queue, long startTime) {
 		m_analyzer = analyzer;
 		m_queue = queue;
 		m_startTime = startTime;
-	}
-
-	public void setIndex(int index) {
-		m_index = index;
 	}
 
 	public boolean enqueue(MessageTree tree) {
@@ -63,7 +62,7 @@ public class PeriodTask implements Task {
 				if (m_queueOverflow % (10 * CatConstants.ERROR_COUNT) == 0) {
 					String date = new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date(m_analyzer.getStartTime()));
 
-					LOGGER.warn("{} queue overflow number {} analyzer time:{}", m_analyzer.getClass().getSimpleName(),
+					log.warn("{} queue overflow number {} analyzer time:{}", m_analyzer.getClass().getSimpleName(),
 					      m_queueOverflow, date);
 				}
 			}
@@ -78,7 +77,7 @@ public class PeriodTask implements Task {
 			m_analyzer.doCheckpoint(true);
 			m_analyzer.destroy();
 		} catch (Exception e) {
-			LOGGER.error("Failed to finish period task, analyzer={}, startTime={}, index={}.",
+			log.error("Failed to finish period task, analyzer={}, startTime={}, index={}.",
 			      m_analyzer.getClass().getSimpleName(), m_startTime, m_index, e);
 			Cat.logError(e);
 		}
@@ -101,7 +100,7 @@ public class PeriodTask implements Task {
 		try {
 			m_analyzer.analyze(m_queue);
 		} catch (Exception e) {
-			LOGGER.error("Period task failed, analyzer={}, startTime={}, index={}.",
+			log.error("Period task failed, analyzer={}, startTime={}, index={}.",
 			      m_analyzer.getClass().getSimpleName(), m_startTime, m_index, e);
 			Cat.logError(e);
 		}

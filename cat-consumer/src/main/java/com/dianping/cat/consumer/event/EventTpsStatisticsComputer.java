@@ -22,14 +22,14 @@ import com.dianping.cat.consumer.event.model.entity.EventName;
 import com.dianping.cat.consumer.event.model.entity.EventType;
 import com.dianping.cat.consumer.event.model.transform.BaseVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class EventTpsStatisticsComputer extends BaseVisitor {
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	public double m_duration = 3600;
-
-	public EventTpsStatisticsComputer setDuration(double duration) {
-		m_duration = duration;
-		return this;
-	}
 
 	@Override
 	public void visitName(EventName name) {

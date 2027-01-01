@@ -28,16 +28,24 @@ import com.dianping.cat.message.encoder.PlainTextMessageTreeEncoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.PooledByteBufAllocator;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public abstract class AbstractMessage implements Message {
 
+	@Setter
 	private String m_type;
 
+	@Setter
 	private String m_name;
 
 	protected String m_status = "unset";
 
 	private long m_timestampInMillis;
 
+	@Setter(AccessLevel.PROTECTED)
 	private CharSequence m_data;
 
 	private boolean m_completed;
@@ -124,14 +132,6 @@ public abstract class AbstractMessage implements Message {
 		m_completed = true;
 	}
 
-	protected void setData(CharSequence data) {
-		m_data = data;
-	}
-
-	public void setName(String name) {
-		m_name = name;
-	}
-
 	@Override
 	public void setStatus(String status) {
 		m_status = status;
@@ -148,10 +148,6 @@ public abstract class AbstractMessage implements Message {
 
 	public void setTimestamp(long timestamp) {
 		m_timestampInMillis = timestamp;
-	}
-
-	public void setType(String type) {
-		m_type = type;
 	}
 
 	@Override

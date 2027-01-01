@@ -31,14 +31,22 @@ import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class HdfsIndexManager {
 
+	@Setter
 	private ServerConfigManager m_configManager;
 
+	@Setter
 	private HdfsSystemManager m_fileSystemManager;
 
+	@Setter
 	private MessageConsumerFinder m_consumerFinder;
 
+	@Setter
 	private IndexFactory m_indexFactory;
 
 	private Map<String, HdfsIndex> m_buckets = new LinkedHashMap<String, HdfsIndex>() {
@@ -118,22 +126,6 @@ public class HdfsIndexManager {
 			throw new IllegalStateException("IndexFactory is required for HDFS message index storage.");
 		}
 		return (HdfsIndex) m_indexFactory.createIndex(domain, ip, hour);
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
-	}
-
-	public void setConsumerFinder(MessageConsumerFinder consumerFinder) {
-		m_consumerFinder = consumerFinder;
-	}
-
-	public void setFileSystemManager(HdfsSystemManager fileSystemManager) {
-		m_fileSystemManager = fileSystemManager;
-	}
-
-	public void setIndexFactory(IndexFactory indexFactory) {
-		m_indexFactory = indexFactory;
 	}
 
 }

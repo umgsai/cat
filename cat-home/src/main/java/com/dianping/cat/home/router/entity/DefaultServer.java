@@ -6,13 +6,21 @@ import static com.dianping.cat.home.router.Constants.ENTITY_DEFAULT_SERVER;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class DefaultServer extends BaseEntity<DefaultServer> {
+   @Setter
    private String m_id;
 
+   @Setter
    private double m_weight = 1d;
 
+   @Setter
    private int m_port;
 
+   @Setter
    private boolean m_enable;
 
    public DefaultServer() {
@@ -80,26 +88,6 @@ public class DefaultServer extends BaseEntity<DefaultServer> {
       m_port = other.getPort();
 
       m_enable = other.getEnable();
-   }
-
-   public DefaultServer setEnable(boolean enable) {
-      m_enable = enable;
-      return this;
-   }
-
-   public DefaultServer setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public DefaultServer setPort(int port) {
-      m_port = port;
-      return this;
-   }
-
-   public DefaultServer setWeight(double weight) {
-      m_weight = weight;
-      return this;
    }
 
 }

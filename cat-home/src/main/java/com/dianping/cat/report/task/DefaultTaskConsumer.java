@@ -26,8 +26,6 @@ import java.util.concurrent.locks.LockSupport;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -36,10 +34,13 @@ import com.dianping.cat.mybatis.TaskRepository;
 import com.dianping.cat.mybatis.data.TaskDO;
 import com.dianping.cat.message.Transaction;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class DefaultTaskConsumer extends TaskConsumer {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultTaskConsumer.class);
-
+	@Setter
 	@Resource
 	private ReportFacade reportFacade;
 
@@ -52,7 +53,7 @@ public class DefaultTaskConsumer extends TaskConsumer {
 		try {
 			task = taskRepository.findByStatusConsumer(STATUS_DOING, ip);
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to find doing task, consumerIp={}.", ip, e);
+			log.error("Unable to find doing task, consumerIp={}.", ip, e);
 		}
 		return task;
 	}
@@ -63,7 +64,7 @@ public class DefaultTaskConsumer extends TaskConsumer {
 		try {
 			task = taskRepository.findByStatusConsumer(STATUS_TODO, null);
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to find todo task.", e);
+			log.error("Unable to find todo task.", e);
 		}
 		return task;
 	}
@@ -80,12 +81,12 @@ public class DefaultTaskConsumer extends TaskConsumer {
 
 		t.addData(doing.toString());
 		try {
-			LOGGER.info("Processing report task, reportName={}, domain={}, type={}, period={}, taskId={}.",
+			log.info("Processing report task, reportName={}, domain={}, type={}, period={}, taskId={}.",
 					doing.getReportName(), doing.getReportDomain(), doing.getTaskType(), doing.getReportPeriod(), doing.getId());
 			result = reportFacade.builderReport(doing);
 			t.setStatus(Transaction.SUCCESS);
 		} catch (Throwable e) {
-			LOGGER.error("Unable to process report task, reportName={}, domain={}, type={}, period={}, taskId={}.",
+			log.error("Unable to process report task, reportName={}, domain={}, type={}, period={}, taskId={}.",
 					doing.getReportName(), doing.getReportDomain(), doing.getTaskType(), doing.getReportPeriod(), doing.getId(),
 					e);
 			Cat.logError(e);
@@ -123,7 +124,7 @@ public class DefaultTaskConsumer extends TaskConsumer {
 		try {
 			return taskRepository.updateDoingToDone(doing) == 1;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to mark task done, reportName={}, domain={}, type={}, period={}, taskId={}.",
+			log.error("Unable to mark task done, reportName={}, domain={}, type={}, period={}, taskId={}.",
 					doing.getReportName(), doing.getReportDomain(), doing.getTaskType(), doing.getReportPeriod(), doing.getId(), e);
 			Cat.logError(e);
 		}
@@ -138,7 +139,7 @@ public class DefaultTaskConsumer extends TaskConsumer {
 		try {
 			return taskRepository.updateDoingToFail(doing) == 1;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to mark task failed, reportName={}, domain={}, type={}, period={}, taskId={}.",
+			log.error("Unable to mark task failed, reportName={}, domain={}, type={}, period={}, taskId={}.",
 					doing.getReportName(), doing.getReportDomain(), doing.getTaskType(), doing.getReportPeriod(), doing.getId(), e);
 			Cat.logError(e);
 			return false;
@@ -154,16 +155,12 @@ public class DefaultTaskConsumer extends TaskConsumer {
 		try {
 			return taskRepository.updateTodoToDoing(todo) == 1;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to claim todo task, reportName={}, domain={}, type={}, period={}, taskId={}, consumer={}.",
+			log.error("Unable to claim todo task, reportName={}, domain={}, type={}, period={}, taskId={}, consumer={}.",
 					todo.getReportName(), todo.getReportDomain(), todo.getTaskType(), todo.getReportPeriod(), todo.getId(),
 					todo.getConsumer(), e);
 			Cat.logError(e);
 			return false;
 		}
-	}
-
-	public void setReportFacade(ReportFacade reportFacade) {
-		this.reportFacade = reportFacade;
 	}
 
 	public void setTaskDao(TaskRepository taskDao) {

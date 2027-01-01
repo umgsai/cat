@@ -25,8 +25,6 @@ import java.util.Map;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -34,10 +32,11 @@ import com.dianping.cat.mybatis.AlterationRepository;
 import com.dianping.cat.mybatis.data.AlterationDO;
 import com.dianping.cat.report.alert.summary.AlertSummaryExecutor;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(AlterationSummaryBuilder.ID)
 public class AlterationSummaryBuilder extends SummaryBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlterationSummaryBuilder.class);
-
 	public static final String ID = "AlterationSummaryContentGenerator";
 
 	@Resource
@@ -51,7 +50,7 @@ public class AlterationSummaryBuilder extends SummaryBuilder {
 			AlterationRepository alterationDao = alterationRepository;
 
 			if (alterationDao == null) {
-				LOGGER.warn("Alteration repository is not configured for alert alteration summary, domain={}, date={}.",
+				log.warn("Alteration repository is not configured for alert alteration summary, domain={}, date={}.",
 				      domain, date);
 				return dataMap;
 			}
@@ -61,7 +60,7 @@ public class AlterationSummaryBuilder extends SummaryBuilder {
 			dataMap.put("count", alterations.size());
 			dataMap.put("items", alterations);
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to query alteration summary data, domain={}, date={}.", domain, date, e);
+			log.error("Unable to query alteration summary data, domain={}, date={}.", domain, date, e);
 			Cat.logError(e);
 		}
 		return dataMap;

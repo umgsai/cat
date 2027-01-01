@@ -23,8 +23,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -35,10 +33,11 @@ import com.dianping.cat.message.Event;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class SenderManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SenderManager.class);
-
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
@@ -64,9 +63,9 @@ public class SenderManager {
 				senders = copySenders(senders);
 			}
 			if (senders.isEmpty()) {
-				LOGGER.warn("Alert sender manager has no configured senders.");
+				log.warn("Alert sender manager has no configured senders.");
 			} else {
-				LOGGER.info("Initialized alert sender manager from Spring injection, senderKeys={}.", senders.keySet());
+				log.info("Initialized alert sender manager from Spring injection, senderKeys={}.", senders.keySet());
 			}
 			initialized = true;
 		}
@@ -91,13 +90,13 @@ public class SenderManager {
 			String id = sender.getId();
 
 			if (id == null || id.length() == 0) {
-				LOGGER.warn("Ignore alert sender without id, senderClass={}.", sender.getClass().getName());
+				log.warn("Ignore alert sender without id, senderClass={}.", sender.getClass().getName());
 				continue;
 			}
 			Sender previous = result.put(id, sender);
 
 			if (previous != null) {
-				LOGGER.warn("Duplicate alert sender id detected, id={}, previousClass={}, currentClass={}.", id,
+				log.warn("Duplicate alert sender id detected, id={}, previousClass={}, currentClass={}.", id,
 				      previous.getClass().getName(), sender.getClass().getName());
 			}
 		}
@@ -113,7 +112,7 @@ public class SenderManager {
 
 	public void setSenders(Map<String, Sender> senders) {
 		this.senders = copySenders(senders);
-		LOGGER.info("Configured alert senders from Spring, senderKeys={}.", this.senders.keySet());
+		log.info("Configured alert senders from Spring, senderKeys={}.", this.senders.keySet());
 	}
 
 	public void setConfigManager(ServerConfigManager configManager) {
@@ -137,7 +136,7 @@ public class SenderManager {
 				Sender sender = senders.get(channelName);
 
 				if (sender == null) {
-					LOGGER.warn("Alert sender is not configured, channel={}, messageType={}.", channelName,
+					log.warn("Alert sender is not configured, channel={}, messageType={}.", channelName,
 					      message.getType());
 					Cat.logEvent("Channel:" + channel, message.getType() + ":nosender", Event.SUCCESS, null);
 					return false;
@@ -145,13 +144,13 @@ public class SenderManager {
 				result = sender.send(message);
 				str = String.valueOf(result);
 			} else {
-				LOGGER.info("Current machine is not configured as send machine, skip alert sending, channel={}, type={}.",
+				log.info("Current machine is not configured as send machine, skip alert sending, channel={}, type={}.",
 				      channelName, message.getType());
 			}
 			Cat.logEvent("Channel:" + channel, message.getType() + ":" + str, Event.SUCCESS, null);
 			return result;
 		} catch (Exception e) {
-			LOGGER.error("Unable to send alert, channel={}, message={}.", channel, message, e);
+			log.error("Unable to send alert, channel={}, message={}.", channel, message, e);
 			Cat.logError("Channel [" + channel + "] " + message.toString(), e);
 			return false;
 		}

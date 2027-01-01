@@ -6,9 +6,15 @@ import static com.dianping.cat.consumer.problem.model.Constants.ENTITY_GRAPH_TRE
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class GraphTrend extends BaseEntity<GraphTrend> {
+   @Setter
    private int m_duration;
 
+   @Setter
    private String m_fails;
 
    public GraphTrend() {
@@ -60,16 +66,6 @@ public class GraphTrend extends BaseEntity<GraphTrend> {
       assertAttributeEquals(other, ENTITY_GRAPH_TREND, ATTR_DURATION, m_duration, other.getDuration());
 
       m_fails = other.getFails();
-   }
-
-   public GraphTrend setDuration(int duration) {
-      m_duration = duration;
-      return this;
-   }
-
-   public GraphTrend setFails(String fails) {
-      m_fails = fails;
-      return this;
    }
 
 }

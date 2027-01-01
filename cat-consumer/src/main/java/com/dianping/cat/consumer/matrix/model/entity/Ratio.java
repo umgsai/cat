@@ -6,17 +6,27 @@ import static com.dianping.cat.consumer.matrix.model.Constants.ENTITY_RATIO;
 import com.dianping.cat.consumer.matrix.model.BaseEntity;
 import com.dianping.cat.consumer.matrix.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Ratio extends BaseEntity<Ratio> {
+   @Setter
    private String m_type;
 
+   @Setter
    private int m_min;
 
+   @Setter
    private int m_max;
 
+   @Setter
    private int m_totalCount;
 
+   @Setter
    private long m_totalTime;
 
+   @Setter
    private String m_url;
 
    public Ratio() {
@@ -104,36 +114,6 @@ public class Ratio extends BaseEntity<Ratio> {
       if (other.getUrl() != null) {
          m_url = other.getUrl();
       }
-   }
-
-   public Ratio setMax(int max) {
-      m_max = max;
-      return this;
-   }
-
-   public Ratio setMin(int min) {
-      m_min = min;
-      return this;
-   }
-
-   public Ratio setTotalCount(int totalCount) {
-      m_totalCount = totalCount;
-      return this;
-   }
-
-   public Ratio setTotalTime(long totalTime) {
-      m_totalTime = totalTime;
-      return this;
-   }
-
-   public Ratio setType(String type) {
-      m_type = type;
-      return this;
-   }
-
-   public Ratio setUrl(String url) {
-      m_url = url;
-      return this;
    }
 
 }

@@ -30,17 +30,18 @@ import javax.naming.directory.Attributes;
 import javax.naming.ldap.InitialLdapContext;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.system.page.login.spi.ISessionManager;
 import com.google.common.base.Function;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class SessionManager implements ISessionManager<Session, Token, Credential> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SessionManager.class);
-
+	@Setter
 	@Resource
 	private CatPropertyProvider provider;
 
@@ -87,7 +88,7 @@ public class SessionManager implements ISessionManager<Session, Token, Credentia
 					final String account = credential.getAccount();
 					final String pwd = credential.getPassword();
 					if (StringUtils.isEmpty(account) || StringUtils.isEmpty(pwd)) {
-						LOGGER.warn("LDAP authentication skipped because account or password is empty, accountPresent={}.",
+						log.warn("LDAP authentication skipped because account or password is empty, accountPresent={}.",
 						      !StringUtils.isEmpty(account));
 						return null;
 					}
@@ -113,7 +114,7 @@ public class SessionManager implements ISessionManager<Session, Token, Credentia
 
 						return new Token(account, displayName == null ? account : displayName);
 					} catch (Exception e) {
-						LOGGER.warn("LDAP authentication failed, account={}, ldapUrl={}.", account, ldapUrl, e);
+						log.warn("LDAP authentication failed, account={}, ldapUrl={}.", account, ldapUrl, e);
 						return null;
 					}
 				}
@@ -145,10 +146,6 @@ public class SessionManager implements ISessionManager<Session, Token, Credentia
 			initialize();
 		}
 		return tokenCreator.apply(credential);
-	}
-
-	public void setProvider(CatPropertyProvider provider) {
-		this.provider = provider;
 	}
 
 	@Override

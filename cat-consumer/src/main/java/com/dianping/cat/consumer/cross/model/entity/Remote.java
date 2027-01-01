@@ -6,15 +6,24 @@ import static com.dianping.cat.consumer.cross.model.Constants.ENTITY_REMOTE;
 import com.dianping.cat.consumer.cross.model.BaseEntity;
 import com.dianping.cat.consumer.cross.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Remote extends BaseEntity<Remote> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_role;
 
+   @Setter
    private Type m_type;
 
+   @Setter
    private String m_app;
 
+   @Setter
    private String m_ip;
 
    public Remote() {
@@ -88,31 +97,6 @@ public class Remote extends BaseEntity<Remote> {
       if (other.getIp() != null) {
          m_ip = other.getIp();
       }
-   }
-
-   public Remote setApp(String app) {
-      m_app = app;
-      return this;
-   }
-
-   public Remote setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Remote setIp(String ip) {
-      m_ip = ip;
-      return this;
-   }
-
-   public Remote setRole(String role) {
-      m_role = role;
-      return this;
-   }
-
-   public Remote setType(Type type) {
-      m_type = type;
-      return this;
    }
 
 }

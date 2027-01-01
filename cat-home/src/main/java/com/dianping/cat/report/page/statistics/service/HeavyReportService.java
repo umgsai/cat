@@ -21,9 +21,7 @@ package com.dianping.cat.report.page.statistics.service;
 import java.util.Date;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -42,10 +40,11 @@ import com.dianping.cat.home.heavy.transform.DefaultNativeParser;
 import com.dianping.cat.report.page.statistics.task.heavy.HeavyReportMerger;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class HeavyReportService extends AbstractReportService<HeavyReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(HeavyReportService.class);
-
 	@Override
 	public HeavyReport makeReport(String domain, Date start, Date end) {
 		HeavyReport report = new HeavyReport(domain);
@@ -70,9 +69,9 @@ public class HeavyReportService extends AbstractReportService<HeavyReport> {
 
 				reportModel.accept(merger);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Heavy daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
+				log.warn("Heavy daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to query heavy daily report, domain={}, period={}.", domain, new Date(startTime),
+				log.error("Unable to query heavy daily report, domain={}, period={}.", domain, new Date(startTime),
 						e);
 				Cat.logError(e);
 			}
@@ -138,7 +137,7 @@ public class HeavyReportService extends AbstractReportService<HeavyReport> {
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query heavy hourly report list, domain={}, period={}.", domain,
+				log.error("Unable to query heavy hourly report list, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -148,10 +147,10 @@ public class HeavyReportService extends AbstractReportService<HeavyReport> {
 						HeavyReport reportModel = queryFromHourlyBinary(report.getId(), report.getPeriod(), domain);
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("Heavy hourly report content is missing, domain={}, reportId={}, period={}.", domain,
+						log.warn("Heavy hourly report content is missing, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse heavy hourly report, domain={}, reportId={}, period={}.", domain,
+						log.error("Unable to parse heavy hourly report, domain={}, reportId={}, period={}.", domain,
 								report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}
@@ -173,9 +172,9 @@ public class HeavyReportService extends AbstractReportService<HeavyReport> {
 									.findReportByDomainNamePeriod(start, domain, Constants.REPORT_HEAVY);
 			return queryFromMonthlyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Heavy monthly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Heavy monthly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query heavy monthly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query heavy monthly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new HeavyReport(domain);
@@ -188,9 +187,9 @@ public class HeavyReportService extends AbstractReportService<HeavyReport> {
 									.findReportByDomainNamePeriod(start, domain, Constants.REPORT_HEAVY);
 			return queryFromWeeklyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Heavy weekly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Heavy weekly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query heavy weekly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query heavy weekly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return new HeavyReport(domain);

@@ -8,6 +8,9 @@ import java.util.Set;
 import com.dianping.cat.configuration.server.filter.BaseEntity;
 import com.dianping.cat.configuration.server.filter.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class ServerFilterConfig extends BaseEntity<ServerFilterConfig> {
    private Set<String> m_transactionTypes = new LinkedHashSet<String>();
 
@@ -17,6 +20,8 @@ public class ServerFilterConfig extends BaseEntity<ServerFilterConfig> {
 
    private Map<String, CrashLogDomain> m_crashLogDomains = new LinkedHashMap<String, CrashLogDomain>();
 
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private AtomicTreeConfig m_atomicTreeConfig;
 
    public ServerFilterConfig() {
@@ -131,11 +136,6 @@ public class ServerFilterConfig extends BaseEntity<ServerFilterConfig> {
 
    public CrashLogDomain removeCrashLogDomain(String id) {
       return m_crashLogDomains.remove(id);
-   }
-
-   public ServerFilterConfig setAtomicTreeConfig(AtomicTreeConfig atomicTreeConfig) {
-      m_atomicTreeConfig = atomicTreeConfig;
-      return this;
    }
 
 }

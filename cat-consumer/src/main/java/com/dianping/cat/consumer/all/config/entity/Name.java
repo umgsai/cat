@@ -3,7 +3,12 @@ package com.dianping.cat.consumer.all.config.entity;
 import com.dianping.cat.consumer.all.config.BaseEntity;
 import com.dianping.cat.consumer.all.config.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Name extends BaseEntity<Name> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    public Name() {
@@ -48,11 +53,6 @@ public class Name extends BaseEntity<Name> {
       if (other.getId() != null) {
          m_id = other.getId();
       }
-   }
-
-   public Name setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

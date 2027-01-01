@@ -19,8 +19,6 @@
 package com.dianping.cat.alarm.spi.rule;
 
 import com.dianping.cat.Cat;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.apache.commons.lang3.tuple.Pair;
 
 import javax.tools.JavaCompiler;
@@ -38,6 +36,9 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public enum RuleType {
 
 	DecreasePercentage {
@@ -495,7 +496,7 @@ public enum RuleType {
 
 					m_rules.put(rawValue, instance);
 				} catch (Exception e) {
-					LOGGER.error("Unable to generate user defined alert rule, rawValueLength={}.",
+					log.error("Unable to generate user defined alert rule, rawValueLength={}.",
 					      rawValue == null ? 0 : rawValue.length(), e);
 					Cat.logError("generate user defined rule error: " + rawValue, e);
 					return Pair.of(false, "");
@@ -529,8 +530,6 @@ public enum RuleType {
 			return "UserDefine";
 		}
 	};
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(RuleType.class);
 
 	protected static final long MbS = 60 * 1024 * 1024;
 

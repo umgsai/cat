@@ -9,13 +9,21 @@ import java.util.Map;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class NetworkPolicy extends BaseEntity<NetworkPolicy> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_title;
 
+   @Setter
    private boolean m_block = false;
 
+   @Setter
    private String m_serverGroup;
 
    private Map<String, Network> m_networks = new LinkedHashMap<String, Network>();
@@ -123,26 +131,6 @@ public class NetworkPolicy extends BaseEntity<NetworkPolicy> {
 
    public Network removeNetwork(String id) {
       return m_networks.remove(id);
-   }
-
-   public NetworkPolicy setBlock(boolean block) {
-      m_block = block;
-      return this;
-   }
-
-   public NetworkPolicy setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public NetworkPolicy setServerGroup(String serverGroup) {
-      m_serverGroup = serverGroup;
-      return this;
-   }
-
-   public NetworkPolicy setTitle(String title) {
-      m_title = title;
-      return this;
    }
 
 }

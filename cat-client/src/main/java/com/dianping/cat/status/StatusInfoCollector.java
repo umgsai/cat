@@ -43,9 +43,14 @@ import com.dianping.cat.status.model.entity.StatusInfo;
 import com.dianping.cat.status.model.entity.ThreadsInfo;
 import com.dianping.cat.status.model.transform.BaseVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class StatusInfoCollector extends BaseVisitor {
 	private MessageStatistics m_statistics;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private boolean m_dumpLocked;
 
 	private String m_jars;
@@ -126,11 +131,6 @@ public class StatusInfoCollector extends BaseVisitor {
 		}
 
 		return isInstanceOfInterface(clazz.getSuperclass(), interfaceName);
-	}
-
-	public StatusInfoCollector setDumpLocked(boolean dumpLocked) {
-		m_dumpLocked = dumpLocked;
-		return this;
 	}
 
 	@Override

@@ -24,8 +24,6 @@ import java.util.List;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads;
 
@@ -36,21 +34,25 @@ import com.dianping.cat.mybatis.data.ProjectDO;
 import com.dianping.cat.report.task.TaskBuilder;
 import com.dianping.cat.service.ProjectService;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(CurrentReportBuilder.ID)
 public class CurrentReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CurrentReportBuilder.class);
-
 	public static final String ID = Constants.CURRENT_REPORT;
 
+	@Setter
 	@Resource
 	private ProjectService projectService;
 
+	@Setter
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
 	@Override
 	public boolean buildDailyTask(String name, String domain, Date period) {
-		LOGGER.info("Building current weekly/monthly refresh task, name={}, domain={}, period={}.", name, domain, period);
+		log.info("Building current weekly/monthly refresh task, name={}, domain={}, period={}.", name, domain, period);
 
 		CurrentWeeklyMonthlyReportTask reportTask = CurrentWeeklyMonthlyReportTask.getInstance();
 
@@ -64,11 +66,11 @@ public class CurrentReportBuilder implements TaskBuilder {
 				}
 			}
 			reportTask.setDomains(domains);
-			LOGGER.info("Starting current weekly/monthly refresh task, domainCount={}.", domains.size());
+			log.info("Starting current weekly/monthly refresh task, domainCount={}.", domains.size());
 
 			Threads.forGroup(Constants.CAT).start(reportTask);
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to build current weekly/monthly refresh task, name={}, domain={}, period={}.", name,
+			log.error("Unable to build current weekly/monthly refresh task, name={}, domain={}, period={}.", name,
 					domain, period, e);
 			Cat.logError(e);
 		}
@@ -88,13 +90,5 @@ public class CurrentReportBuilder implements TaskBuilder {
 	@Override
 	public boolean buildWeeklyTask(String name, String domain, Date period) {
 		throw new RuntimeException("current weekly monthly report builder don't support weekly task");
-	}
-
-	public void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
-	}
-
-	public void setServerFilterConfigManager(ServerFilterConfigManager serverFilterConfigManager) {
-		this.serverFilterConfigManager = serverFilterConfigManager;
 	}
 }

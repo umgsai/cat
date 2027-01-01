@@ -1,6 +1,11 @@
 package com.dianping.cat.component.lifecycle;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class LoggerWrapper implements Logger {
+	@Setter
+	@Accessors(prefix = "m_")
 	private Logger m_logger;
 
 	public LoggerWrapper(Logger logger) {
@@ -45,11 +50,6 @@ public class LoggerWrapper implements Logger {
 	@Override
 	public void setLevel(Level level) {
 		m_logger.setLevel(level);
-	}
-
-	public void setLogger(Logger logger) {
-		m_logger = logger;
-		
 	}
 
 	@Override

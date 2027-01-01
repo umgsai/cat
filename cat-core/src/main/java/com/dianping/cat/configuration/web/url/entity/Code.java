@@ -6,11 +6,18 @@ import static com.dianping.cat.configuration.web.url.Constants.ENTITY_CODE;
 import com.dianping.cat.configuration.web.url.BaseEntity;
 import com.dianping.cat.configuration.web.url.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Code extends BaseEntity<Code> {
+   @Setter
    private Integer m_id;
 
+   @Setter
    private String m_name;
 
+   @Setter
    private Integer m_status;
 
    public Code() {
@@ -72,21 +79,6 @@ public class Code extends BaseEntity<Code> {
       if (other.getStatus() != null) {
          m_status = other.getStatus();
       }
-   }
-
-   public Code setId(Integer id) {
-      m_id = id;
-      return this;
-   }
-
-   public Code setName(String name) {
-      m_name = name;
-      return this;
-   }
-
-   public Code setStatus(Integer status) {
-      m_status = status;
-      return this;
    }
 
 }

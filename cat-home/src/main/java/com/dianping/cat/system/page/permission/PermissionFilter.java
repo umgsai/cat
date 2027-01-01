@@ -30,8 +30,6 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationContext;
 
 import com.dianping.cat.home.spring.CatHomeSpringContextListener;
@@ -39,9 +37,10 @@ import com.dianping.cat.system.page.login.service.SigninContext;
 import com.dianping.cat.system.page.login.service.Token;
 import com.dianping.cat.system.page.login.service.TokenManager;
 
-public class PermissionFilter implements Filter {
+import lombok.extern.slf4j.Slf4j;
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(PermissionFilter.class);
+@Slf4j
+public class PermissionFilter implements Filter {
 
 	private static final String LOG_IN_URL = "/cat/s/login";
 
@@ -70,7 +69,7 @@ public class PermissionFilter implements Filter {
 			      "PermissionFilter dependencies must be configured by Spring. userConfig=%s, resourceConfig=%s, tokenManager=%s",
 			      m_userConfigManager != null, m_resourceConfigManager != null, m_tokenManager != null));
 		} else {
-			LOGGER.info("PermissionFilter dependencies resolved from Spring.");
+			log.info("PermissionFilter dependencies resolved from Spring.");
 		}
 
 		m_errorPage = filterConfig.getInitParameter("errorPage");

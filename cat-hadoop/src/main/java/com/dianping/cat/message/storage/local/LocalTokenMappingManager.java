@@ -30,9 +30,14 @@ import com.dianping.cat.message.storage.TokenMapping;
 import com.dianping.cat.message.storage.TokenMappingFactory;
 import com.dianping.cat.message.storage.TokenMappingManager;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class LocalTokenMappingManager implements TokenMappingManager {
 	private Map<Pair<Integer, String>, TokenMapping> m_cache = new HashMap<Pair<Integer, String>, TokenMapping>();
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private TokenMappingFactory m_tokenMappingFactory;
 
 	@Override
@@ -85,10 +90,6 @@ public class LocalTokenMappingManager implements TokenMappingManager {
 			throw new IllegalStateException("TokenMappingFactory is required for local token mapping storage.");
 		}
 		return m_tokenMappingFactory.createTokenMapping(hour, ip);
-	}
-
-	public void setTokenMappingFactory(TokenMappingFactory tokenMappingFactory) {
-		m_tokenMappingFactory = tokenMappingFactory;
 	}
 
 }

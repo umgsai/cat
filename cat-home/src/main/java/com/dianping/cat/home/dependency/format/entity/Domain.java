@@ -3,9 +3,15 @@ package com.dianping.cat.home.dependency.format.entity;
 import com.dianping.cat.home.dependency.format.BaseEntity;
 import com.dianping.cat.home.dependency.format.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Domain extends BaseEntity<Domain> {
+   @Setter
    private String m_id;
 
+   @Setter
    private Integer m_colInside;
 
    public Domain() {
@@ -63,16 +69,6 @@ public class Domain extends BaseEntity<Domain> {
       if (other.getColInside() != null) {
          m_colInside = other.getColInside();
       }
-   }
-
-   public Domain setColInside(Integer colInside) {
-      m_colInside = colInside;
-      return this;
-   }
-
-   public Domain setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

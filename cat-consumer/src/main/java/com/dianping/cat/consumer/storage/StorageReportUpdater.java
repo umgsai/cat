@@ -27,6 +27,9 @@ import com.dianping.cat.consumer.storage.model.entity.StorageReport;
 import com.dianping.cat.message.Transaction;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component
 public class StorageReportUpdater {
 
@@ -74,62 +77,44 @@ public class StorageReportUpdater {
 		}
 	}
 
+	@Accessors(chain = true)
 	public static class StorageUpdateItem {
 
+		@Setter
 		private String ip;
 
+		@Setter
 		private String domain;
 
+		@Setter
 		private String method;
 
+		@Setter
 		private Transaction transaction;
 
+		@Setter
 		private long threshold;
 
 		public String getDomain() {
 			return domain;
 		}
 
-		public StorageUpdateItem setDomain(String domain) {
-			this.domain = domain;
-			return this;
-		}
-
 		public String getIp() {
 			return ip;
-		}
-
-		public StorageUpdateItem setIp(String ip) {
-			this.ip = ip;
-			return this;
 		}
 
 		public String getMethod() {
 			return method;
 		}
 
-		public StorageUpdateItem setMethod(String method) {
-			this.method = method;
-			return this;
-		}
-
 		public long getThreshold() {
 			return threshold;
-		}
-
-		public StorageUpdateItem setThreshold(long threshold) {
-			this.threshold = threshold;
-			return this;
 		}
 
 		public Transaction getTransaction() {
 			return transaction;
 		}
 
-		public StorageUpdateItem setTransaction(Transaction transaction) {
-			this.transaction = transaction;
-			return this;
-		}
 	}
 
 }

@@ -29,20 +29,28 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionReport;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class TransactionReportVistor extends BaseVisitor {
 
 	private CacheReport m_cacheReport = new CacheReport();
 
+	@Setter
 	private String m_currentIp;
 
 	private String m_currentType;
 
+	@Setter
 	private EventReport m_eventReport;
 
+	@Setter
 	private String m_queryName;
 
 	private String m_sortBy = "missed";
 
+	@Setter
 	private String m_type;
 
 	public CacheReport getCacheReport() {
@@ -62,30 +70,10 @@ public class TransactionReportVistor extends BaseVisitor {
 		return false;
 	}
 
-	public TransactionReportVistor setCurrentIp(String currentIp) {
-		m_currentIp = currentIp;
-		return this;
-	}
-
-	public TransactionReportVistor setEventReport(EventReport eventReport) {
-		m_eventReport = eventReport;
-		return this;
-	}
-
-	public TransactionReportVistor setQueryName(String queryName) {
-		m_queryName = queryName;
-		return this;
-	}
-
 	public TransactionReportVistor setSortBy(String sortBy) {
 		if (sortBy != null) {
 			m_sortBy = sortBy;
 		}
-		return this;
-	}
-
-	public TransactionReportVistor setType(String type) {
-		m_type = type;
 		return this;
 	}
 

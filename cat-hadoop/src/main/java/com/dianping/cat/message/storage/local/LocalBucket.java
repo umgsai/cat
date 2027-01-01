@@ -45,12 +45,18 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(prefix = "m_")
 public class LocalBucket implements Bucket {
 
 	private PathBuilder m_builder;
 
+	@Setter
 	private ByteBufCache m_bufCache;
 
+	@Setter
 	private ServerConfigManager m_config;
 
 	private DataHelper m_data = new DataHelper();
@@ -132,14 +138,6 @@ public class LocalBucket implements Bucket {
 
 			m_index.write(id, dataOffset, offset);
 		}
-	}
-
-	public void setBufCache(ByteBufCache bufCache) {
-		m_bufCache = bufCache;
-	}
-
-	public void setConfig(ServerConfigManager config) {
-		m_config = config;
 	}
 
 	public void setPathBuilder(PathBuilder builder) {

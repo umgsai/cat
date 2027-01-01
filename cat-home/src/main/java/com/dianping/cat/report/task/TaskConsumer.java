@@ -20,17 +20,15 @@ package com.dianping.cat.report.task;
 
 import java.util.Calendar;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.mybatis.data.TaskDO;
 import com.dianping.cat.support.Threads;
 
-public abstract class TaskConsumer implements Threads.Task {
-	private static final Logger LOGGER = LoggerFactory.getLogger(TaskConsumer.class);
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public abstract class TaskConsumer implements Threads.Task {
 	public static final int STATUS_TODO = 1;
 
 	public static final int STATUS_DOING = 2;
@@ -79,7 +77,7 @@ public abstract class TaskConsumer implements Threads.Task {
 	@Override
 	public void run() {
 		String localIp = getLoaclIp();
-		LOGGER.info("Task consumer started, name={}, localIp={}.", getName(), localIp);
+		log.info("Task consumer started, name={}, localIp={}.", getName(), localIp);
 		while (m_running) {
 			try {
 				if (checkTime()) {
@@ -92,19 +90,19 @@ public abstract class TaskConsumer implements Threads.Task {
 						try {
 							task.setConsumer(localIp);
 							if (task.getStatus() == TaskConsumer.STATUS_DOING || updateTodoToDoing(task)) {
-								LOGGER.info("Task claimed for processing, name={}, reportName={}, domain={}, type={}, period={}, taskId={}.",
+								log.info("Task claimed for processing, name={}, reportName={}, domain={}, type={}, period={}, taskId={}.",
 										getName(), task.getReportName(), task.getReportDomain(), task.getTaskType(),
 										task.getReportPeriod(), task.getId());
 								int retryTimes = 0;
 								while (!processTask(task)) {
 									retryTimes++;
 									if (retryTimes < MAX_TODO_RETRY_TIMES) {
-										LOGGER.warn("Task processing failed, retrying, name={}, reportName={}, domain={}, type={}, period={}, taskId={}, retryTimes={}.",
+										log.warn("Task processing failed, retrying, name={}, reportName={}, domain={}, type={}, period={}, taskId={}, retryTimes={}.",
 												getName(), task.getReportName(), task.getReportDomain(), task.getTaskType(),
 												task.getReportPeriod(), task.getId(), retryTimes);
 										taskRetryDuration();
 									} else {
-										LOGGER.error("Task processing failed after retries, name={}, reportName={}, domain={}, type={}, period={}, taskId={}, retryTimes={}.",
+										log.error("Task processing failed after retries, name={}, reportName={}, domain={}, type={}, period={}, taskId={}, retryTimes={}.",
 												getName(), task.getReportName(), task.getReportDomain(), task.getTaskType(),
 												task.getReportPeriod(), task.getId(), retryTimes);
 										updateDoingToFailure(task);
@@ -113,14 +111,14 @@ public abstract class TaskConsumer implements Threads.Task {
 									}
 								}
 								if (!again) {
-									LOGGER.info("Task processing succeeded, name={}, reportName={}, domain={}, type={}, period={}, taskId={}.",
+									log.info("Task processing succeeded, name={}, reportName={}, domain={}, type={}, period={}, taskId={}.",
 											getName(), task.getReportName(), task.getReportDomain(), task.getTaskType(),
 											task.getReportPeriod(), task.getId());
 									updateDoingToDone(task);
 								}
 							}
 						} catch (Throwable e) {
-							LOGGER.error("Unexpected error while processing task, task={}.", task, e);
+							log.error("Unexpected error while processing task, task={}.", task, e);
 							Cat.logError(task.toString(), e);
 						}
 					} else {
@@ -130,16 +128,16 @@ public abstract class TaskConsumer implements Threads.Task {
 					try {
 						Thread.sleep(60 * 1000);
 					} catch (InterruptedException e) {
-						LOGGER.warn("Task consumer sleep interrupted before active window, name={}.", getName(), e);
+						log.warn("Task consumer sleep interrupted before active window, name={}.", getName(), e);
 					}
 				}
 			} catch (Throwable e) {
-				LOGGER.error("Task consumer loop failed, name={}.", getName(), e);
+				log.error("Task consumer loop failed, name={}.", getName(), e);
 				Cat.logError(e);
 			}
 		}
 		m_stopped = true;
-		LOGGER.info("Task consumer stopped, name={}, localIp={}.", getName(), localIp);
+		log.info("Task consumer stopped, name={}, localIp={}.", getName(), localIp);
 	}
 
 	public void stop() {

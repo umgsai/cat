@@ -23,17 +23,16 @@ import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.mybatis.TaskRepository;
 import com.dianping.cat.mybatis.data.TaskDO;
 import jakarta.annotation.Resource;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import java.util.Calendar;
 import java.util.Date;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class TaskManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(TaskManager.class);
-
 	public static final int REPORT_HOUR = 0;
 
 	public static final int REPORT_DAILY = 1;
@@ -85,7 +84,7 @@ public class TaskManager {
 			}
 			return true;
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to create report task, period={}, domain={}, name={}, policy={}.", period, domain,
+			log.error("Unable to create report task, period={}, domain={}, name={}, policy={}.", period, domain,
 					name, policy, e);
 			Cat.logError(e);
 			return false;

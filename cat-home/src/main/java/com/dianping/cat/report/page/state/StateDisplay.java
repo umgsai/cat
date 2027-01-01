@@ -35,6 +35,9 @@ import com.dianping.cat.consumer.state.model.entity.ProcessDomain;
 import com.dianping.cat.consumer.state.model.entity.StateReport;
 import com.dianping.cat.consumer.state.model.transform.BaseVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class StateDisplay extends BaseVisitor {
 
 	protected String m_ip;
@@ -43,6 +46,8 @@ public class StateDisplay extends BaseVisitor {
 
 	protected StateReport m_stateReport = new StateReport();
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private String m_sortType;
 
 	private Set<String> m_fakeDomains;
@@ -150,10 +155,6 @@ public class StateDisplay extends BaseVisitor {
 		}
 
 		return old;
-	}
-
-	public void setSortType(String sort) {
-		m_sortType = sort;
 	}
 
 	public boolean validateIp(String str) {

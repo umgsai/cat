@@ -21,16 +21,15 @@ package com.dianping.cat.config.content;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("contentFetcher")
 public class LocalResourceContentFetcher implements ContentFetcher {
-	private static final Logger LOGGER = LoggerFactory.getLogger(LocalResourceContentFetcher.class);
-
 	private final String PATH = "/config/";
 
 	@Override
@@ -41,7 +40,7 @@ public class LocalResourceContentFetcher implements ContentFetcher {
 		try (InputStream in = getClass().getResourceAsStream(path)) {
 			content = new String(in.readAllBytes(), StandardCharsets.UTF_8);
 		} catch (Exception e) {
-			LOGGER.warn("can't find local default config {}", configName, e);
+			log.warn("can't find local default config {}", configName, e);
 			Cat.logError(configName + " can't find", e);
 		}
 		return content;

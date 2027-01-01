@@ -33,18 +33,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.PathBuilder;
 
-public class LocalReportBucket implements ReportBucket {
-	private static final Logger LOGGER = LoggerFactory.getLogger(LocalReportBucket.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+@Accessors(prefix = "m_")
+public class LocalReportBucket implements ReportBucket {
+	@Setter
 	private PathBuilder m_pathBuilder;
 
+	@Setter
 	private ServerConfigManager m_configManager;
 
 	private File m_baseDir = new File("target/bucket/report");
@@ -101,7 +104,7 @@ public class LocalReportBucket implements ReportBucket {
 
 				return new String(bytes, "utf-8");
 			} catch (Exception e) {
-				LOGGER.error("Error when reading report bucket file, file={}.", m_readDataFile, e);
+				log.error("Error when reading report bucket file, file={}.", m_readDataFile, e);
 			} finally {
 				m_readLock.unlock();
 			}
@@ -133,14 +136,6 @@ public class LocalReportBucket implements ReportBucket {
 
 	public String getLogicalPath() {
 		return m_logicalPath;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
-	}
-
-	public void setPathBuilder(PathBuilder pathBuilder) {
-		m_pathBuilder = pathBuilder;
 	}
 
 	@Override

@@ -41,7 +41,6 @@ import org.apache.commons.net.util.SubnetUtils;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.apache.commons.net.util.SubnetUtils.SubnetInfo;
 import org.apache.commons.lang3.tuple.Pair;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.xml.sax.SAXException;
 
@@ -49,10 +48,11 @@ import java.io.IOException;
 import java.util.*;
 import java.util.Map.Entry;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class RouterConfigManager {
-	private static final org.slf4j.Logger SLF4J_LOGGER = LoggerFactory.getLogger(RouterConfigManager.class);
-
 	public static final String DEFAULT = "default";
 
 	private static final String CONFIG_NAME = "routerConfig";
@@ -138,7 +138,7 @@ public class RouterConfigManager {
 		}
 
 		try {
-			SLF4J_LOGGER.info("Initializing router config manager, configName={}.", CONFIG_NAME);
+			log.info("Initializing router config manager, configName={}.", CONFIG_NAME);
 			ConfigDO config = configRepository.findByName(CONFIG_NAME);
 			String content = config.getContent();
 
@@ -146,7 +146,7 @@ public class RouterConfigManager {
 			routerConfig = DefaultSaxParser.parse(content);
 			modifyTime = config.getUpdateTime().getTime();
 		} catch (EmptyResultDataAccessException e) {
-			SLF4J_LOGGER.warn("Router config not found in repository, loading default content, configName={}.",
+			log.warn("Router config not found in repository, loading default content, configName={}.",
 			      CONFIG_NAME);
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -162,15 +162,15 @@ public class RouterConfigManager {
 				routerConfig = DefaultSaxParser.parse(content);
 				modifyTime = now.getTime();
 			} catch (Exception ex) {
-				SLF4J_LOGGER.error("Unable to create default router config, configName={}.", CONFIG_NAME, ex);
+				log.error("Unable to create default router config, configName={}.", CONFIG_NAME, ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			SLF4J_LOGGER.error("Unable to initialize router config, configName={}.", CONFIG_NAME, e);
+			log.error("Unable to initialize router config, configName={}.", CONFIG_NAME, e);
 			Cat.logError(e);
 		}
 		if (routerConfig == null) {
-			SLF4J_LOGGER.warn("Router config is empty after initialization, using an empty config.");
+			log.warn("Router config is empty after initialization, using an empty config.");
 			routerConfig = new RouterConfig();
 		}
 
@@ -205,14 +205,14 @@ public class RouterConfigManager {
 				if (result) {
 					refreshNetInfo();
 				}
-				SLF4J_LOGGER.info("Inserted router config, result={}, xmlLength={}.", result, xml == null ? 0 : xml.length());
+				log.info("Inserted router config, result={}, xmlLength={}.", result, xml == null ? 0 : xml.length());
 				return result;
 			} else {
-				SLF4J_LOGGER.warn("Router config validation failed, xmlLength={}.", xml == null ? 0 : xml.length());
+				log.warn("Router config validation failed, xmlLength={}.", xml == null ? 0 : xml.length());
 				return false;
 			}
 		} catch (Exception e) {
-			SLF4J_LOGGER.error("Unable to insert router config, xmlLength={}.", xml == null ? 0 : xml.length(), e);
+			log.error("Unable to insert router config, xmlLength={}.", xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
 		}
@@ -357,7 +357,7 @@ public class RouterConfigManager {
 				routerConfig = DefaultSaxParser.parse(content);
 				this.modifyTime = modifyTime;
 				refreshNetInfo();
-				SLF4J_LOGGER.info("Refreshed router config, configName={}, modifyTime={}.", CONFIG_NAME, modifyTime);
+				log.info("Refreshed router config, configName={}, modifyTime={}.", CONFIG_NAME, modifyTime);
 			}
 		}
 	}
@@ -376,7 +376,7 @@ public class RouterConfigManager {
 
 						infos.add(netInfo);
 					} catch (Exception e) {
-						SLF4J_LOGGER.warn("Unable to parse router network subnet, policy={}, network={}.",
+						log.warn("Unable to parse router network subnet, policy={}, network={}.",
 						      netPolicy.getKey(), network.getValue().getId(), e);
 						Cat.logError(e);
 					}
@@ -407,12 +407,12 @@ public class RouterConfigManager {
 					routerConfigs.put(time, Pair.of(routerConfig, modifyTime));
 					Cat.logEvent("ReloadConfig", "router");
 				} catch (EmptyResultDataAccessException ignored) {
-					SLF4J_LOGGER.warn("Router report content not found while refreshing report cache, reportId={}.",
+					log.warn("Router report content not found while refreshing report cache, reportId={}.",
 					      report.getId());
 				}
 			}
 		} catch (EmptyResultDataAccessException ignored) {
-			SLF4J_LOGGER.warn("Router daily report not found while refreshing report cache, period={}.", period);
+			log.warn("Router daily report not found while refreshing report cache, period={}.", period);
 		}
 	}
 
@@ -439,7 +439,7 @@ public class RouterConfigManager {
 				config.setContent(routerConfig.toString());
 				configRepository.updateByPK(config);
 			} catch (Exception e) {
-				SLF4J_LOGGER.error("Unable to store router config, configName={}, configId={}.", CONFIG_NAME,
+				log.error("Unable to store router config, configName={}, configId={}.", CONFIG_NAME,
 				      configId, e);
 				Cat.logError(e);
 				return false;
@@ -454,7 +454,7 @@ public class RouterConfigManager {
 		for (ServerGroup serverGroup : routerConfig.getServerGroups().values()) {
 			for (GroupServer server : serverGroup.getGroupServers().values()) {
 				if (!servers.contains(server.getId())) {
-					SLF4J_LOGGER.warn("Router config validation failed, groupServer has no default server, server={}.",
+					log.warn("Router config validation failed, groupServer has no default server, server={}.",
 					      server);
 					Cat.logError(new RuntimeException("Error router config in group server, has no server ip: " + server));
 					return false;
@@ -463,7 +463,7 @@ public class RouterConfigManager {
 		}
 
 		if (queryEnableServers(routerConfig).isEmpty()) {
-			SLF4J_LOGGER.warn("Router config validation failed, enabled servers are empty.");
+			log.warn("Router config validation failed, enabled servers are empty.");
 			Cat.logError(new RuntimeException("Error router config, enable servers not exist."));
 			return false;
 		}

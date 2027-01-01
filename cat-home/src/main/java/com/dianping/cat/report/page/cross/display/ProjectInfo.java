@@ -31,6 +31,10 @@ import com.dianping.cat.consumer.cross.model.entity.Remote;
 import com.dianping.cat.consumer.cross.model.entity.Type;
 import com.dianping.cat.consumer.cross.model.transform.BaseVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class ProjectInfo extends BaseVisitor {
 
 	public static final String ALL_SERVER = "AllServers";
@@ -43,12 +47,15 @@ public class ProjectInfo extends BaseVisitor {
 
 	private Map<String, TypeDetailInfo> m_callerProjectsInfo = new LinkedHashMap<String, TypeDetailInfo>();
 
+	@Setter
 	private String m_clientIp;
 
 	private long m_reportDuration;
 
+	@Setter
 	private String m_callSortBy = "Avg";
 
+	@Setter
 	private String m_serviceSortBy = "Avg";
 
 	public ProjectInfo(long reportDuration) {
@@ -141,21 +148,6 @@ public class ProjectInfo extends BaseVisitor {
 		List<TypeDetailInfo> values = new ArrayList<TypeDetailInfo>(m_serviceProjectsInfo.values());
 		Collections.sort(values, new TypeComparator(m_serviceSortBy));
 		return values;
-	}
-
-	public ProjectInfo setCallSortBy(String callSoryBy) {
-		m_callSortBy = callSoryBy;
-		return this;
-	}
-
-	public ProjectInfo setClientIp(String clientIp) {
-		m_clientIp = clientIp;
-		return this;
-	}
-
-	public ProjectInfo setServiceSortBy(String serviceSortBy) {
-		m_serviceSortBy = serviceSortBy;
-		return this;
 	}
 
 	@Override

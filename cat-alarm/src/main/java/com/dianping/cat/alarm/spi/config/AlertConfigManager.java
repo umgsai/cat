@@ -20,8 +20,6 @@ package com.dianping.cat.alarm.spi.config;
 
 import org.apache.commons.lang.StringUtils;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -35,10 +33,11 @@ import com.dianping.cat.mybatis.ConfigRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class AlertConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlertConfigManager.class);
-
 	private static final String CONFIG_NAME = "alertConfig";
 
 	@Resource
@@ -77,7 +76,7 @@ public class AlertConfigManager {
 
 			return tmpConfig.toString();
 		} catch (Exception e) {
-			LOGGER.error("Unable to build alert receiver config by onOff={}.", allOnOrOff, e);
+			log.error("Unable to build alert receiver config by onOff={}.", allOnOrOff, e);
 			Cat.logError(e);
 			return null;
 		}
@@ -103,9 +102,9 @@ public class AlertConfigManager {
 
 				configId = config.getId();
 				alertConfig = DefaultSaxParser.parse(content);
-				LOGGER.info("Loaded alert config from repository, configId={}.", configId);
+				log.info("Loaded alert config from repository, configId={}.", configId);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Alert config is missing in repository, loading default content from fetcher.", e);
+				log.warn("Alert config is missing in repository, loading default content from fetcher.", e);
 
 				try {
 					String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -117,18 +116,18 @@ public class AlertConfigManager {
 
 					configId = config.getId();
 					alertConfig = DefaultSaxParser.parse(content);
-					LOGGER.info("Initialized alert config from default content, configId={}.", configId);
+					log.info("Initialized alert config from default content, configId={}.", configId);
 				} catch (Exception ex) {
-					LOGGER.error("Unable to initialize alert config from default content.", ex);
+					log.error("Unable to initialize alert config from default content.", ex);
 					Cat.logError(ex);
 				}
 			} catch (Exception e) {
-				LOGGER.error("Unable to load alert config from repository.", e);
+				log.error("Unable to load alert config from repository.", e);
 				Cat.logError(e);
 			}
 			if (alertConfig == null) {
 				alertConfig = new AlertConfig();
-				LOGGER.warn("Alert config is empty after initialization, using a new empty config.");
+				log.warn("Alert config is empty after initialization, using a new empty config.");
 			}
 			initialized = true;
 		}
@@ -147,7 +146,7 @@ public class AlertConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse alert config xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(), e);
+			log.error("Unable to parse alert config xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
 		}
@@ -167,10 +166,10 @@ public class AlertConfigManager {
 				config.setName(CONFIG_NAME);
 				config.setContent(alertConfig.toString());
 				configRepository.updateByPK(config);
-				LOGGER.info("Stored alert config, configId={}, receiverCount={}.", configId,
+				log.info("Stored alert config, configId={}, receiverCount={}.", configId,
 						alertConfig.getReceivers().size());
 			} catch (Exception e) {
-				LOGGER.error("Unable to store alert config, configId={}.", configId, e);
+				log.error("Unable to store alert config, configId={}.", configId, e);
 				Cat.logError(e);
 				return false;
 			}

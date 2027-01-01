@@ -9,9 +9,15 @@ import java.util.Map;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class RouterConfig extends BaseEntity<RouterConfig> {
+   @Setter
    private String m_backupServer;
 
+   @Setter
    private int m_backupServerPort;
 
    private Map<String, DefaultServer> m_defaultServers = new LinkedHashMap<String, DefaultServer>();
@@ -22,10 +28,13 @@ public class RouterConfig extends BaseEntity<RouterConfig> {
 
    private Map<String, Domain> m_domains = new LinkedHashMap<String, Domain>();
 
+   @Setter
    private java.util.Date m_startTime;
 
+   @Setter
    private String m_domain;
 
+   @Setter
    private java.util.Date m_endTime;
 
    public RouterConfig() {
@@ -220,31 +229,6 @@ public class RouterConfig extends BaseEntity<RouterConfig> {
 
    public ServerGroup removeServerGroup(String id) {
       return m_serverGroups.remove(id);
-   }
-
-   public RouterConfig setBackupServer(String backupServer) {
-      m_backupServer = backupServer;
-      return this;
-   }
-
-   public RouterConfig setBackupServerPort(int backupServerPort) {
-      m_backupServerPort = backupServerPort;
-      return this;
-   }
-
-   public RouterConfig setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public RouterConfig setEndTime(java.util.Date endTime) {
-      m_endTime = endTime;
-      return this;
-   }
-
-   public RouterConfig setStartTime(java.util.Date startTime) {
-      m_startTime = startTime;
-      return this;
    }
 
 }

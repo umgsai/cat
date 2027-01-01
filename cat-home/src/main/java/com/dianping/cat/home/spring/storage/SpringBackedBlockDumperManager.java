@@ -8,8 +8,6 @@ import java.util.concurrent.TimeUnit;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.message.storage.BlockDumper;
@@ -19,19 +17,24 @@ import com.dianping.cat.message.storage.BucketManager;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Primary
 @Component("blockDumperManager")
 public class SpringBackedBlockDumperManager implements BlockDumperManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(SpringBackedBlockDumperManager.class);
-
 	private final Map<Integer, BlockDumper> dumpers = new LinkedHashMap<Integer, BlockDumper>();
 
+	@Setter
 	@Resource(name = "local")
 	private BucketManager bucketManager;
 
+	@Setter
 	@Resource(name = "serverConfigManager")
 	private ServerConfigManager configManager;
 
+	@Setter
 	@Resource(name = "serverStatisticManager")
 	private ServerStatisticManager statisticManager;
 
@@ -62,7 +65,7 @@ public class SpringBackedBlockDumperManager implements BlockDumperManager {
 					dumpers.put(hour, dumper);
 
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-					LOGGER.info("Created block dumper {}.", sdf.format(new Date(TimeUnit.HOURS.toMillis(hour))));
+					log.info("Created block dumper {}.", sdf.format(new Date(TimeUnit.HOURS.toMillis(hour))));
 				}
 			}
 		}
@@ -76,17 +79,5 @@ public class SpringBackedBlockDumperManager implements BlockDumperManager {
 		dumper.setConfigManager(configManager);
 		dumper.setStatisticManager(statisticManager);
 		return dumper;
-	}
-
-	public void setBucketManager(BucketManager bucketManager) {
-		this.bucketManager = bucketManager;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		this.configManager = configManager;
-	}
-
-	public void setStatisticManager(ServerStatisticManager statisticManager) {
-		this.statisticManager = statisticManager;
 	}
 }

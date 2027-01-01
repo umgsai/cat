@@ -18,8 +18,6 @@
  */
 package com.dianping.cat.report.alert.summary;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import jakarta.annotation.Resource;
@@ -28,10 +26,11 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.mybatis.AlertSummaryRepository;
 import com.dianping.cat.mybatis.data.AlertSummaryDO;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class AlertSummaryService {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlertSummaryService.class);
-
 	@Resource
 	private AlertSummaryRepository alertSummaryRepository;
 
@@ -46,7 +45,7 @@ public class AlertSummaryService {
 		try {
 			alertSummaryRepository.insert(summary);
 		} catch (RuntimeException e) {
-			LOGGER.error("Unable to insert alert summary, domain={}, alertTime={}.", alertSummary.getDomain(),
+			log.error("Unable to insert alert summary, domain={}, alertTime={}.", alertSummary.getDomain(),
 					alertSummary.getAlertDate(), e);
 			Cat.logError("insert alert summary error: " + content, e);
 		}

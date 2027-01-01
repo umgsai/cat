@@ -26,8 +26,6 @@ import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads.Task;
 import org.apache.commons.lang3.tuple.Pair;
@@ -59,16 +57,19 @@ import com.dianping.cat.system.page.business.config.BusinessTagConfigManager;
 
 import jakarta.annotation.Resource;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class BusinessAlert implements Task {
-	private static final Logger LOGGER = LoggerFactory.getLogger(BusinessAlert.class);
-
 	public static final String DEFAULT_TAG = "业务大盘";
 
 	private static final long DURATION = TimeHelper.ONE_MINUTE;
 
 	private static final int DATA_AREADY_MINUTE = 1;
 
+	@Setter
 	@Resource
 	protected BaseRuleHelper baseRuleHelper;
 
@@ -84,6 +85,7 @@ public class BusinessAlert implements Task {
 	@Resource
 	private BusinessReportGroupService businessReportGroupService;
 
+	@Setter
 	@Resource
 	private ProjectService projectService;
 
@@ -93,12 +95,15 @@ public class BusinessAlert implements Task {
 	@Resource
 	private BusinessKeyHelper businessKeyHelper;
 
+	@Setter
 	@Resource
 	private BaselineService baselineService;
 
+	@Setter
 	@Resource
 	private DataChecker dataChecker;
 
+	@Setter
 	@Resource
 	private CustomDataCalculator customDataCalculator;
 
@@ -243,7 +248,7 @@ public class BusinessAlert implements Task {
 				return dataChecker.checkData(currentData, currentBaseLine, conditions);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to process custom business alert item, key={}, minute={}, maxDuration={}, pattern={}.",
+			log.error("Unable to process custom business alert item, key={}, minute={}, maxDuration={}, pattern={}.",
 					key, minute, maxDuration, customConfig == null ? null : customConfig.getPattern(), e);
 			Cat.logError(e);
 		}
@@ -257,7 +262,7 @@ public class BusinessAlert implements Task {
 		int maxDuration = monitorConfigs.calMaxRuleMinute();
 
 		if (maxDuration > 0) {
-			LOGGER.info("Processing business alert domain, domain={}, minute={}, maxDuration={}.", domain, minute,
+			log.info("Processing business alert domain, domain={}, minute={}, maxDuration={}.", domain, minute,
 					maxDuration);
 			BusinessReportGroup reportGroup = businessReportGroupService.prepareDatas(domain, minute, maxDuration);
 
@@ -318,19 +323,19 @@ public class BusinessAlert implements Task {
 			try {
 				Set<String> domains = projectService.findAllDomains();
 
-				LOGGER.info("Business alert cycle started, domainCount={}.", domains.size());
+				log.info("Business alert cycle started, domainCount={}.", domains.size());
 				for (String domain : domains) {
 					try {
 						processDomain(domain);
 					} catch (Exception e) {
-						LOGGER.error("Unable to process business alert domain, domain={}.", domain, e);
+						log.error("Unable to process business alert domain, domain={}.", domain, e);
 						Cat.logError(e);
 					}
 				}
 				t.setStatus(Transaction.SUCCESS);
 			} catch (Exception e) {
 				t.setStatus(e);
-				LOGGER.error("Business alert cycle failed.", e);
+				log.error("Business alert cycle failed.", e);
 				Cat.logError(e);
 			} finally {
 				t.complete();
@@ -343,7 +348,7 @@ public class BusinessAlert implements Task {
 					Thread.sleep(DURATION - duration);
 				}
 			} catch (InterruptedException e) {
-				LOGGER.warn("Business alert task interrupted.");
+				log.warn("Business alert task interrupted.");
 				active = false;
 			}
 		}
@@ -360,7 +365,7 @@ public class BusinessAlert implements Task {
 			alertManager.addAlert(entity);
 		}
 		if (!alertResults.isEmpty()) {
-			LOGGER.info("Business alerts queued, domain={}, metric={}, alertCount={}.", domain, metricName,
+			log.info("Business alerts queued, domain={}, metric={}, alertCount={}.", domain, metricName,
 					alertResults.size());
 		}
 	}
@@ -373,32 +378,12 @@ public class BusinessAlert implements Task {
 		businessRuleConfigManager = alertConfigManager;
 	}
 
-	public void setBaseRuleHelper(BaseRuleHelper baseRuleHelper) {
-		this.baseRuleHelper = baseRuleHelper;
-	}
-
-	public void setBaselineService(BaselineService baselineService) {
-		this.baselineService = baselineService;
-	}
-
 	public void setConfigManager(BusinessConfigManager configManager) {
 		businessConfigManager = configManager;
 	}
 
-	public void setCustomDataCalculator(CustomDataCalculator customDataCalculator) {
-		this.customDataCalculator = customDataCalculator;
-	}
-
-	public void setDataChecker(DataChecker dataChecker) {
-		this.dataChecker = dataChecker;
-	}
-
 	public void setKeyHelper(BusinessKeyHelper keyHelper) {
 		businessKeyHelper = keyHelper;
-	}
-
-	public void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
 	}
 
 	public void setSendManager(AlertManager sendManager) {

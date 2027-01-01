@@ -3,16 +3,15 @@ package com.dianping.cat.mybatis;
 import com.dianping.cat.mybatis.mapper.UserDefineRuleMapper;
 import com.dianping.cat.mybatis.data.UserDefineRuleDO;
 import com.dianping.cat.mybatis.SpringBackedRepositorySupport;
-import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("userDefineRuleRepository")
 public class UserDefineRuleRepository extends SpringBackedRepositorySupport<UserDefineRuleMapper> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(UserDefineRuleRepository.class);
-
 	private static final String MAPPER_RESOURCE = "mybatis/mapper/UserDefineRuleMapper.xml";
 
 	public UserDefineRuleRepository() {
@@ -28,7 +27,7 @@ public class UserDefineRuleRepository extends SpringBackedRepositorySupport<User
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).deleteByPrimaryKey(proto.getId()));
+			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing deleteByPK for UserDefineRule.", e);
 		}
@@ -39,7 +38,7 @@ public class UserDefineRuleRepository extends SpringBackedRepositorySupport<User
 	}
 
 	public UserDefineRuleDO findByPK(long keyId) {
-		UserDefineRuleMapper mapper = springMapper(LOGGER);
+		UserDefineRuleMapper mapper = springMapper(log);
 
 		try {
 			return requireFound(mapper.findByPrimaryKey(keyId), "primary key", String.valueOf(keyId));
@@ -51,7 +50,7 @@ public class UserDefineRuleRepository extends SpringBackedRepositorySupport<User
 	}
 
 	public UserDefineRuleDO findMaxId() {
-		UserDefineRuleMapper mapper = springMapper(LOGGER);
+		UserDefineRuleMapper mapper = springMapper(log);
 		UserDefineRuleDO record = new UserDefineRuleDO();
 
 		try {
@@ -69,7 +68,7 @@ public class UserDefineRuleRepository extends SpringBackedRepositorySupport<User
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			int count = transactionTemplate.execute(status -> springMapper(LOGGER).insert(proto));
+			int count = transactionTemplate.execute(status -> springMapper(log).insert(proto));
 
 			return count;
 		} catch (Exception e) {
@@ -81,7 +80,7 @@ public class UserDefineRuleRepository extends SpringBackedRepositorySupport<User
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).updateByPrimaryKey(proto));
+			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing updateByPK for UserDefineRule.", e);
 		}

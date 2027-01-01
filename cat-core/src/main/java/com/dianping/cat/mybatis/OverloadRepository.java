@@ -3,16 +3,15 @@ package com.dianping.cat.mybatis;
 import com.dianping.cat.mybatis.data.OverloadDO;
 import com.dianping.cat.mybatis.mapper.OverloadMapper;
 import java.util.List;
-import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("overloadRepository")
 public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMapper> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(OverloadRepository.class);
-
 	private static final String MAPPER_RESOURCE = "mybatis/mapper/OverloadMapper.xml";
 
 	public OverloadRepository() {
@@ -27,14 +26,14 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).deleteByPrimaryKey(proto.getId()));
+			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing deleteByPK for Overload.", e);
 		}
 	}
 
 	public List<OverloadDO> findIdAndSizeByDuration(java.util.Date startTime, java.util.Date endTime) {
-		OverloadMapper mapper = springMapper(LOGGER);
+		OverloadMapper mapper = springMapper(log);
 		OverloadDO record = new OverloadDO();
 
 		record.setStartTime(startTime);
@@ -51,7 +50,7 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 	}
 
 	public OverloadDO findByPK(long id) {
-		OverloadMapper mapper = springMapper(LOGGER);
+		OverloadMapper mapper = springMapper(log);
 
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
@@ -63,7 +62,7 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 	}
 
 	public OverloadDO findMaxIdByType(int type) {
-		OverloadMapper mapper = springMapper(LOGGER);
+		OverloadMapper mapper = springMapper(log);
 		OverloadDO record = new OverloadDO();
 
 		record.setType(type);
@@ -79,7 +78,7 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 	}
 
 	public OverloadDO findCount() {
-		OverloadMapper mapper = springMapper(LOGGER);
+		OverloadMapper mapper = springMapper(log);
 		OverloadDO record = new OverloadDO();
 
 		try {
@@ -97,7 +96,7 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).insert(proto));
+			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing insert for Overload.", e);
 		}
@@ -107,7 +106,7 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).updateByPrimaryKey(proto));
+			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing updateByPK for Overload.", e);
 		}

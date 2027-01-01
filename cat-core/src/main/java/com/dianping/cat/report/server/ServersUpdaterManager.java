@@ -25,8 +25,6 @@ import java.util.Set;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -34,13 +32,17 @@ import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.task.TimerSyncTask;
 import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ServersUpdaterManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(ServersUpdaterManager.class);
-
+	@Setter
 	@Resource(name = "remoteServersUpdater")
 	private ServersUpdater remoteServerUpdater;
 
+	@Setter
 	@Resource
 	private RemoteServersManager remoteServersManager;
 
@@ -72,19 +74,11 @@ public class ServersUpdaterManager {
 
 					remoteServersManager.setLastServers(lastServers);
 				} catch (Exception e) {
-					LOGGER.error("Unable to update remote server cache.", e);
+					log.error("Unable to update remote server cache.", e);
 					Cat.logError(e);
 				}
 			}
 		});
 		initialized = true;
-	}
-
-	public void setRemoteServerUpdater(ServersUpdater remoteServerUpdater) {
-		this.remoteServerUpdater = remoteServerUpdater;
-	}
-
-	public void setRemoteServersManager(RemoteServersManager remoteServersManager) {
-		this.remoteServersManager = remoteServersManager;
 	}
 }

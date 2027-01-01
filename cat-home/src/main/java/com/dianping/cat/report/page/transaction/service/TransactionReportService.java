@@ -22,10 +22,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.Constants;
@@ -50,10 +48,11 @@ import com.dianping.cat.mybatis.data.WeeklyReportContentDO;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class TransactionReportService extends AbstractReportService<TransactionReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(TransactionReportService.class);
-
 	private TransactionReport convert(TransactionReport report) {
 		Date start = report.getStartTime();
 		Date end = report.getEndTime();
@@ -65,7 +64,7 @@ public class TransactionReportService extends AbstractReportService<TransactionR
 				report.accept(statistics);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to convert transaction report, domain={}, start={}, end={}.", report.getDomain(), start,
+			log.error("Unable to convert transaction report, domain={}, start={}, end={}.", report.getDomain(), start,
 					end, e);
 			Cat.logError(e);
 		}
@@ -104,9 +103,9 @@ public class TransactionReportService extends AbstractReportService<TransactionR
 
 				reportModel.accept(merger);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Transaction daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
+				log.warn("Transaction daily report is missing, domain={}, period={}.", domain, new Date(startTime), e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to query transaction daily report, domain={}, period={}.", domain,
+				log.error("Unable to query transaction daily report, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -172,7 +171,7 @@ public class TransactionReportService extends AbstractReportService<TransactionR
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), domain, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query transaction hourly report list, domain={}, period={}.", domain,
+				log.error("Unable to query transaction hourly report list, domain={}, period={}.", domain,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -183,10 +182,10 @@ public class TransactionReportService extends AbstractReportService<TransactionR
 
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("Transaction hourly report content is missing, domain={}, reportId={}, period={}.",
+						log.warn("Transaction hourly report content is missing, domain={}, reportId={}, period={}.",
 								domain, report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse transaction hourly report, domain={}, reportId={}, period={}.",
+						log.error("Unable to parse transaction hourly report, domain={}, reportId={}, period={}.",
 								domain, report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}
@@ -210,9 +209,9 @@ public class TransactionReportService extends AbstractReportService<TransactionR
 									.findReportByDomainNamePeriod(start, domain, TransactionAnalyzer.ID);
 			transactionReport = queryFromMonthlyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Transaction monthly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Transaction monthly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query transaction monthly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query transaction monthly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return convert(transactionReport);
@@ -227,9 +226,9 @@ public class TransactionReportService extends AbstractReportService<TransactionR
 									.findReportByDomainNamePeriod(start, domain, TransactionAnalyzer.ID);
 			transactionReport = queryFromWeeklyBinary(entity.getId(), domain);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Transaction weekly report is missing, domain={}, period={}.", domain, start, e);
+			log.warn("Transaction weekly report is missing, domain={}, period={}.", domain, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query transaction weekly report, domain={}, period={}.", domain, start, e);
+			log.error("Unable to query transaction weekly report, domain={}, period={}.", domain, start, e);
 			Cat.logError(e);
 		}
 		return convert(transactionReport);

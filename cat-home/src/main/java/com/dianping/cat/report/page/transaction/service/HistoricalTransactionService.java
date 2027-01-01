@@ -28,9 +28,12 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component("transaction-historical")
 public class HistoricalTransactionService extends BaseHistoricalModelService<TransactionReport> {
 
+	@Setter
 	@Resource
 	private TransactionReportService reportService;
 
@@ -49,10 +52,6 @@ public class HistoricalTransactionService extends BaseHistoricalModelService<Tra
 
 	private TransactionReport getReportFromDatabase(long timestamp, String domain) throws Exception {
 		return reportService.queryReport(domain, new Date(timestamp), new Date(timestamp + TimeHelper.ONE_HOUR));
-	}
-
-	public void setReportService(TransactionReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

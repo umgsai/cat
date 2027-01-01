@@ -9,7 +9,12 @@ import java.util.Map;
 import com.dianping.cat.home.graph.BaseEntity;
 import com.dianping.cat.home.graph.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Graph extends BaseEntity<Graph> {
+   @Setter
+   @Accessors(chain = true, prefix = "m_")
    private String m_id;
 
    private Map<String, Item> m_items = new LinkedHashMap<String, Item>();
@@ -75,11 +80,6 @@ public class Graph extends BaseEntity<Graph> {
 
    public Item removeItem(String id) {
       return m_items.remove(id);
-   }
-
-   public Graph setId(String id) {
-      m_id = id;
-      return this;
    }
 
 }

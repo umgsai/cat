@@ -9,13 +9,20 @@ import java.util.Map;
 import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Server extends BaseEntity<Server> {
+   @Setter
    private String m_id;
 
    private Map<String, Property> m_properties = new LinkedHashMap<String, Property>();
 
+   @Setter
    private StorageConfig m_storage;
 
+   @Setter
    private ConsumerConfig m_consumer;
 
    public Server() {
@@ -87,21 +94,6 @@ public class Server extends BaseEntity<Server> {
 
    public Property removeProperty(String name) {
       return m_properties.remove(name);
-   }
-
-   public Server setConsumer(ConsumerConfig consumer) {
-      m_consumer = consumer;
-      return this;
-   }
-
-   public Server setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Server setStorage(StorageConfig storage) {
-      m_storage = storage;
-      return this;
    }
 
 }

@@ -4,16 +4,15 @@ import com.dianping.cat.mybatis.mapper.AlertMapper;
 import com.dianping.cat.mybatis.data.AlertDO;
 import com.dianping.cat.mybatis.SpringBackedRepositorySupport;
 import java.util.List;
-import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("alertRepository")
 public class AlertRepository extends SpringBackedRepositorySupport<AlertMapper> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlertRepository.class);
-
 	private static final String MAPPER_RESOURCE = "mybatis/mapper/AlertMapper.xml";
 
 	public AlertRepository() {
@@ -28,14 +27,14 @@ public class AlertRepository extends SpringBackedRepositorySupport<AlertMapper> 
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).deleteByPrimaryKey(proto.getId()));
+			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing deleteByPK for Alert.", e);
 		}
 	}
 
 	public List<AlertDO> queryAlertsByTimeDomain(java.util.Date startTime, java.util.Date endTime, String domain) {
-		AlertMapper mapper = springMapper(LOGGER);
+		AlertMapper mapper = springMapper(log);
 		AlertDO record = new AlertDO();
 
 		record.setStartTime(startTime);
@@ -49,7 +48,7 @@ public class AlertRepository extends SpringBackedRepositorySupport<AlertMapper> 
 	}
 
 	public List<AlertDO> queryAlertsByTimeDomainCategories(java.util.Date startTime, java.util.Date endTime, String domain, String[] categories) {
-		AlertMapper mapper = springMapper(LOGGER);
+		AlertMapper mapper = springMapper(log);
 		AlertDO record = new AlertDO();
 
 		record.setStartTime(startTime);
@@ -64,7 +63,7 @@ public class AlertRepository extends SpringBackedRepositorySupport<AlertMapper> 
 	}
 
 	public List<AlertDO> queryAlertsByTimeCategoryDomain(java.util.Date startTime, java.util.Date endTime, String category, String domain) {
-		AlertMapper mapper = springMapper(LOGGER);
+		AlertMapper mapper = springMapper(log);
 		AlertDO record = new AlertDO();
 
 		record.setStartTime(startTime);
@@ -79,7 +78,7 @@ public class AlertRepository extends SpringBackedRepositorySupport<AlertMapper> 
 	}
 
 	public List<AlertDO> queryAlertsByTimeCategory(java.util.Date startTime, java.util.Date endTime, String category) {
-		AlertMapper mapper = springMapper(LOGGER);
+		AlertMapper mapper = springMapper(log);
 		AlertDO record = new AlertDO();
 
 		record.setStartTime(startTime);
@@ -97,7 +96,7 @@ public class AlertRepository extends SpringBackedRepositorySupport<AlertMapper> 
 	}
 
 	public AlertDO findByPK(long keyId) {
-		AlertMapper mapper = springMapper(LOGGER);
+		AlertMapper mapper = springMapper(log);
 
 		try {
 			return requireFound(mapper.findByPrimaryKey(keyId), "primary key", String.valueOf(keyId));
@@ -112,7 +111,7 @@ public class AlertRepository extends SpringBackedRepositorySupport<AlertMapper> 
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			int count = transactionTemplate.execute(status -> springMapper(LOGGER).insert(proto));
+			int count = transactionTemplate.execute(status -> springMapper(log).insert(proto));
 
 			return count;
 		} catch (Exception e) {
@@ -124,7 +123,7 @@ public class AlertRepository extends SpringBackedRepositorySupport<AlertMapper> 
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).updateByPrimaryKey(proto));
+			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing updateByPK for Alert.", e);
 		}

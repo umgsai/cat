@@ -61,6 +61,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 @Controller
 public class SpringMvcTransactionController {
 	private final SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd");
@@ -80,6 +83,7 @@ public class SpringMvcTransactionController {
 	@Resource
 	private HostinfoService hostinfoService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private JsonBuilder jsonBuilder;
 
@@ -858,10 +862,6 @@ public class SpringMvcTransactionController {
 		Domain sampleDomain = sampleConfigManager.getConfig().findDomain(domain);
 
 		return sampleDomain == null ? 1.0 : sampleDomain.getSample();
-	}
-
-	void setJsonBuilder(JsonBuilder jsonBuilder) {
-		this.jsonBuilder = jsonBuilder;
 	}
 
 	private void writeJson(HttpServletResponse response, String body) throws IOException {

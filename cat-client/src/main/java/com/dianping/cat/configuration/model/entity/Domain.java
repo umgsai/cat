@@ -6,13 +6,21 @@ import java.util.Map;
 import com.dianping.cat.configuration.model.BaseEntity;
 import com.dianping.cat.configuration.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Domain extends BaseEntity<Domain> {
+   @Setter
    private String m_name;
 
+   @Setter
    private Integer m_id;
 
+   @Setter
    private String m_tenantToken;
 
+   @Setter
    private boolean m_enabled = true;
 
    private Map<String, String> m_dynamicAttributes = new LinkedHashMap<String, String>();
@@ -120,26 +128,6 @@ public class Domain extends BaseEntity<Domain> {
 
    public Domain setDynamicAttribute(String name, String value) {
       m_dynamicAttributes.put(name, value);
-      return this;
-   }
-
-   public Domain setEnabled(boolean enabled) {
-      m_enabled = enabled;
-      return this;
-   }
-
-   public Domain setId(Integer id) {
-      m_id = id;
-      return this;
-   }
-
-   public Domain setName(String name) {
-      m_name = name;
-      return this;
-   }
-
-   public Domain setTenantToken(String tenantToken) {
-      m_tenantToken = tenantToken;
       return this;
    }
 

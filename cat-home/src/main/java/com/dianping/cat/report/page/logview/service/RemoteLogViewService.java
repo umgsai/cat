@@ -26,8 +26,6 @@ import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
 
 import org.apache.commons.io.IOUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.xml.sax.SAXException;
 
 import com.dianping.cat.config.server.ServerConfigManager;
@@ -39,9 +37,14 @@ import com.dianping.cat.report.service.ModelPeriod;
 import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 
-public class RemoteLogViewService extends BaseRemoteModelService<String> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(RemoteLogViewService.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class RemoteLogViewService extends BaseRemoteModelService<String> {
+	@Setter
+	@Accessors(prefix = "m_")
 	private ServerConfigManager m_manager;
 
 	public RemoteLogViewService() {
@@ -77,7 +80,7 @@ public class RemoteLogViewService extends BaseRemoteModelService<String> {
 			}
 			t.setStatus(Message.SUCCESS);
 		} catch (Exception e) {
-			LOGGER.warn("Unable to invoke remote logview service, request={}, domain={}.", request, request.getDomain(), e);
+			log.warn("Unable to invoke remote logview service, request={}, domain={}.", request, request.getDomain(), e);
 			t.setStatus(Message.SUCCESS);
 		} finally {
 			t.complete();
@@ -124,10 +127,6 @@ public class RemoteLogViewService extends BaseRemoteModelService<String> {
 		} else {
 			return true;
 		}
-	}
-
-	public void setManager(ServerConfigManager manager) {
-		m_manager = manager;
 	}
 
 	@Override

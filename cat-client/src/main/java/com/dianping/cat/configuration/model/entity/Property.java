@@ -6,9 +6,15 @@ import static com.dianping.cat.configuration.model.Constants.ENTITY_PROPERTY;
 import com.dianping.cat.configuration.model.BaseEntity;
 import com.dianping.cat.configuration.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Property extends BaseEntity<Property> {
+   @Setter
    private String m_name;
 
+   @Setter
    private String m_value;
 
    public Property() {
@@ -59,16 +65,6 @@ public class Property extends BaseEntity<Property> {
    public void mergeAttributes(Property other) {
       assertAttributeEquals(other, ENTITY_PROPERTY, ATTR_NAME, m_name, other.getName());
 
-   }
-
-   public Property setName(String name) {
-      m_name = name;
-      return this;
-   }
-
-   public Property setValue(String value) {
-      m_value = value;
-      return this;
    }
 
 }

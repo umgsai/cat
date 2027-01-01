@@ -6,21 +6,33 @@ import static com.dianping.cat.home.utilization.Constants.ENTITY_APPLICATIONSTAT
 import com.dianping.cat.home.utilization.BaseEntity;
 import com.dianping.cat.home.utilization.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class ApplicationState extends BaseEntity<ApplicationState> {
+   @Setter
    private String m_id;
 
+   @Setter
    private long m_failureCount;
 
+   @Setter
    private double m_failurePercent;
 
+   @Setter
    private long m_count;
 
+   @Setter
    private double m_maxQps;
 
+   @Setter
    private double m_avg;
 
+   @Setter
    private double m_sum;
 
+   @Setter
    private double m_avg95;
 
    public ApplicationState() {
@@ -108,46 +120,6 @@ public class ApplicationState extends BaseEntity<ApplicationState> {
       m_sum = other.getSum();
 
       m_avg95 = other.getAvg95();
-   }
-
-   public ApplicationState setAvg(double avg) {
-      m_avg = avg;
-      return this;
-   }
-
-   public ApplicationState setAvg95(double avg95) {
-      m_avg95 = avg95;
-      return this;
-   }
-
-   public ApplicationState setCount(long count) {
-      m_count = count;
-      return this;
-   }
-
-   public ApplicationState setFailureCount(long failureCount) {
-      m_failureCount = failureCount;
-      return this;
-   }
-
-   public ApplicationState setFailurePercent(double failurePercent) {
-      m_failurePercent = failurePercent;
-      return this;
-   }
-
-   public ApplicationState setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public ApplicationState setMaxQps(double maxQps) {
-      m_maxQps = maxQps;
-      return this;
-   }
-
-   public ApplicationState setSum(double sum) {
-      m_sum = sum;
-      return this;
    }
 
 }

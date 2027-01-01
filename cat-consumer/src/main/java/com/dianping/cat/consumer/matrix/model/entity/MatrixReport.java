@@ -11,11 +11,18 @@ import java.util.Set;
 import com.dianping.cat.consumer.matrix.model.BaseEntity;
 import com.dianping.cat.consumer.matrix.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class MatrixReport extends BaseEntity<MatrixReport> {
+   @Setter
    private String m_domain;
 
+   @Setter
    private java.util.Date m_startTime;
 
+   @Setter
    private java.util.Date m_endTime;
 
    private Set<String> m_domainNames = new LinkedHashSet<String>();
@@ -124,21 +131,6 @@ public class MatrixReport extends BaseEntity<MatrixReport> {
 
    public Matrix removeMatrix(String name) {
       return m_matrixs.remove(name);
-   }
-
-   public MatrixReport setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public MatrixReport setEndTime(java.util.Date endTime) {
-      m_endTime = endTime;
-      return this;
-   }
-
-   public MatrixReport setStartTime(java.util.Date startTime) {
-      m_startTime = startTime;
-      return this;
    }
 
 }

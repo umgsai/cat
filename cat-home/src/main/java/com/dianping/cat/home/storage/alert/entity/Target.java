@@ -9,13 +9,21 @@ import java.util.List;
 import com.dianping.cat.home.storage.alert.BaseEntity;
 import com.dianping.cat.home.storage.alert.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Target extends BaseEntity<Target> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_title;
 
+   @Setter
    private int m_level;
 
+   @Setter
    private int m_count;
 
    private List<Detail> m_details = new ArrayList<Detail>();
@@ -130,26 +138,6 @@ public class Target extends BaseEntity<Target> {
       }
 
       return null;
-   }
-
-   public Target setCount(int count) {
-      m_count = count;
-      return this;
-   }
-
-   public Target setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Target setLevel(int level) {
-      m_level = level;
-      return this;
-   }
-
-   public Target setTitle(String title) {
-      m_title = title;
-      return this;
    }
 
 }

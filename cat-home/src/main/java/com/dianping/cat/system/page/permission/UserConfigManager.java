@@ -21,9 +21,7 @@ package com.dianping.cat.system.page.permission;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -36,10 +34,11 @@ import com.dianping.cat.home.user.transform.DefaultSaxParser;
 import com.dianping.cat.task.TimerSyncTask;
 import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class UserConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(UserConfigManager.class);
-
 	private static final String ADMIN = "admin";
 
 	public static final int DEFAULT_ROLE = 1;
@@ -97,9 +96,9 @@ public class UserConfigManager {
 			configId = config.getId();
 			modifyTime = config.getUpdateTime().getTime();
 			this.config = DefaultSaxParser.parse(content);
-			LOGGER.info("Loaded user config from repository, configId={}, modifyTime={}.", configId, modifyTime);
+			log.info("Loaded user config from repository, configId={}, modifyTime={}.", configId, modifyTime);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("User config is missing in repository, loading default content from fetcher.", e);
+			log.warn("User config is missing in repository, loading default content from fetcher.", e);
 
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -110,18 +109,18 @@ public class UserConfigManager {
 				configRepository.insert(config);
 				configId = config.getId();
 				this.config = DefaultSaxParser.parse(content);
-				LOGGER.info("Initialized user config from default content, configId={}.", configId);
+				log.info("Initialized user config from default content, configId={}.", configId);
 			} catch (Exception ex) {
-				LOGGER.error("Unable to initialize user config from default content.", ex);
+				log.error("Unable to initialize user config from default content.", ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to load user config from repository.", e);
+			log.error("Unable to load user config from repository.", e);
 			Cat.logError(e);
 		}
 		if (config == null) {
 			config = new UserConfig();
-			LOGGER.warn("User config is empty after initialization, using a new empty config.");
+			log.warn("User config is empty after initialization, using a new empty config.");
 		}
 
 		TimerSyncTask.getInstance().register(new SyncHandler() {
@@ -149,7 +148,7 @@ public class UserConfigManager {
 				UserConfig userConfig = DefaultSaxParser.parse(content);
 				this.config = userConfig;
 				this.modifyTime = modifyTime;
-				LOGGER.info("Refreshed user config, configId={}, modifyTime={}, userCount={}.", configId,
+				log.info("Refreshed user config, configId={}, modifyTime={}, userCount={}.", configId,
 						this.modifyTime, this.config.getUsers().size());
 			}
 		}
@@ -159,7 +158,7 @@ public class UserConfigManager {
 		if (config == null) {
 			synchronized (this) {
 				if (config == null) {
-					LOGGER.warn("User config is not initialized yet, loading it lazily.");
+					log.warn("User config is not initialized yet, loading it lazily.");
 					initialize();
 				}
 			}
@@ -172,7 +171,7 @@ public class UserConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse user config xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(), e);
+			log.error("Unable to parse user config xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
 		}
@@ -187,9 +186,9 @@ public class UserConfigManager {
 				config.setName(CONFIG_NAME);
 				config.setContent(this.config.toString());
 				configRepository.updateByPK(config);
-				LOGGER.info("Stored user config, configId={}, userCount={}.", configId, this.config.getUsers().size());
+				log.info("Stored user config, configId={}, userCount={}.", configId, this.config.getUsers().size());
 			} catch (Exception e) {
-				LOGGER.error("Unable to store user config, configId={}.", configId, e);
+				log.error("Unable to store user config, configId={}.", configId, e);
 				Cat.logError(e);
 				return false;
 			}

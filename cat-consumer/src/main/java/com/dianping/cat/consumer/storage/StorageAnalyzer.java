@@ -25,8 +25,6 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.analysis.AbstractMessageAnalyzer;
 import com.dianping.cat.analysis.ContainerMessageAnalyzerFactory;
@@ -45,16 +43,19 @@ import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + StorageAnalyzer.ID)
 @Scope("prototype")
 public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(StorageAnalyzer.class);
-
 	public static final String ID = "storage";
 
 	@Resource(name = StorageAnalyzer.ID + "ReportManager")
 	private ReportManager<StorageReport> storageReportManager;
 
+	@Setter
 	@Resource(name = "databaseParser")
 	private DatabaseParser databaseParser;
 
@@ -64,6 +65,7 @@ public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 	@Resource
 	private List<StorageBuilder> storageBuilderList = Collections.emptyList();
 
+	@Setter
 	private Map<String, StorageBuilder> storageBuilders;
 
 	private volatile boolean initialized;
@@ -92,20 +94,12 @@ public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 		return storageReportManager;
 	}
 
-	public void setDatabaseParser(DatabaseParser databaseParser) {
-		this.databaseParser = databaseParser;
-	}
-
 	public void setReportManager(ReportManager<StorageReport> reportManager) {
 		storageReportManager = reportManager;
 	}
 
 	public void setUpdater(StorageReportUpdater updater) {
 		storageReportUpdater = updater;
-	}
-
-	public void setStorageBuilders(Map<String, StorageBuilder> storageBuilders) {
-		this.storageBuilders = storageBuilders;
 	}
 
 	@Override
@@ -133,13 +127,13 @@ public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 			String type = builder.getType();
 
 			if (type == null || type.length() == 0) {
-				LOGGER.warn("Ignore storage builder without type, builderClass={}.", builder.getClass().getName());
+				log.warn("Ignore storage builder without type, builderClass={}.", builder.getClass().getName());
 				continue;
 			}
 			StorageBuilder previous = result.put(type, builder);
 
 			if (previous != null) {
-				LOGGER.warn("Duplicate storage builder type detected, type={}, previousClass={}, currentClass={}.", type,
+				log.warn("Duplicate storage builder type detected, type={}, previousClass={}, currentClass={}.", type,
 				      previous.getClass().getName(), builder.getClass().getName());
 			}
 		}
@@ -156,7 +150,7 @@ public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 			storageBuilders = new LinkedHashMap<String, StorageBuilder>(storageBuilders);
 		}
 		if (storageBuilders.isEmpty()) {
-			LOGGER.warn("Storage analyzer has no configured builders, keep empty builder map.");
+			log.warn("Storage analyzer has no configured builders, keep empty builder map.");
 		}
 		initialized = true;
 	}

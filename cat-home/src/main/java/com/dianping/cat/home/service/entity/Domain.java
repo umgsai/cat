@@ -6,19 +6,30 @@ import static com.dianping.cat.home.service.Constants.ENTITY_DOMAIN;
 import com.dianping.cat.home.service.BaseEntity;
 import com.dianping.cat.home.service.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Domain extends BaseEntity<Domain> {
+   @Setter
    private String m_id;
 
+   @Setter
    private long m_totalCount;
 
+   @Setter
    private long m_failureCount;
 
+   @Setter
    private double m_failurePercent;
 
+   @Setter
    private double m_sum;
 
+   @Setter
    private double m_avg;
 
+   @Setter
    private double m_qps;
 
    public Domain() {
@@ -89,41 +100,6 @@ public class Domain extends BaseEntity<Domain> {
    public void mergeAttributes(Domain other) {
       assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, m_id, other.getId());
 
-   }
-
-   public Domain setAvg(double avg) {
-      m_avg = avg;
-      return this;
-   }
-
-   public Domain setFailureCount(long failureCount) {
-      m_failureCount = failureCount;
-      return this;
-   }
-
-   public Domain setFailurePercent(double failurePercent) {
-      m_failurePercent = failurePercent;
-      return this;
-   }
-
-   public Domain setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Domain setQps(double qps) {
-      m_qps = qps;
-      return this;
-   }
-
-   public Domain setSum(double sum) {
-      m_sum = sum;
-      return this;
-   }
-
-   public Domain setTotalCount(long totalCount) {
-      m_totalCount = totalCount;
-      return this;
    }
 
 }

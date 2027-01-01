@@ -21,9 +21,7 @@ package com.dianping.cat.alarm.spi.config;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -40,10 +38,11 @@ import com.dianping.cat.mybatis.ConfigRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class AlertPolicyManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(AlertPolicyManager.class);
-
 	private static final String CONFIG_NAME = "alertPolicy";
 
 	private static final String DEFAULT_TYPE = "default";
@@ -90,9 +89,9 @@ public class AlertPolicyManager {
 
 				configId = config.getId();
 				alertPolicy = DefaultSaxParser.parse(content);
-				LOGGER.info("Loaded alert policy from repository, configId={}.", configId);
+				log.info("Loaded alert policy from repository, configId={}.", configId);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Alert policy is missing in repository, loading default content from fetcher.", e);
+				log.warn("Alert policy is missing in repository, loading default content from fetcher.", e);
 
 				try {
 					String content = contentFetcher.getConfigContent(CONFIG_NAME);
@@ -104,18 +103,18 @@ public class AlertPolicyManager {
 
 					configId = config.getId();
 					alertPolicy = DefaultSaxParser.parse(content);
-					LOGGER.info("Initialized alert policy from default content, configId={}.", configId);
+					log.info("Initialized alert policy from default content, configId={}.", configId);
 				} catch (Exception ex) {
-					LOGGER.error("Unable to initialize alert policy from default content.", ex);
+					log.error("Unable to initialize alert policy from default content.", ex);
 					Cat.logError(ex);
 				}
 			} catch (Exception e) {
-				LOGGER.error("Unable to load alert policy from repository.", e);
+				log.error("Unable to load alert policy from repository.", e);
 				Cat.logError(e);
 			}
 			if (alertPolicy == null) {
 				alertPolicy = new AlertPolicy();
-				LOGGER.warn("Alert policy is empty after initialization, using a new empty policy.");
+				log.warn("Alert policy is empty after initialization, using a new empty policy.");
 			}
 			initialized = true;
 		}
@@ -134,7 +133,7 @@ public class AlertPolicyManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to parse alert policy xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(), e);
+			log.error("Unable to parse alert policy xml for insert. xmlLength={}.", xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
 		}
@@ -162,7 +161,7 @@ public class AlertPolicyManager {
 			return channels;
 		}
 	} catch (Exception ex) {
-		LOGGER.warn("Unable to query alert channels, type={}, group={}, level={}; returning empty channels.", typeName,
+		log.warn("Unable to query alert channels, type={}, group={}, level={}; returning empty channels.", typeName,
 				groupName, levelName, ex);
 		return new ArrayList<AlertChannel>();
 	}
@@ -193,7 +192,7 @@ public class AlertPolicyManager {
 
 			return recoverMinute == null ? 1 : recoverMinute;
 		} catch (Exception ex) {
-			LOGGER.warn("Unable to query alert recover minute, type={}, group={}, level={}; returning default value 1.",
+			log.warn("Unable to query alert recover minute, type={}, group={}, level={}; returning default value 1.",
 			      typeName, groupName, levelName, ex);
 			return 1;
 		}
@@ -207,7 +206,7 @@ public class AlertPolicyManager {
 
 			return suspendMinute == null ? 0 : suspendMinute;
 		} catch (Exception ex) {
-			LOGGER.warn("Unable to query alert suspend minute, type={}, group={}, level={}; returning default value 0.",
+			log.warn("Unable to query alert suspend minute, type={}, group={}, level={}; returning default value 0.",
 			      typeName, groupName, levelName, ex);
 			return 0;
 		}
@@ -222,9 +221,9 @@ public class AlertPolicyManager {
 				config.setName(CONFIG_NAME);
 				config.setContent(alertPolicy.toString());
 				configRepository.updateByPK(config);
-				LOGGER.info("Stored alert policy, configId={}, typeCount={}.", configId, alertPolicy.getTypes().size());
+				log.info("Stored alert policy, configId={}, typeCount={}.", configId, alertPolicy.getTypes().size());
 			} catch (Exception e) {
-				LOGGER.error("Unable to store alert policy, configId={}.", configId, e);
+				log.error("Unable to store alert policy, configId={}.", configId, e);
 				Cat.logError(e);
 				return false;
 			}

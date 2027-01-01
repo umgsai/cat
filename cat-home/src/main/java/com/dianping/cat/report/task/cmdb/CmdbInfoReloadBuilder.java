@@ -22,21 +22,22 @@ import java.util.Date;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import com.dianping.cat.support.Threads;
 
 import com.dianping.cat.Constants;
 import com.dianping.cat.report.task.TaskBuilder;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(CmdbInfoReloadBuilder.ID)
 public class CmdbInfoReloadBuilder implements TaskBuilder {
 
 	public static final String ID = Constants.CMDB;
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(CmdbInfoReloadBuilder.class);
-
+	@Setter
 	@Resource
 	private ProjectUpdateTask projectUpdateTask;
 
@@ -48,7 +49,7 @@ public class CmdbInfoReloadBuilder implements TaskBuilder {
 	@Override
 	public boolean buildHourlyTask(String name, String domain, Date period) {
 		if (projectUpdateTask == null) {
-			LOGGER.warn("Project update task is not available, skip cmdb reload task, name={}, domain={}, period={}.",
+			log.warn("Project update task is not available, skip cmdb reload task, name={}, domain={}, period={}.",
 					name, domain, period);
 			return false;
 		}
@@ -64,10 +65,6 @@ public class CmdbInfoReloadBuilder implements TaskBuilder {
 	@Override
 	public boolean buildWeeklyTask(String name, String domain, Date period) {
 		throw new RuntimeException("project builder don't support weekly task");
-	}
-
-	public void setProjectUpdateTask(ProjectUpdateTask projectUpdateTask) {
-		this.projectUpdateTask = projectUpdateTask;
 	}
 
 }

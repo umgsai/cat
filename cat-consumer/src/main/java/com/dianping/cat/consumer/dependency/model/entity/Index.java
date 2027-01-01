@@ -6,15 +6,24 @@ import static com.dianping.cat.consumer.dependency.model.Constants.ENTITY_INDEX;
 import com.dianping.cat.consumer.dependency.model.BaseEntity;
 import com.dianping.cat.consumer.dependency.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Index extends BaseEntity<Index> {
+   @Setter
    private String m_name;
 
+   @Setter
    private long m_totalCount;
 
+   @Setter
    private long m_errorCount;
 
+   @Setter
    private double m_sum;
 
+   @Setter
    private double m_avg;
 
    public Index() {
@@ -104,31 +113,6 @@ public class Index extends BaseEntity<Index> {
       m_sum = other.getSum();
 
       m_avg = other.getAvg();
-   }
-
-   public Index setAvg(double avg) {
-      m_avg = avg;
-      return this;
-   }
-
-   public Index setErrorCount(long errorCount) {
-      m_errorCount = errorCount;
-      return this;
-   }
-
-   public Index setName(String name) {
-      m_name = name;
-      return this;
-   }
-
-   public Index setSum(double sum) {
-      m_sum = sum;
-      return this;
-   }
-
-   public Index setTotalCount(long totalCount) {
-      m_totalCount = totalCount;
-      return this;
    }
 
 }

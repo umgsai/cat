@@ -34,15 +34,19 @@ import com.dianping.cat.message.storage.BucketFactory;
 import com.dianping.cat.message.storage.BucketManager;
 import com.dianping.cat.message.storage.FileType;
 import com.dianping.cat.message.storage.PathBuilder;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 
-public class LocalBucketManager implements BucketManager {
-	private static final org.slf4j.Logger SLF4J_LOGGER = LoggerFactory.getLogger(LocalBucketManager.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class LocalBucketManager implements BucketManager {
 	private PathBuilder m_builder;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private BucketFactory m_bucketFactory;
 
 	private Set<Bucket> m_factoryBuckets = Collections.synchronizedSet(
@@ -146,14 +150,10 @@ public class LocalBucketManager implements BucketManager {
 
 	private void releaseBucket(Bucket bucket) {
 		if (m_factoryBuckets.remove(bucket)) {
-			SLF4J_LOGGER.debug("Closed Spring-created local message bucket, bucket={}.", bucket);
+			log.debug("Closed Spring-created local message bucket, bucket={}.", bucket);
 		} else {
-			SLF4J_LOGGER.debug("Closed externally-created local message bucket, bucket={}.", bucket);
+			log.debug("Closed externally-created local message bucket, bucket={}.", bucket);
 		}
-	}
-
-	public void setBucketFactory(BucketFactory bucketFactory) {
-		m_bucketFactory = bucketFactory;
 	}
 
 	public void setPathBuilder(PathBuilder builder) {

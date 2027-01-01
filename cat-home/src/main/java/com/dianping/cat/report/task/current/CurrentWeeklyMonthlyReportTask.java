@@ -24,23 +24,26 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.dianping.cat.support.Threads.Task;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.message.Transaction;
 
-public class CurrentWeeklyMonthlyReportTask implements Task {
-	private static final Logger LOGGER = LoggerFactory.getLogger(CurrentWeeklyMonthlyReportTask.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class CurrentWeeklyMonthlyReportTask implements Task {
 	private static CurrentWeeklyMonthlyReportTask m_instance = new CurrentWeeklyMonthlyReportTask();
 
 	private List<CurrentWeeklyMonthlyTask> m_tasks = new ArrayList<CurrentWeeklyMonthlyTask>();
 
 	private Set<String> m_registeredReports = new HashSet<String>();
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private List<String> m_domains;
 
 	public static CurrentWeeklyMonthlyReportTask getInstance() {
@@ -57,13 +60,13 @@ public class CurrentWeeklyMonthlyReportTask implements Task {
 			String reportName = handler.getReportName();
 
 			if (m_registeredReports.contains(reportName)) {
-				LOGGER.warn("Skipped duplicate current weekly/monthly report task, reportName={}, taskCount={}.",
+				log.warn("Skipped duplicate current weekly/monthly report task, reportName={}, taskCount={}.",
 						reportName, m_tasks.size());
 				return;
 			}
 			m_registeredReports.add(reportName);
 			m_tasks.add(handler);
-			LOGGER.info("Registered current weekly/monthly report task, reportName={}, taskCount={}.",
+			log.info("Registered current weekly/monthly report task, reportName={}, taskCount={}.",
 					reportName, m_tasks.size());
 		}
 	}
@@ -74,11 +77,11 @@ public class CurrentWeeklyMonthlyReportTask implements Task {
 
 			for (CurrentWeeklyMonthlyTask task : m_tasks) {
 				try {
-					LOGGER.info("Reloading current monthly report, reportName={}, domain={}.", task.getReportName(),
+					log.info("Reloading current monthly report, reportName={}, domain={}.", task.getReportName(),
 							domain);
 					task.buildCurrentMonthlyTask(task.getReportName(), domain, TimeHelper.getCurrentMonth());
 				} catch (Exception e) {
-					LOGGER.error("Unable to reload current monthly report, reportName={}, domain={}.",
+					log.error("Unable to reload current monthly report, reportName={}, domain={}.",
 							task.getReportName(), domain, e);
 					Cat.logError(e);
 				}
@@ -95,11 +98,11 @@ public class CurrentWeeklyMonthlyReportTask implements Task {
 
 			for (CurrentWeeklyMonthlyTask task : m_tasks) {
 				try {
-					LOGGER.info("Reloading current weekly report, reportName={}, domain={}.", task.getReportName(),
+					log.info("Reloading current weekly report, reportName={}, domain={}.", task.getReportName(),
 							domain);
 					task.buildCurrentWeeklyTask(task.getReportName(), domain, TimeHelper.getCurrentWeek());
 				} catch (Exception e) {
-					LOGGER.error("Unable to reload current weekly report, reportName={}, domain={}.", task.getReportName(),
+					log.error("Unable to reload current weekly report, reportName={}, domain={}.", task.getReportName(),
 							domain, e);
 					Cat.logError(e);
 				}
@@ -112,15 +115,11 @@ public class CurrentWeeklyMonthlyReportTask implements Task {
 
 	@Override
 	public void run() {
-		LOGGER.info("Current weekly/monthly reload task started, domainCount={}, taskCount={}.",
+		log.info("Current weekly/monthly reload task started, domainCount={}, taskCount={}.",
 				m_domains == null ? 0 : m_domains.size(), m_tasks.size());
 		reloadCurrentWeekly();
 		reloadCurrentMonthly();
-		LOGGER.info("Current weekly/monthly reload task finished.");
-	}
-
-	public void setDomains(List<String> domains) {
-		m_domains = domains;
+		log.info("Current weekly/monthly reload task finished.");
 	}
 
 	@Override

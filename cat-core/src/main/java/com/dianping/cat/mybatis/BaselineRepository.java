@@ -2,16 +2,15 @@ package com.dianping.cat.mybatis;
 
 import com.dianping.cat.mybatis.data.BaselineDO;
 import com.dianping.cat.mybatis.mapper.BaselineMapper;
-import org.slf4j.Logger;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.dao.EmptyResultDataAccessException;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("baselineRepository")
 public class BaselineRepository extends SpringBackedRepositorySupport<BaselineMapper> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(BaselineRepository.class);
-
 	private static final String MAPPER_RESOURCE = "mybatis/mapper/BaselineMapper.xml";
 
 	public BaselineRepository() {
@@ -26,7 +25,7 @@ public class BaselineRepository extends SpringBackedRepositorySupport<BaselineMa
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).deleteByPrimaryKey(proto.getId()));
+			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing deleteByPK for Baseline.", e);
 		}
@@ -37,7 +36,7 @@ public class BaselineRepository extends SpringBackedRepositorySupport<BaselineMa
 	}
 
 	public BaselineDO findByPK(long id) {
-		BaselineMapper mapper = springMapper(LOGGER);
+		BaselineMapper mapper = springMapper(log);
 
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
@@ -49,7 +48,7 @@ public class BaselineRepository extends SpringBackedRepositorySupport<BaselineMa
 	}
 
 	public BaselineDO findByReportNameKeyTime(java.util.Date reportPeriod, String reportName, String indexKey) {
-		BaselineMapper mapper = springMapper(LOGGER);
+		BaselineMapper mapper = springMapper(log);
 		BaselineDO record = new BaselineDO();
 
 		record.setReportPeriod(reportPeriod);
@@ -70,7 +69,7 @@ public class BaselineRepository extends SpringBackedRepositorySupport<BaselineMa
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).insert(proto));
+			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing insert for Baseline.", e);
 		}
@@ -80,7 +79,7 @@ public class BaselineRepository extends SpringBackedRepositorySupport<BaselineMa
 		TransactionTemplate transactionTemplate = springTransactionTemplate();
 
 		try {
-			return transactionTemplate.execute(status -> springMapper(LOGGER).updateByPrimaryKey(proto));
+			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
 			throw new IllegalStateException("Error when executing updateByPK for Baseline.", e);
 		}

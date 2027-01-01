@@ -24,15 +24,18 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import com.dianping.cat.message.storage.MessageDumper;
 import com.dianping.cat.message.storage.MessageDumperFactory;
 import com.dianping.cat.message.storage.MessageDumperManager;
 
-public class DefaultMessageDumperManager implements MessageDumperManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(DefaultMessageDumperManager.class);
+import lombok.Setter;
+import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public class DefaultMessageDumperManager implements MessageDumperManager {
+	@Setter
+	@Accessors(prefix = "m_")
 	private MessageDumperFactory m_messageDumperFactory;
 
 	private Map<Integer, MessageDumper> m_dumpers = new LinkedHashMap<Integer, MessageDumper>();
@@ -69,7 +72,7 @@ public class DefaultMessageDumperManager implements MessageDumperManager {
 					dumper = createDumper(hour);
 
 					m_dumpers.put(hour, dumper);
-						LOGGER.info("Created message dumper, hour={}, startTime={}.", hour,
+						log.info("Created message dumper, hour={}, startTime={}.", hour,
 								sdf.format(new Date(TimeUnit.HOURS.toMillis(hour))));
 				}
 			}
@@ -86,9 +89,5 @@ public class DefaultMessageDumperManager implements MessageDumperManager {
 			throw new IllegalStateException("MessageDumperFactory is required.");
 		}
 		return m_messageDumperFactory.createMessageDumper(hour);
-	}
-
-	public void setMessageDumperFactory(MessageDumperFactory messageDumperFactory) {
-		m_messageDumperFactory = messageDumperFactory;
 	}
 }

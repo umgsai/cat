@@ -21,6 +21,9 @@ package com.dianping.cat.report.page.top;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class DomainInfo {
 
 	public Map<String, Metric> m_metrics = new LinkedHashMap<String, Metric>();
@@ -44,6 +47,8 @@ public class DomainInfo {
 
 		private double m_avg;
 
+		@Setter
+		@Accessors(chain = true, prefix = "m_")
 		private long m_fail;
 
 		private double m_sum;
@@ -60,11 +65,6 @@ public class DomainInfo {
 			return m_fail;
 		}
 
-		public Item setFail(long fail) {
-			m_fail = fail;
-			return this;
-		}
-
 		public Item setValue(long count, double sum) {
 			m_count = m_count + count;
 			m_sum = m_sum + sum;
@@ -78,6 +78,8 @@ public class DomainInfo {
 
 	public static class Metric {
 
+		@Setter
+		@Accessors(prefix = "m_")
 		private int m_exception;
 
 		private Map<String, Item> m_items = new LinkedHashMap<String, Item>();
@@ -100,9 +102,6 @@ public class DomainInfo {
 			return m_exception;
 		}
 
-		public void setException(int exception) {
-			m_exception = exception;
-		}
 	}
 
 }

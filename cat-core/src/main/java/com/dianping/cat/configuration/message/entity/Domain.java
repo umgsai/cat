@@ -9,11 +9,18 @@ import java.util.Map;
 import com.dianping.cat.configuration.message.BaseEntity;
 import com.dianping.cat.configuration.message.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class Domain extends BaseEntity<Domain> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_startTypes;
 
+   @Setter
    private String m_matchTypes;
 
    private Map<String, Property> m_properties = new LinkedHashMap<String, Property>();
@@ -87,21 +94,6 @@ public class Domain extends BaseEntity<Domain> {
 
    public Property removeProperty(String name) {
       return m_properties.remove(name);
-   }
-
-   public Domain setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public Domain setMatchTypes(String matchTypes) {
-      m_matchTypes = matchTypes;
-      return this;
-   }
-
-   public Domain setStartTypes(String startTypes) {
-      m_startTypes = startTypes;
-      return this;
    }
 
 }

@@ -24,9 +24,6 @@ import org.springframework.stereotype.Component;
 
 import java.util.Date;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Cat;
 import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.consumer.heartbeat.HeartbeatAnalyzer;
@@ -38,12 +35,15 @@ import com.dianping.cat.report.page.heartbeat.service.HeartbeatReportService;
 import com.dianping.cat.report.task.TaskBuilder;
 import com.dianping.cat.report.task.TaskHelper;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component(HeartbeatAnalyzer.ID)
 public class HeartbeatReportBuilder implements TaskBuilder {
-	private static final Logger LOGGER = LoggerFactory.getLogger(HeartbeatReportBuilder.class);
-
 	public static final String ID = HeartbeatAnalyzer.ID;
 
+	@Setter
 	@Resource
 	protected HeartbeatReportService reportService;
 
@@ -64,7 +64,7 @@ public class HeartbeatReportBuilder implements TaskBuilder {
 
 			return reportService.insertDailyReport(report, binaryContent);
 		} catch (Exception e) {
-			LOGGER.error("Unable to build heartbeat daily report, name={}, domain={}, period={}.", name, domain, period,
+			log.error("Unable to build heartbeat daily report, name={}, domain={}, period={}.", name, domain, period,
 					e);
 			Cat.logError(e);
 			return false;
@@ -92,7 +92,7 @@ public class HeartbeatReportBuilder implements TaskBuilder {
 		long endTime = end.getTime();
 
 		for (; startTime < endTime; startTime += TimeHelper.ONE_HOUR) {
-			LOGGER.info("Merging heartbeat hourly report into daily report, name={}, domain={}, period={}.", name,
+			log.info("Merging heartbeat hourly report into daily report, name={}, domain={}, period={}.", name,
 					domain, new Date(startTime));
 			HeartbeatReport report = reportService
 									.queryReport(domain, new Date(startTime), new Date(startTime	+ TimeHelper.ONE_HOUR));
@@ -106,9 +106,5 @@ public class HeartbeatReportBuilder implements TaskBuilder {
 		heartbeatReport.setEndTime(new Date(end.getTime() - 1));
 
 		return heartbeatReport;
-	}
-
-	public void setReportService(HeartbeatReportService reportService) {
-		this.reportService = reportService;
 	}
 }

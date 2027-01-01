@@ -23,10 +23,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.slf4j.Logger;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
-import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.Cat;
 import com.dianping.cat.consumer.storage.StorageAnalyzer;
@@ -44,10 +42,11 @@ import com.dianping.cat.mybatis.data.WeeklyReportContentDO;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class StorageReportService extends AbstractReportService<StorageReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(StorageReportService.class);
-
 	@Override
 	public StorageReport makeReport(String id, Date start, Date end) {
 		StorageReport report = new StorageReport(id);
@@ -98,9 +97,9 @@ public class StorageReportService extends AbstractReportService<StorageReport> {
 
 				reportModel.accept(merger);
 			} catch (EmptyResultDataAccessException e) {
-				LOGGER.warn("Storage daily report is missing, reportId={}, period={}.", id, new Date(startTime), e);
+				log.warn("Storage daily report is missing, reportId={}, period={}.", id, new Date(startTime), e);
 			} catch (Exception e) {
-				LOGGER.error("Unable to query storage daily report, reportId={}, period={}.", id, new Date(startTime), e);
+				log.error("Unable to query storage daily report, reportId={}, period={}.", id, new Date(startTime), e);
 				Cat.logError(e);
 			}
 		}
@@ -165,7 +164,7 @@ public class StorageReportService extends AbstractReportService<StorageReport> {
 				reports = hourlyReportRepository
 										.findAllByDomainNamePeriod(new Date(startTime), reportId, name);
 			} catch (RuntimeException e) {
-				LOGGER.error("Unable to query storage hourly report list, reportId={}, period={}.", reportId,
+				log.error("Unable to query storage hourly report list, reportId={}, period={}.", reportId,
 						new Date(startTime), e);
 				Cat.logError(e);
 			}
@@ -175,10 +174,10 @@ public class StorageReportService extends AbstractReportService<StorageReport> {
 						StorageReport reportModel = queryFromHourlyBinary(report.getId(), report.getPeriod(), reportId);
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						LOGGER.warn("Storage hourly report content is missing, reportId={}, reportDbId={}, period={}.",
+						log.warn("Storage hourly report content is missing, reportId={}, reportDbId={}, period={}.",
 								reportId, report.getId(), report.getPeriod(), e);
 					} catch (Exception e) {
-						LOGGER.error("Unable to parse storage hourly report, reportId={}, reportDbId={}, period={}.",
+						log.error("Unable to parse storage hourly report, reportId={}, reportDbId={}, period={}.",
 								reportId, report.getId(), report.getPeriod(), e);
 						Cat.logError(e);
 					}
@@ -203,9 +202,9 @@ public class StorageReportService extends AbstractReportService<StorageReport> {
 
 			return queryFromMonthlyBinary(entity.getId(), reportId);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Storage monthly report is missing, reportId={}, period={}.", reportId, start, e);
+			log.warn("Storage monthly report is missing, reportId={}, period={}.", reportId, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query storage monthly report, reportId={}, period={}.", reportId, start, e);
+			log.error("Unable to query storage monthly report, reportId={}, period={}.", reportId, start, e);
 			Cat.logError(e);
 		}
 		return new StorageReport(reportId);
@@ -219,9 +218,9 @@ public class StorageReportService extends AbstractReportService<StorageReport> {
 
 			return queryFromWeeklyBinary(entity.getId(), reportId);
 		} catch (EmptyResultDataAccessException e) {
-			LOGGER.warn("Storage weekly report is missing, reportId={}, period={}.", reportId, start, e);
+			log.warn("Storage weekly report is missing, reportId={}, period={}.", reportId, start, e);
 		} catch (Exception e) {
-			LOGGER.error("Unable to query storage weekly report, reportId={}, period={}.", reportId, start, e);
+			log.error("Unable to query storage weekly report, reportId={}, period={}.", reportId, start, e);
 			Cat.logError(e);
 		}
 		return new StorageReport(reportId);

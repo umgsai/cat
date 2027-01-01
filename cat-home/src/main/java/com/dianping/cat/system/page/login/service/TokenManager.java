@@ -24,21 +24,17 @@ import org.springframework.stereotype.Component;
 
 import com.dianping.cat.system.page.login.spi.ITokenManager;
 
+import lombok.Setter;
+
 @Component
 public class TokenManager implements ITokenManager<SigninContext, Token> {
+	@Setter
 	@Resource
 	private CookieManager cookieManager;
 
+	@Setter
 	@Resource
 	private TokenBuilder tokenBuilder;
-
-	public void setCookieManager(CookieManager cookieManager) {
-		this.cookieManager = cookieManager;
-	}
-
-	public void setTokenBuilder(TokenBuilder tokenBuilder) {
-		this.tokenBuilder = tokenBuilder;
-	}
 
 	@Override
 	public Token getToken(SigninContext ctx, String name) {

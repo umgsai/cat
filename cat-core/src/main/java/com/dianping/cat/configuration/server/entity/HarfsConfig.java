@@ -6,13 +6,21 @@ import static com.dianping.cat.configuration.server.Constants.ENTITY_HARFS;
 import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class HarfsConfig extends BaseEntity<HarfsConfig> {
+   @Setter
    private String m_id;
 
+   @Setter
    private String m_maxSize = "128M";
 
+   @Setter
    private String m_serverUri;
 
+   @Setter
    private String m_baseDir;
 
    public HarfsConfig() {
@@ -82,26 +90,6 @@ public class HarfsConfig extends BaseEntity<HarfsConfig> {
       if (other.getBaseDir() != null) {
          m_baseDir = other.getBaseDir();
       }
-   }
-
-   public HarfsConfig setBaseDir(String baseDir) {
-      m_baseDir = baseDir;
-      return this;
-   }
-
-   public HarfsConfig setId(String id) {
-      m_id = id;
-      return this;
-   }
-
-   public HarfsConfig setMaxSize(String maxSize) {
-      m_maxSize = maxSize;
-      return this;
-   }
-
-   public HarfsConfig setServerUri(String serverUri) {
-      m_serverUri = serverUri;
-      return this;
    }
 
 }

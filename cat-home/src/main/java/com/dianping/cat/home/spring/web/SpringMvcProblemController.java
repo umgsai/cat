@@ -60,6 +60,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.AccessLevel;
+import lombok.Setter;
+
 @Controller
 public class SpringMvcProblemController {
 	private final SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd");
@@ -68,27 +71,35 @@ public class SpringMvcProblemController {
 
 	private final SimpleDateFormat subtitleFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private DomainGroupConfigManager domainGroupConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private HostinfoService hostinfoService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private JsonBuilder jsonBuilder;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ProjectService projectService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private SampleConfigManager sampleConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource
 	private ProblemReportService problemReportService;
 
+	@Setter(AccessLevel.PACKAGE)
 	@Resource(name = "problemModelService")
 	private ModelService<ProblemReport> problemModelService;
 
@@ -798,38 +809,6 @@ public class SpringMvcProblemController {
 
 	private ProblemReport queryHistoryReport(String domain, HistoryDates dates) {
 		return problemReportService.queryReport(domain, dates.getStart(), dates.getEnd());
-	}
-
-	void setDomainGroupConfigManager(DomainGroupConfigManager domainGroupConfigManager) {
-		this.domainGroupConfigManager = domainGroupConfigManager;
-	}
-
-	void setHostinfoService(HostinfoService hostinfoService) {
-		this.hostinfoService = hostinfoService;
-	}
-
-	void setJsonBuilder(JsonBuilder jsonBuilder) {
-		this.jsonBuilder = jsonBuilder;
-	}
-
-	void setProblemModelService(ModelService<ProblemReport> problemModelService) {
-		this.problemModelService = problemModelService;
-	}
-
-	void setProblemReportService(ProblemReportService problemReportService) {
-		this.problemReportService = problemReportService;
-	}
-
-	void setProjectService(ProjectService projectService) {
-		this.projectService = projectService;
-	}
-
-	void setSampleConfigManager(SampleConfigManager sampleConfigManager) {
-		this.sampleConfigManager = sampleConfigManager;
-	}
-
-	void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
 	}
 
 	private String view(String action) {

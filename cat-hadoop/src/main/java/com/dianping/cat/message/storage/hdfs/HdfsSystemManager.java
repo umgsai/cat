@@ -30,9 +30,14 @@ import org.apache.hadoop.security.UserGroupInformation;
 import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class HdfsSystemManager {
 	public static final String DUMP = "dump";
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private ServerConfigManager m_configManager;
 
 	private FileSystem m_fileSystem;
@@ -114,10 +119,6 @@ public class HdfsSystemManager {
 		} else {
 			m_config = new Configuration();
 		}
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		m_configManager = configManager;
 	}
 
 }

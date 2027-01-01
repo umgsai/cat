@@ -23,8 +23,6 @@ import java.util.Map;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 import com.dianping.cat.Cat;
@@ -41,10 +39,13 @@ import com.dianping.cat.report.ReportDelegate;
 import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
+import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("eventDelegate")
 public class EventDelegate implements ReportDelegate<EventReport> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(EventDelegate.class);
-
+	@Setter
 	@Resource
 	private TaskManager taskManager;
 
@@ -54,9 +55,11 @@ public class EventDelegate implements ReportDelegate<EventReport> {
 	@Resource
 	private AllReportConfigManager allReportConfigManager;
 
+	@Setter
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
+	@Setter
 	@Resource
 	private AtomicMessageConfigManager atomicMessageConfigManager;
 
@@ -108,7 +111,7 @@ public class EventDelegate implements ReportDelegate<EventReport> {
 					}
 				}
 			} catch (Exception e) {
-				LOGGER.error("Unable to create aggregated event report, reportCount={}.", reports.size(), e);
+				log.error("Unable to create aggregated event report, reportCount={}.", reports.size(), e);
 				Cat.logError(e);
 			}
 			return all;
@@ -161,23 +164,11 @@ public class EventDelegate implements ReportDelegate<EventReport> {
 		return DefaultSaxParser.parse(xml);
 	}
 
-	public void setTaskManager(TaskManager taskManager) {
-		this.taskManager = taskManager;
-	}
-
 	public void setConfigManager(ServerFilterConfigManager configManager) {
 		serverFilterConfigManager = configManager;
 	}
 
 	public void setAllManager(AllReportConfigManager allManager) {
 		allReportConfigManager = allManager;
-	}
-
-	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		this.serverConfigManager = serverConfigManager;
-	}
-
-	public void setAtomicMessageConfigManager(AtomicMessageConfigManager atomicMessageConfigManager) {
-		this.atomicMessageConfigManager = atomicMessageConfigManager;
 	}
 }

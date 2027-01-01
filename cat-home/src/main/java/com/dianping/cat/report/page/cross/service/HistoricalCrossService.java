@@ -28,9 +28,12 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+
 @Component("cross-historical")
 public class HistoricalCrossService extends BaseHistoricalModelService<CrossReport> {
 
+	@Setter
 	@Resource
 	private CrossReportService reportService;
 
@@ -49,10 +52,6 @@ public class HistoricalCrossService extends BaseHistoricalModelService<CrossRepo
 
 	private CrossReport getReportFromDatabase(long timestamp, String domain) throws Exception {
 		return reportService.queryReport(domain, new Date(timestamp), new Date(timestamp + TimeHelper.ONE_HOUR));
-	}
-
-	public void setReportService(CrossReportService reportService) {
-		this.reportService = reportService;
 	}
 
 }

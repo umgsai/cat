@@ -28,8 +28,6 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import org.apache.commons.lang3.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.stereotype.Component;
 
@@ -43,10 +41,11 @@ import com.dianping.cat.home.storage.entity.StorageGroup;
 import com.dianping.cat.home.storage.entity.StorageGroupConfig;
 import com.dianping.cat.home.storage.transform.DefaultSaxParser;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class StorageGroupConfigManager {
-	private static final Logger LOGGER = LoggerFactory.getLogger(StorageGroupConfigManager.class);
-
 	public static final String IP_FORMAT = "${ip}";
 
 	public static final String ID_FORMAT = "${id}";
@@ -69,7 +68,7 @@ public class StorageGroupConfigManager {
 		try {
 			return format.replace(ID_FORMAT, URLEncoder.encode(id, "utf-8")).replace(IP_FORMAT,	URLEncoder.encode(ip, "utf-8"));
 		} catch (Exception e) {
-			LOGGER.error("Unable to build storage link url, id={}, ip={}.", id, ip, e);
+			log.error("Unable to build storage link url, id={}, ip={}.", id, ip, e);
 			Cat.logError("can't encode [id: " + id + "] [ip: " + ip + "]", e);
 			return null;
 		}
@@ -109,11 +108,11 @@ public class StorageGroupConfigManager {
 				configId = configDO.getId();
 				config = DefaultSaxParser.parse(content);
 			} catch (Exception ex) {
-				LOGGER.error("Unable to create default storage group config, configName={}.", CONFIG_NAME, ex);
+				log.error("Unable to create default storage group config, configName={}.", CONFIG_NAME, ex);
 				Cat.logError(ex);
 			}
 		} catch (Exception e) {
-			LOGGER.error("Unable to initialize storage group config, configName={}.", CONFIG_NAME, e);
+			log.error("Unable to initialize storage group config, configName={}.", CONFIG_NAME, e);
 			Cat.logError(e);
 		}
 		if (config == null) {
@@ -127,7 +126,7 @@ public class StorageGroupConfigManager {
 
 			return storeConfig();
 		} catch (Exception e) {
-			LOGGER.error("Unable to insert storage group config, xmlLength={}.", xml == null ? 0 : xml.length(), e);
+			log.error("Unable to insert storage group config, xmlLength={}.", xml == null ? 0 : xml.length(), e);
 			Cat.logError(e);
 			return false;
 		}
@@ -212,7 +211,7 @@ public class StorageGroupConfigManager {
 				configRepository.updateByPK(configDO);
 				return true;
 			} catch (Exception e) {
-				LOGGER.error("Unable to store storage group config, configName={}, configId={}.", CONFIG_NAME, configId,
+				log.error("Unable to store storage group config, configName={}, configId={}.", CONFIG_NAME, configId,
 				      e);
 				Cat.logError(e);
 				return false;

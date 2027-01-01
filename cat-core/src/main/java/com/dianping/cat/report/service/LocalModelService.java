@@ -22,9 +22,6 @@ import java.util.ArrayList;
 import java.util.ConcurrentModificationException;
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.dianping.cat.Constants;
 import com.dianping.cat.analysis.AbstractMessageAnalyzer;
 import com.dianping.cat.analysis.MessageAnalyzer;
@@ -34,9 +31,10 @@ import com.dianping.cat.mvc.ApiPayload;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
-public abstract class LocalModelService<T> {
-	private static final Logger LOGGER = LoggerFactory.getLogger(LocalModelService.class);
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
+public abstract class LocalModelService<T> {
 	public static final int DEFAULT_SIZE = 32 * 1024;
 
 	@Resource(name = "serverConfigManager")
@@ -79,7 +77,7 @@ public abstract class LocalModelService<T> {
 		}
 
 		if (messageConsumer == null) {
-			LOGGER.warn("Message consumer is not configured for local model service, service={}, period={}, domain={}.",
+			log.warn("Message consumer is not configured for local model service, service={}, period={}, domain={}.",
 			      name, period, domain);
 			return null;
 		}

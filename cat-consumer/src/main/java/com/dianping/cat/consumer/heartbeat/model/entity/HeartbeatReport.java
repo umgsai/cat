@@ -11,11 +11,18 @@ import java.util.Set;
 import com.dianping.cat.consumer.heartbeat.model.BaseEntity;
 import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class HeartbeatReport extends BaseEntity<HeartbeatReport> {
+   @Setter
    private String m_domain;
 
+   @Setter
    private java.util.Date m_startTime;
 
+   @Setter
    private java.util.Date m_endTime;
 
    private Map<String, Machine> m_machines = new LinkedHashMap<String, Machine>();
@@ -135,21 +142,6 @@ public class HeartbeatReport extends BaseEntity<HeartbeatReport> {
 
    public Machine removeMachine(String ip) {
       return m_machines.remove(ip);
-   }
-
-   public HeartbeatReport setDomain(String domain) {
-      m_domain = domain;
-      return this;
-   }
-
-   public HeartbeatReport setEndTime(java.util.Date endTime) {
-      m_endTime = endTime;
-      return this;
-   }
-
-   public HeartbeatReport setStartTime(java.util.Date startTime) {
-      m_startTime = startTime;
-      return this;
    }
 
 }

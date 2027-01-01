@@ -3,11 +3,18 @@ package com.dianping.cat.status.model.entity;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
+@Accessors(chain = true, prefix = "m_")
 public class GcInfo extends BaseEntity<GcInfo> {
+   @Setter
    private String m_name;
 
+   @Setter
    private long m_count;
 
+   @Setter
    private long m_time;
 
    public GcInfo() {
@@ -74,21 +81,6 @@ public class GcInfo extends BaseEntity<GcInfo> {
       m_count = other.getCount();
 
       m_time = other.getTime();
-   }
-
-   public GcInfo setCount(long count) {
-      m_count = count;
-      return this;
-   }
-
-   public GcInfo setName(String name) {
-      m_name = name;
-      return this;
-   }
-
-   public GcInfo setTime(long time) {
-      m_time = time;
-      return this;
    }
 
 }

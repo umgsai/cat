@@ -31,6 +31,9 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class TransactionStatisticsComputer extends BaseVisitor {
 
 	public final static double PERCENT_50 = 50.0;
@@ -45,10 +48,14 @@ public class TransactionStatisticsComputer extends BaseVisitor {
 
 	public final static double PERCENT_9999 = 99.99;
 
+	@Setter
+	@Accessors(chain = true, prefix = "m_")
 	private double m_duration = 3600;
 
 	private boolean m_clearAll = false;
 
+	@Setter
+	@Accessors(prefix = "m_")
 	private int m_maxDurationMinute = 1;
 
 	public TransactionStatisticsComputer() {
@@ -102,15 +109,6 @@ public class TransactionStatisticsComputer extends BaseVisitor {
 
 	public int getMaxDurationMinute() {
 		return m_maxDurationMinute;
-	}
-
-	public void setMaxDurationMinute(int maxDurationMinute) {
-		m_maxDurationMinute = maxDurationMinute;
-	}
-
-	public TransactionStatisticsComputer setDuration(double duration) {
-		m_duration = duration;
-		return this;
 	}
 
 	public Map<Integer, AllDuration> sortMap(Map<Integer, AllDuration> durations) {
