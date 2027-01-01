@@ -12,6 +12,8 @@ mvn -f lib/java/pom.xml clean verify
 
 `verify` 使用本机临时端口测试 TCP 上报、双节点故障恢复、满队列、日志、指标和 Spring Boot 4 内嵌 Tomcat。每个接入测试类在独立 JVM 中使用打包后的客户端。
 
+客户端的已知风险、触发条件和待补充的验证场景见 [Java 客户端风险清单](../../docs/JAVA_CLIENT_RISKS.md)。
+
 在 JDK 21 或 25 上完成客户端构建后，切换到 JDK 25，在仓库根目录执行以下命令。服务端会解码刚刚采集的 TCP 帧，核对 HTTP 请求、异常链路和指标。
 
 ```shell
