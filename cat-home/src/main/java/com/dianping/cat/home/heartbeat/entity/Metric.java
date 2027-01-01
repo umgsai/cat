@@ -9,34 +9,34 @@ import com.dianping.cat.home.heartbeat.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Metric extends BaseEntity<Metric> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_unit = "1";
+   private String unit = "1";
 
    @Setter
-   private boolean m_delta = false;
+   private boolean delta = false;
 
    @Setter
-   private int m_order;
+   private int order;
 
    @Setter
-   private String m_title;
+   private String title;
 
    @Setter
-   private String m_lable = "MB";
+   private String lable = "MB";
 
    @Setter
-   private boolean m_alert = false;
+   private boolean alert = false;
 
    public Metric() {
    }
 
    public Metric(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -60,71 +60,71 @@ public class Metric extends BaseEntity<Metric> {
    }
 
    public boolean getAlert() {
-      return m_alert;
+      return alert;
    }
 
    public boolean getDelta() {
-      return m_delta;
+      return delta;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getLable() {
-      return m_lable;
+      return lable;
    }
 
    public int getOrder() {
-      return m_order;
+      return order;
    }
 
    public String getTitle() {
-      return m_title;
+      return title;
    }
 
    public String getUnit() {
-      return m_unit;
+      return unit;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public boolean isAlert() {
-      return m_alert;
+      return alert;
    }
 
    public boolean isDelta() {
-      return m_delta;
+      return delta;
    }
 
    @Override
    public void mergeAttributes(Metric other) {
-      assertAttributeEquals(other, ENTITY_METRIC, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_METRIC, ATTR_ID, id, other.getId());
 
       if (other.getUnit() != null) {
-         m_unit = other.getUnit();
+         unit = other.getUnit();
       }
 
-      m_delta = other.getDelta();
+      delta = other.getDelta();
 
-      m_order = other.getOrder();
+      order = other.getOrder();
 
       if (other.getTitle() != null) {
-         m_title = other.getTitle();
+         title = other.getTitle();
       }
 
       if (other.getLable() != null) {
-         m_lable = other.getLable();
+         lable = other.getLable();
       }
 
-      m_alert = other.getAlert();
+      alert = other.getAlert();
    }
 
 }

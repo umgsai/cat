@@ -9,21 +9,21 @@ import com.dianping.cat.configuration.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private Integer m_id;
+   private Integer id;
 
    @Setter
-   private String m_tenantToken;
+   private String tenantToken;
 
    @Setter
-   private boolean m_enabled = true;
+   private boolean enabled = true;
 
-   private Map<String, String> m_dynamicAttributes = new LinkedHashMap<String, String>();
+   private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public Domain() {
    }
@@ -54,7 +54,7 @@ public class Domain extends BaseEntity<Domain> {
             return false;
          }
 
-         if (!m_dynamicAttributes.equals(_o.getDynamicAttributes())) {
+         if (!dynamicAttributes.equals(_o.getDynamicAttributes())) {
             return false;
          }
 
@@ -65,69 +65,69 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public String getDynamicAttribute(String name) {
-      return m_dynamicAttributes.get(name);
+      return dynamicAttributes.get(name);
    }
 
    public Map<String, String> getDynamicAttributes() {
-      return m_dynamicAttributes;
+      return dynamicAttributes;
    }
 
    public boolean getEnabled() {
-      return m_enabled;
+      return enabled;
    }
 
    public Integer getId() {
-      return m_id;
+      return id;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public String getTenantToken() {
-      return m_tenantToken;
+      return tenantToken;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_name == null ? 0 : m_name.hashCode());
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
-      hash = hash * 31 + (m_tenantToken == null ? 0 : m_tenantToken.hashCode());
-      hash = hash * 31 + (m_enabled ? 1 : 0);
-      hash = hash * 31 + m_dynamicAttributes.hashCode();
+      hash = hash * 31 + (name == null ? 0 : name.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
+      hash = hash * 31 + (tenantToken == null ? 0 : tenantToken.hashCode());
+      hash = hash * 31 + (enabled ? 1 : 0);
+      hash = hash * 31 + dynamicAttributes.hashCode();
 
       return hash;
    }
 
    public boolean isEnabled() {
-      return m_enabled;
+      return enabled;
    }
 
    @Override
    public void mergeAttributes(Domain other) {
       for (Map.Entry<String, String> e : other.getDynamicAttributes().entrySet()) {
-         m_dynamicAttributes.put(e.getKey(), e.getValue());
+         dynamicAttributes.put(e.getKey(), e.getValue());
       }
 
       if (other.getName() != null) {
-         m_name = other.getName();
+         name = other.getName();
       }
 
       if (other.getId() != null) {
-         m_id = other.getId();
+         id = other.getId();
       }
 
       if (other.getTenantToken() != null) {
-         m_tenantToken = other.getTenantToken();
+         tenantToken = other.getTenantToken();
       }
 
-      m_enabled = other.getEnabled();
+      enabled = other.getEnabled();
    }
 
    public Domain setDynamicAttribute(String name, String value) {
-      m_dynamicAttributes.put(name, value);
+      dynamicAttributes.put(name, value);
       return this;
    }
 

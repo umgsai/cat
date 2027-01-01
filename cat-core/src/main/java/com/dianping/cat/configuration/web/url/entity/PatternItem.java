@@ -9,28 +9,28 @@ import com.dianping.cat.configuration.web.url.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class PatternItem extends BaseEntity<PatternItem> {
    @Setter
-   private String m_group;
+   private String group;
 
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private String m_pattern;
+   private String pattern;
 
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private int m_id;
+   private int id;
 
    public PatternItem() {
    }
 
    public PatternItem(String name) {
-      m_name = name;
+      this.name = name;
    }
 
    @Override
@@ -54,51 +54,51 @@ public class PatternItem extends BaseEntity<PatternItem> {
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public String getGroup() {
-      return m_group;
+      return group;
    }
 
    public int getId() {
-      return m_id;
+      return id;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public String getPattern() {
-      return m_pattern;
+      return pattern;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_name == null ? 0 : m_name.hashCode());
+      hash = hash * 31 + (name == null ? 0 : name.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(PatternItem other) {
-      assertAttributeEquals(other, ENTITY_PATTERN_ITEM, ATTR_NAME, m_name, other.getName());
+      assertAttributeEquals(other, ENTITY_PATTERN_ITEM, ATTR_NAME, name, other.getName());
 
       if (other.getGroup() != null) {
-         m_group = other.getGroup();
+         group = other.getGroup();
       }
 
       if (other.getPattern() != null) {
-         m_pattern = other.getPattern();
+         pattern = other.getPattern();
       }
 
       if (other.getDomain() != null) {
-         m_domain = other.getDomain();
+         domain = other.getDomain();
       }
 
-      m_id = other.getId();
+      id = other.getId();
    }
 
 }

@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Domain extends BaseEntity<Domain> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private Set<String> m_transactionTypes = new LinkedHashSet<String>();
+   private Set<String> transactionTypes = new LinkedHashSet<String>();
 
    public Domain() {
    }
 
    public Domain(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Domain addTransactionType(String transactionType) {
-      m_transactionTypes.add(transactionType);
+      transactionTypes.add(transactionType);
       return this;
    }
 
@@ -52,25 +52,25 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Set<String> getTransactionTypes() {
-      return m_transactionTypes;
+      return transactionTypes;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Domain other) {
-      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, id, other.getId());
 
    }
 

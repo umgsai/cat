@@ -11,30 +11,30 @@ import com.dianping.cat.home.storage.entity.StorageGroupConfig;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private StorageGroupConfig m_storageGroupConfig;
+   private StorageGroupConfig storageGroupConfig;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(StorageGroupConfig storageGroupConfig) {
-      m_storageGroupConfig = storageGroupConfig;
-      m_objs.push(storageGroupConfig);
+      this.storageGroupConfig = storageGroupConfig;
+      objs.push(storageGroupConfig);
    }
 
    public StorageGroupConfig getStorageGroupConfig() {
-      return m_storageGroupConfig;
+      return storageGroupConfig;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeLink(Link to, Link from) {
@@ -56,7 +56,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitLink(Link from) {
-      Link to = (Link) m_objs.peek();
+      Link to = (Link) objs.peek();
 
       mergeLink(to, from);
       visitLinkChildren(to, from);
@@ -67,7 +67,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitStorage(Storage from) {
-      Storage to = (Storage) m_objs.peek();
+      Storage to = (Storage) objs.peek();
 
       mergeStorage(to, from);
       visitStorageChildren(to, from);
@@ -78,7 +78,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitStorageGroup(StorageGroup from) {
-      StorageGroup to = (StorageGroup) m_objs.peek();
+      StorageGroup to = (StorageGroup) objs.peek();
 
       mergeStorageGroup(to, from);
       visitStorageGroupChildren(to, from);
@@ -93,9 +93,9 @@ public class DefaultMerger implements IVisitor {
             to.setLink(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          from.getLink().accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Storage source : from.getStorages().values()) {
@@ -106,15 +106,15 @@ public class DefaultMerger implements IVisitor {
             to.addStorage(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitStorageGroupConfig(StorageGroupConfig from) {
-      StorageGroupConfig to = (StorageGroupConfig) m_objs.peek();
+      StorageGroupConfig to = (StorageGroupConfig) objs.peek();
 
       mergeStorageGroupConfig(to, from);
       visitStorageGroupConfigChildren(to, from);
@@ -129,9 +129,9 @@ public class DefaultMerger implements IVisitor {
             to.addStorageGroup(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

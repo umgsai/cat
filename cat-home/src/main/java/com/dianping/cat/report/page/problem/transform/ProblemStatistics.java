@@ -40,7 +40,7 @@ import lombok.experimental.Accessors;
 
 public class ProblemStatistics extends BaseVisitor {
 
-	private Map<String, TypeStatistics> m_status = new TreeMap<String, TypeStatistics>(new Comparator<String>() {
+	private Map<String, TypeStatistics> status = new TreeMap<String, TypeStatistics>(new Comparator<String>() {
 
 		@Override
 		public int compare(String str1, String str2) {
@@ -64,50 +64,49 @@ public class ProblemStatistics extends BaseVisitor {
 	});
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private boolean m_allIp = false;
+	@Accessors(chain = true)
+	private boolean allIp = false;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_ip = "";
+	@Accessors(chain = true)
+	private String ip = "";
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private List<String> m_ips;
+	private List<String> ips;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private LongConfig m_longConfig = new LongConfig();
+	@Accessors(chain = true)
+	private LongConfig longConfig = new LongConfig();
 
 	private List<Duration> getDurationsByType(String type, Entity entity) {
 		List<Duration> durations = new ArrayList<Duration>();
 		if (ProblemType.LONG_URL.getName().equals(type)) {
 			for (java.util.Map.Entry<Integer, Duration> temp : entity.getDurations().entrySet()) {
-				if (temp.getKey() >= m_longConfig.getUrlThreshold()) {
+				if (temp.getKey() >= longConfig.getUrlThreshold()) {
 					durations.add(temp.getValue());
 				}
 			}
 		} else if (ProblemType.LONG_SQL.getName().equals(type)) {
 			for (java.util.Map.Entry<Integer, Duration> temp : entity.getDurations().entrySet()) {
-				if (temp.getKey() >= m_longConfig.getSqlThreshold()) {
+				if (temp.getKey() >= longConfig.getSqlThreshold()) {
 					durations.add(temp.getValue());
 				}
 			}
 		} else if (ProblemType.LONG_SERVICE.getName().equals(type)) {
 			for (java.util.Map.Entry<Integer, Duration> temp : entity.getDurations().entrySet()) {
-				if (temp.getKey() >= m_longConfig.getServiceThreshold()) {
+				if (temp.getKey() >= longConfig.getServiceThreshold()) {
 					durations.add(temp.getValue());
 				}
 			}
 		} else if (ProblemType.LONG_CALL.getName().equals(type)) {
 			for (java.util.Map.Entry<Integer, Duration> temp : entity.getDurations().entrySet()) {
-				if (temp.getKey() >= m_longConfig.getCallThreshold()) {
+				if (temp.getKey() >= longConfig.getCallThreshold()) {
 					durations.add(temp.getValue());
 				}
 			}
 		} else if (ProblemType.LONG_CACHE.getName().equals(type)) {
 			for (java.util.Map.Entry<Integer, Duration> temp : entity.getDurations().entrySet()) {
-				if (temp.getKey() >= m_longConfig.getCacheThreshold()) {
+				if (temp.getKey() >= longConfig.getCacheThreshold()) {
 					durations.add(temp.getValue());
 				}
 			}
@@ -118,11 +117,11 @@ public class ProblemStatistics extends BaseVisitor {
 	}
 
 	public List<String> getIps() {
-		return m_ips;
+		return ips;
 	}
 
 	public Map<String, TypeStatistics> getStatus() {
-		return m_status;
+		return status;
 	}
 
 	private void statisticsDuration(Entity entity) {
@@ -130,11 +129,11 @@ public class ProblemStatistics extends BaseVisitor {
 		String status = entity.getStatus();
 		List<Duration> durations = getDurationsByType(type, entity);
 		for (Duration duration : durations) {
-			TypeStatistics statusValue = m_status.get(type);
+			TypeStatistics statusValue = this.status.get(type);
 
 			if (statusValue == null) {
 				statusValue = new TypeStatistics(type);
-				m_status.put(type, statusValue);
+				this.status.put(type, statusValue);
 			}
 			statusValue.statics(status, duration);
 		}
@@ -142,7 +141,7 @@ public class ProblemStatistics extends BaseVisitor {
 
 	@Override
 	public void visitMachine(Machine machine) {
-		if (m_allIp == true || m_ip.equals(machine.getIp())) {
+		if (allIp == true || ip.equals(machine.getIp())) {
 			Collection<Entity> entities = machine.getEntities().values();
 
 			for (Entity entity : entities) {
@@ -151,51 +150,51 @@ public class ProblemStatistics extends BaseVisitor {
 		}
 	}
 
-	@Accessors(chain = true, prefix = "m_")
+	@Accessors(chain = true)
 	public static class StatusStatistics {
 		@Setter
-		private int m_count;
+		private int count;
 
 		@Setter
-		private List<String> m_links = new ArrayList<String>();
+		private List<String> links = new ArrayList<String>();
 
 		@Setter
-		private String m_status;
+		private String status;
 
 		private StatusStatistics(String status) {
-			m_status = status;
+			this.status = status;
 		}
 
 		public void addLinks(String link) {
-			m_links.add(link);
+			links.add(link);
 		}
 
 		public int getCount() {
-			return m_count;
+			return count;
 		}
 
 		public String getEncodeStatus() {
 			try {
-				return URLEncoder.encode(m_status, "utf-8");
+				return URLEncoder.encode(status, "utf-8");
 			} catch (Exception e) {
-				return m_status;
+				return status;
 			}
 		}
 
 		public List<String> getLinks() {
-			return m_links;
+			return links;
 		}
 
 		public String getStatus() {
-			return m_status;
+			return status;
 		}
 
 		public void statics(Duration duration) {
-			m_count += duration.getCount();
-			if (m_links.size() < 60) {
-				m_links.addAll(duration.getMessages());
-				if (m_links.size() > 60) {
-					m_links = m_links.subList(0, 60);
+			count += duration.getCount();
+			if (links.size() < 60) {
+				links.addAll(duration.getMessages());
+				if (links.size() > 60) {
+					links = links.subList(0, 60);
 				}
 			}
 		}
@@ -203,28 +202,27 @@ public class ProblemStatistics extends BaseVisitor {
 
 	public static class TypeStatistics {
 		@Setter
-		@Accessors(chain = true, prefix = "m_")
-		private int m_count;
+		@Accessors(chain = true)
+		private int count;
 
 		@Setter
-		@Accessors(prefix = "m_")
-		private Map<String, StatusStatistics> m_status = new LinkedHashMap<String, StatusStatistics>();
+		private Map<String, StatusStatistics> status = new LinkedHashMap<String, StatusStatistics>();
 
 		@Setter
-		@Accessors(chain = true, prefix = "m_")
-		private String m_type;
+		@Accessors(chain = true)
+		private String type;
 
 		public TypeStatistics(String type) {
-			m_type = type;
+			this.type = type;
 		}
 
 		public int getCount() {
-			return m_count;
+			return count;
 		}
 
 		public Map<String, StatusStatistics> getStatus() {
 			Map<String, StatusStatistics> result = SortHelper
-									.sortMap(m_status,	new Comparator<java.util.Map.Entry<String, StatusStatistics>>() {
+									.sortMap(status,	new Comparator<java.util.Map.Entry<String, StatusStatistics>>() {
 										@Override
 										public int compare(java.util.Map.Entry<String, StatusStatistics> o1,
 																java.util.Map.Entry<String, StatusStatistics> o2) {
@@ -235,17 +233,17 @@ public class ProblemStatistics extends BaseVisitor {
 		}
 
 		public String getType() {
-			return m_type;
+			return type;
 		}
 
 		public void statics(String status, Duration duration) {
 			if (duration != null) {
-				m_count += duration.getCount();
+				count += duration.getCount();
 
-				StatusStatistics value = m_status.get(status);
+				StatusStatistics value = this.status.get(status);
 				if (value == null) {
 					value = new StatusStatistics(status);
-					m_status.put(status, value);
+					this.status.put(status, value);
 				}
 				value.statics(duration);
 			}

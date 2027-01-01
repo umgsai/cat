@@ -13,11 +13,11 @@ import com.dianping.cat.configuration.server.filter.entity.ServerFilterConfig;
 
 public class DefaultValidator implements IVisitor {
 
-   private Path m_path = new Path();
+   private Path path = new Path();
    
    protected void assertRequired(String name, Object value) {
       if (value == null) {
-         throw new RuntimeException(String.format("%s at path(%s) is required!", name, m_path));
+         throw new RuntimeException(String.format("%s at path(%s) is required!", name, path));
       }
    }
 
@@ -27,20 +27,20 @@ public class DefaultValidator implements IVisitor {
 
    @Override
    public void visitCrashLogDomain(CrashLogDomain crashLogDomain) {
-      m_path.down(ENTITY_CRASH_LOG_DOMAIN);
+      path.down(ENTITY_CRASH_LOG_DOMAIN);
 
       assertRequired(ATTR_ID, crashLogDomain.getId());
 
-      m_path.up(ENTITY_CRASH_LOG_DOMAIN);
+      path.up(ENTITY_CRASH_LOG_DOMAIN);
    }
 
    @Override
    public void visitServerFilterConfig(ServerFilterConfig serverFilterConfig) {
-      m_path.down(ENTITY_SERVER_FILTER_CONFIG);
+      path.down(ENTITY_SERVER_FILTER_CONFIG);
 
       visitServerFilterConfigChildren(serverFilterConfig);
 
-      m_path.up(ENTITY_SERVER_FILTER_CONFIG);
+      path.up(ENTITY_SERVER_FILTER_CONFIG);
    }
 
    protected void visitServerFilterConfigChildren(ServerFilterConfig serverFilterConfig) {
@@ -54,10 +54,10 @@ public class DefaultValidator implements IVisitor {
    }
 
    static class Path {
-      private Stack<String> m_sections = new Stack<String>();
+      private Stack<String> sections = new Stack<String>();
 
       public Path down(String nextSection) {
-         m_sections.push(nextSection);
+         sections.push(nextSection);
 
          return this;
       }
@@ -66,7 +66,7 @@ public class DefaultValidator implements IVisitor {
       public String toString() {
          StringBuilder sb = new StringBuilder();
 
-         for (String section : m_sections) {
+         for (String section : sections) {
             sb.append('/').append(section);
          }
 
@@ -74,11 +74,11 @@ public class DefaultValidator implements IVisitor {
       }
 
       public Path up(String currentSection) {
-         if (m_sections.isEmpty() || !m_sections.peek().equals(currentSection)) {
+         if (sections.isEmpty() || !sections.peek().equals(currentSection)) {
             throw new RuntimeException("INTERNAL ERROR: stack mismatched!");
          }
 
-         m_sections.pop();
+         sections.pop();
          return this;
       }
    }

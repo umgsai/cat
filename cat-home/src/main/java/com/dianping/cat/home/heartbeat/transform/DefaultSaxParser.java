@@ -28,17 +28,17 @@ import com.dianping.cat.home.heartbeat.entity.Metric;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static HeartbeatDisplayPolicy parse(InputStream in) throws SAXException, IOException {
       return parseEntity(HeartbeatDisplayPolicy.class, new InputSource(removeBOM(in)));
@@ -141,83 +141,83 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         m_objs.pop();
-         m_tags.pop();
+         objs.pop();
+         tags.pop();
 
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForGroup(Group parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_METRIC.equals(qName)) {
-         Metric metric = m_maker.buildMetric(attributes);
+         Metric metric = maker.buildMetric(attributes);
 
-         m_linker.onMetric(parentObj, metric);
-         m_objs.push(metric);
+         linker.onMetric(parentObj, metric);
+         objs.push(metric);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under group!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForHeartbeatDisplayPolicy(HeartbeatDisplayPolicy parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_GROUP.equals(qName)) {
-         Group group = m_maker.buildGroup(attributes);
+         Group group = maker.buildGroup(attributes);
 
-         m_linker.onGroup(parentObj, group);
-         m_objs.push(group);
+         linker.onGroup(parentObj, group);
+         objs.push(group);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under heartbeat-display-policy!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForMetric(Metric parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_HEARTBEAT_DISPLAY_POLICY.equals(qName)) {
-         HeartbeatDisplayPolicy heartbeatDisplayPolicy = m_maker.buildHeartbeatDisplayPolicy(attributes);
+         HeartbeatDisplayPolicy heartbeatDisplayPolicy = maker.buildHeartbeatDisplayPolicy(attributes);
 
-         m_entity = heartbeatDisplayPolicy;
-         m_objs.push(heartbeatDisplayPolicy);
-         m_tags.push(qName);
+         entity = heartbeatDisplayPolicy;
+         objs.push(heartbeatDisplayPolicy);
+         tags.push(qName);
       } else if (ENTITY_GROUP.equals(qName)) {
-         Group group = m_maker.buildGroup(attributes);
+         Group group = maker.buildGroup(attributes);
 
-         m_entity = group;
-         m_objs.push(group);
-         m_tags.push(qName);
+         entity = group;
+         objs.push(group);
+         tags.push(qName);
       } else if (ENTITY_METRIC.equals(qName)) {
-         Metric metric = m_maker.buildMetric(attributes);
+         Metric metric = maker.buildMetric(attributes);
 
-         m_entity = metric;
-         m_objs.push(metric);
-         m_tags.push(qName);
+         entity = metric;
+         objs.push(metric);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -226,11 +226,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof HeartbeatDisplayPolicy) {
                parseForHeartbeatDisplayPolicy((HeartbeatDisplayPolicy) parent, tag, qName, attributes);
@@ -243,7 +243,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

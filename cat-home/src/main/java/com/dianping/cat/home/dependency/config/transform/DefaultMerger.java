@@ -11,30 +11,30 @@ import com.dianping.cat.home.dependency.config.entity.TopologyGraphConfig;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private TopologyGraphConfig m_topologyGraphConfig;
+   private TopologyGraphConfig topologyGraphConfig;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(TopologyGraphConfig topologyGraphConfig) {
-      m_topologyGraphConfig = topologyGraphConfig;
-      m_objs.push(topologyGraphConfig);
+      this.topologyGraphConfig = topologyGraphConfig;
+      objs.push(topologyGraphConfig);
    }
 
    public TopologyGraphConfig getTopologyGraphConfig() {
-      return m_topologyGraphConfig;
+      return topologyGraphConfig;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeDomainConfig(DomainConfig to, DomainConfig from) {
@@ -55,7 +55,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDomainConfig(DomainConfig from) {
-      DomainConfig to = (DomainConfig) m_objs.peek();
+      DomainConfig to = (DomainConfig) objs.peek();
 
       mergeDomainConfig(to, from);
       visitDomainConfigChildren(to, from);
@@ -66,7 +66,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitEdgeConfig(EdgeConfig from) {
-      EdgeConfig to = (EdgeConfig) m_objs.peek();
+      EdgeConfig to = (EdgeConfig) objs.peek();
 
       mergeEdgeConfig(to, from);
       visitEdgeConfigChildren(to, from);
@@ -77,7 +77,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitNodeConfig(NodeConfig from) {
-      NodeConfig to = (NodeConfig) m_objs.peek();
+      NodeConfig to = (NodeConfig) objs.peek();
 
       mergeNodeConfig(to, from);
       visitNodeConfigChildren(to, from);
@@ -92,15 +92,15 @@ public class DefaultMerger implements IVisitor {
             to.addDomainConfig(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitTopologyGraphConfig(TopologyGraphConfig from) {
-      TopologyGraphConfig to = (TopologyGraphConfig) m_objs.peek();
+      TopologyGraphConfig to = (TopologyGraphConfig) objs.peek();
 
       mergeTopologyGraphConfig(to, from);
       visitTopologyGraphConfigChildren(to, from);
@@ -115,9 +115,9 @@ public class DefaultMerger implements IVisitor {
             to.addNodeConfig(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (EdgeConfig source : from.getEdgeConfigs().values()) {
@@ -128,9 +128,9 @@ public class DefaultMerger implements IVisitor {
             to.addEdgeConfig(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

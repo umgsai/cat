@@ -39,73 +39,73 @@ import com.dianping.cat.helper.SortHelper;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class DetailStatistics extends BaseVisitor {
 
 	@Setter
-	private String m_groupName;
+	private String groupName;
 
 	@Setter
-	private String m_ip = "";
+	private String ip = "";
 
 	@Setter
-	private int m_minute;
+	private int minute;
 
-	private Map<String, TypeStatistics> m_status = new TreeMap<String, TypeStatistics>();
+	private Map<String, TypeStatistics> status = new TreeMap<String, TypeStatistics>();
 
 	@Setter
-	private String m_threadId;
+	private String threadId;
 
 	public Map<String, TypeStatistics> getStatus() {
-		return m_status;
+		return status;
 	}
 
 	public String getSubTitle() {
 		StringBuilder sb = new StringBuilder();
-		if (StringUtils.isEmpty(m_threadId) && StringUtils.isEmpty(m_groupName)) {
+		if (StringUtils.isEmpty(threadId) && StringUtils.isEmpty(groupName)) {
 			return "All Thread Groups";
-		} else if (StringUtils.isNotEmpty(m_groupName) && StringUtils.isEmpty(m_threadId)) {
-			return "All Threads in Group:" + m_groupName;
-		} else if (StringUtils.isNotEmpty(m_groupName) && StringUtils.isNotEmpty(m_threadId)) {
-			return "Thread :" + m_threadId;
+		} else if (StringUtils.isNotEmpty(groupName) && StringUtils.isEmpty(threadId)) {
+			return "All Threads in Group:" + groupName;
+		} else if (StringUtils.isNotEmpty(groupName) && StringUtils.isNotEmpty(threadId)) {
+			return "Thread :" + threadId;
 		}
 		return sb.toString();
 	}
 
 	public String getUrl() {
 		StringBuilder sb = new StringBuilder();
-		if (StringUtils.isNotEmpty(m_groupName)) {
-			sb.append("&group=").append(m_groupName);
+		if (StringUtils.isNotEmpty(groupName)) {
+			sb.append("&group=").append(groupName);
 		}
-		if (StringUtils.isNotEmpty(m_threadId)) {
-			sb.append("&thread=").append(m_threadId);
+		if (StringUtils.isNotEmpty(threadId)) {
+			sb.append("&thread=").append(threadId);
 		}
 		return sb.toString();
 	}
 
 	private boolean isContents(String groupName, String threadId) {
-		if (m_groupName != null && m_groupName.equals(groupName) == false) {
+		if (this.groupName != null && this.groupName.equals(groupName) == false) {
 			return false;
 		}
-		if (m_threadId != null && m_threadId.equals(threadId) == false) {
+		if (this.threadId != null && this.threadId.equals(threadId) == false) {
 			return false;
 		}
 		return true;
 	}
 
 	private void statisticsSegment(Segment segment, String type, String status) {
-		TypeStatistics statusValue = m_status.get(type);
+		TypeStatistics statusValue = this.status.get(type);
 
 		if (statusValue == null) {
 			statusValue = new TypeStatistics(type);
-			m_status.put(type, statusValue);
+			this.status.put(type, statusValue);
 		}
 		statusValue.statics(status, segment);
 	}
 
 	@Override
 	public void visitMachine(Machine machine) {
-		if (machine.getIp().equals(m_ip)) {
+		if (machine.getIp().equals(ip)) {
 			Collection<Entity> entities = machine.getEntities().values();
 
 			for (Entity entity : entities) {
@@ -116,7 +116,7 @@ public class DetailStatistics extends BaseVisitor {
 					String groupName = thread.getGroupName();
 
 					if (isContents(groupName, threadId)) {
-						Segment segment = thread.getSegments().get(m_minute);
+						Segment segment = thread.getSegments().get(minute);
 
 						if (segment != null) {
 							statisticsSegment(segment, entity.getType(), entity.getStatus());
@@ -127,51 +127,51 @@ public class DetailStatistics extends BaseVisitor {
 		}
 	}
 
-	@Accessors(chain = true, prefix = "m_")
+	@Accessors(chain = true)
 	public static class StatusStatistics {
 		@Setter
-		private int m_count;
+		private int count;
 
 		@Setter
-		private List<String> m_links = new ArrayList<String>();
+		private List<String> links = new ArrayList<String>();
 
 		@Setter
-		private String m_status;
+		private String status;
 
 		private StatusStatistics(String status) {
-			m_status = status;
+			this.status = status;
 		}
 
 		public String getEncodeStatus() {
 			try {
-				return URLEncoder.encode(m_status, "utf-8");
+				return URLEncoder.encode(status, "utf-8");
 			} catch (Exception e) {
-				return m_status;
+				return status;
 			}
 		}
 
 		public void addLinks(String link) {
-			m_links.add(link);
+			links.add(link);
 		}
 
 		public int getCount() {
-			return m_count;
+			return count;
 		}
 
 		public List<String> getLinks() {
-			return m_links;
+			return links;
 		}
 
 		public String getStatus() {
-			return m_status;
+			return status;
 		}
 
 		public void statics(Segment segment) {
-			m_count += segment.getCount();
-			if (m_links.size() < 60) {
-				m_links.addAll(segment.getMessages());
-				if (m_links.size() > 60) {
-					m_links = m_links.subList(0, 60);
+			count += segment.getCount();
+			if (links.size() < 60) {
+				links.addAll(segment.getMessages());
+				if (links.size() > 60) {
+					links = links.subList(0, 60);
 				}
 			}
 		}
@@ -179,28 +179,28 @@ public class DetailStatistics extends BaseVisitor {
 
 	public static class TypeStatistics {
 		@Setter
-		@Accessors(chain = true, prefix = "m_")
-		private int m_count;
+		@Accessors(chain = true)
+		private int count;
 
 		@Setter
-		@Accessors(chain = false, prefix = "m_")
-		private Map<String, StatusStatistics> m_status = new LinkedHashMap<String, StatusStatistics>();
+		@Accessors(chain = false)
+		private Map<String, StatusStatistics> status = new LinkedHashMap<String, StatusStatistics>();
 
 		@Setter
-		@Accessors(chain = true, prefix = "m_")
-		private String m_type;
+		@Accessors(chain = true)
+		private String type;
 
 		public TypeStatistics(String type) {
-			m_type = type;
+			this.type = type;
 		}
 
 		public int getCount() {
-			return m_count;
+			return count;
 		}
 
 		public Map<String, StatusStatistics> getStatus() {
 			Map<String, StatusStatistics> result = SortHelper
-									.sortMap(m_status,	new Comparator<java.util.Map.Entry<String, StatusStatistics>>() {
+									.sortMap(status,	new Comparator<java.util.Map.Entry<String, StatusStatistics>>() {
 										@Override
 										public int compare(java.util.Map.Entry<String, StatusStatistics> o1,
 																java.util.Map.Entry<String, StatusStatistics> o2) {
@@ -211,15 +211,15 @@ public class DetailStatistics extends BaseVisitor {
 		}
 
 		public String getType() {
-			return m_type;
+			return type;
 		}
 
 		public void statics(String status, Segment segment) {
-			m_count += segment.getCount();
-			StatusStatistics value = m_status.get(status);
+			count += segment.getCount();
+			StatusStatistics value = this.status.get(status);
 			if (value == null) {
 				value = new StatusStatistics(status);
-				m_status.put(status, value);
+				this.status.put(status, value);
 			}
 			value.statics(segment);
 		}

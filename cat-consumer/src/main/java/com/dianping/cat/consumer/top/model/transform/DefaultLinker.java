@@ -9,24 +9,24 @@ import com.dianping.cat.consumer.top.model.entity.Segment;
 import com.dianping.cat.consumer.top.model.entity.TopReport;
 
 public class DefaultLinker implements ILinker {
-   private boolean m_deferrable;
+   private boolean deferrable;
 
-   private List<Runnable> m_deferedJobs = new ArrayList<Runnable>();
+   private List<Runnable> deferedJobs = new ArrayList<Runnable>();
 
    public DefaultLinker(boolean deferrable) {
-      m_deferrable = deferrable;
+      this.deferrable = deferrable;
    }
 
    public void finish() {
-      for (Runnable job : m_deferedJobs) {
+      for (Runnable job : deferedJobs) {
          job.run();
       }
    }
 
    @Override
    public boolean onDomain(final TopReport parent, final Domain domain) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addDomain(domain);
@@ -41,8 +41,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onError(final Segment parent, final Error error) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addError(error);
@@ -57,8 +57,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onMachine(final Segment parent, final Machine machine) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addMachine(machine);
@@ -73,8 +73,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onSegment(final Domain parent, final Segment segment) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addSegment(segment);

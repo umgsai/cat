@@ -6,13 +6,13 @@ import com.dianping.cat.home.jar.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Jar extends BaseEntity<Jar> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_version;
+   private String version;
 
    public Jar() {
    }
@@ -43,19 +43,19 @@ public class Jar extends BaseEntity<Jar> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getVersion() {
-      return m_version;
+      return version;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
-      hash = hash * 31 + (m_version == null ? 0 : m_version.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
+      hash = hash * 31 + (version == null ? 0 : version.hashCode());
 
       return hash;
    }
@@ -63,11 +63,11 @@ public class Jar extends BaseEntity<Jar> {
    @Override
    public void mergeAttributes(Jar other) {
       if (other.getId() != null) {
-         m_id = other.getId();
+         id = other.getId();
       }
 
       if (other.getVersion() != null) {
-         m_version = other.getVersion();
+         version = other.getVersion();
       }
    }
 

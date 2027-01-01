@@ -13,30 +13,30 @@ import com.dianping.cat.consumer.storage.model.entity.StorageReport;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private StorageReport m_storageReport;
+   private StorageReport storageReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(StorageReport storageReport) {
-      m_storageReport = storageReport;
-      m_objs.push(storageReport);
+      this.storageReport = storageReport;
+      objs.push(storageReport);
    }
 
    public StorageReport getStorageReport() {
-      return m_storageReport;
+      return storageReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeDomain(Domain to, Domain from) {
@@ -68,7 +68,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDomain(Domain from) {
-      Domain to = (Domain) m_objs.peek();
+      Domain to = (Domain) objs.peek();
 
       mergeDomain(to, from);
       visitDomainChildren(to, from);
@@ -83,9 +83,9 @@ public class DefaultMerger implements IVisitor {
             to.addOperation(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Sql source : from.getSqls().values()) {
@@ -96,15 +96,15 @@ public class DefaultMerger implements IVisitor {
             to.addSql(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitMachine(Machine from) {
-      Machine to = (Machine) m_objs.peek();
+      Machine to = (Machine) objs.peek();
 
       mergeMachine(to, from);
       visitMachineChildren(to, from);
@@ -119,15 +119,15 @@ public class DefaultMerger implements IVisitor {
             to.addDomain(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitOperation(Operation from) {
-      Operation to = (Operation) m_objs.peek();
+      Operation to = (Operation) objs.peek();
 
       mergeOperation(to, from);
       visitOperationChildren(to, from);
@@ -142,15 +142,15 @@ public class DefaultMerger implements IVisitor {
             to.addSegment(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitSegment(Segment from) {
-      Segment to = (Segment) m_objs.peek();
+      Segment to = (Segment) objs.peek();
 
       mergeSegment(to, from);
       visitSegmentChildren(to, from);
@@ -161,7 +161,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitSql(Sql from) {
-      Sql to = (Sql) m_objs.peek();
+      Sql to = (Sql) objs.peek();
 
       mergeSql(to, from);
       visitSqlChildren(to, from);
@@ -172,7 +172,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitStorageReport(StorageReport from) {
-      StorageReport to = (StorageReport) m_objs.peek();
+      StorageReport to = (StorageReport) objs.peek();
 
       mergeStorageReport(to, from);
       visitStorageReportChildren(to, from);
@@ -187,9 +187,9 @@ public class DefaultMerger implements IVisitor {
             to.addMachine(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

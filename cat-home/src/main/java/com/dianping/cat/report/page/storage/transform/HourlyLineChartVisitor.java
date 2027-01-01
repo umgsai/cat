@@ -41,21 +41,21 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 
 	private static final int SIZE = 60;
 
-	private String m_ip;
+	private String ip;
 
-	private Map<String, LineChart> m_lineCharts = new LinkedHashMap<String, LineChart>();
+	private Map<String, LineChart> lineCharts = new LinkedHashMap<String, LineChart>();
 
-	private Date m_start;
+	private Date start;
 
-	private Map<String, LineChartData> m_datas = new LinkedHashMap<String, LineChartData>();
+	private Map<String, LineChartData> datas = new LinkedHashMap<String, LineChartData>();
 
-	private String m_domain;
+	private String domain;
 
-	private String m_currentOperation;
+	private String currentOperation;
 
 	public HourlyLineChartVisitor(String ip, String domain, Set<String> operations, Date start) {
-		m_ip = ip;
-		m_domain = domain;
+		this.ip = ip;
+		this.domain = domain;
 
 	}
 
@@ -88,7 +88,7 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 				value[i] = temp;
 			}
 		}
-		m_lineCharts.get(title).add(key, value);
+		lineCharts.get(title).add(key, value);
 	}
 
 	public Map<String, LineChart> getLineChart() {
@@ -97,11 +97,11 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 		current -= current % Constants.HOUR;
 		long size = (int) minute + 1;
 
-		if (m_start.getTime() < current) {
+		if (start.getTime() < current) {
 			size = SIZE;
 		}
 
-		for (Entry<String, LineChartData> entry : m_datas.entrySet()) {
+		for (Entry<String, LineChartData> entry : datas.entrySet()) {
 			String key = entry.getKey();
 			LineChartData data = entry.getValue();
 
@@ -110,33 +110,33 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 			buildLineChart(size, key, StorageConstants.ERROR, data.getErrors());
 			buildLineChart(size, key, StorageConstants.LONG, data.getLongs());
 		}
-		return m_lineCharts;
+		return lineCharts;
 	}
 
 	@Override
 	public void visitDomain(Domain domain) {
-		if (StringUtils.isEmpty(m_domain) || m_domain.equals(domain.getId())) {
+		if (StringUtils.isEmpty(this.domain) || this.domain.equals(domain.getId())) {
 			super.visitDomain(domain);
 		}
 	}
 
 	@Override
 	public void visitMachine(Machine machine) {
-		if (StringUtils.isEmpty(m_ip) || m_ip.equals(machine.getId())) {
+		if (StringUtils.isEmpty(ip) || ip.equals(machine.getId())) {
 			super.visitMachine(machine);
 		}
 	}
 
 	@Override
 	public void visitOperation(Operation operation) {
-		m_currentOperation = operation.getId();
+		currentOperation = operation.getId();
 		super.visitOperation(operation);
 	}
 
 	@Override
 	public void visitSegment(Segment segment) {
 		int minute = segment.getId();
-		LineChartData data = m_datas.get(m_currentOperation);
+		LineChartData data = datas.get(currentOperation);
 
 		data.incCounts(minute, segment.getCount());
 		data.incSums(minute, segment.getSum());
@@ -146,98 +146,98 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 
 	@Override
 	public void visitStorageReport(StorageReport storageReport) {
-		m_start = storageReport.getStartTime();
+		start = storageReport.getStartTime();
 
 		for (String title : StorageConstants.TITLES) {
 			LineChart linechart = new LineChart();
 
 			linechart.setSize(SIZE);
 			linechart.setStep(TimeHelper.ONE_MINUTE);
-			linechart.setStart(m_start);
-			m_lineCharts.put(title, linechart);
+			linechart.setStart(start);
+			lineCharts.put(title, linechart);
 		}
 
 		for (String operation : storageReport.getOps()) {
 			LineChartData data = new LineChartData(operation);
 
-			m_datas.put(operation, data);
+			datas.put(operation, data);
 		}
 		super.visitStorageReport(storageReport);
 	}
 
 	public static class LineChartData {
 
-		private String m_operation;
+		private String operation;
 
-		private Map<Integer, Double> m_counts = new LinkedHashMap<Integer, Double>();
+		private Map<Integer, Double> counts = new LinkedHashMap<Integer, Double>();
 
-		private Map<Integer, Double> m_errors = new LinkedHashMap<Integer, Double>();
+		private Map<Integer, Double> errors = new LinkedHashMap<Integer, Double>();
 
-		private Map<Integer, Double> m_longs = new LinkedHashMap<Integer, Double>();
+		private Map<Integer, Double> longs = new LinkedHashMap<Integer, Double>();
 
-		private Map<Integer, Double> m_sums = new LinkedHashMap<Integer, Double>();
+		private Map<Integer, Double> sums = new LinkedHashMap<Integer, Double>();
 
 		public LineChartData(String operation) {
-			m_operation = operation;
+			this.operation = operation;
 		}
 
 		public Map<Integer, Double> getCounts() {
-			return m_counts;
+			return counts;
 		}
 
 		public Map<Integer, Double> getErrors() {
-			return m_errors;
+			return errors;
 		}
 
 		public Map<Integer, Double> getLongs() {
-			return m_longs;
+			return longs;
 		}
 
 		public String getOperation() {
-			return m_operation;
+			return operation;
 		}
 
 		public Map<Integer, Double> getSums() {
-			return m_sums;
+			return sums;
 		}
 
 		public void incCounts(int min, long value) {
-			Double data = m_counts.get(min);
+			Double data = counts.get(min);
 
 			if (data == null) {
-				m_counts.put(min, value + 0.0);
+				counts.put(min, value + 0.0);
 			} else {
-				m_counts.put(min, data + value);
+				counts.put(min, data + value);
 			}
 		}
 
 		public void incErrors(int min, long value) {
-			Double data = m_errors.get(min);
+			Double data = errors.get(min);
 
 			if (data == null) {
-				m_errors.put(min, value + 0.0);
+				errors.put(min, value + 0.0);
 			} else {
-				m_errors.put(min, data + value);
+				errors.put(min, data + value);
 			}
 		}
 
 		public void incLongs(int min, long value) {
-			Double data = m_longs.get(min);
+			Double data = longs.get(min);
 
 			if (data == null) {
-				m_longs.put(min, value + 0.0);
+				longs.put(min, value + 0.0);
 			} else {
-				m_longs.put(min, data + value);
+				longs.put(min, data + value);
 			}
 		}
 
 		public void incSums(int min, double value) {
-			Double data = m_sums.get(min);
+			Double data = sums.get(min);
 
 			if (data == null) {
-				m_sums.put(min, value + 0.0);
+				sums.put(min, value + 0.0);
 			} else {
-				m_sums.put(min, data + value);
+				sums.put(min, data + value);
 			}
 		}
 	}

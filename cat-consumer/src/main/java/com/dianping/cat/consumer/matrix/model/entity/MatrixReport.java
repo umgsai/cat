@@ -14,26 +14,26 @@ import com.dianping.cat.consumer.matrix.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class MatrixReport extends BaseEntity<MatrixReport> {
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private java.util.Date m_startTime;
+   private java.util.Date startTime;
 
    @Setter
-   private java.util.Date m_endTime;
+   private java.util.Date endTime;
 
-   private Set<String> m_domainNames = new LinkedHashSet<String>();
+   private Set<String> domainNames = new LinkedHashSet<String>();
 
-   private Map<String, Matrix> m_matrixs = new LinkedHashMap<String, Matrix>();
+   private Map<String, Matrix> matrixs = new LinkedHashMap<String, Matrix>();
 
    public MatrixReport() {
    }
 
    public MatrixReport(String domain) {
-      m_domain = domain;
+      this.domain = domain;
    }
 
    @Override
@@ -42,12 +42,12 @@ public class MatrixReport extends BaseEntity<MatrixReport> {
    }
 
    public MatrixReport addDomain(String domain) {
-      m_domainNames.add(domain);
+      domainNames.add(domain);
       return this;
    }
 
    public MatrixReport addMatrix(Matrix matrix) {
-      m_matrixs.put(matrix.getName(), matrix);
+      matrixs.put(matrix.getName(), matrix);
       return this;
    }
 
@@ -67,19 +67,19 @@ public class MatrixReport extends BaseEntity<MatrixReport> {
    }
 
    public Matrix findMatrix(String name) {
-      return m_matrixs.get(name);
+      return matrixs.get(name);
    }
 
    public Matrix findOrCreateMatrix(String name) {
-      Matrix matrix = m_matrixs.get(name);
+      Matrix matrix = matrixs.get(name);
 
       if (matrix == null) {
-         synchronized (m_matrixs) {
-            matrix = m_matrixs.get(name);
+         synchronized (matrixs) {
+            matrix = matrixs.get(name);
 
             if (matrix == null) {
                matrix = new Matrix(name);
-               m_matrixs.put(name, matrix);
+               matrixs.put(name, matrix);
             }
          }
       }
@@ -88,49 +88,49 @@ public class MatrixReport extends BaseEntity<MatrixReport> {
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public Set<String> getDomainNames() {
-      return m_domainNames;
+      return domainNames;
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public Map<String, Matrix> getMatrixs() {
-      return m_matrixs;
+      return matrixs;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(MatrixReport other) {
-      assertAttributeEquals(other, ENTITY_MATRIX_REPORT, ATTR_DOMAIN, m_domain, other.getDomain());
+      assertAttributeEquals(other, ENTITY_MATRIX_REPORT, ATTR_DOMAIN, domain, other.getDomain());
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 
    public Matrix removeMatrix(String name) {
-      return m_matrixs.remove(name);
+      return matrixs.remove(name);
    }
 
 }

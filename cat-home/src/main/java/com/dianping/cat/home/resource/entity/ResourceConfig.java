@@ -7,7 +7,7 @@ import com.dianping.cat.home.resource.BaseEntity;
 import com.dianping.cat.home.resource.IVisitor;
 
 public class ResourceConfig extends BaseEntity<ResourceConfig> {
-   private List<Resource> m_resources = new ArrayList<Resource>();
+   private List<Resource> resources = new ArrayList<Resource>();
 
    public ResourceConfig() {
    }
@@ -18,7 +18,7 @@ public class ResourceConfig extends BaseEntity<ResourceConfig> {
    }
 
    public ResourceConfig addResource(Resource resource) {
-      m_resources.add(resource);
+      resources.add(resource);
       return this;
    }
 
@@ -39,14 +39,14 @@ public class ResourceConfig extends BaseEntity<ResourceConfig> {
    }
 
    public List<Resource> getResources() {
-      return m_resources;
+      return resources;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      for (Resource e : m_resources) {
+      for (Resource e : resources) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 

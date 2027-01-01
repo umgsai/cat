@@ -13,12 +13,12 @@ import com.dianping.cat.home.jar.entity.Machine;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static JarReport parse(byte[] data) {
@@ -39,7 +39,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return jarReport;
    }
 
@@ -62,13 +62,13 @@ public class DefaultNativeParser implements IVisitor {
               Machine machine = new Machine();
 
               visitMachine(machine);
-              m_linker.onMachine(domain, machine);
+              linker.onMachine(domain, machine);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Machine machine = new Machine();
 
                  visitMachine(machine);
-                 m_linker.onMachine(domain, machine);
+                 linker.onMachine(domain, machine);
                }
             }
             break;
@@ -124,13 +124,13 @@ public class DefaultNativeParser implements IVisitor {
               Domain domain = new Domain();
 
               visitDomain(domain);
-              m_linker.onDomain(jarReport, domain);
+              linker.onDomain(jarReport, domain);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Domain domain = new Domain();
 
                  visitDomain(domain);
-                 m_linker.onDomain(jarReport, domain);
+                 linker.onDomain(jarReport, domain);
                }
             }
             break;
@@ -156,13 +156,13 @@ public class DefaultNativeParser implements IVisitor {
               Jar jar = new Jar();
 
               visitJar(jar);
-              m_linker.onJar(machine, jar);
+              linker.onJar(machine, jar);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Jar jar = new Jar();
 
                  visitJar(jar);
-                 m_linker.onJar(machine, jar);
+                 linker.onJar(machine, jar);
                }
             }
             break;
@@ -187,7 +187,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -195,7 +195,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -206,7 +206,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

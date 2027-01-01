@@ -9,31 +9,31 @@ import com.dianping.cat.home.dependency.graph.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class TopologyNode extends BaseEntity<TopologyNode> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private int m_status;
+   private int status;
 
    @Setter
-   private String m_des = "";
+   private String des = "";
 
    @Setter
-   private String m_link = "";
+   private String link = "";
 
    @Setter
-   private int m_weight;
+   private int weight;
 
    public TopologyNode() {
    }
 
    public TopologyNode(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -57,57 +57,57 @@ public class TopologyNode extends BaseEntity<TopologyNode> {
    }
 
    public String getDes() {
-      return m_des;
+      return des;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getLink() {
-      return m_link;
+      return link;
    }
 
    public int getStatus() {
-      return m_status;
+      return status;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    public int getWeight() {
-      return m_weight;
+      return weight;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(TopologyNode other) {
-      assertAttributeEquals(other, ENTITY_TOPOLOGY_NODE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_TOPOLOGY_NODE, ATTR_ID, id, other.getId());
 
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
 
-      m_status = other.getStatus();
+      status = other.getStatus();
 
       if (other.getDes() != null) {
-         m_des = other.getDes();
+         des = other.getDes();
       }
 
       if (other.getLink() != null) {
-         m_link = other.getLink();
+         link = other.getLink();
       }
 
-      m_weight = other.getWeight();
+      weight = other.getWeight();
    }
 
 }

@@ -12,44 +12,44 @@ import com.dianping.cat.consumer.event.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class EventName extends BaseEntity<EventName> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_totalCount;
+   private long totalCount;
 
    @Setter
-   private long m_failCount;
+   private long failCount;
 
    @Setter
-   private double m_failPercent;
+   private double failPercent;
 
    @Setter
-   private String m_successMessageUrl;
+   private String successMessageUrl;
 
    @Setter
-   private String m_failMessageUrl;
+   private String failMessageUrl;
 
-   private Map<Integer, Range> m_ranges = new ConcurrentHashMap<Integer, Range>();
-
-   @Setter
-   private double m_tps;
+   private Map<Integer, Range> ranges = new ConcurrentHashMap<Integer, Range>();
 
    @Setter
-   private transient double m_totalPercent;
+   private double tps;
 
    @Setter
-   private GraphTrend m_graphTrend;
+   private transient double totalPercent;
 
-   private Map<String, StatusCode> m_statusCodes = new ConcurrentHashMap<String, StatusCode>();
+   @Setter
+   private GraphTrend graphTrend;
+
+   private Map<String, StatusCode> statusCodes = new ConcurrentHashMap<String, StatusCode>();
 
    public EventName() {
    }
 
    public EventName(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -58,12 +58,12 @@ public class EventName extends BaseEntity<EventName> {
    }
 
    public EventName addRange(Range range) {
-      m_ranges.put(range.getValue(), range);
+      ranges.put(range.getValue(), range);
       return this;
    }
 
    public EventName addStatusCode(StatusCode statusCode) {
-      m_statusCodes.put(statusCode.getId(), statusCode);
+      statusCodes.put(statusCode.getId(), statusCode);
       return this;
    }
 
@@ -83,23 +83,23 @@ public class EventName extends BaseEntity<EventName> {
    }
 
    public Range findRange(Integer value) {
-      return m_ranges.get(value);
+      return ranges.get(value);
    }
 
    public StatusCode findStatusCode(String id) {
-      return m_statusCodes.get(id);
+      return statusCodes.get(id);
    }
 
    public Range findOrCreateRange(Integer value) {
-      Range range = m_ranges.get(value);
+      Range range = ranges.get(value);
 
       if (range == null) {
-         synchronized (m_ranges) {
-            range = m_ranges.get(value);
+         synchronized (ranges) {
+            range = ranges.get(value);
 
             if (range == null) {
                range = new Range(value);
-               m_ranges.put(value, range);
+               ranges.put(value, range);
             }
          }
       }
@@ -108,15 +108,15 @@ public class EventName extends BaseEntity<EventName> {
    }
 
    public StatusCode findOrCreateStatusCode(String id) {
-      StatusCode statusCode = m_statusCodes.get(id);
+      StatusCode statusCode = statusCodes.get(id);
 
       if (statusCode == null) {
-         synchronized (m_statusCodes) {
-            statusCode = m_statusCodes.get(id);
+         synchronized (statusCodes) {
+            statusCode = statusCodes.get(id);
 
             if (statusCode == null) {
                statusCode = new StatusCode(id);
-               m_statusCodes.put(id, statusCode);
+               statusCodes.put(id, statusCode);
             }
          }
       }
@@ -125,99 +125,99 @@ public class EventName extends BaseEntity<EventName> {
    }
 
    public long getFailCount() {
-      return m_failCount;
+      return failCount;
    }
 
    public String getFailMessageUrl() {
-      return m_failMessageUrl;
+      return failMessageUrl;
    }
 
    public double getFailPercent() {
-      return m_failPercent;
+      return failPercent;
    }
 
    public GraphTrend getGraphTrend() {
-      return m_graphTrend;
+      return graphTrend;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<Integer, Range> getRanges() {
-      return m_ranges;
+      return ranges;
    }
 
    public Map<String, StatusCode> getStatusCodes() {
-      return m_statusCodes;
+      return statusCodes;
    }
 
    public String getSuccessMessageUrl() {
-      return m_successMessageUrl;
+      return successMessageUrl;
    }
 
    public long getTotalCount() {
-      return m_totalCount;
+      return totalCount;
    }
 
    public double getTotalPercent() {
-      return m_totalPercent;
+      return totalPercent;
    }
 
    public double getTps() {
-      return m_tps;
+      return tps;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public EventName incFailCount() {
-      m_failCount++;
+      failCount++;
       return this;
    }
 
    public EventName incFailCount(long failCount) {
-      m_failCount += failCount;
+      this.failCount += failCount;
       return this;
    }
 
    public EventName incTotalCount() {
-      m_totalCount++;
+      totalCount++;
       return this;
    }
 
    public EventName incTotalCount(long totalCount) {
-      m_totalCount += totalCount;
+      this.totalCount += totalCount;
       return this;
    }
 
    @Override
    public void mergeAttributes(EventName other) {
-      assertAttributeEquals(other, ENTITY_NAME, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_NAME, ATTR_ID, id, other.getId());
 
-      m_totalCount = other.getTotalCount();
+      totalCount = other.getTotalCount();
 
-      m_failCount = other.getFailCount();
+      failCount = other.getFailCount();
 
-      m_failPercent = other.getFailPercent();
+      failPercent = other.getFailPercent();
 
-      m_tps = other.getTps();
+      tps = other.getTps();
 
-      m_totalPercent = other.getTotalPercent();
+      totalPercent = other.getTotalPercent();
    }
 
    public Range removeRange(Integer value) {
-      return m_ranges.remove(value);
+      return ranges.remove(value);
    }
 
    public StatusCode removeStatusCode(String id) {
-      return m_statusCodes.remove(id);
+      return statusCodes.remove(id);
    }
 
 }

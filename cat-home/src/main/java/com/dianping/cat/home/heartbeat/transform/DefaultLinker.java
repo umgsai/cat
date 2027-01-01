@@ -7,24 +7,24 @@ import com.dianping.cat.home.heartbeat.entity.HeartbeatDisplayPolicy;
 import com.dianping.cat.home.heartbeat.entity.Metric;
 
 public class DefaultLinker implements ILinker {
-   private boolean m_deferrable;
+   private boolean deferrable;
 
-   private List<Runnable> m_deferedJobs = new ArrayList<Runnable>();
+   private List<Runnable> deferedJobs = new ArrayList<Runnable>();
 
    public DefaultLinker(boolean deferrable) {
-      m_deferrable = deferrable;
+      this.deferrable = deferrable;
    }
 
    public void finish() {
-      for (Runnable job : m_deferedJobs) {
+      for (Runnable job : deferedJobs) {
          job.run();
       }
    }
 
    @Override
    public boolean onGroup(final HeartbeatDisplayPolicy parent, final Group group) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addGroup(group);
@@ -39,8 +39,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onMetric(final Group parent, final Metric metric) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addMetric(metric);

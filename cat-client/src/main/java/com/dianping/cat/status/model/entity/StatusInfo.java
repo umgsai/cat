@@ -9,30 +9,30 @@ import com.dianping.cat.status.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class StatusInfo extends BaseEntity<StatusInfo> {
    @Setter
-   private java.util.Date m_timestamp;
+   private java.util.Date timestamp;
 
    @Setter
-   private RuntimeInfo m_runtime;
+   private RuntimeInfo runtime;
 
    @Setter
-   private OsInfo m_os;
+   private OsInfo os;
 
    @Setter
-   private DiskInfo m_disk;
+   private DiskInfo disk;
 
    @Setter
-   private MemoryInfo m_memory;
+   private MemoryInfo memory;
 
    @Setter
-   private ThreadsInfo m_thread;
+   private ThreadsInfo thread;
 
    @Setter
-   private MessageInfo m_message;
+   private MessageInfo message;
 
-   private Map<String, Extension> m_extensions = new LinkedHashMap<String, Extension>();
+   private Map<String, Extension> extensions = new LinkedHashMap<String, Extension>();
 
    public StatusInfo() {
    }
@@ -43,7 +43,7 @@ public class StatusInfo extends BaseEntity<StatusInfo> {
    }
 
    public StatusInfo addExtension(Extension extension) {
-      m_extensions.put(extension.getId(), extension);
+      extensions.put(extension.getId(), extension);
       return this;
    }
 
@@ -92,19 +92,19 @@ public class StatusInfo extends BaseEntity<StatusInfo> {
    }
 
    public Extension findExtension(String id) {
-      return m_extensions.get(id);
+      return extensions.get(id);
    }
 
    public Extension findOrCreateExtension(String id) {
-      Extension extension = m_extensions.get(id);
+      Extension extension = extensions.get(id);
 
       if (extension == null) {
-         synchronized (m_extensions) {
-            extension = m_extensions.get(id);
+         synchronized (extensions) {
+            extension = extensions.get(id);
 
             if (extension == null) {
                extension = new Extension(id);
-               m_extensions.put(id, extension);
+               extensions.put(id, extension);
             }
          }
       }
@@ -113,49 +113,49 @@ public class StatusInfo extends BaseEntity<StatusInfo> {
    }
 
    public DiskInfo getDisk() {
-      return m_disk;
+      return disk;
    }
 
    public Map<String, Extension> getExtensions() {
-      return m_extensions;
+      return extensions;
    }
 
    public MemoryInfo getMemory() {
-      return m_memory;
+      return memory;
    }
 
    public MessageInfo getMessage() {
-      return m_message;
+      return message;
    }
 
    public OsInfo getOs() {
-      return m_os;
+      return os;
    }
 
    public RuntimeInfo getRuntime() {
-      return m_runtime;
+      return runtime;
    }
 
    public ThreadsInfo getThread() {
-      return m_thread;
+      return thread;
    }
 
    public java.util.Date getTimestamp() {
-      return m_timestamp;
+      return timestamp;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_timestamp == null ? 0 : m_timestamp.hashCode());
-      hash = hash * 31 + (m_runtime == null ? 0 : m_runtime.hashCode());
-      hash = hash * 31 + (m_os == null ? 0 : m_os.hashCode());
-      hash = hash * 31 + (m_disk == null ? 0 : m_disk.hashCode());
-      hash = hash * 31 + (m_memory == null ? 0 : m_memory.hashCode());
-      hash = hash * 31 + (m_thread == null ? 0 : m_thread.hashCode());
-      hash = hash * 31 + (m_message == null ? 0 : m_message.hashCode());
-      hash = hash * 31 + (m_extensions == null ? 0 : m_extensions.hashCode());
+      hash = hash * 31 + (timestamp == null ? 0 : timestamp.hashCode());
+      hash = hash * 31 + (runtime == null ? 0 : runtime.hashCode());
+      hash = hash * 31 + (os == null ? 0 : os.hashCode());
+      hash = hash * 31 + (disk == null ? 0 : disk.hashCode());
+      hash = hash * 31 + (memory == null ? 0 : memory.hashCode());
+      hash = hash * 31 + (thread == null ? 0 : thread.hashCode());
+      hash = hash * 31 + (message == null ? 0 : message.hashCode());
+      hash = hash * 31 + (extensions == null ? 0 : extensions.hashCode());
 
       return hash;
    }
@@ -163,12 +163,12 @@ public class StatusInfo extends BaseEntity<StatusInfo> {
    @Override
    public void mergeAttributes(StatusInfo other) {
       if (other.getTimestamp() != null) {
-         m_timestamp = other.getTimestamp();
+         timestamp = other.getTimestamp();
       }
    }
 
    public Extension removeExtension(String id) {
-      return m_extensions.remove(id);
+      return extensions.remove(id);
    }
 
 }

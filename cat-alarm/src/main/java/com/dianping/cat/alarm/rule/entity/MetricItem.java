@@ -6,22 +6,22 @@ import com.dianping.cat.alarm.rule.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class MetricItem extends BaseEntity<MetricItem> {
    @Setter
-   private Boolean m_monitorCount;
+   private Boolean monitorCount;
 
    @Setter
-   private Boolean m_monitorSum;
+   private Boolean monitorSum;
 
    @Setter
-   private Boolean m_monitorAvg;
+   private Boolean monitorAvg;
 
    @Setter
-   private String m_metricItemText;
+   private String metricItemText;
 
    @Setter
-   private String m_productText;
+   private String productText;
 
    public MetricItem() {
    }
@@ -64,70 +64,70 @@ public class MetricItem extends BaseEntity<MetricItem> {
    }
 
    public String getMetricItemText() {
-      return m_metricItemText;
+      return metricItemText;
    }
 
    public Boolean getMonitorAvg() {
-      return m_monitorAvg;
+      return monitorAvg;
    }
 
    public Boolean getMonitorCount() {
-      return m_monitorCount;
+      return monitorCount;
    }
 
    public Boolean getMonitorSum() {
-      return m_monitorSum;
+      return monitorSum;
    }
 
    public String getProductText() {
-      return m_productText;
+      return productText;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_monitorCount == null ? 0 : m_monitorCount.hashCode());
-      hash = hash * 31 + (m_monitorSum == null ? 0 : m_monitorSum.hashCode());
-      hash = hash * 31 + (m_monitorAvg == null ? 0 : m_monitorAvg.hashCode());
-      hash = hash * 31 + (m_metricItemText == null ? 0 : m_metricItemText.hashCode());
-      hash = hash * 31 + (m_productText == null ? 0 : m_productText.hashCode());
+      hash = hash * 31 + (monitorCount == null ? 0 : monitorCount.hashCode());
+      hash = hash * 31 + (monitorSum == null ? 0 : monitorSum.hashCode());
+      hash = hash * 31 + (monitorAvg == null ? 0 : monitorAvg.hashCode());
+      hash = hash * 31 + (metricItemText == null ? 0 : metricItemText.hashCode());
+      hash = hash * 31 + (productText == null ? 0 : productText.hashCode());
 
       return hash;
    }
 
    public boolean isMonitorAvg() {
-      return m_monitorAvg != null && m_monitorAvg.booleanValue();
+      return monitorAvg != null && monitorAvg.booleanValue();
    }
 
    public boolean isMonitorCount() {
-      return m_monitorCount != null && m_monitorCount.booleanValue();
+      return monitorCount != null && monitorCount.booleanValue();
    }
 
    public boolean isMonitorSum() {
-      return m_monitorSum != null && m_monitorSum.booleanValue();
+      return monitorSum != null && monitorSum.booleanValue();
    }
 
    @Override
    public void mergeAttributes(MetricItem other) {
       if (other.getMonitorCount() != null) {
-         m_monitorCount = other.getMonitorCount();
+         monitorCount = other.getMonitorCount();
       }
 
       if (other.getMonitorSum() != null) {
-         m_monitorSum = other.getMonitorSum();
+         monitorSum = other.getMonitorSum();
       }
 
       if (other.getMonitorAvg() != null) {
-         m_monitorAvg = other.getMonitorAvg();
+         monitorAvg = other.getMonitorAvg();
       }
 
       if (other.getMetricItemText() != null) {
-         m_metricItemText = other.getMetricItemText();
+         metricItemText = other.getMetricItemText();
       }
 
       if (other.getProductText() != null) {
-         m_productText = other.getProductText();
+         productText = other.getProductText();
       }
    }
 

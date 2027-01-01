@@ -8,24 +8,24 @@ import com.dianping.cat.alarm.policy.entity.Level;
 import com.dianping.cat.alarm.policy.entity.Type;
 
 public class DefaultLinker implements ILinker {
-   private boolean m_deferrable;
+   private boolean deferrable;
 
-   private List<Runnable> m_deferedJobs = new ArrayList<Runnable>();
+   private List<Runnable> deferedJobs = new ArrayList<Runnable>();
 
    public DefaultLinker(boolean deferrable) {
-      m_deferrable = deferrable;
+      this.deferrable = deferrable;
    }
 
    public void finish() {
-      for (Runnable job : m_deferedJobs) {
+      for (Runnable job : deferedJobs) {
          job.run();
       }
    }
 
    @Override
    public boolean onGroup(final Type parent, final Group group) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addGroup(group);
@@ -40,8 +40,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onLevel(final Group parent, final Level level) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addLevel(level);
@@ -56,8 +56,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onType(final AlertPolicy parent, final Type type) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addType(type);

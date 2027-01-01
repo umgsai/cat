@@ -8,8 +8,8 @@ import lombok.experimental.Accessors;
 
 public class Par extends BaseEntity<Par> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
    public Par() {
    }
@@ -36,14 +36,14 @@ public class Par extends BaseEntity<Par> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
@@ -51,7 +51,7 @@ public class Par extends BaseEntity<Par> {
    @Override
    public void mergeAttributes(Par other) {
       if (other.getId() != null) {
-         m_id = other.getId();
+         id = other.getId();
       }
    }
 

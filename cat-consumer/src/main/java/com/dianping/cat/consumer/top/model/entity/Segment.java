@@ -12,83 +12,83 @@ import com.dianping.cat.consumer.top.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
    @Setter
-   private Integer m_id;
+   private Integer id;
 
    @Setter
-   private long m_error;
+   private long error;
 
    @Setter
-   private long m_url;
+   private long url;
 
    @Setter
-   private double m_urlDuration;
+   private double urlDuration;
 
    @Setter
-   private long m_service;
+   private long service;
 
    @Setter
-   private double m_serviceDuration;
+   private double serviceDuration;
 
    @Setter
-   private long m_sql;
+   private long sql;
 
    @Setter
-   private double m_sqlDuration;
+   private double sqlDuration;
 
    @Setter
-   private long m_call;
+   private long call;
 
    @Setter
-   private double m_callDuration;
+   private double callDuration;
 
    @Setter
-   private long m_cache;
+   private long cache;
 
    @Setter
-   private double m_cacheDuration;
+   private double cacheDuration;
 
    @Setter
-   private long m_urlError;
+   private long urlError;
 
    @Setter
-   private double m_urlSum;
+   private double urlSum;
 
    @Setter
-   private long m_serviceError;
+   private long serviceError;
 
    @Setter
-   private double m_serviceSum;
+   private double serviceSum;
 
    @Setter
-   private long m_sqlError;
+   private long sqlError;
 
    @Setter
-   private double m_sqlSum;
+   private double sqlSum;
 
    @Setter
-   private long m_callError;
+   private long callError;
 
    @Setter
-   private double m_callSum;
+   private double callSum;
 
    @Setter
-   private long m_cacheError;
+   private long cacheError;
 
    @Setter
-   private double m_cacheSum;
+   private double cacheSum;
 
-   private Map<String, Error> m_errors = new LinkedHashMap<String, Error>();
+   private Map<String, Error> errors = new LinkedHashMap<String, Error>();
 
-   private Map<String, Machine> m_machines = new LinkedHashMap<String, Machine>();
+   private Map<String, Machine> machines = new LinkedHashMap<String, Machine>();
 
    public Segment() {
    }
 
    public Segment(Integer id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -97,12 +97,12 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public Segment addError(Error error) {
-      m_errors.put(error.getId(), error);
+      errors.put(error.getId(), error);
       return this;
    }
 
    public Segment addMachine(Machine machine) {
-      m_machines.put(machine.getId(), machine);
+      machines.put(machine.getId(), machine);
       return this;
    }
 
@@ -122,23 +122,23 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public Error findError(String id) {
-      return m_errors.get(id);
+      return errors.get(id);
    }
 
    public Machine findMachine(String id) {
-      return m_machines.get(id);
+      return machines.get(id);
    }
 
    public Error findOrCreateError(String id) {
-      Error error = m_errors.get(id);
+      Error error = errors.get(id);
 
       if (error == null) {
-         synchronized (m_errors) {
-            error = m_errors.get(id);
+         synchronized (errors) {
+            error = errors.get(id);
 
             if (error == null) {
                error = new Error(id);
-               m_errors.put(id, error);
+               errors.put(id, error);
             }
          }
       }
@@ -147,15 +147,15 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public Machine findOrCreateMachine(String id) {
-      Machine machine = m_machines.get(id);
+      Machine machine = machines.get(id);
 
       if (machine == null) {
-         synchronized (m_machines) {
-            machine = m_machines.get(id);
+         synchronized (machines) {
+            machine = machines.get(id);
 
             if (machine == null) {
                machine = new Machine(id);
-               m_machines.put(id, machine);
+               machines.put(id, machine);
             }
          }
       }
@@ -164,173 +164,173 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public long getCache() {
-      return m_cache;
+      return cache;
    }
 
    public double getCacheDuration() {
-      return m_cacheDuration;
+      return cacheDuration;
    }
 
    public long getCacheError() {
-      return m_cacheError;
+      return cacheError;
    }
 
    public double getCacheSum() {
-      return m_cacheSum;
+      return cacheSum;
    }
 
    public long getCall() {
-      return m_call;
+      return call;
    }
 
    public double getCallDuration() {
-      return m_callDuration;
+      return callDuration;
    }
 
    public long getCallError() {
-      return m_callError;
+      return callError;
    }
 
    public double getCallSum() {
-      return m_callSum;
+      return callSum;
    }
 
    public long getError() {
-      return m_error;
+      return error;
    }
 
    public Map<String, Error> getErrors() {
-      return m_errors;
+      return errors;
    }
 
    public Integer getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Machine> getMachines() {
-      return m_machines;
+      return machines;
    }
 
    public long getService() {
-      return m_service;
+      return service;
    }
 
    public double getServiceDuration() {
-      return m_serviceDuration;
+      return serviceDuration;
    }
 
    public long getServiceError() {
-      return m_serviceError;
+      return serviceError;
    }
 
    public double getServiceSum() {
-      return m_serviceSum;
+      return serviceSum;
    }
 
    public long getSql() {
-      return m_sql;
+      return sql;
    }
 
    public double getSqlDuration() {
-      return m_sqlDuration;
+      return sqlDuration;
    }
 
    public long getSqlError() {
-      return m_sqlError;
+      return sqlError;
    }
 
    public double getSqlSum() {
-      return m_sqlSum;
+      return sqlSum;
    }
 
    public long getUrl() {
-      return m_url;
+      return url;
    }
 
    public double getUrlDuration() {
-      return m_urlDuration;
+      return urlDuration;
    }
 
    public long getUrlError() {
-      return m_urlError;
+      return urlError;
    }
 
    public double getUrlSum() {
-      return m_urlSum;
+      return urlSum;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Segment incError() {
-      m_error++;
+      error++;
       return this;
    }
 
    public Segment incError(long error) {
-      m_error += error;
+      this.error += error;
       return this;
    }
 
    @Override
    public void mergeAttributes(Segment other) {
-      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, id, other.getId());
 
-      m_error = other.getError();
+      error = other.getError();
 
-      m_url = other.getUrl();
+      url = other.getUrl();
 
-      m_urlDuration = other.getUrlDuration();
+      urlDuration = other.getUrlDuration();
 
-      m_service = other.getService();
+      service = other.getService();
 
-      m_serviceDuration = other.getServiceDuration();
+      serviceDuration = other.getServiceDuration();
 
-      m_sql = other.getSql();
+      sql = other.getSql();
 
-      m_sqlDuration = other.getSqlDuration();
+      sqlDuration = other.getSqlDuration();
 
-      m_call = other.getCall();
+      call = other.getCall();
 
-      m_callDuration = other.getCallDuration();
+      callDuration = other.getCallDuration();
 
-      m_cache = other.getCache();
+      cache = other.getCache();
 
-      m_cacheDuration = other.getCacheDuration();
+      cacheDuration = other.getCacheDuration();
 
-      m_urlError = other.getUrlError();
+      urlError = other.getUrlError();
 
-      m_urlSum = other.getUrlSum();
+      urlSum = other.getUrlSum();
 
-      m_serviceError = other.getServiceError();
+      serviceError = other.getServiceError();
 
-      m_serviceSum = other.getServiceSum();
+      serviceSum = other.getServiceSum();
 
-      m_sqlError = other.getSqlError();
+      sqlError = other.getSqlError();
 
-      m_sqlSum = other.getSqlSum();
+      sqlSum = other.getSqlSum();
 
-      m_callError = other.getCallError();
+      callError = other.getCallError();
 
-      m_callSum = other.getCallSum();
+      callSum = other.getCallSum();
 
-      m_cacheError = other.getCacheError();
+      cacheError = other.getCacheError();
 
-      m_cacheSum = other.getCacheSum();
+      cacheSum = other.getCacheSum();
    }
 
    public Error removeError(String id) {
-      return m_errors.remove(id);
+      return errors.remove(id);
    }
 
    public Machine removeMachine(String id) {
-      return m_machines.remove(id);
+      return machines.remove(id);
    }
 
 }

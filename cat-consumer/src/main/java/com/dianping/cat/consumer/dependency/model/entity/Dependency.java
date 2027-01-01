@@ -9,34 +9,34 @@ import com.dianping.cat.consumer.dependency.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Dependency extends BaseEntity<Dependency> {
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private String m_target;
+   private String target;
 
    @Setter
-   private long m_totalCount;
+   private long totalCount;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    @Setter
-   private long m_errorCount;
+   private long errorCount;
 
    @Setter
-   private String m_key;
+   private String key;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    public Dependency() {
    }
 
    public Dependency(String key) {
-      m_key = key;
+      this.key = key;
    }
 
    @Override
@@ -60,81 +60,81 @@ public class Dependency extends BaseEntity<Dependency> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public long getErrorCount() {
-      return m_errorCount;
+      return errorCount;
    }
 
    public String getKey() {
-      return m_key;
+      return key;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    public String getTarget() {
-      return m_target;
+      return target;
    }
 
    public long getTotalCount() {
-      return m_totalCount;
+      return totalCount;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_key == null ? 0 : m_key.hashCode());
+      hash = hash * 31 + (key == null ? 0 : key.hashCode());
 
       return hash;
    }
 
    public Dependency incErrorCount() {
-      m_errorCount++;
+      errorCount++;
       return this;
    }
 
    public Dependency incErrorCount(long errorCount) {
-      m_errorCount += errorCount;
+      this.errorCount += errorCount;
       return this;
    }
 
    public Dependency incTotalCount() {
-      m_totalCount++;
+      totalCount++;
       return this;
    }
 
    public Dependency incTotalCount(long totalCount) {
-      m_totalCount += totalCount;
+      this.totalCount += totalCount;
       return this;
    }
 
    @Override
    public void mergeAttributes(Dependency other) {
-      assertAttributeEquals(other, ENTITY_DEPENDENCY, ATTR_KEY, m_key, other.getKey());
+      assertAttributeEquals(other, ENTITY_DEPENDENCY, ATTR_KEY, key, other.getKey());
 
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
 
       if (other.getTarget() != null) {
-         m_target = other.getTarget();
+         target = other.getTarget();
       }
 
-      m_totalCount = other.getTotalCount();
+      totalCount = other.getTotalCount();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
 
-      m_errorCount = other.getErrorCount();
+      errorCount = other.getErrorCount();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
    }
 
 }

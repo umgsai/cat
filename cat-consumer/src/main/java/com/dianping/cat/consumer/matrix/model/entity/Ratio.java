@@ -9,31 +9,31 @@ import com.dianping.cat.consumer.matrix.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Ratio extends BaseEntity<Ratio> {
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private int m_min;
+   private int min;
 
    @Setter
-   private int m_max;
+   private int max;
 
    @Setter
-   private int m_totalCount;
+   private int totalCount;
 
    @Setter
-   private long m_totalTime;
+   private long totalTime;
 
    @Setter
-   private String m_url;
+   private String url;
 
    public Ratio() {
    }
 
    public Ratio(String type) {
-      m_type = type;
+      this.type = type;
    }
 
    @Override
@@ -57,62 +57,62 @@ public class Ratio extends BaseEntity<Ratio> {
    }
 
    public int getMax() {
-      return m_max;
+      return max;
    }
 
    public int getMin() {
-      return m_min;
+      return min;
    }
 
    public int getTotalCount() {
-      return m_totalCount;
+      return totalCount;
    }
 
    public long getTotalTime() {
-      return m_totalTime;
+      return totalTime;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    public String getUrl() {
-      return m_url;
+      return url;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_type == null ? 0 : m_type.hashCode());
+      hash = hash * 31 + (type == null ? 0 : type.hashCode());
 
       return hash;
    }
 
    public Ratio incTotalCount() {
-      m_totalCount++;
+      totalCount++;
       return this;
    }
 
    public Ratio incTotalCount(int totalCount) {
-      m_totalCount += totalCount;
+      this.totalCount += totalCount;
       return this;
    }
 
    @Override
    public void mergeAttributes(Ratio other) {
-      assertAttributeEquals(other, ENTITY_RATIO, ATTR_TYPE, m_type, other.getType());
+      assertAttributeEquals(other, ENTITY_RATIO, ATTR_TYPE, type, other.getType());
 
-      m_min = other.getMin();
+      min = other.getMin();
 
-      m_max = other.getMax();
+      max = other.getMax();
 
-      m_totalCount = other.getTotalCount();
+      totalCount = other.getTotalCount();
 
-      m_totalTime = other.getTotalTime();
+      totalTime = other.getTotalTime();
 
       if (other.getUrl() != null) {
-         m_url = other.getUrl();
+         url = other.getUrl();
       }
    }
 

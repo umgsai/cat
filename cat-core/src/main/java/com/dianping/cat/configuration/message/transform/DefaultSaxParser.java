@@ -32,17 +32,17 @@ import com.dianping.cat.configuration.message.entity.Property;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static AtomicMessageConfig parse(InputStream in) throws SAXException, IOException {
       return parseEntity(AtomicMessageConfig.class, new InputSource(removeBOM(in)));
@@ -145,19 +145,19 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         Object currentObj = m_objs.pop();
-         String currentTag = m_tags.pop();
+         Object currentObj = objs.pop();
+         String currentTag = tags.pop();
 
          if (currentObj instanceof Domain) {
             Domain domain = (Domain) currentObj;
@@ -170,69 +170,69 @@ public class DefaultSaxParser extends DefaultHandler {
          }
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForAtomicMessageConfig(AtomicMessageConfig parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_DOMAIN.equals(qName)) {
-         Domain domain = m_maker.buildDomain(attributes);
+         Domain domain = maker.buildDomain(attributes);
 
-         m_linker.onDomain(parentObj, domain);
-         m_objs.push(domain);
+         linker.onDomain(parentObj, domain);
+         objs.push(domain);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under atomic-message-config!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForDomain(Domain parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_START_TYPES.equals(qName) || ELEMENT_MATCH_TYPES.equals(qName) || ENTITY_PROPERTIES.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else if (ENTITY_PROPERTY.equals(qName)) {
-         Property property = m_maker.buildProperty(attributes);
+         Property property = maker.buildProperty(attributes);
 
-         m_linker.onProperty(parentObj, property);
-         m_objs.push(property);
+         linker.onProperty(parentObj, property);
+         objs.push(property);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under domain!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForProperty(Property parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_ATOMIC_MESSAGE_CONFIG.equals(qName)) {
-         AtomicMessageConfig atomicMessageConfig = m_maker.buildAtomicMessageConfig(attributes);
+         AtomicMessageConfig atomicMessageConfig = maker.buildAtomicMessageConfig(attributes);
 
-         m_entity = atomicMessageConfig;
-         m_objs.push(atomicMessageConfig);
-         m_tags.push(qName);
+         entity = atomicMessageConfig;
+         objs.push(atomicMessageConfig);
+         tags.push(qName);
       } else if (ENTITY_DOMAIN.equals(qName)) {
-         Domain domain = m_maker.buildDomain(attributes);
+         Domain domain = maker.buildDomain(attributes);
 
-         m_entity = domain;
-         m_objs.push(domain);
-         m_tags.push(qName);
+         entity = domain;
+         objs.push(domain);
+         tags.push(qName);
       } else if (ENTITY_PROPERTY.equals(qName)) {
-         Property property = m_maker.buildProperty(attributes);
+         Property property = maker.buildProperty(attributes);
 
-         m_entity = property;
-         m_objs.push(property);
-         m_tags.push(qName);
+         entity = property;
+         objs.push(property);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -241,11 +241,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof AtomicMessageConfig) {
                parseForAtomicMessageConfig((AtomicMessageConfig) parent, tag, qName, attributes);
@@ -258,7 +258,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

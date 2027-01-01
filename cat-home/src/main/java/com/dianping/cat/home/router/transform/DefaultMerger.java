@@ -16,30 +16,30 @@ import com.dianping.cat.home.router.entity.ServerGroup;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private RouterConfig m_routerConfig;
+   private RouterConfig routerConfig;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(RouterConfig routerConfig) {
-      m_routerConfig = routerConfig;
-      m_objs.push(routerConfig);
+      this.routerConfig = routerConfig;
+      objs.push(routerConfig);
    }
 
    public RouterConfig getRouterConfig() {
-      return m_routerConfig;
+      return routerConfig;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeDefaultServer(DefaultServer to, DefaultServer from) {
@@ -80,7 +80,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDefaultServer(DefaultServer from) {
-      DefaultServer to = (DefaultServer) m_objs.peek();
+      DefaultServer to = (DefaultServer) objs.peek();
 
       mergeDefaultServer(to, from);
       visitDefaultServerChildren(to, from);
@@ -91,7 +91,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDomain(Domain from) {
-      Domain to = (Domain) m_objs.peek();
+      Domain to = (Domain) objs.peek();
 
       mergeDomain(to, from);
       visitDomainChildren(to, from);
@@ -106,15 +106,15 @@ public class DefaultMerger implements IVisitor {
             to.addGroup(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitGroup(Group from) {
-      Group to = (Group) m_objs.peek();
+      Group to = (Group) objs.peek();
 
       mergeGroup(to, from);
       visitGroupChildren(to, from);
@@ -129,15 +129,15 @@ public class DefaultMerger implements IVisitor {
             to.addServer(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitGroupServer(GroupServer from) {
-      GroupServer to = (GroupServer) m_objs.peek();
+      GroupServer to = (GroupServer) objs.peek();
 
       mergeGroupServer(to, from);
       visitGroupServerChildren(to, from);
@@ -148,7 +148,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitNetwork(Network from) {
-      Network to = (Network) m_objs.peek();
+      Network to = (Network) objs.peek();
 
       mergeNetwork(to, from);
       visitNetworkChildren(to, from);
@@ -159,7 +159,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitNetworkPolicy(NetworkPolicy from) {
-      NetworkPolicy to = (NetworkPolicy) m_objs.peek();
+      NetworkPolicy to = (NetworkPolicy) objs.peek();
 
       mergeNetworkPolicy(to, from);
       visitNetworkPolicyChildren(to, from);
@@ -174,15 +174,15 @@ public class DefaultMerger implements IVisitor {
             to.addNetwork(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitRouterConfig(RouterConfig from) {
-      RouterConfig to = (RouterConfig) m_objs.peek();
+      RouterConfig to = (RouterConfig) objs.peek();
 
       mergeRouterConfig(to, from);
       visitRouterConfigChildren(to, from);
@@ -197,9 +197,9 @@ public class DefaultMerger implements IVisitor {
             to.addDefaultServer(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (NetworkPolicy source : from.getNetworkPolicies().values()) {
@@ -210,9 +210,9 @@ public class DefaultMerger implements IVisitor {
             to.addNetworkPolicy(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (ServerGroup source : from.getServerGroups().values()) {
@@ -223,9 +223,9 @@ public class DefaultMerger implements IVisitor {
             to.addServerGroup(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Domain source : from.getDomains().values()) {
@@ -236,15 +236,15 @@ public class DefaultMerger implements IVisitor {
             to.addDomain(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitServer(Server from) {
-      Server to = (Server) m_objs.peek();
+      Server to = (Server) objs.peek();
 
       mergeServer(to, from);
       visitServerChildren(to, from);
@@ -255,7 +255,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitServerGroup(ServerGroup from) {
-      ServerGroup to = (ServerGroup) m_objs.peek();
+      ServerGroup to = (ServerGroup) objs.peek();
 
       mergeServerGroup(to, from);
       visitServerGroupChildren(to, from);
@@ -270,9 +270,9 @@ public class DefaultMerger implements IVisitor {
             to.addGroupServer(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

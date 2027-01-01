@@ -9,25 +9,25 @@ import com.dianping.cat.configuration.server.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private Integer m_urlThreshold;
+   private Integer urlThreshold;
 
    @Setter
-   private Integer m_sqlThreshold;
+   private Integer sqlThreshold;
 
    @Setter
-   private Integer m_serviceThreshold;
+   private Integer serviceThreshold;
 
    public Domain() {
    }
 
    public Domain(String name) {
-      m_name = name;
+      this.name = name;
    }
 
    @Override
@@ -51,44 +51,44 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public Integer getServiceThreshold() {
-      return m_serviceThreshold;
+      return serviceThreshold;
    }
 
    public Integer getSqlThreshold() {
-      return m_sqlThreshold;
+      return sqlThreshold;
    }
 
    public Integer getUrlThreshold() {
-      return m_urlThreshold;
+      return urlThreshold;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_name == null ? 0 : m_name.hashCode());
+      hash = hash * 31 + (name == null ? 0 : name.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Domain other) {
-      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_NAME, m_name, other.getName());
+      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_NAME, name, other.getName());
 
       if (other.getUrlThreshold() != null) {
-         m_urlThreshold = other.getUrlThreshold();
+         urlThreshold = other.getUrlThreshold();
       }
 
       if (other.getSqlThreshold() != null) {
-         m_sqlThreshold = other.getSqlThreshold();
+         sqlThreshold = other.getSqlThreshold();
       }
 
       if (other.getServiceThreshold() != null) {
-         m_serviceThreshold = other.getServiceThreshold();
+         serviceThreshold = other.getServiceThreshold();
       }
    }
 

@@ -6,25 +6,25 @@ import com.dianping.cat.home.alert.summary.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Alert extends BaseEntity<Alert> {
    @Setter
-   private java.util.Date m_alertTime;
+   private java.util.Date alertTime;
 
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private String m_metric;
+   private String metric;
 
    @Setter
-   private String m_context;
+   private String context;
 
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private Integer m_count;
+   private Integer count;
 
    public Alert() {
    }
@@ -71,39 +71,39 @@ public class Alert extends BaseEntity<Alert> {
    }
 
    public java.util.Date getAlertTime() {
-      return m_alertTime;
+      return alertTime;
    }
 
    public String getContext() {
-      return m_context;
+      return context;
    }
 
    public Integer getCount() {
-      return m_count;
+      return count;
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public String getMetric() {
-      return m_metric;
+      return metric;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_alertTime == null ? 0 : m_alertTime.hashCode());
-      hash = hash * 31 + (m_type == null ? 0 : m_type.hashCode());
-      hash = hash * 31 + (m_metric == null ? 0 : m_metric.hashCode());
-      hash = hash * 31 + (m_context == null ? 0 : m_context.hashCode());
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
-      hash = hash * 31 + (m_count == null ? 0 : m_count.hashCode());
+      hash = hash * 31 + (alertTime == null ? 0 : alertTime.hashCode());
+      hash = hash * 31 + (type == null ? 0 : type.hashCode());
+      hash = hash * 31 + (metric == null ? 0 : metric.hashCode());
+      hash = hash * 31 + (context == null ? 0 : context.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
+      hash = hash * 31 + (count == null ? 0 : count.hashCode());
 
       return hash;
    }
@@ -111,27 +111,27 @@ public class Alert extends BaseEntity<Alert> {
    @Override
    public void mergeAttributes(Alert other) {
       if (other.getAlertTime() != null) {
-         m_alertTime = other.getAlertTime();
+         alertTime = other.getAlertTime();
       }
 
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
 
       if (other.getMetric() != null) {
-         m_metric = other.getMetric();
+         metric = other.getMetric();
       }
 
       if (other.getContext() != null) {
-         m_context = other.getContext();
+         context = other.getContext();
       }
 
       if (other.getDomain() != null) {
-         m_domain = other.getDomain();
+         domain = other.getDomain();
       }
 
       if (other.getCount() != null) {
-         m_count = other.getCount();
+         count = other.getCount();
       }
    }
 

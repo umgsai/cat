@@ -9,23 +9,23 @@ import com.dianping.cat.home.dependency.graph.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class TopologyGraph extends BaseEntity<TopologyGraph> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private int m_status;
+   private int status;
 
    @Setter
-   private String m_des;
+   private String des;
 
-   private Map<String, TopologyNode> m_nodes = new LinkedHashMap<String, TopologyNode>();
+   private Map<String, TopologyNode> nodes = new LinkedHashMap<String, TopologyNode>();
 
-   private Map<String, TopologyEdge> m_edges = new LinkedHashMap<String, TopologyEdge>();
+   private Map<String, TopologyEdge> edges = new LinkedHashMap<String, TopologyEdge>();
 
    public TopologyGraph() {
    }
@@ -36,12 +36,12 @@ public class TopologyGraph extends BaseEntity<TopologyGraph> {
    }
 
    public TopologyGraph addTopologyEdge(TopologyEdge topologyEdge) {
-      m_edges.put(topologyEdge.getKey(), topologyEdge);
+      edges.put(topologyEdge.getKey(), topologyEdge);
       return this;
    }
 
    public TopologyGraph addTopologyNode(TopologyNode topologyNode) {
-      m_nodes.put(topologyNode.getId(), topologyNode);
+      nodes.put(topologyNode.getId(), topologyNode);
       return this;
    }
 
@@ -82,23 +82,23 @@ public class TopologyGraph extends BaseEntity<TopologyGraph> {
    }
 
    public TopologyEdge findTopologyEdge(String key) {
-      return m_edges.get(key);
+      return edges.get(key);
    }
 
    public TopologyNode findTopologyNode(String id) {
-      return m_nodes.get(id);
+      return nodes.get(id);
    }
 
    public TopologyEdge findOrCreateTopologyEdge(String key) {
-      TopologyEdge topologyEdge = m_edges.get(key);
+      TopologyEdge topologyEdge = edges.get(key);
 
       if (topologyEdge == null) {
-         synchronized (m_edges) {
-            topologyEdge = m_edges.get(key);
+         synchronized (edges) {
+            topologyEdge = edges.get(key);
 
             if (topologyEdge == null) {
                topologyEdge = new TopologyEdge(key);
-               m_edges.put(key, topologyEdge);
+               edges.put(key, topologyEdge);
             }
          }
       }
@@ -107,15 +107,15 @@ public class TopologyGraph extends BaseEntity<TopologyGraph> {
    }
 
    public TopologyNode findOrCreateTopologyNode(String id) {
-      TopologyNode topologyNode = m_nodes.get(id);
+      TopologyNode topologyNode = nodes.get(id);
 
       if (topologyNode == null) {
-         synchronized (m_nodes) {
-            topologyNode = m_nodes.get(id);
+         synchronized (nodes) {
+            topologyNode = nodes.get(id);
 
             if (topologyNode == null) {
                topologyNode = new TopologyNode(id);
-               m_nodes.put(id, topologyNode);
+               nodes.put(id, topologyNode);
             }
          }
       }
@@ -124,39 +124,39 @@ public class TopologyGraph extends BaseEntity<TopologyGraph> {
    }
 
    public String getDes() {
-      return m_des;
+      return des;
    }
 
    public Map<String, TopologyEdge> getEdges() {
-      return m_edges;
+      return edges;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, TopologyNode> getNodes() {
-      return m_nodes;
+      return nodes;
    }
 
    public int getStatus() {
-      return m_status;
+      return status;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
-      hash = hash * 31 + (m_type == null ? 0 : m_type.hashCode());
-      hash = hash * 31 + m_status;
-      hash = hash * 31 + (m_des == null ? 0 : m_des.hashCode());
-      hash = hash * 31 + (m_nodes == null ? 0 : m_nodes.hashCode());
-      hash = hash * 31 + (m_edges == null ? 0 : m_edges.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
+      hash = hash * 31 + (type == null ? 0 : type.hashCode());
+      hash = hash * 31 + status;
+      hash = hash * 31 + (des == null ? 0 : des.hashCode());
+      hash = hash * 31 + (nodes == null ? 0 : nodes.hashCode());
+      hash = hash * 31 + (edges == null ? 0 : edges.hashCode());
 
       return hash;
    }
@@ -164,26 +164,26 @@ public class TopologyGraph extends BaseEntity<TopologyGraph> {
    @Override
    public void mergeAttributes(TopologyGraph other) {
       if (other.getId() != null) {
-         m_id = other.getId();
+         id = other.getId();
       }
 
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
 
-      m_status = other.getStatus();
+      status = other.getStatus();
 
       if (other.getDes() != null) {
-         m_des = other.getDes();
+         des = other.getDes();
       }
    }
 
    public TopologyEdge removeTopologyEdge(String key) {
-      return m_edges.remove(key);
+      return edges.remove(key);
    }
 
    public TopologyNode removeTopologyNode(String id) {
-      return m_nodes.remove(id);
+      return nodes.remove(id);
    }
 
 }

@@ -6,24 +6,24 @@ import com.dianping.cat.alarm.receiver.entity.AlertConfig;
 import com.dianping.cat.alarm.receiver.entity.Receiver;
 
 public class DefaultLinker implements ILinker {
-   private boolean m_deferrable;
+   private boolean deferrable;
 
-   private List<Runnable> m_deferedJobs = new ArrayList<Runnable>();
+   private List<Runnable> deferedJobs = new ArrayList<Runnable>();
 
    public DefaultLinker(boolean deferrable) {
-      m_deferrable = deferrable;
+      this.deferrable = deferrable;
    }
 
    public void finish() {
-      for (Runnable job : m_deferedJobs) {
+      for (Runnable job : deferedJobs) {
          job.run();
       }
    }
 
    @Override
    public boolean onReceiver(final AlertConfig parent, final Receiver receiver) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addReceiver(receiver);

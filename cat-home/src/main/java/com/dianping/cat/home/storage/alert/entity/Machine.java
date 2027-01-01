@@ -12,24 +12,24 @@ import com.dianping.cat.home.storage.alert.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Machine extends BaseEntity<Machine> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private int m_level;
+   private int level;
 
    @Setter
-   private int m_count;
+   private int count;
 
-   private Map<String, Operation> m_operations = new LinkedHashMap<String, Operation>();
+   private Map<String, Operation> operations = new LinkedHashMap<String, Operation>();
 
    public Machine() {
    }
 
    public Machine(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -38,7 +38,7 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Machine addOperation(Operation operation) {
-      m_operations.put(operation.getId(), operation);
+      operations.put(operation.getId(), operation);
       return this;
    }
 
@@ -58,19 +58,19 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Operation findOperation(String id) {
-      return m_operations.get(id);
+      return operations.get(id);
    }
 
    public Operation findOrCreateOperation(String id) {
-      Operation operation = m_operations.get(id);
+      Operation operation = operations.get(id);
 
       if (operation == null) {
-         synchronized (m_operations) {
-            operation = m_operations.get(id);
+         synchronized (operations) {
+            operation = operations.get(id);
 
             if (operation == null) {
                operation = new Operation(id);
-               m_operations.put(id, operation);
+               operations.put(id, operation);
             }
          }
       }
@@ -79,51 +79,51 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public int getLevel() {
-      return m_level;
+      return level;
    }
 
    public Map<String, Operation> getOperations() {
-      return m_operations;
+      return operations;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Machine incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Machine incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    @Override
    public void mergeAttributes(Machine other) {
-      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_ID, id, other.getId());
 
-      m_level = other.getLevel();
+      level = other.getLevel();
 
-      m_count = other.getCount();
+      count = other.getCount();
    }
 
    public Operation removeOperation(String id) {
-      return m_operations.remove(id);
+      return operations.remove(id);
    }
 
 }

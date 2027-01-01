@@ -36,33 +36,33 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 
 	private static final int SIZE = 60;
 
-	private String m_ip;
+	private String ip;
 
-	private String m_type;
+	private String type;
 
-	private String m_state;
+	private String state;
 
-	private LineChart m_graphItem = new LineChart();
+	private LineChart graphItem = new LineChart();
 
-	private Date m_start;
+	private Date start;
 
-	private Map<Integer, Integer> m_value = new LinkedHashMap<Integer, Integer>();
+	private Map<Integer, Integer> value = new LinkedHashMap<Integer, Integer>();
 
 	public HourlyLineChartVisitor(String ip, String type, String state, Date start) {
-		m_ip = ip;
-		m_type = type;
-		m_state = state;
-		m_start = start;
+		this.ip = ip;
+		this.type = type;
+		this.state = state;
+		this.start = start;
 
-		m_graphItem.setSize(SIZE);
-		m_graphItem.setStep(TimeHelper.ONE_MINUTE);
-		m_graphItem.setStart(start);
+		graphItem.setSize(SIZE);
+		graphItem.setStep(TimeHelper.ONE_MINUTE);
+		graphItem.setStart(start);
 	}
 
 	private String buildSubTitle() {
-		String subTitle = m_type;
-		if (StringUtils.isNotEmpty(m_state)) {
-			subTitle += ":" + m_state;
+		String subTitle = type;
+		if (StringUtils.isNotEmpty(state)) {
+			subTitle += ":" + state;
 		}
 		return subTitle;
 	}
@@ -74,7 +74,7 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 		current -= current % Constants.HOUR;
 		long size = (int) minute + 1;
 
-		if (m_start.getTime() < current) {
+		if (start.getTime() < current) {
 			size = SIZE;
 		}
 
@@ -83,14 +83,14 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 		}
 
 		for (int i = 0; i < SIZE; i++) {
-			Integer temp = m_value.get(i);
+			Integer temp = this.value.get(i);
 
 			if (temp != null) {
 				value[i] = temp.doubleValue();
 			}
 		}
-		m_graphItem.add(buildSubTitle(), value);
-		return m_graphItem;
+		graphItem.add(buildSubTitle(), value);
+		return graphItem;
 	}
 
 	@Override
@@ -98,12 +98,12 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 		String type = entity.getType();
 		String state = entity.getStatus();
 
-		if (m_state == null) {
-			if (type.equals(m_type)) {
+		if (this.state == null) {
+			if (type.equals(this.type)) {
 				super.visitEntity(entity);
 			}
 		} else {
-			if (type.equals(m_type) && state.equals(m_state)) {
+			if (type.equals(this.type) && state.equals(this.state)) {
 				super.visitEntity(entity);
 			}
 		}
@@ -111,7 +111,7 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 
 	@Override
 	public void visitMachine(Machine machine) {
-		if (Constants.ALL.equals(m_ip) || m_ip.equals(machine.getIp())) {
+		if (Constants.ALL.equals(ip) || ip.equals(machine.getIp())) {
 			super.visitMachine(machine);
 		}
 	}
@@ -121,11 +121,11 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 		int minute = segment.getId();
 		int count = segment.getCount();
 
-		Integer temp = m_value.get(minute);
+		Integer temp = value.get(minute);
 		if (temp == null) {
-			m_value.put(minute, count);
+			value.put(minute, count);
 		} else {
-			m_value.put(minute, count + temp);
+			value.put(minute, count + temp);
 		}
 	}
 

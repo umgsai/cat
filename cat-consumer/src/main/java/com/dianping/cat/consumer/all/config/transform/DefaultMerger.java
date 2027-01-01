@@ -11,30 +11,30 @@ import com.dianping.cat.consumer.all.config.entity.Type;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private AllConfig m_allConfig;
+   private AllConfig allConfig;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(AllConfig allConfig) {
-      m_allConfig = allConfig;
-      m_objs.push(allConfig);
+      this.allConfig = allConfig;
+      objs.push(allConfig);
    }
 
    public AllConfig getAllConfig() {
-      return m_allConfig;
+      return allConfig;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeAllConfig(AllConfig to, AllConfig from) {
@@ -55,7 +55,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitAllConfig(AllConfig from) {
-      AllConfig to = (AllConfig) m_objs.peek();
+      AllConfig to = (AllConfig) objs.peek();
 
       mergeAllConfig(to, from);
       visitAllConfigChildren(to, from);
@@ -70,15 +70,15 @@ public class DefaultMerger implements IVisitor {
             to.addReport(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitName(Name from) {
-      Name to = (Name) m_objs.peek();
+      Name to = (Name) objs.peek();
 
       mergeName(to, from);
       visitNameChildren(to, from);
@@ -89,7 +89,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitReport(Report from) {
-      Report to = (Report) m_objs.peek();
+      Report to = (Report) objs.peek();
 
       mergeReport(to, from);
       visitReportChildren(to, from);
@@ -104,15 +104,15 @@ public class DefaultMerger implements IVisitor {
             to.addType(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitType(Type from) {
-      Type to = (Type) m_objs.peek();
+      Type to = (Type) objs.peek();
 
       mergeType(to, from);
       visitTypeChildren(to, from);
@@ -127,9 +127,9 @@ public class DefaultMerger implements IVisitor {
             to.addName(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

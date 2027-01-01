@@ -12,12 +12,12 @@ import com.dianping.cat.home.dependency.graph.entity.TopologyNode;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static TopologyGraph parse(byte[] data) {
@@ -38,7 +38,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return topologyGraph;
    }
 
@@ -118,13 +118,13 @@ public class DefaultNativeParser implements IVisitor {
               TopologyNode topologyNode = new TopologyNode();
 
               visitTopologyNode(topologyNode);
-              m_linker.onTopologyNode(topologyGraph, topologyNode);
+              linker.onTopologyNode(topologyGraph, topologyNode);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  TopologyNode topologyNode = new TopologyNode();
 
                  visitTopologyNode(topologyNode);
-                 m_linker.onTopologyNode(topologyGraph, topologyNode);
+                 linker.onTopologyNode(topologyGraph, topologyNode);
                }
             }
             break;
@@ -133,13 +133,13 @@ public class DefaultNativeParser implements IVisitor {
               TopologyEdge topologyEdge = new TopologyEdge();
 
               visitTopologyEdge(topologyEdge);
-              m_linker.onTopologyEdge(topologyGraph, topologyEdge);
+              linker.onTopologyEdge(topologyGraph, topologyEdge);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  TopologyEdge topologyEdge = new TopologyEdge();
 
                  visitTopologyEdge(topologyEdge);
-                 m_linker.onTopologyEdge(topologyGraph, topologyEdge);
+                 linker.onTopologyEdge(topologyGraph, topologyEdge);
                }
             }
             break;
@@ -180,7 +180,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private boolean readBoolean() {
       try {
-         return m_in.readByte() == 1 ? Boolean.TRUE : Boolean.FALSE;
+         return in.readByte() == 1 ? Boolean.TRUE : Boolean.FALSE;
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -196,7 +196,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -204,7 +204,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -215,7 +215,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

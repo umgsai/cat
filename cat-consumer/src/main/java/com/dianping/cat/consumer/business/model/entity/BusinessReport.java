@@ -12,24 +12,24 @@ import com.dianping.cat.consumer.business.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class BusinessReport extends BaseEntity<BusinessReport> {
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private java.util.Date m_startTime;
+   private java.util.Date startTime;
 
    @Setter
-   private java.util.Date m_endTime;
+   private java.util.Date endTime;
 
-   private Map<String, BusinessItem> m_businessItems = new LinkedHashMap<String, BusinessItem>();
+   private Map<String, BusinessItem> businessItems = new LinkedHashMap<String, BusinessItem>();
 
    public BusinessReport() {
    }
 
    public BusinessReport(String domain) {
-      m_domain = domain;
+      this.domain = domain;
    }
 
    @Override
@@ -38,7 +38,7 @@ public class BusinessReport extends BaseEntity<BusinessReport> {
    }
 
    public BusinessReport addBusinessItem(BusinessItem businessItem) {
-      m_businessItems.put(businessItem.getId(), businessItem);
+      businessItems.put(businessItem.getId(), businessItem);
       return this;
    }
 
@@ -58,19 +58,19 @@ public class BusinessReport extends BaseEntity<BusinessReport> {
    }
 
    public BusinessItem findBusinessItem(String id) {
-      return m_businessItems.get(id);
+      return businessItems.get(id);
    }
 
    public BusinessItem findOrCreateBusinessItem(String id) {
-      BusinessItem businessItem = m_businessItems.get(id);
+      BusinessItem businessItem = businessItems.get(id);
 
       if (businessItem == null) {
-         synchronized (m_businessItems) {
-            businessItem = m_businessItems.get(id);
+         synchronized (businessItems) {
+            businessItem = businessItems.get(id);
 
             if (businessItem == null) {
                businessItem = new BusinessItem(id);
-               m_businessItems.put(id, businessItem);
+               businessItems.put(id, businessItem);
             }
          }
       }
@@ -79,45 +79,45 @@ public class BusinessReport extends BaseEntity<BusinessReport> {
    }
 
    public Map<String, BusinessItem> getBusinessItems() {
-      return m_businessItems;
+      return businessItems;
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(BusinessReport other) {
-      assertAttributeEquals(other, ENTITY_BUSINESS_REPORT, ATTR_DOMAIN, m_domain, other.getDomain());
+      assertAttributeEquals(other, ENTITY_BUSINESS_REPORT, ATTR_DOMAIN, domain, other.getDomain());
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 
    public BusinessItem removeBusinessItem(String id) {
-      return m_businessItems.remove(id);
+      return businessItems.remove(id);
    }
 
 }

@@ -6,13 +6,13 @@ import com.dianping.cat.configuration.server.filter.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class AtomicTreeConfig extends BaseEntity<AtomicTreeConfig> {
    @Setter
-   private String m_startTypes;
+   private String startTypes;
 
    @Setter
-   private String m_matchTypes;
+   private String matchTypes;
 
    public AtomicTreeConfig() {
    }
@@ -43,19 +43,19 @@ public class AtomicTreeConfig extends BaseEntity<AtomicTreeConfig> {
    }
 
    public String getMatchTypes() {
-      return m_matchTypes;
+      return matchTypes;
    }
 
    public String getStartTypes() {
-      return m_startTypes;
+      return startTypes;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_startTypes == null ? 0 : m_startTypes.hashCode());
-      hash = hash * 31 + (m_matchTypes == null ? 0 : m_matchTypes.hashCode());
+      hash = hash * 31 + (startTypes == null ? 0 : startTypes.hashCode());
+      hash = hash * 31 + (matchTypes == null ? 0 : matchTypes.hashCode());
 
       return hash;
    }
@@ -63,11 +63,11 @@ public class AtomicTreeConfig extends BaseEntity<AtomicTreeConfig> {
    @Override
    public void mergeAttributes(AtomicTreeConfig other) {
       if (other.getStartTypes() != null) {
-         m_startTypes = other.getStartTypes();
+         startTypes = other.getStartTypes();
       }
 
       if (other.getMatchTypes() != null) {
-         m_matchTypes = other.getMatchTypes();
+         matchTypes = other.getMatchTypes();
       }
    }
 

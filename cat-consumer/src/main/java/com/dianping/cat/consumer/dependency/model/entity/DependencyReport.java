@@ -14,26 +14,26 @@ import com.dianping.cat.consumer.dependency.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class DependencyReport extends BaseEntity<DependencyReport> {
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private java.util.Date m_startTime;
+   private java.util.Date startTime;
 
    @Setter
-   private java.util.Date m_endTime;
+   private java.util.Date endTime;
 
-   private Map<Integer, Segment> m_segments = new LinkedHashMap<Integer, Segment>();
+   private Map<Integer, Segment> segments = new LinkedHashMap<Integer, Segment>();
 
-   private Set<String> m_domainNames = new LinkedHashSet<String>();
+   private Set<String> domainNames = new LinkedHashSet<String>();
 
    public DependencyReport() {
    }
 
    public DependencyReport(String domain) {
-      m_domain = domain;
+      this.domain = domain;
    }
 
    @Override
@@ -42,12 +42,12 @@ public class DependencyReport extends BaseEntity<DependencyReport> {
    }
 
    public DependencyReport addDomainName(String domainName) {
-      m_domainNames.add(domainName);
+      domainNames.add(domainName);
       return this;
    }
 
    public DependencyReport addSegment(Segment segment) {
-      m_segments.put(segment.getId(), segment);
+      segments.put(segment.getId(), segment);
       return this;
    }
 
@@ -67,19 +67,19 @@ public class DependencyReport extends BaseEntity<DependencyReport> {
    }
 
    public Segment findSegment(Integer id) {
-      return m_segments.get(id);
+      return segments.get(id);
    }
 
    public Segment findOrCreateSegment(Integer id) {
-      Segment segment = m_segments.get(id);
+      Segment segment = segments.get(id);
 
       if (segment == null) {
-         synchronized (m_segments) {
-            segment = m_segments.get(id);
+         synchronized (segments) {
+            segment = segments.get(id);
 
             if (segment == null) {
                segment = new Segment(id);
-               m_segments.put(id, segment);
+               segments.put(id, segment);
             }
          }
       }
@@ -88,49 +88,49 @@ public class DependencyReport extends BaseEntity<DependencyReport> {
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public Set<String> getDomainNames() {
-      return m_domainNames;
+      return domainNames;
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public Map<Integer, Segment> getSegments() {
-      return m_segments;
+      return segments;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(DependencyReport other) {
-      assertAttributeEquals(other, ENTITY_DEPENDENCY_REPORT, ATTR_DOMAIN, m_domain, other.getDomain());
+      assertAttributeEquals(other, ENTITY_DEPENDENCY_REPORT, ATTR_DOMAIN, domain, other.getDomain());
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 
    public Segment removeSegment(Integer id) {
-      return m_segments.remove(id);
+      return segments.remove(id);
    }
 
 }

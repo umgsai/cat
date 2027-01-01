@@ -30,17 +30,17 @@ import com.dianping.cat.home.utilization.entity.UtilizationReport;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static UtilizationReport parse(InputStream in) throws SAXException, IOException {
       return parseEntity(UtilizationReport.class, new InputSource(removeBOM(in)));
@@ -143,99 +143,99 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         m_objs.pop();
-         m_tags.pop();
+         objs.pop();
+         tags.pop();
 
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForApplicationState(ApplicationState parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForDomain(Domain parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_MACHINESTATE.equals(qName)) {
-         MachineState machineState = m_maker.buildMachineState(attributes);
+         MachineState machineState = maker.buildMachineState(attributes);
 
-         m_linker.onMachineState(parentObj, machineState);
-         m_objs.push(machineState);
+         linker.onMachineState(parentObj, machineState);
+         objs.push(machineState);
       } else if (ENTITY_APPLICATIONSTATE.equals(qName)) {
-         ApplicationState applicationState = m_maker.buildApplicationState(attributes);
+         ApplicationState applicationState = maker.buildApplicationState(attributes);
 
-         m_linker.onApplicationState(parentObj, applicationState);
-         m_objs.push(applicationState);
+         linker.onApplicationState(parentObj, applicationState);
+         objs.push(applicationState);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under domain!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForMachineState(MachineState parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForUtilizationReport(UtilizationReport parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_DOMAIN.equals(qName)) {
-         Domain domain = m_maker.buildDomain(attributes);
+         Domain domain = maker.buildDomain(attributes);
 
-         m_linker.onDomain(parentObj, domain);
-         m_objs.push(domain);
+         linker.onDomain(parentObj, domain);
+         objs.push(domain);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under utilization-report!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_UTILIZATION_REPORT.equals(qName)) {
-         UtilizationReport utilizationReport = m_maker.buildUtilizationReport(attributes);
+         UtilizationReport utilizationReport = maker.buildUtilizationReport(attributes);
 
-         m_entity = utilizationReport;
-         m_objs.push(utilizationReport);
-         m_tags.push(qName);
+         entity = utilizationReport;
+         objs.push(utilizationReport);
+         tags.push(qName);
       } else if (ENTITY_DOMAIN.equals(qName)) {
-         Domain domain = m_maker.buildDomain(attributes);
+         Domain domain = maker.buildDomain(attributes);
 
-         m_entity = domain;
-         m_objs.push(domain);
-         m_tags.push(qName);
+         entity = domain;
+         objs.push(domain);
+         tags.push(qName);
       } else if (ENTITY_MACHINESTATE.equals(qName)) {
-         MachineState machineState = m_maker.buildMachineState(attributes);
+         MachineState machineState = maker.buildMachineState(attributes);
 
-         m_entity = machineState;
-         m_objs.push(machineState);
-         m_tags.push(qName);
+         entity = machineState;
+         objs.push(machineState);
+         tags.push(qName);
       } else if (ENTITY_APPLICATIONSTATE.equals(qName)) {
-         ApplicationState applicationState = m_maker.buildApplicationState(attributes);
+         ApplicationState applicationState = maker.buildApplicationState(attributes);
 
-         m_entity = applicationState;
-         m_objs.push(applicationState);
-         m_tags.push(qName);
+         entity = applicationState;
+         objs.push(applicationState);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -244,11 +244,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof UtilizationReport) {
                parseForUtilizationReport((UtilizationReport) parent, tag, qName, attributes);
@@ -263,7 +263,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

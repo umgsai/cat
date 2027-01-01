@@ -9,18 +9,18 @@ import com.dianping.cat.home.jar.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class JarReport extends BaseEntity<JarReport> {
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private java.util.Date m_startTime;
+   private java.util.Date startTime;
 
    @Setter
-   private java.util.Date m_endTime;
+   private java.util.Date endTime;
 
-   private Map<String, Domain> m_domains = new LinkedHashMap<String, Domain>();
+   private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
    public JarReport() {
    }
@@ -31,7 +31,7 @@ public class JarReport extends BaseEntity<JarReport> {
    }
 
    public JarReport addDomain(Domain domain) {
-      m_domains.put(domain.getId(), domain);
+      domains.put(domain.getId(), domain);
       return this;
    }
 
@@ -64,19 +64,19 @@ public class JarReport extends BaseEntity<JarReport> {
    }
 
    public Domain findDomain(String id) {
-      return m_domains.get(id);
+      return domains.get(id);
    }
 
    public Domain findOrCreateDomain(String id) {
-      Domain domain = m_domains.get(id);
+      Domain domain = domains.get(id);
 
       if (domain == null) {
-         synchronized (m_domains) {
-            domain = m_domains.get(id);
+         synchronized (domains) {
+            domain = domains.get(id);
 
             if (domain == null) {
                domain = new Domain(id);
-               m_domains.put(id, domain);
+               domains.put(id, domain);
             }
          }
       }
@@ -85,29 +85,29 @@ public class JarReport extends BaseEntity<JarReport> {
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public Map<String, Domain> getDomains() {
-      return m_domains;
+      return domains;
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
-      hash = hash * 31 + (m_startTime == null ? 0 : m_startTime.hashCode());
-      hash = hash * 31 + (m_endTime == null ? 0 : m_endTime.hashCode());
-      hash = hash * 31 + (m_domains == null ? 0 : m_domains.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
+      hash = hash * 31 + (startTime == null ? 0 : startTime.hashCode());
+      hash = hash * 31 + (endTime == null ? 0 : endTime.hashCode());
+      hash = hash * 31 + (domains == null ? 0 : domains.hashCode());
 
       return hash;
    }
@@ -115,20 +115,20 @@ public class JarReport extends BaseEntity<JarReport> {
    @Override
    public void mergeAttributes(JarReport other) {
       if (other.getDomain() != null) {
-         m_domain = other.getDomain();
+         domain = other.getDomain();
       }
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 
    public Domain removeDomain(String id) {
-      return m_domains.remove(id);
+      return domains.remove(id);
    }
 
 }

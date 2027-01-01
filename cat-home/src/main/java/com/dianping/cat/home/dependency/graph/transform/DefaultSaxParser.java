@@ -28,17 +28,17 @@ import com.dianping.cat.home.dependency.graph.entity.TopologyNode;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static TopologyGraph parse(InputStream in) throws SAXException, IOException {
       return parseEntity(TopologyGraph.class, new InputSource(removeBOM(in)));
@@ -141,80 +141,80 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         m_objs.pop();
-         m_tags.pop();
+         objs.pop();
+         tags.pop();
 
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForTopologyEdge(TopologyEdge parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForTopologyGraph(TopologyGraph parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_TOPOLOGY_NODE.equals(qName)) {
-         TopologyNode topologyNode = m_maker.buildTopologyNode(attributes);
+         TopologyNode topologyNode = maker.buildTopologyNode(attributes);
 
-         m_linker.onTopologyNode(parentObj, topologyNode);
-         m_objs.push(topologyNode);
+         linker.onTopologyNode(parentObj, topologyNode);
+         objs.push(topologyNode);
       } else if (ENTITY_TOPOLOGY_EDGE.equals(qName)) {
-         TopologyEdge topologyEdge = m_maker.buildTopologyEdge(attributes);
+         TopologyEdge topologyEdge = maker.buildTopologyEdge(attributes);
 
-         m_linker.onTopologyEdge(parentObj, topologyEdge);
-         m_objs.push(topologyEdge);
+         linker.onTopologyEdge(parentObj, topologyEdge);
+         objs.push(topologyEdge);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under topology-graph!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForTopologyNode(TopologyNode parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_TOPOLOGY_GRAPH.equals(qName)) {
-         TopologyGraph topologyGraph = m_maker.buildTopologyGraph(attributes);
+         TopologyGraph topologyGraph = maker.buildTopologyGraph(attributes);
 
-         m_entity = topologyGraph;
-         m_objs.push(topologyGraph);
-         m_tags.push(qName);
+         entity = topologyGraph;
+         objs.push(topologyGraph);
+         tags.push(qName);
       } else if (ENTITY_TOPOLOGY_NODE.equals(qName)) {
-         TopologyNode topologyNode = m_maker.buildTopologyNode(attributes);
+         TopologyNode topologyNode = maker.buildTopologyNode(attributes);
 
-         m_entity = topologyNode;
-         m_objs.push(topologyNode);
-         m_tags.push(qName);
+         entity = topologyNode;
+         objs.push(topologyNode);
+         tags.push(qName);
       } else if (ENTITY_TOPOLOGY_EDGE.equals(qName)) {
-         TopologyEdge topologyEdge = m_maker.buildTopologyEdge(attributes);
+         TopologyEdge topologyEdge = maker.buildTopologyEdge(attributes);
 
-         m_entity = topologyEdge;
-         m_objs.push(topologyEdge);
-         m_tags.push(qName);
+         entity = topologyEdge;
+         objs.push(topologyEdge);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -223,11 +223,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof TopologyGraph) {
                parseForTopologyGraph((TopologyGraph) parent, tag, qName, attributes);
@@ -240,7 +240,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

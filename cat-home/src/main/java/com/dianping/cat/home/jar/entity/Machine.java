@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Machine extends BaseEntity<Machine> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private List<Jar> m_jars = new ArrayList<Jar>();
+   private List<Jar> jars = new ArrayList<Jar>();
 
    public Machine() {
    }
 
    public Machine(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Machine addJar(Jar jar) {
-      m_jars.add(jar);
+      jars.add(jar);
       return this;
    }
 
@@ -52,25 +52,25 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public List<Jar> getJars() {
-      return m_jars;
+      return jars;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Machine other) {
-      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_ID, id, other.getId());
 
    }
 

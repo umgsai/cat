@@ -12,27 +12,27 @@ import com.dianping.cat.home.router.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class NetworkPolicy extends BaseEntity<NetworkPolicy> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_title;
+   private String title;
 
    @Setter
-   private boolean m_block = false;
+   private boolean block = false;
 
    @Setter
-   private String m_serverGroup;
+   private String serverGroup;
 
-   private Map<String, Network> m_networks = new LinkedHashMap<String, Network>();
+   private Map<String, Network> networks = new LinkedHashMap<String, Network>();
 
    public NetworkPolicy() {
    }
 
    public NetworkPolicy(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -41,7 +41,7 @@ public class NetworkPolicy extends BaseEntity<NetworkPolicy> {
    }
 
    public NetworkPolicy addNetwork(Network network) {
-      m_networks.put(network.getId(), network);
+      networks.put(network.getId(), network);
       return this;
    }
 
@@ -61,19 +61,19 @@ public class NetworkPolicy extends BaseEntity<NetworkPolicy> {
    }
 
    public Network findNetwork(String id) {
-      return m_networks.get(id);
+      return networks.get(id);
    }
 
    public Network findOrCreateNetwork(String id) {
-      Network network = m_networks.get(id);
+      Network network = networks.get(id);
 
       if (network == null) {
-         synchronized (m_networks) {
-            network = m_networks.get(id);
+         synchronized (networks) {
+            network = networks.get(id);
 
             if (network == null) {
                network = new Network(id);
-               m_networks.put(id, network);
+               networks.put(id, network);
             }
          }
       }
@@ -82,55 +82,55 @@ public class NetworkPolicy extends BaseEntity<NetworkPolicy> {
    }
 
    public boolean getBlock() {
-      return m_block;
+      return block;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Network> getNetworks() {
-      return m_networks;
+      return networks;
    }
 
    public String getServerGroup() {
-      return m_serverGroup;
+      return serverGroup;
    }
 
    public String getTitle() {
-      return m_title;
+      return title;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public boolean isBlock() {
-      return m_block;
+      return block;
    }
 
    @Override
    public void mergeAttributes(NetworkPolicy other) {
-      assertAttributeEquals(other, ENTITY_NETWORK_POLICY, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_NETWORK_POLICY, ATTR_ID, id, other.getId());
 
       if (other.getTitle() != null) {
-         m_title = other.getTitle();
+         title = other.getTitle();
       }
 
-      m_block = other.getBlock();
+      block = other.getBlock();
 
       if (other.getServerGroup() != null) {
-         m_serverGroup = other.getServerGroup();
+         serverGroup = other.getServerGroup();
       }
    }
 
    public Network removeNetwork(String id) {
-      return m_networks.remove(id);
+      return networks.remove(id);
    }
 
 }

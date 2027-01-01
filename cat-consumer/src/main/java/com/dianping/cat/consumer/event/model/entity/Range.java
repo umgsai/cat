@@ -9,22 +9,22 @@ import com.dianping.cat.consumer.event.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Range extends BaseEntity<Range> {
    @Setter
-   private Integer m_value;
+   private Integer value;
 
    @Setter
-   private int m_count;
+   private int count;
 
    @Setter
-   private int m_fails;
+   private int fails;
 
    public Range() {
    }
 
    public Range(Integer value) {
-      m_value = value;
+      this.value = value;
    }
 
    @Override
@@ -48,53 +48,53 @@ public class Range extends BaseEntity<Range> {
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public int getFails() {
-      return m_fails;
+      return fails;
    }
 
    public Integer getValue() {
-      return m_value;
+      return value;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_value == null ? 0 : m_value.hashCode());
+      hash = hash * 31 + (value == null ? 0 : value.hashCode());
 
       return hash;
    }
 
    public Range incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Range incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    public Range incFails() {
-      m_fails++;
+      fails++;
       return this;
    }
 
    public Range incFails(int fails) {
-      m_fails += fails;
+      this.fails += fails;
       return this;
    }
 
    @Override
    public void mergeAttributes(Range other) {
-      assertAttributeEquals(other, ENTITY_RANGE, ATTR_VALUE, m_value, other.getValue());
+      assertAttributeEquals(other, ENTITY_RANGE, ATTR_VALUE, value, other.getValue());
 
-      m_count = other.getCount();
+      count = other.getCount();
 
-      m_fails = other.getFails();
+      fails = other.getFails();
    }
 
 }

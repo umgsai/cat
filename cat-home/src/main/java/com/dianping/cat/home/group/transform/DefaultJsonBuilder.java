@@ -17,13 +17,13 @@ import com.dianping.cat.home.group.entity.Group;
 
 public class DefaultJsonBuilder implements IVisitor {
 
-   private IVisitor m_visitor;
+   private IVisitor visitor;
 
-   private int m_level;
+   private int level;
 
-   private StringBuilder m_sb;
+   private StringBuilder sb;
 
-   private boolean m_compact;
+   private boolean compact;
 
    public DefaultJsonBuilder() {
       this(false);
@@ -34,23 +34,23 @@ public class DefaultJsonBuilder implements IVisitor {
    }
 
    public DefaultJsonBuilder(boolean compact, StringBuilder sb) {
-      m_compact = compact;
-      m_sb = sb;
-      m_visitor = this;
+      this.compact = compact;
+      this.sb = sb;
+      visitor = this;
    }
 
    protected void arrayBegin(String name) {
       indent();
-      m_sb.append('"').append(name).append(m_compact ? "\":[" : "\": [\r\n");
-      m_level++;
+      sb.append('"').append(name).append(compact ? "\":[" : "\": [\r\n");
+      level++;
    }
 
    protected void arrayEnd(String name) {
-      m_level--;
+      level--;
 
       trimComma();
       indent();
-      m_sb.append("],").append(m_compact ? "" : "\r\n");
+      sb.append("],").append(compact ? "" : "\r\n");
    }
 
    protected void attributes(Map<String, String> dynamicAttributes, Object... nameValues) {
@@ -67,44 +67,44 @@ public class DefaultJsonBuilder implements IVisitor {
 
                if (!items.isEmpty()) {
                   indent();
-                  m_sb.append('"').append(attrName).append(m_compact ? "\":[" : "\": [");
+                  sb.append('"').append(attrName).append(compact ? "\":[" : "\": [");
 
                   for (Object item : items) {
-                     m_sb.append(' ');
-                     toString(m_sb, item);
-                     m_sb.append(',');
+                     sb.append(' ');
+                     toString(sb, item);
+                     sb.append(',');
                   }
 
-                  m_sb.setLength(m_sb.length() - 1);
-                  m_sb.append(m_compact ? "]," : " ],\r\n");
+                  sb.setLength(sb.length() - 1);
+                  sb.append(compact ? "]," : " ],\r\n");
                }
             } else if (attrValue.getClass().isArray()) {
                int length = Array.getLength(attrValue);
 
                if (length > 0) {
                   indent();
-                  m_sb.append('"').append(attrName).append(m_compact ? "\":[" : "\": [");
+                  sb.append('"').append(attrName).append(compact ? "\":[" : "\": [");
 
                   for (int j = 0; j < length; j++) {
                      Object item = Array.get(attrValue, j);
-                     m_sb.append(' ');
-                     toString(m_sb, item);
-                     m_sb.append(',');
+                     sb.append(' ');
+                     toString(sb, item);
+                     sb.append(',');
                   }
 
-                  m_sb.setLength(m_sb.length() - 1);
-                  m_sb.append(m_compact ? "]," : " ],\r\n");
+                  sb.setLength(sb.length() - 1);
+                  sb.append(compact ? "]," : " ],\r\n");
                }
             } else {
-               if (m_compact) {
-                  m_sb.append('"').append(attrName).append("\":");
-                  toString(m_sb, attrValue);
-                  m_sb.append(",");
+               if (compact) {
+                  sb.append('"').append(attrName).append("\":");
+                  toString(sb, attrValue);
+                  sb.append(",");
                } else {
                   indent();
-                  m_sb.append('"').append(attrName).append("\": ");
-                  toString(m_sb, attrValue);
-                  m_sb.append(",\r\n");
+                  sb.append('"').append(attrName).append("\": ");
+                  toString(sb, attrValue);
+                  sb.append(",\r\n");
                }
             }
          }
@@ -112,15 +112,15 @@ public class DefaultJsonBuilder implements IVisitor {
 
       if (dynamicAttributes != null) {
          for (Map.Entry<String, String> e : dynamicAttributes.entrySet()) {
-            if (m_compact) {
-               m_sb.append('"').append(e.getKey()).append("\":");
-               toString(m_sb, e.getValue());
-               m_sb.append(",");
+            if (compact) {
+               sb.append('"').append(e.getKey()).append("\":");
+               toString(sb, e.getValue());
+               sb.append(",");
             } else {
                indent();
-               m_sb.append('"').append(e.getKey()).append("\": ");
-               toString(m_sb, e.getValue());
-               m_sb.append(",\r\n");
+               sb.append('"').append(e.getKey()).append("\": ");
+               toString(sb, e.getValue());
+               sb.append(",\r\n");
             }
          }
       }
@@ -132,11 +132,11 @@ public class DefaultJsonBuilder implements IVisitor {
       objectEnd(null);
       trimComma();
 
-      return m_sb.toString();
+      return sb.toString();
    }
 
    public String buildArray(Collection<? extends IEntity<?>> entities) {
-      m_sb.append('[');
+      sb.append('[');
 
       if (entities != null) {
          for (IEntity<?> entity : entities) {
@@ -148,15 +148,15 @@ public class DefaultJsonBuilder implements IVisitor {
          trimComma();
       }
 
-      m_sb.append(']');
+      sb.append(']');
 
-      return m_sb.toString();
+      return sb.toString();
    }
 
    protected void indent() {
-      if (!m_compact) {
-         for (int i = m_level - 1; i >= 0; i--) {
-            m_sb.append("   ");
+      if (!compact) {
+         for (int i = level - 1; i >= 0; i--) {
+            sb.append("   ");
          }
       }
    }
@@ -165,20 +165,20 @@ public class DefaultJsonBuilder implements IVisitor {
       indent();
 
       if (name == null) {
-         m_sb.append("{").append(m_compact ? "" : "\r\n");
+         sb.append("{").append(compact ? "" : "\r\n");
       } else {
-         m_sb.append('"').append(name).append(m_compact ? "\":{" : "\": {\r\n");
+         sb.append('"').append(name).append(compact ? "\":{" : "\": {\r\n");
       }
 
-      m_level++;
+      level++;
    }
 
    protected void objectEnd(String name) {
-      m_level--;
+      level--;
 
       trimComma();
       indent();
-      m_sb.append(m_compact ? "}," : "},\r\n");
+      sb.append(compact ? "}," : "},\r\n");
    }
 
    protected void toString(StringBuilder sb, Object value) {
@@ -221,15 +221,15 @@ public class DefaultJsonBuilder implements IVisitor {
    }
 
    protected void trimComma() {
-      int len = m_sb.length();
+      int len = sb.length();
 
-      if (m_compact) {
-         if (len > 1 && m_sb.charAt(len - 1) == ',') {
-            m_sb.replace(len - 1, len, "");
+      if (compact) {
+         if (len > 1 && sb.charAt(len - 1) == ',') {
+            sb.replace(len - 1, len, "");
          }
       } else {
-         if (len > 3 && m_sb.charAt(len - 3) == ',') {
-            m_sb.replace(len - 3, len - 2, "");
+         if (len > 3 && sb.charAt(len - 3) == ',') {
+            sb.replace(len - 3, len - 2, "");
          }
       }
    }
@@ -245,7 +245,7 @@ public class DefaultJsonBuilder implements IVisitor {
             String key = String.valueOf(e.getKey());
 
             objectBegin(key);
-            e.getValue().accept(m_visitor);
+            e.getValue().accept(visitor);
             objectEnd(key);
          }
 
@@ -263,7 +263,7 @@ public class DefaultJsonBuilder implements IVisitor {
             String key = String.valueOf(e.getKey());
 
             objectBegin(key);
-            e.getValue().accept(m_visitor);
+            e.getValue().accept(visitor);
             objectEnd(key);
          }
 
@@ -280,7 +280,7 @@ public class DefaultJsonBuilder implements IVisitor {
 
          for (String ip : group.getIps()) {
             indent();
-            m_sb.append('"').append(ip).append(m_compact ? "\"," : "\",\r\n");
+            sb.append('"').append(ip).append(compact ? "\"," : "\",\r\n");
          }
 
          arrayEnd(ELEMENT_IPS);

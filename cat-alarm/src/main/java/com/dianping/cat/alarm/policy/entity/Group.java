@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Group extends BaseEntity<Group> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private Map<String, Level> m_levels = new LinkedHashMap<String, Level>();
+   private Map<String, Level> levels = new LinkedHashMap<String, Level>();
 
    public Group() {
    }
 
    public Group(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Group extends BaseEntity<Group> {
    }
 
    public Group addLevel(Level level) {
-      m_levels.put(level.getId(), level);
+      levels.put(level.getId(), level);
       return this;
    }
 
@@ -52,19 +52,19 @@ public class Group extends BaseEntity<Group> {
    }
 
    public Level findLevel(String id) {
-      return m_levels.get(id);
+      return levels.get(id);
    }
 
    public Level findOrCreateLevel(String id) {
-      Level level = m_levels.get(id);
+      Level level = levels.get(id);
 
       if (level == null) {
-         synchronized (m_levels) {
-            level = m_levels.get(id);
+         synchronized (levels) {
+            level = levels.get(id);
 
             if (level == null) {
                level = new Level(id);
-               m_levels.put(id, level);
+               levels.put(id, level);
             }
          }
       }
@@ -73,30 +73,30 @@ public class Group extends BaseEntity<Group> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Level> getLevels() {
-      return m_levels;
+      return levels;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Group other) {
-      assertAttributeEquals(other, ENTITY_GROUP, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_GROUP, ATTR_ID, id, other.getId());
 
    }
 
    public Level removeLevel(String id) {
-      return m_levels.remove(id);
+      return levels.remove(id);
    }
 
 }

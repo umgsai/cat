@@ -17,12 +17,12 @@ import com.dianping.cat.consumer.heartbeat.model.entity.Period;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static HeartbeatReport parse(byte[] data) {
@@ -43,7 +43,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return heartbeatReport;
    }
 
@@ -112,13 +112,13 @@ public class DefaultNativeParser implements IVisitor {
               Detail detail = new Detail();
 
               visitDetail(detail);
-              m_linker.onDetail(extension, detail);
+              linker.onDetail(extension, detail);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Detail detail = new Detail();
 
                  visitDetail(detail);
-                 m_linker.onDetail(extension, detail);
+                 linker.onDetail(extension, detail);
                }
             }
             break;
@@ -172,13 +172,13 @@ public class DefaultNativeParser implements IVisitor {
               Machine machine = new Machine();
 
               visitMachine(machine);
-              m_linker.onMachine(heartbeatReport, machine);
+              linker.onMachine(heartbeatReport, machine);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Machine machine = new Machine();
 
                  visitMachine(machine);
-                 m_linker.onMachine(heartbeatReport, machine);
+                 linker.onMachine(heartbeatReport, machine);
                }
             }
             break;
@@ -216,13 +216,13 @@ public class DefaultNativeParser implements IVisitor {
               Period period = new Period();
 
               visitPeriod(period);
-              m_linker.onPeriod(machine, period);
+              linker.onPeriod(machine, period);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Period period = new Period();
 
                  visitPeriod(period);
-                 m_linker.onPeriod(machine, period);
+                 linker.onPeriod(machine, period);
                }
             }
             break;
@@ -293,13 +293,13 @@ public class DefaultNativeParser implements IVisitor {
               Disk disk = new Disk();
 
               visitDisk(disk);
-              m_linker.onDisk(period, disk);
+              linker.onDisk(period, disk);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Disk disk = new Disk();
 
                  visitDisk(disk);
-                 m_linker.onDisk(period, disk);
+                 linker.onDisk(period, disk);
                }
             }
             break;
@@ -308,13 +308,13 @@ public class DefaultNativeParser implements IVisitor {
               Extension extension = new Extension();
 
               visitExtension(extension);
-              m_linker.onExtension(period, extension);
+              linker.onExtension(period, extension);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Extension extension = new Extension();
 
                  visitExtension(extension);
-                 m_linker.onExtension(period, extension);
+                 linker.onExtension(period, extension);
                }
             }
             break;
@@ -365,7 +365,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -373,7 +373,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -384,7 +384,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

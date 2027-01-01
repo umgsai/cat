@@ -12,57 +12,57 @@ import com.dianping.cat.consumer.transaction.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Range extends BaseEntity<Range> {
    @Setter
-   private int m_value;
+   private int value;
 
    @Setter
-   private int m_count;
+   private int count;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    @Setter
-   private int m_fails;
+   private int fails;
 
    @Setter
-   private double m_min = 86400000d;
+   private double min = 86400000d;
 
    @Setter
-   private double m_max = -1d;
+   private double max = -1d;
 
    @Setter
-   private double m_line95Value;
+   private double line95Value;
 
    @Setter
-   private double m_line99Value;
+   private double line99Value;
 
    @Setter
-   private double m_line999Value;
+   private double line999Value;
 
    @Setter
-   private double m_line90Value;
+   private double line90Value;
 
-   private transient Map<Integer, AllDuration> m_allDurations = new ConcurrentHashMap<Integer, AllDuration>();
-
-   @Setter
-   private transient boolean m_clearDuration;
+   private transient Map<Integer, AllDuration> allDurations = new ConcurrentHashMap<Integer, AllDuration>();
 
    @Setter
-   private double m_line50Value;
+   private transient boolean clearDuration;
 
    @Setter
-   private double m_line9999Value;
+   private double line50Value;
+
+   @Setter
+   private double line9999Value;
 
    public Range() {
    }
 
    public Range(int value) {
-      m_value = value;
+      this.value = value;
    }
 
    @Override
@@ -71,7 +71,7 @@ public class Range extends BaseEntity<Range> {
    }
 
    public Range addAllDuration(AllDuration allDuration) {
-      m_allDurations.put(allDuration.getValue(), allDuration);
+      allDurations.put(allDuration.getValue(), allDuration);
       return this;
    }
 
@@ -91,19 +91,19 @@ public class Range extends BaseEntity<Range> {
    }
 
    public AllDuration findAllDuration(int value) {
-      return m_allDurations.get(value);
+      return allDurations.get(value);
    }
 
    public AllDuration findOrCreateAllDuration(int value) {
-      AllDuration allDuration = m_allDurations.get(value);
+      AllDuration allDuration = allDurations.get(value);
 
       if (allDuration == null) {
-         synchronized (m_allDurations) {
-            allDuration = m_allDurations.get(value);
+         synchronized (allDurations) {
+            allDuration = allDurations.get(value);
 
             if (allDuration == null) {
                allDuration = new AllDuration(value);
-               m_allDurations.put(value, allDuration);
+               allDurations.put(value, allDuration);
             }
          }
       }
@@ -112,131 +112,131 @@ public class Range extends BaseEntity<Range> {
    }
 
    public Map<Integer, AllDuration> getAllDurations() {
-      return m_allDurations;
+      return allDurations;
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public boolean getClearDuration() {
-      return m_clearDuration;
+      return clearDuration;
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public int getFails() {
-      return m_fails;
+      return fails;
    }
 
    public double getLine50Value() {
-      return m_line50Value;
+      return line50Value;
    }
 
    public double getLine90Value() {
-      return m_line90Value;
+      return line90Value;
    }
 
    public double getLine95Value() {
-      return m_line95Value;
+      return line95Value;
    }
 
    public double getLine9999Value() {
-      return m_line9999Value;
+      return line9999Value;
    }
 
    public double getLine999Value() {
-      return m_line999Value;
+      return line999Value;
    }
 
    public double getLine99Value() {
-      return m_line99Value;
+      return line99Value;
    }
 
    public double getMax() {
-      return m_max;
+      return max;
    }
 
    public double getMin() {
-      return m_min;
+      return min;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    public int getValue() {
-      return m_value;
+      return value;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + m_value;
+      hash = hash * 31 + value;
 
       return hash;
    }
 
    public Range incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Range incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    public Range incFails() {
-      m_fails++;
+      fails++;
       return this;
    }
 
    public Range incFails(int fails) {
-      m_fails += fails;
+      this.fails += fails;
       return this;
    }
 
    public boolean isClearDuration() {
-      return m_clearDuration;
+      return clearDuration;
    }
 
    @Override
    public void mergeAttributes(Range other) {
-      assertAttributeEquals(other, ENTITY_RANGE, ATTR_VALUE, m_value, other.getValue());
+      assertAttributeEquals(other, ENTITY_RANGE, ATTR_VALUE, value, other.getValue());
 
-      m_count = other.getCount();
+      count = other.getCount();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
 
-      m_fails = other.getFails();
+      fails = other.getFails();
 
-      m_min = other.getMin();
+      min = other.getMin();
 
-      m_max = other.getMax();
+      max = other.getMax();
 
-      m_line95Value = other.getLine95Value();
+      line95Value = other.getLine95Value();
 
-      m_line99Value = other.getLine99Value();
+      line99Value = other.getLine99Value();
 
-      m_line999Value = other.getLine999Value();
+      line999Value = other.getLine999Value();
 
-      m_line90Value = other.getLine90Value();
+      line90Value = other.getLine90Value();
 
-      m_clearDuration = other.getClearDuration();
+      clearDuration = other.getClearDuration();
 
-      m_line50Value = other.getLine50Value();
+      line50Value = other.getLine50Value();
 
-      m_line9999Value = other.getLine9999Value();
+      line9999Value = other.getLine9999Value();
    }
 
    public AllDuration removeAllDuration(int value) {
-      return m_allDurations.remove(value);
+      return allDurations.remove(value);
    }
 
 }

@@ -45,17 +45,17 @@ import com.dianping.cat.consumer.problem.model.entity.Segment;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static ProblemReport parse(InputStream in) throws SAXException, IOException {
       return parseEntity(ProblemReport.class, new InputSource(removeBOM(in)));
@@ -158,19 +158,19 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         Object currentObj = m_objs.pop();
-         String currentTag = m_tags.pop();
+         Object currentObj = objs.pop();
+         String currentTag = tags.pop();
 
          if (currentObj instanceof ProblemReport) {
             ProblemReport problemReport = (ProblemReport) currentObj;
@@ -195,178 +195,178 @@ public class DefaultSaxParser extends DefaultHandler {
          }
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForDuration(Duration parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_MESSAGES.equals(qName) || ELEMENT_MESSAGE.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under duration!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForEntity(Entity parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_THREAD.equals(qName)) {
-         JavaThread thread = m_maker.buildThread(attributes);
+         JavaThread thread = maker.buildThread(attributes);
 
-         m_linker.onThread(parentObj, thread);
-         m_objs.push(thread);
+         linker.onThread(parentObj, thread);
+         objs.push(thread);
       } else if (ENTITY_DURATION.equals(qName)) {
-         Duration duration = m_maker.buildDuration(attributes);
+         Duration duration = maker.buildDuration(attributes);
 
-         m_linker.onDuration(parentObj, duration);
-         m_objs.push(duration);
+         linker.onDuration(parentObj, duration);
+         objs.push(duration);
       } else if (ENTITY_GRAPH_TREND.equals(qName)) {
-         GraphTrend graphTrend = m_maker.buildGraphTrend(attributes);
+         GraphTrend graphTrend = maker.buildGraphTrend(attributes);
 
-         m_linker.onGraphTrend(parentObj, graphTrend);
-         m_objs.push(graphTrend);
+         linker.onGraphTrend(parentObj, graphTrend);
+         objs.push(graphTrend);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under entity!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForEntry(Entry parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_DURATION.equals(qName)) {
-         Duration duration = m_maker.buildDuration(attributes);
+         Duration duration = maker.buildDuration(attributes);
 
-         m_linker.onDuration(parentObj, duration);
-         m_objs.push(duration);
+         linker.onDuration(parentObj, duration);
+         objs.push(duration);
       } else if (ENTITY_THREAD.equals(qName)) {
-         JavaThread thread = m_maker.buildThread(attributes);
+         JavaThread thread = maker.buildThread(attributes);
 
-         m_linker.onThread(parentObj, thread);
-         m_objs.push(thread);
+         linker.onThread(parentObj, thread);
+         objs.push(thread);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under entry!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForGraphTrend(GraphTrend parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForMachine(Machine parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_ENTRY.equals(qName)) {
-         Entry entry = m_maker.buildEntry(attributes);
+         Entry entry = maker.buildEntry(attributes);
 
-         m_linker.onEntry(parentObj, entry);
-         m_objs.push(entry);
+         linker.onEntry(parentObj, entry);
+         objs.push(entry);
       } else if (ENTITY_ENTITY.equals(qName)) {
-         Entity entity = m_maker.buildEntity(attributes);
+         Entity entity = maker.buildEntity(attributes);
 
-         m_linker.onEntity(parentObj, entity);
-         m_objs.push(entity);
+         linker.onEntity(parentObj, entity);
+         objs.push(entity);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under machine!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForProblemReport(ProblemReport parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_DOMAIN_NAMES.equals(qName) || ELEMENT_DOMAIN.equals(qName) || ELEMENT_IPS.equals(qName) || ELEMENT_IP.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else if (ENTITY_MACHINE.equals(qName)) {
-         Machine machine = m_maker.buildMachine(attributes);
+         Machine machine = maker.buildMachine(attributes);
 
-         m_linker.onMachine(parentObj, machine);
-         m_objs.push(machine);
+         linker.onMachine(parentObj, machine);
+         objs.push(machine);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under problem-report!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForSegment(Segment parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_MESSAGES.equals(qName) || ELEMENT_MESSAGE.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under segment!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForThread(JavaThread parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_SEGMENT.equals(qName)) {
-         Segment segment = m_maker.buildSegment(attributes);
+         Segment segment = maker.buildSegment(attributes);
 
-         m_linker.onSegment(parentObj, segment);
-         m_objs.push(segment);
+         linker.onSegment(parentObj, segment);
+         objs.push(segment);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under thread!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_PROBLEM_REPORT.equals(qName)) {
-         ProblemReport problemReport = m_maker.buildProblemReport(attributes);
+         ProblemReport problemReport = maker.buildProblemReport(attributes);
 
-         m_entity = problemReport;
-         m_objs.push(problemReport);
-         m_tags.push(qName);
+         this.entity = problemReport;
+         objs.push(problemReport);
+         tags.push(qName);
       } else if (ENTITY_MACHINE.equals(qName)) {
-         Machine machine = m_maker.buildMachine(attributes);
+         Machine machine = maker.buildMachine(attributes);
 
-         m_entity = machine;
-         m_objs.push(machine);
-         m_tags.push(qName);
+         this.entity = machine;
+         objs.push(machine);
+         tags.push(qName);
       } else if (ENTITY_ENTRY.equals(qName)) {
-         Entry entry = m_maker.buildEntry(attributes);
+         Entry entry = maker.buildEntry(attributes);
 
-         m_entity = entry;
-         m_objs.push(entry);
-         m_tags.push(qName);
+         this.entity = entry;
+         objs.push(entry);
+         tags.push(qName);
       } else if (ENTITY_THREAD.equals(qName)) {
-         JavaThread thread = m_maker.buildThread(attributes);
+         JavaThread thread = maker.buildThread(attributes);
 
-         m_entity = thread;
-         m_objs.push(thread);
-         m_tags.push(qName);
+         this.entity = thread;
+         objs.push(thread);
+         tags.push(qName);
       } else if (ENTITY_SEGMENT.equals(qName)) {
-         Segment segment = m_maker.buildSegment(attributes);
+         Segment segment = maker.buildSegment(attributes);
 
-         m_entity = segment;
-         m_objs.push(segment);
-         m_tags.push(qName);
+         this.entity = segment;
+         objs.push(segment);
+         tags.push(qName);
       } else if (ENTITY_DURATION.equals(qName)) {
-         Duration duration = m_maker.buildDuration(attributes);
+         Duration duration = maker.buildDuration(attributes);
 
-         m_entity = duration;
-         m_objs.push(duration);
-         m_tags.push(qName);
+         this.entity = duration;
+         objs.push(duration);
+         tags.push(qName);
       } else if (ENTITY_ENTITY.equals(qName)) {
-         Entity entity = m_maker.buildEntity(attributes);
+         Entity entity = maker.buildEntity(attributes);
 
-         m_entity = entity;
-         m_objs.push(entity);
-         m_tags.push(qName);
+         this.entity = entity;
+         objs.push(entity);
+         tags.push(qName);
       } else if (ENTITY_GRAPH_TREND.equals(qName)) {
-         GraphTrend graphTrend = m_maker.buildGraphTrend(attributes);
+         GraphTrend graphTrend = maker.buildGraphTrend(attributes);
 
-         m_entity = graphTrend;
-         m_objs.push(graphTrend);
-         m_tags.push(qName);
+         this.entity = graphTrend;
+         objs.push(graphTrend);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -375,11 +375,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof ProblemReport) {
                parseForProblemReport((ProblemReport) parent, tag, qName, attributes);
@@ -402,7 +402,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

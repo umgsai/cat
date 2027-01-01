@@ -7,9 +7,9 @@ import com.dianping.cat.home.dependency.config.BaseEntity;
 import com.dianping.cat.home.dependency.config.IVisitor;
 
 public class TopologyGraphConfig extends BaseEntity<TopologyGraphConfig> {
-   private Map<String, NodeConfig> m_nodeConfigs = new LinkedHashMap<String, NodeConfig>();
+   private Map<String, NodeConfig> nodeConfigs = new LinkedHashMap<String, NodeConfig>();
 
-   private Map<String, EdgeConfig> m_edgeConfigs = new LinkedHashMap<String, EdgeConfig>();
+   private Map<String, EdgeConfig> edgeConfigs = new LinkedHashMap<String, EdgeConfig>();
 
    public TopologyGraphConfig() {
    }
@@ -20,12 +20,12 @@ public class TopologyGraphConfig extends BaseEntity<TopologyGraphConfig> {
    }
 
    public TopologyGraphConfig addEdgeConfig(EdgeConfig edgeConfig) {
-      m_edgeConfigs.put(edgeConfig.getKey(), edgeConfig);
+      edgeConfigs.put(edgeConfig.getKey(), edgeConfig);
       return this;
    }
 
    public TopologyGraphConfig addNodeConfig(NodeConfig nodeConfig) {
-      m_nodeConfigs.put(nodeConfig.getType(), nodeConfig);
+      nodeConfigs.put(nodeConfig.getType(), nodeConfig);
       return this;
    }
 
@@ -50,23 +50,23 @@ public class TopologyGraphConfig extends BaseEntity<TopologyGraphConfig> {
    }
 
    public EdgeConfig findEdgeConfig(String key) {
-      return m_edgeConfigs.get(key);
+      return edgeConfigs.get(key);
    }
 
    public NodeConfig findNodeConfig(String type) {
-      return m_nodeConfigs.get(type);
+      return nodeConfigs.get(type);
    }
 
    public EdgeConfig findOrCreateEdgeConfig(String key) {
-      EdgeConfig edgeConfig = m_edgeConfigs.get(key);
+      EdgeConfig edgeConfig = edgeConfigs.get(key);
 
       if (edgeConfig == null) {
-         synchronized (m_edgeConfigs) {
-            edgeConfig = m_edgeConfigs.get(key);
+         synchronized (edgeConfigs) {
+            edgeConfig = edgeConfigs.get(key);
 
             if (edgeConfig == null) {
                edgeConfig = new EdgeConfig(key);
-               m_edgeConfigs.put(key, edgeConfig);
+               edgeConfigs.put(key, edgeConfig);
             }
          }
       }
@@ -75,15 +75,15 @@ public class TopologyGraphConfig extends BaseEntity<TopologyGraphConfig> {
    }
 
    public NodeConfig findOrCreateNodeConfig(String type) {
-      NodeConfig nodeConfig = m_nodeConfigs.get(type);
+      NodeConfig nodeConfig = nodeConfigs.get(type);
 
       if (nodeConfig == null) {
-         synchronized (m_nodeConfigs) {
-            nodeConfig = m_nodeConfigs.get(type);
+         synchronized (nodeConfigs) {
+            nodeConfig = nodeConfigs.get(type);
 
             if (nodeConfig == null) {
                nodeConfig = new NodeConfig(type);
-               m_nodeConfigs.put(type, nodeConfig);
+               nodeConfigs.put(type, nodeConfig);
             }
          }
       }
@@ -92,19 +92,19 @@ public class TopologyGraphConfig extends BaseEntity<TopologyGraphConfig> {
    }
 
    public Map<String, EdgeConfig> getEdgeConfigs() {
-      return m_edgeConfigs;
+      return edgeConfigs;
    }
 
    public Map<String, NodeConfig> getNodeConfigs() {
-      return m_nodeConfigs;
+      return nodeConfigs;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_nodeConfigs == null ? 0 : m_nodeConfigs.hashCode());
-      hash = hash * 31 + (m_edgeConfigs == null ? 0 : m_edgeConfigs.hashCode());
+      hash = hash * 31 + (nodeConfigs == null ? 0 : nodeConfigs.hashCode());
+      hash = hash * 31 + (edgeConfigs == null ? 0 : edgeConfigs.hashCode());
 
       return hash;
    }
@@ -114,11 +114,11 @@ public class TopologyGraphConfig extends BaseEntity<TopologyGraphConfig> {
    }
 
    public EdgeConfig removeEdgeConfig(String key) {
-      return m_edgeConfigs.remove(key);
+      return edgeConfigs.remove(key);
    }
 
    public NodeConfig removeNodeConfig(String type) {
-      return m_nodeConfigs.remove(type);
+      return nodeConfigs.remove(type);
    }
 
 }

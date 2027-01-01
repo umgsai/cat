@@ -12,30 +12,30 @@ import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Machine extends BaseEntity<Machine> {
    @Setter
-   private String m_ip;
+   private String ip;
 
-   private List<Period> m_periods = new ArrayList<Period>();
-
-   @Setter
-   private String m_classpath;
+   private List<Period> periods = new ArrayList<Period>();
 
    @Setter
-   private String m_javaVersion;
+   private String classpath;
 
    @Setter
-   private String m_userDir;
+   private String javaVersion;
 
    @Setter
-   private String m_userName;
+   private String userDir;
+
+   @Setter
+   private String userName;
 
    public Machine() {
    }
 
    public Machine(String ip) {
-      m_ip = ip;
+      this.ip = ip;
    }
 
    @Override
@@ -44,7 +44,7 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Machine addPeriod(Period period) {
-      m_periods.add(period);
+      periods.add(period);
       return this;
    }
 
@@ -64,7 +64,7 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Period findPeriod(int minute) {
-      for (Period period : m_periods) {
+      for (Period period : periods) {
          if (period.getMinute() != minute) {
             continue;
          }
@@ -76,70 +76,70 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public String getClasspath() {
-      return m_classpath;
+      return classpath;
    }
 
    public String getIp() {
-      return m_ip;
+      return ip;
    }
 
    public String getJavaVersion() {
-      return m_javaVersion;
+      return javaVersion;
    }
 
    public List<Period> getPeriods() {
-      return m_periods;
+      return periods;
    }
 
    public String getUserDir() {
-      return m_userDir;
+      return userDir;
    }
 
    public String getUserName() {
-      return m_userName;
+      return userName;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_ip == null ? 0 : m_ip.hashCode());
+      hash = hash * 31 + (ip == null ? 0 : ip.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Machine other) {
-      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_IP, m_ip, other.getIp());
+      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_IP, ip, other.getIp());
 
       if (other.getClasspath() != null) {
-         m_classpath = other.getClasspath();
+         classpath = other.getClasspath();
       }
 
       if (other.getJavaVersion() != null) {
-         m_javaVersion = other.getJavaVersion();
+         javaVersion = other.getJavaVersion();
       }
 
       if (other.getUserDir() != null) {
-         m_userDir = other.getUserDir();
+         userDir = other.getUserDir();
       }
 
       if (other.getUserName() != null) {
-         m_userName = other.getUserName();
+         userName = other.getUserName();
       }
    }
 
    public Period removePeriod(int minute) {
-      int len = m_periods.size();
+      int len = periods.size();
 
       for (int i = 0; i < len; i++) {
-         Period period = m_periods.get(i);
+         Period period = periods.get(i);
 
          if (period.getMinute() != minute) {
             continue;
          }
 
-         return m_periods.remove(i);
+         return periods.remove(i);
       }
 
       return null;

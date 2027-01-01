@@ -13,30 +13,30 @@ import com.dianping.cat.home.heavy.entity.Url;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private HeavyReport m_heavyReport;
+   private HeavyReport heavyReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(HeavyReport heavyReport) {
-      m_heavyReport = heavyReport;
-      m_objs.push(heavyReport);
+      this.heavyReport = heavyReport;
+      objs.push(heavyReport);
    }
 
    public HeavyReport getHeavyReport() {
-      return m_heavyReport;
+      return heavyReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeHeavyCache(HeavyCache to, HeavyCache from) {
@@ -65,7 +65,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitHeavyCache(HeavyCache from) {
-      HeavyCache to = (HeavyCache) m_objs.peek();
+      HeavyCache to = (HeavyCache) objs.peek();
 
       mergeHeavyCache(to, from);
       visitHeavyCacheChildren(to, from);
@@ -80,9 +80,9 @@ public class DefaultMerger implements IVisitor {
             to.addUrl(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Service source : from.getServices().values()) {
@@ -93,15 +93,15 @@ public class DefaultMerger implements IVisitor {
             to.addService(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitHeavyCall(HeavyCall from) {
-      HeavyCall to = (HeavyCall) m_objs.peek();
+      HeavyCall to = (HeavyCall) objs.peek();
 
       mergeHeavyCall(to, from);
       visitHeavyCallChildren(to, from);
@@ -116,9 +116,9 @@ public class DefaultMerger implements IVisitor {
             to.addUrl(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Service source : from.getServices().values()) {
@@ -129,15 +129,15 @@ public class DefaultMerger implements IVisitor {
             to.addService(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitHeavyReport(HeavyReport from) {
-      HeavyReport to = (HeavyReport) m_objs.peek();
+      HeavyReport to = (HeavyReport) objs.peek();
 
       mergeHeavyReport(to, from);
       visitHeavyReportChildren(to, from);
@@ -152,9 +152,9 @@ public class DefaultMerger implements IVisitor {
             to.setHeavySql(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          from.getHeavySql().accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       if (from.getHeavyCall() != null) {
@@ -165,9 +165,9 @@ public class DefaultMerger implements IVisitor {
             to.setHeavyCall(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          from.getHeavyCall().accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       if (from.getHeavyCache() != null) {
@@ -178,15 +178,15 @@ public class DefaultMerger implements IVisitor {
             to.setHeavyCache(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          from.getHeavyCache().accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitHeavySql(HeavySql from) {
-      HeavySql to = (HeavySql) m_objs.peek();
+      HeavySql to = (HeavySql) objs.peek();
 
       mergeHeavySql(to, from);
       visitHeavySqlChildren(to, from);
@@ -201,9 +201,9 @@ public class DefaultMerger implements IVisitor {
             to.addUrl(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Service source : from.getServices().values()) {
@@ -214,15 +214,15 @@ public class DefaultMerger implements IVisitor {
             to.addService(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitService(Service from) {
-      Service to = (Service) m_objs.peek();
+      Service to = (Service) objs.peek();
 
       mergeService(to, from);
       visitServiceChildren(to, from);
@@ -233,7 +233,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitUrl(Url from) {
-      Url to = (Url) m_objs.peek();
+      Url to = (Url) objs.peek();
 
       mergeUrl(to, from);
       visitUrlChildren(to, from);

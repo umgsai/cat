@@ -6,25 +6,25 @@ import com.dianping.cat.status.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class RuntimeInfo extends BaseEntity<RuntimeInfo> {
    @Setter
-   private long m_startTime;
+   private long startTime;
 
    @Setter
-   private long m_upTime;
+   private long upTime;
 
    @Setter
-   private String m_javaVersion;
+   private String javaVersion;
 
    @Setter
-   private String m_userName;
+   private String userName;
 
    @Setter
-   private String m_userDir;
+   private String userDir;
 
    @Setter
-   private String m_javaClasspath;
+   private String javaClasspath;
 
    public RuntimeInfo() {
    }
@@ -71,55 +71,55 @@ public class RuntimeInfo extends BaseEntity<RuntimeInfo> {
    }
 
    public String getJavaClasspath() {
-      return m_javaClasspath;
+      return javaClasspath;
    }
 
    public String getJavaVersion() {
-      return m_javaVersion;
+      return javaVersion;
    }
 
    public long getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    public long getUpTime() {
-      return m_upTime;
+      return upTime;
    }
 
    public String getUserDir() {
-      return m_userDir;
+      return userDir;
    }
 
    public String getUserName() {
-      return m_userName;
+      return userName;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (int) (m_startTime ^ (m_startTime >>> 32));
-      hash = hash * 31 + (int) (m_upTime ^ (m_upTime >>> 32));
-      hash = hash * 31 + (m_javaVersion == null ? 0 : m_javaVersion.hashCode());
-      hash = hash * 31 + (m_userName == null ? 0 : m_userName.hashCode());
-      hash = hash * 31 + (m_userDir == null ? 0 : m_userDir.hashCode());
-      hash = hash * 31 + (m_javaClasspath == null ? 0 : m_javaClasspath.hashCode());
+      hash = hash * 31 + (int) (startTime ^ (startTime >>> 32));
+      hash = hash * 31 + (int) (upTime ^ (upTime >>> 32));
+      hash = hash * 31 + (javaVersion == null ? 0 : javaVersion.hashCode());
+      hash = hash * 31 + (userName == null ? 0 : userName.hashCode());
+      hash = hash * 31 + (userDir == null ? 0 : userDir.hashCode());
+      hash = hash * 31 + (javaClasspath == null ? 0 : javaClasspath.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(RuntimeInfo other) {
-      m_startTime = other.getStartTime();
+      startTime = other.getStartTime();
 
-      m_upTime = other.getUpTime();
+      upTime = other.getUpTime();
 
       if (other.getJavaVersion() != null) {
-         m_javaVersion = other.getJavaVersion();
+         javaVersion = other.getJavaVersion();
       }
 
       if (other.getUserName() != null) {
-         m_userName = other.getUserName();
+         userName = other.getUserName();
       }
    }
 

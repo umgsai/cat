@@ -12,24 +12,24 @@ import com.dianping.cat.home.service.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class ServiceReport extends BaseEntity<ServiceReport> {
    @Setter
-   private java.util.Date m_startTime;
+   private java.util.Date startTime;
 
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private java.util.Date m_endTime;
+   private java.util.Date endTime;
 
-   private Map<String, Domain> m_domains = new LinkedHashMap<String, Domain>();
+   private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
    public ServiceReport() {
    }
 
    public ServiceReport(String domain) {
-      m_domain = domain;
+      this.domain = domain;
    }
 
    @Override
@@ -38,7 +38,7 @@ public class ServiceReport extends BaseEntity<ServiceReport> {
    }
 
    public ServiceReport addDomain(Domain domain) {
-      m_domains.put(domain.getId(), domain);
+      domains.put(domain.getId(), domain);
       return this;
    }
 
@@ -58,19 +58,19 @@ public class ServiceReport extends BaseEntity<ServiceReport> {
    }
 
    public Domain findDomain(String id) {
-      return m_domains.get(id);
+      return domains.get(id);
    }
 
    public Domain findOrCreateDomain(String id) {
-      Domain domain = m_domains.get(id);
+      Domain domain = domains.get(id);
 
       if (domain == null) {
-         synchronized (m_domains) {
-            domain = m_domains.get(id);
+         synchronized (domains) {
+            domain = domains.get(id);
 
             if (domain == null) {
                domain = new Domain(id);
-               m_domains.put(id, domain);
+               domains.put(id, domain);
             }
          }
       }
@@ -79,45 +79,45 @@ public class ServiceReport extends BaseEntity<ServiceReport> {
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public Map<String, Domain> getDomains() {
-      return m_domains;
+      return domains;
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(ServiceReport other) {
-      assertAttributeEquals(other, ENTITY_SERVICE_REPORT, ATTR_DOMAIN, m_domain, other.getDomain());
+      assertAttributeEquals(other, ENTITY_SERVICE_REPORT, ATTR_DOMAIN, domain, other.getDomain());
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 
    public Domain removeDomain(String id) {
-      return m_domains.remove(id);
+      return domains.remove(id);
    }
 
 }

@@ -12,21 +12,21 @@ import com.dianping.cat.status.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class ExtensionDetail extends BaseEntity<ExtensionDetail> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private double m_value;
+   private double value;
 
-   private Map<String, String> m_dynamicAttributes = new LinkedHashMap<String, String>();
+   private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public ExtensionDetail() {
    }
 
    public ExtensionDetail(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -50,43 +50,43 @@ public class ExtensionDetail extends BaseEntity<ExtensionDetail> {
    }
 
    public String getDynamicAttribute(String name) {
-      return m_dynamicAttributes.get(name);
+      return dynamicAttributes.get(name);
    }
 
    public Map<String, String> getDynamicAttributes() {
-      return m_dynamicAttributes;
+      return dynamicAttributes;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public double getValue() {
-      return m_value;
+      return value;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(ExtensionDetail other) {
-      assertAttributeEquals(other, ENTITY_EXTENSIONDETAIL, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_EXTENSIONDETAIL, ATTR_ID, id, other.getId());
 
       for (Map.Entry<String, String> e : other.getDynamicAttributes().entrySet()) {
-         m_dynamicAttributes.put(e.getKey(), e.getValue());
+         dynamicAttributes.put(e.getKey(), e.getValue());
       }
 
-      m_value = other.getValue();
+      value = other.getValue();
    }
 
    public ExtensionDetail setDynamicAttribute(String name, String value) {
-      m_dynamicAttributes.put(name, value);
+      dynamicAttributes.put(name, value);
       return this;
    }
 

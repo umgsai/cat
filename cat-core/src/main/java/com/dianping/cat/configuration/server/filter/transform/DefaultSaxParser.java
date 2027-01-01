@@ -35,17 +35,17 @@ import com.dianping.cat.configuration.server.filter.entity.ServerFilterConfig;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static ServerFilterConfig parse(InputStream in) throws SAXException, IOException {
       return parseEntity(ServerFilterConfig.class, new InputSource(removeBOM(in)));
@@ -148,19 +148,19 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         Object currentObj = m_objs.pop();
-         String currentTag = m_tags.pop();
+         Object currentObj = objs.pop();
+         String currentTag = tags.pop();
 
          if (currentObj instanceof ServerFilterConfig) {
             ServerFilterConfig serverFilterConfig = (ServerFilterConfig) currentObj;
@@ -175,66 +175,66 @@ public class DefaultSaxParser extends DefaultHandler {
          }
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForAtomicTreeConfig(AtomicTreeConfig parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForCrashLogDomain(CrashLogDomain parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForServerFilterConfig(ServerFilterConfig parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_TRANSACTION_TYPES.equals(qName) || ELEMENT_TRANSACTION_TYPE.equals(qName) || ELEMENT_TRANSACTION_NAMES.equals(qName) || ELEMENT_TRANSACTION_NAME.equals(qName) || ELEMENT_DOMAINS.equals(qName) || ELEMENT_DOMAIN.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else if (ENTITY_CRASH_LOG_DOMAIN.equals(qName)) {
-         CrashLogDomain crashLogDomain = m_maker.buildCrashLogDomain(attributes);
+         CrashLogDomain crashLogDomain = maker.buildCrashLogDomain(attributes);
 
-         m_linker.onCrashLogDomain(parentObj, crashLogDomain);
-         m_objs.push(crashLogDomain);
+         linker.onCrashLogDomain(parentObj, crashLogDomain);
+         objs.push(crashLogDomain);
       } else if (ENTITY_ATOMIC_TREE_CONFIG.equals(qName)) {
-         AtomicTreeConfig atomicTreeConfig = m_maker.buildAtomicTreeConfig(attributes);
+         AtomicTreeConfig atomicTreeConfig = maker.buildAtomicTreeConfig(attributes);
 
-         m_linker.onAtomicTreeConfig(parentObj, atomicTreeConfig);
-         m_objs.push(atomicTreeConfig);
+         linker.onAtomicTreeConfig(parentObj, atomicTreeConfig);
+         objs.push(atomicTreeConfig);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under server-filter-config!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_SERVER_FILTER_CONFIG.equals(qName)) {
-         ServerFilterConfig serverFilterConfig = m_maker.buildServerFilterConfig(attributes);
+         ServerFilterConfig serverFilterConfig = maker.buildServerFilterConfig(attributes);
 
-         m_entity = serverFilterConfig;
-         m_objs.push(serverFilterConfig);
-         m_tags.push(qName);
+         entity = serverFilterConfig;
+         objs.push(serverFilterConfig);
+         tags.push(qName);
       } else if (ENTITY_CRASH_LOG_DOMAIN.equals(qName)) {
-         CrashLogDomain crashLogDomain = m_maker.buildCrashLogDomain(attributes);
+         CrashLogDomain crashLogDomain = maker.buildCrashLogDomain(attributes);
 
-         m_entity = crashLogDomain;
-         m_objs.push(crashLogDomain);
-         m_tags.push(qName);
+         entity = crashLogDomain;
+         objs.push(crashLogDomain);
+         tags.push(qName);
       } else if (ENTITY_ATOMIC_TREE_CONFIG.equals(qName)) {
-         AtomicTreeConfig atomicTreeConfig = m_maker.buildAtomicTreeConfig(attributes);
+         AtomicTreeConfig atomicTreeConfig = maker.buildAtomicTreeConfig(attributes);
 
-         m_entity = atomicTreeConfig;
-         m_objs.push(atomicTreeConfig);
-         m_tags.push(qName);
+         entity = atomicTreeConfig;
+         objs.push(atomicTreeConfig);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -243,11 +243,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof ServerFilterConfig) {
                parseForServerFilterConfig((ServerFilterConfig) parent, tag, qName, attributes);
@@ -260,7 +260,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

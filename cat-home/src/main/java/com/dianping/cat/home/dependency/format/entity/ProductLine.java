@@ -9,15 +9,15 @@ import com.dianping.cat.home.dependency.format.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class ProductLine extends BaseEntity<ProductLine> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private Integer m_colInside;
+   private Integer colInside;
 
-   private List<Domain> m_domains = new ArrayList<Domain>();
+   private List<Domain> domains = new ArrayList<Domain>();
 
    public ProductLine() {
    }
@@ -28,7 +28,7 @@ public class ProductLine extends BaseEntity<ProductLine> {
    }
 
    public ProductLine addDomain(Domain domain) {
-      m_domains.add(domain);
+      domains.add(domain);
       return this;
    }
 
@@ -57,24 +57,24 @@ public class ProductLine extends BaseEntity<ProductLine> {
    }
 
    public Integer getColInside() {
-      return m_colInside;
+      return colInside;
    }
 
    public List<Domain> getDomains() {
-      return m_domains;
+      return domains;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
-      hash = hash * 31 + (m_colInside == null ? 0 : m_colInside.hashCode());
-      for (Domain e : m_domains) {
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
+      hash = hash * 31 + (colInside == null ? 0 : colInside.hashCode());
+      for (Domain e : domains) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
@@ -85,11 +85,11 @@ public class ProductLine extends BaseEntity<ProductLine> {
    @Override
    public void mergeAttributes(ProductLine other) {
       if (other.getId() != null) {
-         m_id = other.getId();
+         id = other.getId();
       }
 
       if (other.getColInside() != null) {
-         m_colInside = other.getColInside();
+         colInside = other.getColInside();
       }
    }
 

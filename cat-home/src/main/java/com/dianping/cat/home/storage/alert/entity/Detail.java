@@ -9,19 +9,19 @@ import com.dianping.cat.home.storage.alert.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Detail extends BaseEntity<Detail> {
    @Setter
-   private String m_content;
+   private String content;
 
    @Setter
-   private int m_level;
+   private int level;
 
    public Detail() {
    }
 
    public Detail(String content) {
-      m_content = content;
+      this.content = content;
    }
 
    @Override
@@ -45,27 +45,27 @@ public class Detail extends BaseEntity<Detail> {
    }
 
    public String getContent() {
-      return m_content;
+      return content;
    }
 
    public int getLevel() {
-      return m_level;
+      return level;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_content == null ? 0 : m_content.hashCode());
+      hash = hash * 31 + (content == null ? 0 : content.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Detail other) {
-      assertAttributeEquals(other, ENTITY_DETAIL, ATTR_CONTENT, m_content, other.getContent());
+      assertAttributeEquals(other, ENTITY_DETAIL, ATTR_CONTENT, content, other.getContent());
 
-      m_level = other.getLevel();
+      level = other.getLevel();
    }
 
 }

@@ -30,17 +30,17 @@ import com.dianping.cat.configuration.business.entity.CustomConfig;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static BusinessReportConfig parse(InputStream in) throws SAXException, IOException {
       return parseEntity(BusinessReportConfig.class, new InputSource(removeBOM(in)));
@@ -143,19 +143,19 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         Object currentObj = m_objs.pop();
-         String currentTag = m_tags.pop();
+         Object currentObj = objs.pop();
+         String currentTag = tags.pop();
 
          if (currentObj instanceof CustomConfig) {
             CustomConfig customConfig = (CustomConfig) currentObj;
@@ -166,69 +166,69 @@ public class DefaultSaxParser extends DefaultHandler {
          }
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForBusinessItemConfig(BusinessItemConfig parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForBusinessReportConfig(BusinessReportConfig parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_BUSINESS_ITEM_CONFIG.equals(qName)) {
-         BusinessItemConfig businessItemConfig = m_maker.buildBusinessItemConfig(attributes);
+         BusinessItemConfig businessItemConfig = maker.buildBusinessItemConfig(attributes);
 
-         m_linker.onBusinessItemConfig(parentObj, businessItemConfig);
-         m_objs.push(businessItemConfig);
+         linker.onBusinessItemConfig(parentObj, businessItemConfig);
+         objs.push(businessItemConfig);
       } else if (ENTITY_CUSTOM_CONFIG.equals(qName)) {
-         CustomConfig customConfig = m_maker.buildCustomConfig(attributes);
+         CustomConfig customConfig = maker.buildCustomConfig(attributes);
 
-         m_linker.onCustomConfig(parentObj, customConfig);
-         m_objs.push(customConfig);
+         linker.onCustomConfig(parentObj, customConfig);
+         objs.push(customConfig);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under business-report-config!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForCustomConfig(CustomConfig parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_PATTERN.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under custom-config!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_BUSINESS_REPORT_CONFIG.equals(qName)) {
-         BusinessReportConfig businessReportConfig = m_maker.buildBusinessReportConfig(attributes);
+         BusinessReportConfig businessReportConfig = maker.buildBusinessReportConfig(attributes);
 
-         m_entity = businessReportConfig;
-         m_objs.push(businessReportConfig);
-         m_tags.push(qName);
+         entity = businessReportConfig;
+         objs.push(businessReportConfig);
+         tags.push(qName);
       } else if (ENTITY_BUSINESS_ITEM_CONFIG.equals(qName)) {
-         BusinessItemConfig businessItemConfig = m_maker.buildBusinessItemConfig(attributes);
+         BusinessItemConfig businessItemConfig = maker.buildBusinessItemConfig(attributes);
 
-         m_entity = businessItemConfig;
-         m_objs.push(businessItemConfig);
-         m_tags.push(qName);
+         entity = businessItemConfig;
+         objs.push(businessItemConfig);
+         tags.push(qName);
       } else if (ENTITY_CUSTOM_CONFIG.equals(qName)) {
-         CustomConfig customConfig = m_maker.buildCustomConfig(attributes);
+         CustomConfig customConfig = maker.buildCustomConfig(attributes);
 
-         m_entity = customConfig;
-         m_objs.push(customConfig);
-         m_tags.push(qName);
+         entity = customConfig;
+         objs.push(customConfig);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -237,11 +237,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof BusinessReportConfig) {
                parseForBusinessReportConfig((BusinessReportConfig) parent, tag, qName, attributes);
@@ -254,7 +254,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

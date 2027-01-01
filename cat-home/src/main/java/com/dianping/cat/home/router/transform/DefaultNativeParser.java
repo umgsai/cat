@@ -18,12 +18,12 @@ import com.dianping.cat.home.router.entity.ServerGroup;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static RouterConfig parse(byte[] data) {
@@ -44,7 +44,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return routerConfig;
    }
 
@@ -93,13 +93,13 @@ public class DefaultNativeParser implements IVisitor {
               Group group = new Group();
 
               visitGroup(group);
-              m_linker.onGroup(domain, group);
+              linker.onGroup(domain, group);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Group group = new Group();
 
                  visitGroup(group);
-                 m_linker.onGroup(domain, group);
+                 linker.onGroup(domain, group);
                }
             }
             break;
@@ -125,13 +125,13 @@ public class DefaultNativeParser implements IVisitor {
               Server server = new Server();
 
               visitServer(server);
-              m_linker.onServer(group, server);
+              linker.onServer(group, server);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Server server = new Server();
 
                  visitServer(server);
-                 m_linker.onServer(group, server);
+                 linker.onServer(group, server);
                }
             }
             break;
@@ -200,13 +200,13 @@ public class DefaultNativeParser implements IVisitor {
               Network network = new Network();
 
               visitNetwork(network);
-              m_linker.onNetwork(networkPolicy, network);
+              linker.onNetwork(networkPolicy, network);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Network network = new Network();
 
                  visitNetwork(network);
-                 m_linker.onNetwork(networkPolicy, network);
+                 linker.onNetwork(networkPolicy, network);
                }
             }
             break;
@@ -248,13 +248,13 @@ public class DefaultNativeParser implements IVisitor {
               DefaultServer defaultServer = new DefaultServer();
 
               visitDefaultServer(defaultServer);
-              m_linker.onDefaultServer(routerConfig, defaultServer);
+              linker.onDefaultServer(routerConfig, defaultServer);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  DefaultServer defaultServer = new DefaultServer();
 
                  visitDefaultServer(defaultServer);
-                 m_linker.onDefaultServer(routerConfig, defaultServer);
+                 linker.onDefaultServer(routerConfig, defaultServer);
                }
             }
             break;
@@ -263,13 +263,13 @@ public class DefaultNativeParser implements IVisitor {
               NetworkPolicy networkPolicy = new NetworkPolicy();
 
               visitNetworkPolicy(networkPolicy);
-              m_linker.onNetworkPolicy(routerConfig, networkPolicy);
+              linker.onNetworkPolicy(routerConfig, networkPolicy);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  NetworkPolicy networkPolicy = new NetworkPolicy();
 
                  visitNetworkPolicy(networkPolicy);
-                 m_linker.onNetworkPolicy(routerConfig, networkPolicy);
+                 linker.onNetworkPolicy(routerConfig, networkPolicy);
                }
             }
             break;
@@ -278,13 +278,13 @@ public class DefaultNativeParser implements IVisitor {
               ServerGroup serverGroup = new ServerGroup();
 
               visitServerGroup(serverGroup);
-              m_linker.onServerGroup(routerConfig, serverGroup);
+              linker.onServerGroup(routerConfig, serverGroup);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  ServerGroup serverGroup = new ServerGroup();
 
                  visitServerGroup(serverGroup);
-                 m_linker.onServerGroup(routerConfig, serverGroup);
+                 linker.onServerGroup(routerConfig, serverGroup);
                }
             }
             break;
@@ -293,13 +293,13 @@ public class DefaultNativeParser implements IVisitor {
               Domain domain = new Domain();
 
               visitDomain(domain);
-              m_linker.onDomain(routerConfig, domain);
+              linker.onDomain(routerConfig, domain);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Domain domain = new Domain();
 
                  visitDomain(domain);
-                 m_linker.onDomain(routerConfig, domain);
+                 linker.onDomain(routerConfig, domain);
                }
             }
             break;
@@ -351,13 +351,13 @@ public class DefaultNativeParser implements IVisitor {
               GroupServer groupServer = new GroupServer();
 
               visitGroupServer(groupServer);
-              m_linker.onGroupServer(serverGroup, groupServer);
+              linker.onGroupServer(serverGroup, groupServer);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  GroupServer groupServer = new GroupServer();
 
                  visitGroupServer(groupServer);
-                 m_linker.onGroupServer(serverGroup, groupServer);
+                 linker.onGroupServer(serverGroup, groupServer);
                }
             }
             break;
@@ -366,7 +366,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private boolean readBoolean() {
       try {
-         return m_in.readByte() == 1 ? Boolean.TRUE : Boolean.FALSE;
+         return in.readByte() == 1 ? Boolean.TRUE : Boolean.FALSE;
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -398,7 +398,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -406,7 +406,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -417,7 +417,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

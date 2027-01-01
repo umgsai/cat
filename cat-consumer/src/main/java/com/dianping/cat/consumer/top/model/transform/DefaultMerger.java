@@ -12,30 +12,30 @@ import com.dianping.cat.consumer.top.model.entity.TopReport;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private TopReport m_topReport;
+   private TopReport topReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(TopReport topReport) {
-      m_topReport = topReport;
-      m_objs.push(topReport);
+      this.topReport = topReport;
+      objs.push(topReport);
    }
 
    public TopReport getTopReport() {
-      return m_topReport;
+      return topReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeDomain(Domain to, Domain from) {
@@ -60,7 +60,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDomain(Domain from) {
-      Domain to = (Domain) m_objs.peek();
+      Domain to = (Domain) objs.peek();
 
       mergeDomain(to, from);
       visitDomainChildren(to, from);
@@ -75,15 +75,15 @@ public class DefaultMerger implements IVisitor {
             to.addSegment(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitError(Error from) {
-      Error to = (Error) m_objs.peek();
+      Error to = (Error) objs.peek();
 
       mergeError(to, from);
       visitErrorChildren(to, from);
@@ -94,7 +94,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitMachine(Machine from) {
-      Machine to = (Machine) m_objs.peek();
+      Machine to = (Machine) objs.peek();
 
       mergeMachine(to, from);
       visitMachineChildren(to, from);
@@ -105,7 +105,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitSegment(Segment from) {
-      Segment to = (Segment) m_objs.peek();
+      Segment to = (Segment) objs.peek();
 
       mergeSegment(to, from);
       visitSegmentChildren(to, from);
@@ -120,9 +120,9 @@ public class DefaultMerger implements IVisitor {
             to.addError(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Machine source : from.getMachines().values()) {
@@ -133,15 +133,15 @@ public class DefaultMerger implements IVisitor {
             to.addMachine(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitTopReport(TopReport from) {
-      TopReport to = (TopReport) m_objs.peek();
+      TopReport to = (TopReport) objs.peek();
 
       mergeTopReport(to, from);
       visitTopReportChildren(to, from);
@@ -156,9 +156,9 @@ public class DefaultMerger implements IVisitor {
             to.addDomain(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

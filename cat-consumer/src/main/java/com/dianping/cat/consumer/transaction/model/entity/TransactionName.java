@@ -12,89 +12,89 @@ import com.dianping.cat.consumer.transaction.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class TransactionName extends BaseEntity<TransactionName> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_totalCount;
+   private long totalCount;
 
    @Setter
-   private long m_failCount;
+   private long failCount;
 
    @Setter
-   private double m_failPercent;
+   private double failPercent;
 
    @Setter
-   private double m_min = 86400000d;
+   private double min = 86400000d;
 
    @Setter
-   private double m_max = -1d;
+   private double max = -1d;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private double m_sum2;
+   private double sum2;
 
    @Setter
-   private double m_std;
+   private double std;
 
    @Setter
-   private String m_successMessageUrl;
+   private String successMessageUrl;
 
    @Setter
-   private String m_failMessageUrl;
+   private String failMessageUrl;
 
-   private Map<Integer, Range> m_ranges = new ConcurrentHashMap<Integer, Range>();
+   private Map<Integer, Range> ranges = new ConcurrentHashMap<Integer, Range>();
 
-   private Map<Integer, Duration> m_durations = new ConcurrentHashMap<Integer, Duration>();
-
-   @Setter
-   private transient double m_totalPercent;
+   private Map<Integer, Duration> durations = new ConcurrentHashMap<Integer, Duration>();
 
    @Setter
-   private double m_tps;
+   private transient double totalPercent;
 
    @Setter
-   private double m_line95Value;
+   private double tps;
 
    @Setter
-   private double m_line99Value;
+   private double line95Value;
 
    @Setter
-   private double m_line999Value;
+   private double line99Value;
 
    @Setter
-   private double m_line90Value;
-
-   private Map<Integer, Graph> m_graphs = new ConcurrentHashMap<Integer, Graph>();
-
-   private transient Map<Integer, AllDuration> m_allDurations = new ConcurrentHashMap<Integer, AllDuration>();
+   private double line999Value;
 
    @Setter
-   private GraphTrend m_graphTrend;
+   private double line90Value;
 
-   private Map<String, StatusCode> m_statusCodes = new ConcurrentHashMap<String, StatusCode>();
+   private Map<Integer, Graph> graphs = new ConcurrentHashMap<Integer, Graph>();
 
-   @Setter
-   private double m_line50Value;
-
-   @Setter
-   private double m_line9999Value;
+   private transient Map<Integer, AllDuration> allDurations = new ConcurrentHashMap<Integer, AllDuration>();
 
    @Setter
-   private String m_longestMessageUrl;
+   private GraphTrend graphTrend;
+
+   private Map<String, StatusCode> statusCodes = new ConcurrentHashMap<String, StatusCode>();
+
+   @Setter
+   private double line50Value;
+
+   @Setter
+   private double line9999Value;
+
+   @Setter
+   private String longestMessageUrl;
 
    public TransactionName() {
    }
 
    public TransactionName(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -103,27 +103,27 @@ public class TransactionName extends BaseEntity<TransactionName> {
    }
 
    public TransactionName addAllDuration(AllDuration allDuration) {
-      m_allDurations.put(allDuration.getValue(), allDuration);
+      allDurations.put(allDuration.getValue(), allDuration);
       return this;
    }
 
    public TransactionName addDuration(Duration duration) {
-      m_durations.put(duration.getValue(), duration);
+      durations.put(duration.getValue(), duration);
       return this;
    }
 
    public TransactionName addGraph(Graph graph) {
-      m_graphs.put(graph.getDuration(), graph);
+      graphs.put(graph.getDuration(), graph);
       return this;
    }
 
    public TransactionName addRange(Range range) {
-      m_ranges.put(range.getValue(), range);
+      ranges.put(range.getValue(), range);
       return this;
    }
 
    public TransactionName addStatusCode(StatusCode statusCode) {
-      m_statusCodes.put(statusCode.getId(), statusCode);
+      statusCodes.put(statusCode.getId(), statusCode);
       return this;
    }
 
@@ -143,35 +143,35 @@ public class TransactionName extends BaseEntity<TransactionName> {
    }
 
    public AllDuration findAllDuration(int value) {
-      return m_allDurations.get(value);
+      return allDurations.get(value);
    }
 
    public Duration findDuration(int value) {
-      return m_durations.get(value);
+      return durations.get(value);
    }
 
    public Graph findGraph(int duration) {
-      return m_graphs.get(duration);
+      return graphs.get(duration);
    }
 
    public Range findRange(int value) {
-      return m_ranges.get(value);
+      return ranges.get(value);
    }
 
    public StatusCode findStatusCode(String id) {
-      return m_statusCodes.get(id);
+      return statusCodes.get(id);
    }
 
    public AllDuration findOrCreateAllDuration(int value) {
-      AllDuration allDuration = m_allDurations.get(value);
+      AllDuration allDuration = allDurations.get(value);
 
       if (allDuration == null) {
-         synchronized (m_allDurations) {
-            allDuration = m_allDurations.get(value);
+         synchronized (allDurations) {
+            allDuration = allDurations.get(value);
 
             if (allDuration == null) {
                allDuration = new AllDuration(value);
-               m_allDurations.put(value, allDuration);
+               allDurations.put(value, allDuration);
             }
          }
       }
@@ -180,15 +180,15 @@ public class TransactionName extends BaseEntity<TransactionName> {
    }
 
    public Duration findOrCreateDuration(int value) {
-      Duration duration = m_durations.get(value);
+      Duration duration = durations.get(value);
 
       if (duration == null) {
-         synchronized (m_durations) {
-            duration = m_durations.get(value);
+         synchronized (durations) {
+            duration = durations.get(value);
 
             if (duration == null) {
                duration = new Duration(value);
-               m_durations.put(value, duration);
+               durations.put(value, duration);
             }
          }
       }
@@ -197,15 +197,15 @@ public class TransactionName extends BaseEntity<TransactionName> {
    }
 
    public Graph findOrCreateGraph(int duration) {
-      Graph graph = m_graphs.get(duration);
+      Graph graph = graphs.get(duration);
 
       if (graph == null) {
-         synchronized (m_graphs) {
-            graph = m_graphs.get(duration);
+         synchronized (graphs) {
+            graph = graphs.get(duration);
 
             if (graph == null) {
                graph = new Graph(duration);
-               m_graphs.put(duration, graph);
+               graphs.put(duration, graph);
             }
          }
       }
@@ -214,15 +214,15 @@ public class TransactionName extends BaseEntity<TransactionName> {
    }
 
    public Range findOrCreateRange(int value) {
-      Range range = m_ranges.get(value);
+      Range range = ranges.get(value);
 
       if (range == null) {
-         synchronized (m_ranges) {
-            range = m_ranges.get(value);
+         synchronized (ranges) {
+            range = ranges.get(value);
 
             if (range == null) {
                range = new Range(value);
-               m_ranges.put(value, range);
+               ranges.put(value, range);
             }
          }
       }
@@ -231,15 +231,15 @@ public class TransactionName extends BaseEntity<TransactionName> {
    }
 
    public StatusCode findOrCreateStatusCode(String id) {
-      StatusCode statusCode = m_statusCodes.get(id);
+      StatusCode statusCode = statusCodes.get(id);
 
       if (statusCode == null) {
-         synchronized (m_statusCodes) {
-            statusCode = m_statusCodes.get(id);
+         synchronized (statusCodes) {
+            statusCode = statusCodes.get(id);
 
             if (statusCode == null) {
                statusCode = new StatusCode(id);
-               m_statusCodes.put(id, statusCode);
+               statusCodes.put(id, statusCode);
             }
          }
       }
@@ -248,199 +248,199 @@ public class TransactionName extends BaseEntity<TransactionName> {
    }
 
    public Map<Integer, AllDuration> getAllDurations() {
-      return m_allDurations;
+      return allDurations;
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public Map<Integer, Duration> getDurations() {
-      return m_durations;
+      return durations;
    }
 
    public long getFailCount() {
-      return m_failCount;
+      return failCount;
    }
 
    public String getFailMessageUrl() {
-      return m_failMessageUrl;
+      return failMessageUrl;
    }
 
    public double getFailPercent() {
-      return m_failPercent;
+      return failPercent;
    }
 
    public Map<Integer, Graph> getGraphs() {
-      return m_graphs;
+      return graphs;
    }
 
    public GraphTrend getGraphTrend() {
-      return m_graphTrend;
+      return graphTrend;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public double getLine50Value() {
-      return m_line50Value;
+      return line50Value;
    }
 
    public double getLine90Value() {
-      return m_line90Value;
+      return line90Value;
    }
 
    public double getLine95Value() {
-      return m_line95Value;
+      return line95Value;
    }
 
    public double getLine9999Value() {
-      return m_line9999Value;
+      return line9999Value;
    }
 
    public double getLine999Value() {
-      return m_line999Value;
+      return line999Value;
    }
 
    public double getLine99Value() {
-      return m_line99Value;
+      return line99Value;
    }
 
    public String getLongestMessageUrl() {
-      return m_longestMessageUrl;
+      return longestMessageUrl;
    }
 
    public double getMax() {
-      return m_max;
+      return max;
    }
 
    public double getMin() {
-      return m_min;
+      return min;
    }
 
    public Map<Integer, Range> getRanges() {
-      return m_ranges;
+      return ranges;
    }
 
    public Map<String, StatusCode> getStatusCodes() {
-      return m_statusCodes;
+      return statusCodes;
    }
 
    public double getStd() {
-      return m_std;
+      return std;
    }
 
    public String getSuccessMessageUrl() {
-      return m_successMessageUrl;
+      return successMessageUrl;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    public double getSum2() {
-      return m_sum2;
+      return sum2;
    }
 
    public long getTotalCount() {
-      return m_totalCount;
+      return totalCount;
    }
 
    public double getTotalPercent() {
-      return m_totalPercent;
+      return totalPercent;
    }
 
    public double getTps() {
-      return m_tps;
+      return tps;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public TransactionName incFailCount() {
-      m_failCount++;
+      failCount++;
       return this;
    }
 
    public TransactionName incFailCount(long failCount) {
-      m_failCount += failCount;
+      this.failCount += failCount;
       return this;
    }
 
    public TransactionName incTotalCount() {
-      m_totalCount++;
+      totalCount++;
       return this;
    }
 
    public TransactionName incTotalCount(long totalCount) {
-      m_totalCount += totalCount;
+      this.totalCount += totalCount;
       return this;
    }
 
    @Override
    public void mergeAttributes(TransactionName other) {
-      assertAttributeEquals(other, ENTITY_NAME, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_NAME, ATTR_ID, id, other.getId());
 
-      m_totalCount = other.getTotalCount();
+      totalCount = other.getTotalCount();
 
-      m_failCount = other.getFailCount();
+      failCount = other.getFailCount();
 
-      m_failPercent = other.getFailPercent();
+      failPercent = other.getFailPercent();
 
-      m_min = other.getMin();
+      min = other.getMin();
 
-      m_max = other.getMax();
+      max = other.getMax();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_sum2 = other.getSum2();
+      sum2 = other.getSum2();
 
-      m_std = other.getStd();
+      std = other.getStd();
 
-      m_totalPercent = other.getTotalPercent();
+      totalPercent = other.getTotalPercent();
 
-      m_tps = other.getTps();
+      tps = other.getTps();
 
-      m_line95Value = other.getLine95Value();
+      line95Value = other.getLine95Value();
 
-      m_line99Value = other.getLine99Value();
+      line99Value = other.getLine99Value();
 
-      m_line999Value = other.getLine999Value();
+      line999Value = other.getLine999Value();
 
-      m_line90Value = other.getLine90Value();
+      line90Value = other.getLine90Value();
 
-      m_line50Value = other.getLine50Value();
+      line50Value = other.getLine50Value();
 
-      m_line9999Value = other.getLine9999Value();
+      line9999Value = other.getLine9999Value();
    }
 
    public AllDuration removeAllDuration(int value) {
-      return m_allDurations.remove(value);
+      return allDurations.remove(value);
    }
 
    public Duration removeDuration(int value) {
-      return m_durations.remove(value);
+      return durations.remove(value);
    }
 
    public Graph removeGraph(int duration) {
-      return m_graphs.remove(duration);
+      return graphs.remove(duration);
    }
 
    public Range removeRange(int value) {
-      return m_ranges.remove(value);
+      return ranges.remove(value);
    }
 
    public StatusCode removeStatusCode(String id) {
-      return m_statusCodes.remove(id);
+      return statusCodes.remove(id);
    }
 
 }

@@ -7,9 +7,9 @@ import com.dianping.cat.configuration.web.url.BaseEntity;
 import com.dianping.cat.configuration.web.url.IVisitor;
 
 public class UrlPattern extends BaseEntity<UrlPattern> {
-   private Map<String, PatternItem> m_patternItems = new LinkedHashMap<String, PatternItem>();
+   private Map<String, PatternItem> patternItems = new LinkedHashMap<String, PatternItem>();
 
-   private Map<Integer, Code> m_codes = new LinkedHashMap<Integer, Code>();
+   private Map<Integer, Code> codes = new LinkedHashMap<Integer, Code>();
 
    public UrlPattern() {
    }
@@ -20,12 +20,12 @@ public class UrlPattern extends BaseEntity<UrlPattern> {
    }
 
    public UrlPattern addCode(Code code) {
-      m_codes.put(code.getId(), code);
+      codes.put(code.getId(), code);
       return this;
    }
 
    public UrlPattern addPatternItem(PatternItem patternItem) {
-      m_patternItems.put(patternItem.getName(), patternItem);
+      patternItems.put(patternItem.getName(), patternItem);
       return this;
    }
 
@@ -50,23 +50,23 @@ public class UrlPattern extends BaseEntity<UrlPattern> {
    }
 
    public Code findCode(Integer id) {
-      return m_codes.get(id);
+      return codes.get(id);
    }
 
    public PatternItem findPatternItem(String name) {
-      return m_patternItems.get(name);
+      return patternItems.get(name);
    }
 
    public Code findOrCreateCode(Integer id) {
-      Code code = m_codes.get(id);
+      Code code = codes.get(id);
 
       if (code == null) {
-         synchronized (m_codes) {
-            code = m_codes.get(id);
+         synchronized (codes) {
+            code = codes.get(id);
 
             if (code == null) {
                code = new Code(id);
-               m_codes.put(id, code);
+               codes.put(id, code);
             }
          }
       }
@@ -75,15 +75,15 @@ public class UrlPattern extends BaseEntity<UrlPattern> {
    }
 
    public PatternItem findOrCreatePatternItem(String name) {
-      PatternItem patternItem = m_patternItems.get(name);
+      PatternItem patternItem = patternItems.get(name);
 
       if (patternItem == null) {
-         synchronized (m_patternItems) {
-            patternItem = m_patternItems.get(name);
+         synchronized (patternItems) {
+            patternItem = patternItems.get(name);
 
             if (patternItem == null) {
                patternItem = new PatternItem(name);
-               m_patternItems.put(name, patternItem);
+               patternItems.put(name, patternItem);
             }
          }
       }
@@ -92,19 +92,19 @@ public class UrlPattern extends BaseEntity<UrlPattern> {
    }
 
    public Map<Integer, Code> getCodes() {
-      return m_codes;
+      return codes;
    }
 
    public Map<String, PatternItem> getPatternItems() {
-      return m_patternItems;
+      return patternItems;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_patternItems == null ? 0 : m_patternItems.hashCode());
-      hash = hash * 31 + (m_codes == null ? 0 : m_codes.hashCode());
+      hash = hash * 31 + (patternItems == null ? 0 : patternItems.hashCode());
+      hash = hash * 31 + (codes == null ? 0 : codes.hashCode());
 
       return hash;
    }
@@ -114,11 +114,11 @@ public class UrlPattern extends BaseEntity<UrlPattern> {
    }
 
    public Code removeCode(Integer id) {
-      return m_codes.remove(id);
+      return codes.remove(id);
    }
 
    public PatternItem removePatternItem(String name) {
-      return m_patternItems.remove(name);
+      return patternItems.remove(name);
    }
 
 }

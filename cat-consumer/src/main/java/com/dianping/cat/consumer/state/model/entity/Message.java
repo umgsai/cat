@@ -9,55 +9,55 @@ import com.dianping.cat.consumer.state.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Message extends BaseEntity<Message> {
    @Setter
-   private Long m_id;
+   private Long id;
 
    @Setter
-   private java.util.Date m_time;
+   private java.util.Date time;
 
    @Setter
-   private long m_total;
+   private long total;
 
    @Setter
-   private long m_totalLoss;
+   private long totalLoss;
 
    @Setter
-   private long m_dump;
+   private long dump;
 
    @Setter
-   private long m_dumpLoss;
+   private long dumpLoss;
 
    @Setter
-   private double m_size;
+   private double size;
 
    @Setter
-   private double m_delaySum;
+   private double delaySum;
 
    @Setter
-   private int m_delayCount;
+   private int delayCount;
 
    @Setter
-   private long m_pigeonTimeError;
+   private long pigeonTimeError;
 
    @Setter
-   private long m_networkTimeError;
+   private long networkTimeError;
 
    @Setter
-   private long m_blockTotal;
+   private long blockTotal;
 
    @Setter
-   private long m_blockLoss;
+   private long blockLoss;
 
    @Setter
-   private long m_blockTime;
+   private long blockTime;
 
    public Message() {
    }
 
    public Message(Long id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -81,101 +81,101 @@ public class Message extends BaseEntity<Message> {
    }
 
    public long getBlockLoss() {
-      return m_blockLoss;
+      return blockLoss;
    }
 
    public long getBlockTime() {
-      return m_blockTime;
+      return blockTime;
    }
 
    public long getBlockTotal() {
-      return m_blockTotal;
+      return blockTotal;
    }
 
    public int getDelayCount() {
-      return m_delayCount;
+      return delayCount;
    }
 
    public double getDelaySum() {
-      return m_delaySum;
+      return delaySum;
    }
 
    public long getDump() {
-      return m_dump;
+      return dump;
    }
 
    public long getDumpLoss() {
-      return m_dumpLoss;
+      return dumpLoss;
    }
 
    public Long getId() {
-      return m_id;
+      return id;
    }
 
    public long getNetworkTimeError() {
-      return m_networkTimeError;
+      return networkTimeError;
    }
 
    public long getPigeonTimeError() {
-      return m_pigeonTimeError;
+      return pigeonTimeError;
    }
 
    public double getSize() {
-      return m_size;
+      return size;
    }
 
    public java.util.Date getTime() {
-      return m_time;
+      return time;
    }
 
    public long getTotal() {
-      return m_total;
+      return total;
    }
 
    public long getTotalLoss() {
-      return m_totalLoss;
+      return totalLoss;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Message other) {
-      assertAttributeEquals(other, ENTITY_MESSAGE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_MESSAGE, ATTR_ID, id, other.getId());
 
       if (other.getTime() != null) {
-         m_time = other.getTime();
+         time = other.getTime();
       }
 
-      m_total = other.getTotal();
+      total = other.getTotal();
 
-      m_totalLoss = other.getTotalLoss();
+      totalLoss = other.getTotalLoss();
 
-      m_dump = other.getDump();
+      dump = other.getDump();
 
-      m_dumpLoss = other.getDumpLoss();
+      dumpLoss = other.getDumpLoss();
 
-      m_size = other.getSize();
+      size = other.getSize();
 
-      m_delaySum = other.getDelaySum();
+      delaySum = other.getDelaySum();
 
-      m_delayCount = other.getDelayCount();
+      delayCount = other.getDelayCount();
 
-      m_pigeonTimeError = other.getPigeonTimeError();
+      pigeonTimeError = other.getPigeonTimeError();
 
-      m_networkTimeError = other.getNetworkTimeError();
+      networkTimeError = other.getNetworkTimeError();
 
-      m_blockTotal = other.getBlockTotal();
+      blockTotal = other.getBlockTotal();
 
-      m_blockLoss = other.getBlockLoss();
+      blockLoss = other.getBlockLoss();
 
-      m_blockTime = other.getBlockTime();
+      blockTime = other.getBlockTime();
    }
 
 }

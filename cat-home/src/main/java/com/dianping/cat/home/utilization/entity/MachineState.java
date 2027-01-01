@@ -9,28 +9,28 @@ import com.dianping.cat.home.utilization.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class MachineState extends BaseEntity<MachineState> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_count;
+   private long count;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    @Setter
-   private double m_avgMax;
+   private double avgMax;
 
    public MachineState() {
    }
 
    public MachineState(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -54,45 +54,45 @@ public class MachineState extends BaseEntity<MachineState> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public double getAvgMax() {
-      return m_avgMax;
+      return avgMax;
    }
 
    public long getCount() {
-      return m_count;
+      return count;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(MachineState other) {
-      assertAttributeEquals(other, ENTITY_MACHINESTATE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_MACHINESTATE, ATTR_ID, id, other.getId());
 
-      m_count = other.getCount();
+      count = other.getCount();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
 
-      m_avgMax = other.getAvgMax();
+      avgMax = other.getAvgMax();
    }
 
 }

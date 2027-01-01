@@ -13,30 +13,30 @@ import com.dianping.cat.consumer.heartbeat.model.entity.Period;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private HeartbeatReport m_heartbeatReport;
+   private HeartbeatReport heartbeatReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(HeartbeatReport heartbeatReport) {
-      m_heartbeatReport = heartbeatReport;
-      m_objs.push(heartbeatReport);
+      this.heartbeatReport = heartbeatReport;
+      objs.push(heartbeatReport);
    }
 
    public HeartbeatReport getHeartbeatReport() {
-      return m_heartbeatReport;
+      return heartbeatReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeDetail(Detail to, Detail from) {
@@ -67,7 +67,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDetail(Detail from) {
-      Detail to = (Detail) m_objs.peek();
+      Detail to = (Detail) objs.peek();
 
       mergeDetail(to, from);
       visitDetailChildren(to, from);
@@ -78,7 +78,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDisk(Disk from) {
-      Disk to = (Disk) m_objs.peek();
+      Disk to = (Disk) objs.peek();
 
       mergeDisk(to, from);
       visitDiskChildren(to, from);
@@ -89,7 +89,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitExtension(Extension from) {
-      Extension to = (Extension) m_objs.peek();
+      Extension to = (Extension) objs.peek();
 
       mergeExtension(to, from);
       visitExtensionChildren(to, from);
@@ -104,15 +104,15 @@ public class DefaultMerger implements IVisitor {
             to.addDetail(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitHeartbeatReport(HeartbeatReport from) {
-      HeartbeatReport to = (HeartbeatReport) m_objs.peek();
+      HeartbeatReport to = (HeartbeatReport) objs.peek();
 
       mergeHeartbeatReport(to, from);
       visitHeartbeatReportChildren(to, from);
@@ -127,15 +127,15 @@ public class DefaultMerger implements IVisitor {
             to.addMachine(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitMachine(Machine from) {
-      Machine to = (Machine) m_objs.peek();
+      Machine to = (Machine) objs.peek();
 
       mergeMachine(to, from);
       visitMachineChildren(to, from);
@@ -150,15 +150,15 @@ public class DefaultMerger implements IVisitor {
             to.addPeriod(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitPeriod(Period from) {
-      Period to = (Period) m_objs.peek();
+      Period to = (Period) objs.peek();
 
       mergePeriod(to, from);
       visitPeriodChildren(to, from);
@@ -173,9 +173,9 @@ public class DefaultMerger implements IVisitor {
             to.addDisk(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Extension source : from.getExtensions().values()) {
@@ -186,9 +186,9 @@ public class DefaultMerger implements IVisitor {
             to.addExtension(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

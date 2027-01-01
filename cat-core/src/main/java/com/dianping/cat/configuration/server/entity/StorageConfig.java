@@ -9,31 +9,31 @@ import com.dianping.cat.configuration.server.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class StorageConfig extends BaseEntity<StorageConfig> {
    @Setter
-   private String m_localBaseDir = "target/bucket";
+   private String localBaseDir = "target/bucket";
 
    @Setter
-   private int m_maxHdfsStorageTime = 15;
+   private int maxHdfsStorageTime = 15;
 
    @Setter
-   private int m_localReportStorageTime = 3;
+   private int localReportStorageTime = 3;
 
    @Setter
-   private int m_localLogivewStorageTime = 7;
+   private int localLogivewStorageTime = 7;
 
    @Setter
-   private boolean m_harMode = true;
+   private boolean harMode = true;
 
-   private Map<String, HdfsConfig> m_hdfses = new LinkedHashMap<String, HdfsConfig>();
+   private Map<String, HdfsConfig> hdfses = new LinkedHashMap<String, HdfsConfig>();
 
-   private Map<String, HarfsConfig> m_harfses = new LinkedHashMap<String, HarfsConfig>();
+   private Map<String, HarfsConfig> harfses = new LinkedHashMap<String, HarfsConfig>();
 
-   private Map<String, Property> m_properties = new LinkedHashMap<String, Property>();
+   private Map<String, Property> properties = new LinkedHashMap<String, Property>();
 
    @Setter
-   private int m_uploadThread = 5;
+   private int uploadThread = 5;
 
    public StorageConfig() {
    }
@@ -44,17 +44,17 @@ public class StorageConfig extends BaseEntity<StorageConfig> {
    }
 
    public StorageConfig addHarfs(HarfsConfig harfs) {
-      m_harfses.put(harfs.getId(), harfs);
+      harfses.put(harfs.getId(), harfs);
       return this;
    }
 
    public StorageConfig addHdfs(HdfsConfig hdfs) {
-      m_hdfses.put(hdfs.getId(), hdfs);
+      hdfses.put(hdfs.getId(), hdfs);
       return this;
    }
 
    public StorageConfig addProperty(Property property) {
-      m_properties.put(property.getName(), property);
+      properties.put(property.getName(), property);
       return this;
    }
 
@@ -107,101 +107,101 @@ public class StorageConfig extends BaseEntity<StorageConfig> {
    }
 
    public HarfsConfig findHarfs(String id) {
-      return m_harfses.get(id);
+      return harfses.get(id);
    }
 
    public HdfsConfig findHdfs(String id) {
-      return m_hdfses.get(id);
+      return hdfses.get(id);
    }
 
    public Property findProperty(String name) {
-      return m_properties.get(name);
+      return properties.get(name);
    }
 
    public Map<String, HarfsConfig> getHarfses() {
-      return m_harfses;
+      return harfses;
    }
 
    public boolean getHarMode() {
-      return m_harMode;
+      return harMode;
    }
 
    public Map<String, HdfsConfig> getHdfses() {
-      return m_hdfses;
+      return hdfses;
    }
 
    public String getLocalBaseDir() {
-      return m_localBaseDir;
+      return localBaseDir;
    }
 
    public int getLocalLogivewStorageTime() {
-      return m_localLogivewStorageTime;
+      return localLogivewStorageTime;
    }
 
    public int getLocalReportStorageTime() {
-      return m_localReportStorageTime;
+      return localReportStorageTime;
    }
 
    public int getMaxHdfsStorageTime() {
-      return m_maxHdfsStorageTime;
+      return maxHdfsStorageTime;
    }
 
    public Map<String, Property> getProperties() {
-      return m_properties;
+      return properties;
    }
 
    public int getUploadThread() {
-      return m_uploadThread;
+      return uploadThread;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_localBaseDir == null ? 0 : m_localBaseDir.hashCode());
-      hash = hash * 31 + m_maxHdfsStorageTime;
-      hash = hash * 31 + m_localReportStorageTime;
-      hash = hash * 31 + m_localLogivewStorageTime;
-      hash = hash * 31 + (m_harMode ? 1 : 0);
-      hash = hash * 31 + (m_hdfses == null ? 0 : m_hdfses.hashCode());
-      hash = hash * 31 + (m_harfses == null ? 0 : m_harfses.hashCode());
-      hash = hash * 31 + (m_properties == null ? 0 : m_properties.hashCode());
-      hash = hash * 31 + m_uploadThread;
+      hash = hash * 31 + (localBaseDir == null ? 0 : localBaseDir.hashCode());
+      hash = hash * 31 + maxHdfsStorageTime;
+      hash = hash * 31 + localReportStorageTime;
+      hash = hash * 31 + localLogivewStorageTime;
+      hash = hash * 31 + (harMode ? 1 : 0);
+      hash = hash * 31 + (hdfses == null ? 0 : hdfses.hashCode());
+      hash = hash * 31 + (harfses == null ? 0 : harfses.hashCode());
+      hash = hash * 31 + (properties == null ? 0 : properties.hashCode());
+      hash = hash * 31 + uploadThread;
 
       return hash;
    }
 
    public boolean isHarMode() {
-      return m_harMode;
+      return harMode;
    }
 
    @Override
    public void mergeAttributes(StorageConfig other) {
       if (other.getLocalBaseDir() != null) {
-         m_localBaseDir = other.getLocalBaseDir();
+         localBaseDir = other.getLocalBaseDir();
       }
 
-      m_maxHdfsStorageTime = other.getMaxHdfsStorageTime();
+      maxHdfsStorageTime = other.getMaxHdfsStorageTime();
 
-      m_localReportStorageTime = other.getLocalReportStorageTime();
+      localReportStorageTime = other.getLocalReportStorageTime();
 
-      m_localLogivewStorageTime = other.getLocalLogivewStorageTime();
+      localLogivewStorageTime = other.getLocalLogivewStorageTime();
 
-      m_harMode = other.getHarMode();
+      harMode = other.getHarMode();
 
-      m_uploadThread = other.getUploadThread();
+      uploadThread = other.getUploadThread();
    }
 
    public HarfsConfig removeHarfs(String id) {
-      return m_harfses.remove(id);
+      return harfses.remove(id);
    }
 
    public HdfsConfig removeHdfs(String id) {
-      return m_hdfses.remove(id);
+      return hdfses.remove(id);
    }
 
    public Property removeProperty(String name) {
-      return m_properties.remove(name);
+      return properties.remove(name);
    }
 
 }

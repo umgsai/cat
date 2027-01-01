@@ -9,22 +9,22 @@ import com.dianping.cat.home.exception.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class ExceptionExclude extends BaseEntity<ExceptionExclude> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private String m_name;
+   private String name;
 
    public ExceptionExclude() {
    }
 
    public ExceptionExclude(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -48,36 +48,36 @@ public class ExceptionExclude extends BaseEntity<ExceptionExclude> {
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(ExceptionExclude other) {
-      assertAttributeEquals(other, ENTITY_EXCEPTION_EXCLUDE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_EXCEPTION_EXCLUDE, ATTR_ID, id, other.getId());
 
       if (other.getDomain() != null) {
-         m_domain = other.getDomain();
+         domain = other.getDomain();
       }
 
       if (other.getName() != null) {
-         m_name = other.getName();
+         name = other.getName();
       }
    }
 

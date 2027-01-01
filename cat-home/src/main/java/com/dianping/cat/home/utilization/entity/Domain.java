@@ -12,26 +12,26 @@ import com.dianping.cat.home.utilization.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private int m_machineNumber;
+   private int machineNumber;
 
    @Setter
-   private String m_cmdbId;
+   private String cmdbId;
 
-   private Map<String, MachineState> m_machineStates = new LinkedHashMap<String, MachineState>();
+   private Map<String, MachineState> machineStates = new LinkedHashMap<String, MachineState>();
 
-   private Map<String, ApplicationState> m_applicationStates = new LinkedHashMap<String, ApplicationState>();
+   private Map<String, ApplicationState> applicationStates = new LinkedHashMap<String, ApplicationState>();
 
    public Domain() {
    }
 
    public Domain(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -40,12 +40,12 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Domain addApplicationState(ApplicationState applicationState) {
-      m_applicationStates.put(applicationState.getId(), applicationState);
+      applicationStates.put(applicationState.getId(), applicationState);
       return this;
    }
 
    public Domain addMachineState(MachineState machineState) {
-      m_machineStates.put(machineState.getId(), machineState);
+      machineStates.put(machineState.getId(), machineState);
       return this;
    }
 
@@ -65,23 +65,23 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public ApplicationState findApplicationState(String id) {
-      return m_applicationStates.get(id);
+      return applicationStates.get(id);
    }
 
    public MachineState findMachineState(String id) {
-      return m_machineStates.get(id);
+      return machineStates.get(id);
    }
 
    public ApplicationState findOrCreateApplicationState(String id) {
-      ApplicationState applicationState = m_applicationStates.get(id);
+      ApplicationState applicationState = applicationStates.get(id);
 
       if (applicationState == null) {
-         synchronized (m_applicationStates) {
-            applicationState = m_applicationStates.get(id);
+         synchronized (applicationStates) {
+            applicationState = applicationStates.get(id);
 
             if (applicationState == null) {
                applicationState = new ApplicationState(id);
-               m_applicationStates.put(id, applicationState);
+               applicationStates.put(id, applicationState);
             }
          }
       }
@@ -90,15 +90,15 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public MachineState findOrCreateMachineState(String id) {
-      MachineState machineState = m_machineStates.get(id);
+      MachineState machineState = machineStates.get(id);
 
       if (machineState == null) {
-         synchronized (m_machineStates) {
-            machineState = m_machineStates.get(id);
+         synchronized (machineStates) {
+            machineState = machineStates.get(id);
 
             if (machineState == null) {
                machineState = new MachineState(id);
-               m_machineStates.put(id, machineState);
+               machineStates.put(id, machineState);
             }
          }
       }
@@ -107,51 +107,51 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Map<String, ApplicationState> getApplicationStates() {
-      return m_applicationStates;
+      return applicationStates;
    }
 
    public String getCmdbId() {
-      return m_cmdbId;
+      return cmdbId;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public int getMachineNumber() {
-      return m_machineNumber;
+      return machineNumber;
    }
 
    public Map<String, MachineState> getMachineStates() {
-      return m_machineStates;
+      return machineStates;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Domain other) {
-      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, id, other.getId());
 
-      m_machineNumber = other.getMachineNumber();
+      machineNumber = other.getMachineNumber();
 
       if (other.getCmdbId() != null) {
-         m_cmdbId = other.getCmdbId();
+         cmdbId = other.getCmdbId();
       }
    }
 
    public ApplicationState removeApplicationState(String id) {
-      return m_applicationStates.remove(id);
+      return applicationStates.remove(id);
    }
 
    public MachineState removeMachineState(String id) {
-      return m_machineStates.remove(id);
+      return machineStates.remove(id);
    }
 
 }

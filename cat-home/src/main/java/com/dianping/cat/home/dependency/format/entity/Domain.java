@@ -6,13 +6,13 @@ import com.dianping.cat.home.dependency.format.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private Integer m_colInside;
+   private Integer colInside;
 
    public Domain() {
    }
@@ -43,19 +43,19 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Integer getColInside() {
-      return m_colInside;
+      return colInside;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
-      hash = hash * 31 + (m_colInside == null ? 0 : m_colInside.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
+      hash = hash * 31 + (colInside == null ? 0 : colInside.hashCode());
 
       return hash;
    }
@@ -63,11 +63,11 @@ public class Domain extends BaseEntity<Domain> {
    @Override
    public void mergeAttributes(Domain other) {
       if (other.getId() != null) {
-         m_id = other.getId();
+         id = other.getId();
       }
 
       if (other.getColInside() != null) {
-         m_colInside = other.getColInside();
+         colInside = other.getColInside();
       }
    }
 

@@ -12,24 +12,24 @@ import com.dianping.cat.home.storage.alert.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Operation extends BaseEntity<Operation> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private int m_level;
+   private int level;
 
    @Setter
-   private int m_count;
+   private int count;
 
-   private Map<String, Target> m_targets = new LinkedHashMap<String, Target>();
+   private Map<String, Target> targets = new LinkedHashMap<String, Target>();
 
    public Operation() {
    }
 
    public Operation(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -38,7 +38,7 @@ public class Operation extends BaseEntity<Operation> {
    }
 
    public Operation addTarget(Target target) {
-      m_targets.put(target.getId(), target);
+      targets.put(target.getId(), target);
       return this;
    }
 
@@ -58,19 +58,19 @@ public class Operation extends BaseEntity<Operation> {
    }
 
    public Target findTarget(String id) {
-      return m_targets.get(id);
+      return targets.get(id);
    }
 
    public Target findOrCreateTarget(String id) {
-      Target target = m_targets.get(id);
+      Target target = targets.get(id);
 
       if (target == null) {
-         synchronized (m_targets) {
-            target = m_targets.get(id);
+         synchronized (targets) {
+            target = targets.get(id);
 
             if (target == null) {
                target = new Target(id);
-               m_targets.put(id, target);
+               targets.put(id, target);
             }
          }
       }
@@ -79,51 +79,51 @@ public class Operation extends BaseEntity<Operation> {
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public int getLevel() {
-      return m_level;
+      return level;
    }
 
    public Map<String, Target> getTargets() {
-      return m_targets;
+      return targets;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Operation incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Operation incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    @Override
    public void mergeAttributes(Operation other) {
-      assertAttributeEquals(other, ENTITY_OPERATION, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_OPERATION, ATTR_ID, id, other.getId());
 
-      m_level = other.getLevel();
+      level = other.getLevel();
 
-      m_count = other.getCount();
+      count = other.getCount();
    }
 
    public Target removeTarget(String id) {
-      return m_targets.remove(id);
+      return targets.remove(id);
    }
 
 }

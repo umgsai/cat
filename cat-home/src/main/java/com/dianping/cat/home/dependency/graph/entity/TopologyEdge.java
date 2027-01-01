@@ -9,43 +9,43 @@ import com.dianping.cat.home.dependency.graph.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class TopologyEdge extends BaseEntity<TopologyEdge> {
    @Setter
-   private String m_key;
+   private String key;
 
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private String m_target;
+   private String target;
 
    @Setter
-   private boolean m_opposite;
+   private boolean opposite;
 
    @Setter
-   private int m_weight;
+   private int weight;
 
    @Setter
-   private int m_status;
+   private int status;
 
    @Setter
-   private String m_des = "";
+   private String des = "";
 
    @Setter
-   private String m_link = "";
+   private String link = "";
 
    @Setter
-   private String m_self;
+   private String self;
 
    @Setter
-   private boolean m_dashed = false;
+   private boolean dashed = false;
 
    public TopologyEdge() {
    }
 
    public TopologyEdge(String key) {
-      m_key = key;
+      this.key = key;
    }
 
    @Override
@@ -69,93 +69,93 @@ public class TopologyEdge extends BaseEntity<TopologyEdge> {
    }
 
    public boolean getDashed() {
-      return m_dashed;
+      return dashed;
    }
 
    public String getDes() {
-      return m_des;
+      return des;
    }
 
    public String getKey() {
-      return m_key;
+      return key;
    }
 
    public String getLink() {
-      return m_link;
+      return link;
    }
 
    public boolean getOpposite() {
-      return m_opposite;
+      return opposite;
    }
 
    public String getSelf() {
-      return m_self;
+      return self;
    }
 
    public int getStatus() {
-      return m_status;
+      return status;
    }
 
    public String getTarget() {
-      return m_target;
+      return target;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    public int getWeight() {
-      return m_weight;
+      return weight;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_key == null ? 0 : m_key.hashCode());
+      hash = hash * 31 + (key == null ? 0 : key.hashCode());
 
       return hash;
    }
 
    public boolean isDashed() {
-      return m_dashed;
+      return dashed;
    }
 
    public boolean isOpposite() {
-      return m_opposite;
+      return opposite;
    }
 
    @Override
    public void mergeAttributes(TopologyEdge other) {
-      assertAttributeEquals(other, ENTITY_TOPOLOGY_EDGE, ATTR_KEY, m_key, other.getKey());
+      assertAttributeEquals(other, ENTITY_TOPOLOGY_EDGE, ATTR_KEY, key, other.getKey());
 
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
 
       if (other.getTarget() != null) {
-         m_target = other.getTarget();
+         target = other.getTarget();
       }
 
-      m_opposite = other.getOpposite();
+      opposite = other.getOpposite();
 
-      m_weight = other.getWeight();
+      weight = other.getWeight();
 
-      m_status = other.getStatus();
+      status = other.getStatus();
 
       if (other.getDes() != null) {
-         m_des = other.getDes();
+         des = other.getDes();
       }
 
       if (other.getLink() != null) {
-         m_link = other.getLink();
+         link = other.getLink();
       }
 
       if (other.getSelf() != null) {
-         m_self = other.getSelf();
+         self = other.getSelf();
       }
 
-      m_dashed = other.getDashed();
+      dashed = other.getDashed();
    }
 
 }

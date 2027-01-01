@@ -9,25 +9,25 @@ import com.dianping.cat.configuration.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Server extends BaseEntity<Server> {
    @Setter
-   private String m_ip;
+   private String ip;
 
    @Setter
-   private int m_port = 2280;
+   private int port = 2280;
 
    @Setter
-   private int m_httpPort = 8080;
+   private int httpPort = 8080;
 
    @Setter
-   private boolean m_enabled = true;
+   private boolean enabled = true;
 
    public Server() {
    }
 
    public Server(String ip) {
-      m_ip = ip;
+      this.ip = ip;
    }
 
    @Override
@@ -51,43 +51,43 @@ public class Server extends BaseEntity<Server> {
    }
 
    public boolean getEnabled() {
-      return m_enabled;
+      return enabled;
    }
 
    public int getHttpPort() {
-      return m_httpPort;
+      return httpPort;
    }
 
    public String getIp() {
-      return m_ip;
+      return ip;
    }
 
    public int getPort() {
-      return m_port;
+      return port;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_ip == null ? 0 : m_ip.hashCode());
+      hash = hash * 31 + (ip == null ? 0 : ip.hashCode());
 
       return hash;
    }
 
    public boolean isEnabled() {
-      return m_enabled;
+      return enabled;
    }
 
    @Override
    public void mergeAttributes(Server other) {
-      assertAttributeEquals(other, ENTITY_SERVER, ATTR_IP, m_ip, other.getIp());
+      assertAttributeEquals(other, ENTITY_SERVER, ATTR_IP, ip, other.getIp());
 
-      m_port = other.getPort();
+      port = other.getPort();
 
-      m_httpPort = other.getHttpPort();
+      httpPort = other.getHttpPort();
 
-      m_enabled = other.getEnabled();
+      enabled = other.getEnabled();
    }
 
 }

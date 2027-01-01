@@ -12,21 +12,21 @@ import com.dianping.cat.home.router.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class ServerGroup extends BaseEntity<ServerGroup> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_title;
+   private String title;
 
-   private Map<String, GroupServer> m_groupServers = new LinkedHashMap<String, GroupServer>();
+   private Map<String, GroupServer> groupServers = new LinkedHashMap<String, GroupServer>();
 
    public ServerGroup() {
    }
 
    public ServerGroup(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -35,7 +35,7 @@ public class ServerGroup extends BaseEntity<ServerGroup> {
    }
 
    public ServerGroup addGroupServer(GroupServer groupServer) {
-      m_groupServers.put(groupServer.getId(), groupServer);
+      groupServers.put(groupServer.getId(), groupServer);
       return this;
    }
 
@@ -55,19 +55,19 @@ public class ServerGroup extends BaseEntity<ServerGroup> {
    }
 
    public GroupServer findGroupServer(String id) {
-      return m_groupServers.get(id);
+      return groupServers.get(id);
    }
 
    public GroupServer findOrCreateGroupServer(String id) {
-      GroupServer groupServer = m_groupServers.get(id);
+      GroupServer groupServer = groupServers.get(id);
 
       if (groupServer == null) {
-         synchronized (m_groupServers) {
-            groupServer = m_groupServers.get(id);
+         synchronized (groupServers) {
+            groupServer = groupServers.get(id);
 
             if (groupServer == null) {
                groupServer = new GroupServer(id);
-               m_groupServers.put(id, groupServer);
+               groupServers.put(id, groupServer);
             }
          }
       }
@@ -76,37 +76,37 @@ public class ServerGroup extends BaseEntity<ServerGroup> {
    }
 
    public Map<String, GroupServer> getGroupServers() {
-      return m_groupServers;
+      return groupServers;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getTitle() {
-      return m_title;
+      return title;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(ServerGroup other) {
-      assertAttributeEquals(other, ENTITY_SERVER_GROUP, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_SERVER_GROUP, ATTR_ID, id, other.getId());
 
       if (other.getTitle() != null) {
-         m_title = other.getTitle();
+         title = other.getTitle();
       }
    }
 
    public GroupServer removeGroupServer(String id) {
-      return m_groupServers.remove(id);
+      return groupServers.remove(id);
    }
 
 }

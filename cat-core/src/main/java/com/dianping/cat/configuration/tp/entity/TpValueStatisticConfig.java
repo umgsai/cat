@@ -7,7 +7,7 @@ import com.dianping.cat.configuration.tp.BaseEntity;
 import com.dianping.cat.configuration.tp.IVisitor;
 
 public class TpValueStatisticConfig extends BaseEntity<TpValueStatisticConfig> {
-   private Map<String, Domain> m_domains = new LinkedHashMap<String, Domain>();
+   private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
    public TpValueStatisticConfig() {
    }
@@ -18,7 +18,7 @@ public class TpValueStatisticConfig extends BaseEntity<TpValueStatisticConfig> {
    }
 
    public TpValueStatisticConfig addDomain(Domain domain) {
-      m_domains.put(domain.getId(), domain);
+      domains.put(domain.getId(), domain);
       return this;
    }
 
@@ -39,19 +39,19 @@ public class TpValueStatisticConfig extends BaseEntity<TpValueStatisticConfig> {
    }
 
    public Domain findDomain(String id) {
-      return m_domains.get(id);
+      return domains.get(id);
    }
 
    public Domain findOrCreateDomain(String id) {
-      Domain domain = m_domains.get(id);
+      Domain domain = domains.get(id);
 
       if (domain == null) {
-         synchronized (m_domains) {
-            domain = m_domains.get(id);
+         synchronized (domains) {
+            domain = domains.get(id);
 
             if (domain == null) {
                domain = new Domain(id);
-               m_domains.put(id, domain);
+               domains.put(id, domain);
             }
          }
       }
@@ -60,14 +60,14 @@ public class TpValueStatisticConfig extends BaseEntity<TpValueStatisticConfig> {
    }
 
    public Map<String, Domain> getDomains() {
-      return m_domains;
+      return domains;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domains == null ? 0 : m_domains.hashCode());
+      hash = hash * 31 + (domains == null ? 0 : domains.hashCode());
 
       return hash;
    }
@@ -77,7 +77,7 @@ public class TpValueStatisticConfig extends BaseEntity<TpValueStatisticConfig> {
    }
 
    public Domain removeDomain(String id) {
-      return m_domains.remove(id);
+      return domains.remove(id);
    }
 
 }

@@ -11,16 +11,16 @@ import com.dianping.cat.consumer.event.model.entity.Range;
 import com.dianping.cat.consumer.event.model.entity.StatusCode;
 
 public class DefaultLinker implements ILinker {
-   private boolean m_deferrable;
+   private boolean deferrable;
 
-   private List<Runnable> m_deferedJobs = new ArrayList<Runnable>();
+   private List<Runnable> deferedJobs = new ArrayList<Runnable>();
 
    public DefaultLinker(boolean deferrable) {
-      m_deferrable = deferrable;
+      this.deferrable = deferrable;
    }
 
    public void finish() {
-      for (Runnable job : m_deferedJobs) {
+      for (Runnable job : deferedJobs) {
          job.run();
       }
    }
@@ -39,8 +39,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onMachine(final EventReport parent, final Machine machine) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addMachine(machine);
@@ -55,8 +55,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onName(final EventType parent, final EventName name) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addName(name);
@@ -71,8 +71,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onRange(final EventName parent, final Range range) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addRange(range);
@@ -87,8 +87,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onStatusCode(final EventName parent, final StatusCode statusCode) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addStatusCode(statusCode);
@@ -103,8 +103,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onType(final Machine parent, final EventType type) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addType(type);

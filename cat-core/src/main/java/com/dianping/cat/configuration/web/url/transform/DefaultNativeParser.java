@@ -12,12 +12,12 @@ import com.dianping.cat.configuration.web.url.entity.UrlPattern;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static UrlPattern parse(byte[] data) {
@@ -38,7 +38,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return urlPattern;
    }
 
@@ -114,13 +114,13 @@ public class DefaultNativeParser implements IVisitor {
               PatternItem patternItem = new PatternItem();
 
               visitPatternItem(patternItem);
-              m_linker.onPatternItem(urlPattern, patternItem);
+              linker.onPatternItem(urlPattern, patternItem);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  PatternItem patternItem = new PatternItem();
 
                  visitPatternItem(patternItem);
-                 m_linker.onPatternItem(urlPattern, patternItem);
+                 linker.onPatternItem(urlPattern, patternItem);
                }
             }
             break;
@@ -129,13 +129,13 @@ public class DefaultNativeParser implements IVisitor {
               Code code = new Code();
 
               visitCode(code);
-              m_linker.onCode(urlPattern, code);
+              linker.onCode(urlPattern, code);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Code code = new Code();
 
                  visitCode(code);
-                 m_linker.onCode(urlPattern, code);
+                 linker.onCode(urlPattern, code);
                }
             }
             break;
@@ -152,7 +152,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -160,7 +160,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -171,7 +171,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

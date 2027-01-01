@@ -36,21 +36,21 @@ import lombok.experimental.Accessors;
 
 public class DistributionDetailVisitor extends BaseVisitor {
 
-	private String m_type;
+	private String type;
 
-	private String m_name;
+	private String name;
 
-	private String m_ip;
+	private String ip;
 
-	private List<DistributionDetail> m_details = new ArrayList<DistributionDetail>();
+	private List<DistributionDetail> details = new ArrayList<DistributionDetail>();
 
 	public DistributionDetailVisitor(String type, String name) {
-		m_type = type;
-		m_name = name;
+		this.type = type;
+		this.name = name;
 	}
 
 	public List<DistributionDetail> getDetails() {
-		Collections.sort(m_details, new Comparator<DistributionDetail>() {
+		Collections.sort(details, new Comparator<DistributionDetail>() {
 
 			@Override
 			public int compare(DistributionDetail o1, DistributionDetail o2) {
@@ -65,13 +65,13 @@ public class DistributionDetailVisitor extends BaseVisitor {
 				}
 			}
 		});
-		return m_details;
+		return details;
 	}
 
 	@Override
 	public void visitMachine(Machine machine) {
 		if (!Constants.ALL.equals(machine.getIp())) {
-			m_ip = machine.getIp();
+			ip = machine.getIp();
 
 			super.visitMachine(machine);
 		}
@@ -79,87 +79,87 @@ public class DistributionDetailVisitor extends BaseVisitor {
 
 	@Override
 	public void visitName(TransactionName name) {
-		if (m_name.equals(name.getId())) {
+		if (this.name.equals(name.getId())) {
 			DistributionDetail detail = new DistributionDetail();
 
 			detail.setTotalCount(name.getTotalCount()).setFailCount(name.getFailCount()).setFailPercent(name.getFailPercent())
-									.setIp(m_ip).setAvg(name.getAvg()).setMin(name.getMin()).setMax(name.getMax()).setStd(name.getStd());
-			m_details.add(detail);
+									.setIp(ip).setAvg(name.getAvg()).setMin(name.getMin()).setMax(name.getMax()).setStd(name.getStd());
+			details.add(detail);
 		}
 	}
 
 	@Override
 	public void visitType(TransactionType type) {
-		if (m_type != null && m_type.equals(type.getId())) {
-			if (StringUtils.isEmpty(m_name)) {
+		if (this.type != null && this.type.equals(type.getId())) {
+			if (StringUtils.isEmpty(name)) {
 				DistributionDetail detail = new DistributionDetail();
 
 				detail.setTotalCount(type.getTotalCount()).setFailCount(type.getFailCount()).setFailPercent(type.getFailPercent())
-										.setIp(m_ip).setAvg(type.getAvg()).setMin(type.getMin()).setMax(type.getMax()).setStd(type.getStd());
-				m_details.add(detail);
+										.setIp(ip).setAvg(type.getAvg()).setMin(type.getMin()).setMax(type.getMax()).setStd(type.getStd());
+				details.add(detail);
 			} else {
 				super.visitType(type);
 			}
 		}
 	}
 
-	@Accessors(chain = true, prefix = "m_")
+	@Accessors(chain = true)
 	public class DistributionDetail {
 
 		@Setter
-		private String m_ip;
+		private String ip;
 
 		@Setter
-		private long m_totalCount;
+		private long totalCount;
 
 		@Setter
-		private long m_failCount;
+		private long failCount;
 
 		@Setter
-		private double m_failPercent;
+		private double failPercent;
 
 		@Setter
-		private double m_min;
+		private double min;
 
 		@Setter
-		private double m_max;
+		private double max;
 
 		@Setter
-		private double m_avg;
+		private double avg;
 
 		@Setter
-		private double m_std;
+		private double std;
 
 		public double getAvg() {
-			return m_avg;
+			return avg;
 		}
 
 		public long getFailCount() {
-			return m_failCount;
+			return failCount;
 		}
 
 		public double getFailPercent() {
-			return m_failPercent;
+			return failPercent;
 		}
 
 		public String getIp() {
-			return m_ip;
+			return ip;
 		}
 
 		public double getMax() {
-			return m_max;
+			return max;
 		}
 
 		public double getMin() {
-			return m_min;
+			return min;
 		}
 
 		public double getStd() {
-			return m_std;
+			return std;
 		}
 
 		public long getTotalCount() {
-			return m_totalCount;
+			return totalCount;
 		}
 
 	}

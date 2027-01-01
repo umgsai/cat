@@ -9,17 +9,17 @@ import com.dianping.cat.consumer.problem.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Entry extends BaseEntity<Entry> {
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private String m_status;
+   private String status;
 
-   private Map<Integer, Duration> m_durations = new LinkedHashMap<Integer, Duration>();
+   private Map<Integer, Duration> durations = new LinkedHashMap<Integer, Duration>();
 
-   private Map<String, JavaThread> m_threads = new LinkedHashMap<String, JavaThread>();
+   private Map<String, JavaThread> threads = new LinkedHashMap<String, JavaThread>();
 
    public Entry() {
    }
@@ -30,12 +30,12 @@ public class Entry extends BaseEntity<Entry> {
    }
 
    public Entry addDuration(Duration duration) {
-      m_durations.put(duration.getValue(), duration);
+      durations.put(duration.getValue(), duration);
       return this;
    }
 
    public Entry addThread(JavaThread thread) {
-      m_threads.put(thread.getId(), thread);
+      threads.put(thread.getId(), thread);
       return this;
    }
 
@@ -68,23 +68,23 @@ public class Entry extends BaseEntity<Entry> {
    }
 
    public Duration findDuration(int value) {
-      return m_durations.get(value);
+      return durations.get(value);
    }
 
    public JavaThread findThread(String id) {
-      return m_threads.get(id);
+      return threads.get(id);
    }
 
    public Duration findOrCreateDuration(int value) {
-      Duration duration = m_durations.get(value);
+      Duration duration = durations.get(value);
 
       if (duration == null) {
-         synchronized (m_durations) {
-            duration = m_durations.get(value);
+         synchronized (durations) {
+            duration = durations.get(value);
 
             if (duration == null) {
                duration = new Duration(value);
-               m_durations.put(value, duration);
+               durations.put(value, duration);
             }
          }
       }
@@ -93,15 +93,15 @@ public class Entry extends BaseEntity<Entry> {
    }
 
    public JavaThread findOrCreateThread(String id) {
-      JavaThread thread = m_threads.get(id);
+      JavaThread thread = threads.get(id);
 
       if (thread == null) {
-         synchronized (m_threads) {
-            thread = m_threads.get(id);
+         synchronized (threads) {
+            thread = threads.get(id);
 
             if (thread == null) {
                thread = new JavaThread(id);
-               m_threads.put(id, thread);
+               threads.put(id, thread);
             }
          }
       }
@@ -110,29 +110,29 @@ public class Entry extends BaseEntity<Entry> {
    }
 
    public Map<Integer, Duration> getDurations() {
-      return m_durations;
+      return durations;
    }
 
    public String getStatus() {
-      return m_status;
+      return status;
    }
 
    public Map<String, JavaThread> getThreads() {
-      return m_threads;
+      return threads;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_type == null ? 0 : m_type.hashCode());
-      hash = hash * 31 + (m_status == null ? 0 : m_status.hashCode());
-      hash = hash * 31 + (m_durations == null ? 0 : m_durations.hashCode());
-      hash = hash * 31 + (m_threads == null ? 0 : m_threads.hashCode());
+      hash = hash * 31 + (type == null ? 0 : type.hashCode());
+      hash = hash * 31 + (status == null ? 0 : status.hashCode());
+      hash = hash * 31 + (durations == null ? 0 : durations.hashCode());
+      hash = hash * 31 + (threads == null ? 0 : threads.hashCode());
 
       return hash;
    }
@@ -140,20 +140,20 @@ public class Entry extends BaseEntity<Entry> {
    @Override
    public void mergeAttributes(Entry other) {
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
 
       if (other.getStatus() != null) {
-         m_status = other.getStatus();
+         status = other.getStatus();
       }
    }
 
    public Duration removeDuration(int value) {
-      return m_durations.remove(value);
+      return durations.remove(value);
    }
 
    public JavaThread removeThread(String id) {
-      return m_threads.remove(id);
+      return threads.remove(id);
    }
 
 }

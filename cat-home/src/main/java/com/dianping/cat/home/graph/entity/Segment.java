@@ -9,31 +9,31 @@ import com.dianping.cat.home.graph.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_category;
+   private String category;
 
    @Setter
-   private String m_measure;
+   private String measure;
 
    @Setter
-   private String m_endPoint;
+   private String endPoint;
 
    @Setter
-   private String m_tags;
+   private String tags;
 
    @Setter
-   private String m_type;
+   private String type;
 
    public Segment() {
    }
 
    public Segment(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -57,60 +57,60 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public String getCategory() {
-      return m_category;
+      return category;
    }
 
    public String getEndPoint() {
-      return m_endPoint;
+      return endPoint;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getMeasure() {
-      return m_measure;
+      return measure;
    }
 
    public String getTags() {
-      return m_tags;
+      return tags;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Segment other) {
-      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, id, other.getId());
 
       if (other.getCategory() != null) {
-         m_category = other.getCategory();
+         category = other.getCategory();
       }
 
       if (other.getMeasure() != null) {
-         m_measure = other.getMeasure();
+         measure = other.getMeasure();
       }
 
       if (other.getEndPoint() != null) {
-         m_endPoint = other.getEndPoint();
+         endPoint = other.getEndPoint();
       }
 
       if (other.getTags() != null) {
-         m_tags = other.getTags();
+         tags = other.getTags();
       }
 
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
    }
 

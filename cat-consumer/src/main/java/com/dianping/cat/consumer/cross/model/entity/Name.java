@@ -9,34 +9,34 @@ import com.dianping.cat.consumer.cross.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Name extends BaseEntity<Name> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_totalCount;
+   private long totalCount;
 
    @Setter
-   private int m_failCount;
+   private int failCount;
 
    @Setter
-   private double m_failPercent;
+   private double failPercent;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private double m_tps;
+   private double tps;
 
    public Name() {
    }
 
    public Name(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -60,77 +60,77 @@ public class Name extends BaseEntity<Name> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public int getFailCount() {
-      return m_failCount;
+      return failCount;
    }
 
    public double getFailPercent() {
-      return m_failPercent;
+      return failPercent;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    public long getTotalCount() {
-      return m_totalCount;
+      return totalCount;
    }
 
    public double getTps() {
-      return m_tps;
+      return tps;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Name incFailCount() {
-      m_failCount++;
+      failCount++;
       return this;
    }
 
    public Name incFailCount(int failCount) {
-      m_failCount += failCount;
+      this.failCount += failCount;
       return this;
    }
 
    public Name incTotalCount() {
-      m_totalCount++;
+      totalCount++;
       return this;
    }
 
    public Name incTotalCount(long totalCount) {
-      m_totalCount += totalCount;
+      this.totalCount += totalCount;
       return this;
    }
 
    @Override
    public void mergeAttributes(Name other) {
-      assertAttributeEquals(other, ENTITY_NAME, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_NAME, ATTR_ID, id, other.getId());
 
-      m_totalCount = other.getTotalCount();
+      totalCount = other.getTotalCount();
 
-      m_failCount = other.getFailCount();
+      failCount = other.getFailCount();
 
-      m_failPercent = other.getFailPercent();
+      failPercent = other.getFailPercent();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_tps = other.getTps();
+      tps = other.getTps();
    }
 
 }

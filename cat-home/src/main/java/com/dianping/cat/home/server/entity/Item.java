@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Item extends BaseEntity<Item> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private Map<String, Segment> m_segments = new LinkedHashMap<String, Segment>();
+   private Map<String, Segment> segments = new LinkedHashMap<String, Segment>();
 
    public Item() {
    }
 
    public Item(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Item extends BaseEntity<Item> {
    }
 
    public Item addSegment(Segment segment) {
-      m_segments.put(segment.getId(), segment);
+      segments.put(segment.getId(), segment);
       return this;
    }
 
@@ -52,19 +52,19 @@ public class Item extends BaseEntity<Item> {
    }
 
    public Segment findSegment(String id) {
-      return m_segments.get(id);
+      return segments.get(id);
    }
 
    public Segment findOrCreateSegment(String id) {
-      Segment segment = m_segments.get(id);
+      Segment segment = segments.get(id);
 
       if (segment == null) {
-         synchronized (m_segments) {
-            segment = m_segments.get(id);
+         synchronized (segments) {
+            segment = segments.get(id);
 
             if (segment == null) {
                segment = new Segment(id);
-               m_segments.put(id, segment);
+               segments.put(id, segment);
             }
          }
       }
@@ -73,30 +73,30 @@ public class Item extends BaseEntity<Item> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Segment> getSegments() {
-      return m_segments;
+      return segments;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Item other) {
-      assertAttributeEquals(other, ENTITY_ITEM, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_ITEM, ATTR_ID, id, other.getId());
 
    }
 
    public Segment removeSegment(String id) {
-      return m_segments.remove(id);
+      return segments.remove(id);
    }
 
 }

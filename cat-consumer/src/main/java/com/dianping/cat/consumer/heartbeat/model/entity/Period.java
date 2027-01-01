@@ -14,67 +14,67 @@ import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Period extends BaseEntity<Period> {
    @Setter
-   private int m_minute;
+   private int minute;
 
    @Setter
-   private int m_threadCount;
+   private int threadCount;
 
    @Setter
-   private int m_daemonCount;
+   private int daemonCount;
 
    @Setter
-   private int m_totalStartedCount;
+   private int totalStartedCount;
 
    @Setter
-   private int m_catThreadCount;
+   private int catThreadCount;
 
    @Setter
-   private int m_pigeonThreadCount;
+   private int pigeonThreadCount;
 
    @Setter
-   private int m_httpThreadCount;
+   private int httpThreadCount;
 
    @Setter
-   private long m_newGcCount;
+   private long newGcCount;
 
    @Setter
-   private long m_oldGcCount;
+   private long oldGcCount;
 
    @Setter
-   private long m_memoryFree;
+   private long memoryFree;
 
    @Setter
-   private long m_heapUsage;
+   private long heapUsage;
 
    @Setter
-   private long m_noneHeapUsage;
+   private long noneHeapUsage;
 
    @Setter
-   private double m_systemLoadAverage;
+   private double systemLoadAverage;
 
    @Setter
-   private long m_catMessageProduced;
+   private long catMessageProduced;
 
    @Setter
-   private long m_catMessageOverflow;
+   private long catMessageOverflow;
 
    @Setter
-   private double m_catMessageSize;
+   private double catMessageSize;
 
-   private List<Disk> m_disks = new ArrayList<Disk>();
+   private List<Disk> disks = new ArrayList<Disk>();
 
-   private Map<String, Extension> m_extensions = new LinkedHashMap<String, Extension>();
+   private Map<String, Extension> extensions = new LinkedHashMap<String, Extension>();
 
-   private Map<String, String> m_dynamicAttributes = new LinkedHashMap<String, String>();
+   private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public Period() {
    }
 
    public Period(int minute) {
-      m_minute = minute;
+      this.minute = minute;
    }
 
    @Override
@@ -83,12 +83,12 @@ public class Period extends BaseEntity<Period> {
    }
 
    public Period addDisk(Disk disk) {
-      m_disks.add(disk);
+      disks.add(disk);
       return this;
    }
 
    public Period addExtension(Extension extension) {
-      m_extensions.put(extension.getId(), extension);
+      extensions.put(extension.getId(), extension);
       return this;
    }
 
@@ -108,7 +108,7 @@ public class Period extends BaseEntity<Period> {
    }
 
    public Disk findDisk(String path) {
-      for (Disk disk : m_disks) {
+      for (Disk disk : disks) {
          if (!equals(disk.getPath(), path)) {
             continue;
          }
@@ -120,19 +120,19 @@ public class Period extends BaseEntity<Period> {
    }
 
    public Extension findExtension(String id) {
-      return m_extensions.get(id);
+      return extensions.get(id);
    }
 
    public Extension findOrCreateExtension(String id) {
-      Extension extension = m_extensions.get(id);
+      Extension extension = extensions.get(id);
 
       if (extension == null) {
-         synchronized (m_extensions) {
-            extension = m_extensions.get(id);
+         synchronized (extensions) {
+            extension = extensions.get(id);
 
             if (extension == null) {
                extension = new Extension(id);
-               m_extensions.put(id, extension);
+               extensions.put(id, extension);
             }
          }
       }
@@ -141,155 +141,155 @@ public class Period extends BaseEntity<Period> {
    }
 
    public String getDynamicAttribute(String name) {
-      return m_dynamicAttributes.get(name);
+      return dynamicAttributes.get(name);
    }
 
    public Map<String, String> getDynamicAttributes() {
-      return m_dynamicAttributes;
+      return dynamicAttributes;
    }
 
    public long getCatMessageOverflow() {
-      return m_catMessageOverflow;
+      return catMessageOverflow;
    }
 
    public long getCatMessageProduced() {
-      return m_catMessageProduced;
+      return catMessageProduced;
    }
 
    public double getCatMessageSize() {
-      return m_catMessageSize;
+      return catMessageSize;
    }
 
    public int getCatThreadCount() {
-      return m_catThreadCount;
+      return catThreadCount;
    }
 
    public int getDaemonCount() {
-      return m_daemonCount;
+      return daemonCount;
    }
 
    public List<Disk> getDisks() {
-      return m_disks;
+      return disks;
    }
 
    public Map<String, Extension> getExtensions() {
-      return m_extensions;
+      return extensions;
    }
 
    public long getHeapUsage() {
-      return m_heapUsage;
+      return heapUsage;
    }
 
    public int getHttpThreadCount() {
-      return m_httpThreadCount;
+      return httpThreadCount;
    }
 
    public long getMemoryFree() {
-      return m_memoryFree;
+      return memoryFree;
    }
 
    public int getMinute() {
-      return m_minute;
+      return minute;
    }
 
    public long getNewGcCount() {
-      return m_newGcCount;
+      return newGcCount;
    }
 
    public long getNoneHeapUsage() {
-      return m_noneHeapUsage;
+      return noneHeapUsage;
    }
 
    public long getOldGcCount() {
-      return m_oldGcCount;
+      return oldGcCount;
    }
 
    public int getPigeonThreadCount() {
-      return m_pigeonThreadCount;
+      return pigeonThreadCount;
    }
 
    public double getSystemLoadAverage() {
-      return m_systemLoadAverage;
+      return systemLoadAverage;
    }
 
    public int getThreadCount() {
-      return m_threadCount;
+      return threadCount;
    }
 
    public int getTotalStartedCount() {
-      return m_totalStartedCount;
+      return totalStartedCount;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + m_minute;
+      hash = hash * 31 + minute;
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Period other) {
-      assertAttributeEquals(other, ENTITY_PERIOD, ATTR_MINUTE, m_minute, other.getMinute());
+      assertAttributeEquals(other, ENTITY_PERIOD, ATTR_MINUTE, minute, other.getMinute());
 
       for (Map.Entry<String, String> e : other.getDynamicAttributes().entrySet()) {
-         m_dynamicAttributes.put(e.getKey(), e.getValue());
+         dynamicAttributes.put(e.getKey(), e.getValue());
       }
 
-      m_threadCount = other.getThreadCount();
+      threadCount = other.getThreadCount();
 
-      m_daemonCount = other.getDaemonCount();
+      daemonCount = other.getDaemonCount();
 
-      m_totalStartedCount = other.getTotalStartedCount();
+      totalStartedCount = other.getTotalStartedCount();
 
-      m_catThreadCount = other.getCatThreadCount();
+      catThreadCount = other.getCatThreadCount();
 
-      m_pigeonThreadCount = other.getPigeonThreadCount();
+      pigeonThreadCount = other.getPigeonThreadCount();
 
-      m_httpThreadCount = other.getHttpThreadCount();
+      httpThreadCount = other.getHttpThreadCount();
 
-      m_newGcCount = other.getNewGcCount();
+      newGcCount = other.getNewGcCount();
 
-      m_oldGcCount = other.getOldGcCount();
+      oldGcCount = other.getOldGcCount();
 
-      m_memoryFree = other.getMemoryFree();
+      memoryFree = other.getMemoryFree();
 
-      m_heapUsage = other.getHeapUsage();
+      heapUsage = other.getHeapUsage();
 
-      m_noneHeapUsage = other.getNoneHeapUsage();
+      noneHeapUsage = other.getNoneHeapUsage();
 
-      m_systemLoadAverage = other.getSystemLoadAverage();
+      systemLoadAverage = other.getSystemLoadAverage();
 
-      m_catMessageProduced = other.getCatMessageProduced();
+      catMessageProduced = other.getCatMessageProduced();
 
-      m_catMessageOverflow = other.getCatMessageOverflow();
+      catMessageOverflow = other.getCatMessageOverflow();
 
-      m_catMessageSize = other.getCatMessageSize();
+      catMessageSize = other.getCatMessageSize();
    }
 
    public Disk removeDisk(String path) {
-      int len = m_disks.size();
+      int len = disks.size();
 
       for (int i = 0; i < len; i++) {
-         Disk disk = m_disks.get(i);
+         Disk disk = disks.get(i);
 
          if (!equals(disk.getPath(), path)) {
             continue;
          }
 
-         return m_disks.remove(i);
+         return disks.remove(i);
       }
 
       return null;
    }
 
    public Extension removeExtension(String id) {
-      return m_extensions.remove(id);
+      return extensions.remove(id);
    }
 
    public void setDynamicAttribute(String name, String value) {
-      m_dynamicAttributes.put(name, value);
+      dynamicAttributes.put(name, value);
    }
 
 }

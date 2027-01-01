@@ -7,7 +7,7 @@ import com.dianping.cat.alarm.policy.BaseEntity;
 import com.dianping.cat.alarm.policy.IVisitor;
 
 public class AlertPolicy extends BaseEntity<AlertPolicy> {
-   private Map<String, Type> m_types = new LinkedHashMap<String, Type>();
+   private Map<String, Type> types = new LinkedHashMap<String, Type>();
 
    public AlertPolicy() {
    }
@@ -18,7 +18,7 @@ public class AlertPolicy extends BaseEntity<AlertPolicy> {
    }
 
    public AlertPolicy addType(Type type) {
-      m_types.put(type.getId(), type);
+      types.put(type.getId(), type);
       return this;
    }
 
@@ -39,19 +39,19 @@ public class AlertPolicy extends BaseEntity<AlertPolicy> {
    }
 
    public Type findType(String id) {
-      return m_types.get(id);
+      return types.get(id);
    }
 
    public Type findOrCreateType(String id) {
-      Type type = m_types.get(id);
+      Type type = types.get(id);
 
       if (type == null) {
-         synchronized (m_types) {
-            type = m_types.get(id);
+         synchronized (types) {
+            type = types.get(id);
 
             if (type == null) {
                type = new Type(id);
-               m_types.put(id, type);
+               types.put(id, type);
             }
          }
       }
@@ -60,14 +60,14 @@ public class AlertPolicy extends BaseEntity<AlertPolicy> {
    }
 
    public Map<String, Type> getTypes() {
-      return m_types;
+      return types;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_types == null ? 0 : m_types.hashCode());
+      hash = hash * 31 + (types == null ? 0 : types.hashCode());
 
       return hash;
    }
@@ -77,7 +77,7 @@ public class AlertPolicy extends BaseEntity<AlertPolicy> {
    }
 
    public Type removeType(String id) {
-      return m_types.remove(id);
+      return types.remove(id);
    }
 
 }

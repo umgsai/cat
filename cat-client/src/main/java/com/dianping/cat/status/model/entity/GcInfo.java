@@ -6,16 +6,16 @@ import com.dianping.cat.status.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class GcInfo extends BaseEntity<GcInfo> {
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private long m_count;
+   private long count;
 
    @Setter
-   private long m_time;
+   private long time;
 
    public GcInfo() {
    }
@@ -50,24 +50,24 @@ public class GcInfo extends BaseEntity<GcInfo> {
    }
 
    public long getCount() {
-      return m_count;
+      return count;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public long getTime() {
-      return m_time;
+      return time;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_name == null ? 0 : m_name.hashCode());
-      hash = hash * 31 + (int) (m_count ^ (m_count >>> 32));
-      hash = hash * 31 + (int) (m_time ^ (m_time >>> 32));
+      hash = hash * 31 + (name == null ? 0 : name.hashCode());
+      hash = hash * 31 + (int) (count ^ (count >>> 32));
+      hash = hash * 31 + (int) (time ^ (time >>> 32));
 
       return hash;
    }
@@ -75,12 +75,12 @@ public class GcInfo extends BaseEntity<GcInfo> {
    @Override
    public void mergeAttributes(GcInfo other) {
       if (other.getName() != null) {
-         m_name = other.getName();
+         name = other.getName();
       }
 
-      m_count = other.getCount();
+      count = other.getCount();
 
-      m_time = other.getTime();
+      time = other.getTime();
    }
 
 }

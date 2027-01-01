@@ -41,22 +41,22 @@ public class TransactionTrendGraphBuilder {
 
 	public class TransactionReportVisitor extends BaseVisitor {
 
-		private String m_ip;
+		private String ip;
 
-		private String m_type;
+		private String type;
 
-		private String m_name;
+		private String name;
 
-		private Map<String, double[]> m_datas = new HashMap<String, double[]>();
+		private Map<String, double[]> datas = new HashMap<String, double[]>();
 
 		public TransactionReportVisitor(String ip, String type, String name) {
-			m_ip = ip;
-			m_type = type;
-			m_name = name;
+			this.ip = ip;
+			this.type = type;
+			this.name = name;
 		}
 
 		public Map<String, double[]> getDatas() {
-			return m_datas;
+			return datas;
 		}
 
 		private double[] parseToDouble(String str) {
@@ -80,15 +80,15 @@ public class TransactionTrendGraphBuilder {
 
 		private void resolveGraphTrend(GraphTrend graph) {
 			if (graph != null) {
-				m_datas.put(AVG, parseToDouble(graph.getAvg()));
-				m_datas.put(COUNT, parseToDouble(graph.getCount()));
-				m_datas.put(FAIL, parseToDouble(graph.getFails()));
+				datas.put(AVG, parseToDouble(graph.getAvg()));
+				datas.put(COUNT, parseToDouble(graph.getCount()));
+				datas.put(FAIL, parseToDouble(graph.getFails()));
 			}
 		}
 
 		@Override
 		public void visitMachine(Machine machine) {
-			if (machine.getIp().equalsIgnoreCase(m_ip)) {
+			if (machine.getIp().equalsIgnoreCase(ip)) {
 				super.visitMachine(machine);
 			}
 		}
@@ -97,7 +97,7 @@ public class TransactionTrendGraphBuilder {
 		public void visitName(TransactionName name) {
 			String id = name.getId();
 
-			if (id != null && id.equalsIgnoreCase(m_name)) {
+			if (id != null && id.equalsIgnoreCase(this.name)) {
 				resolveGraphTrend(name.getGraphTrend());
 			}
 		}
@@ -106,8 +106,8 @@ public class TransactionTrendGraphBuilder {
 		public void visitType(TransactionType type) {
 			String id = type.getId();
 
-			if (id.equalsIgnoreCase(m_type)) {
-				if (StringUtils.isEmpty(m_name)) {
+			if (id.equalsIgnoreCase(this.type)) {
+				if (StringUtils.isEmpty(name)) {
 					resolveGraphTrend(type.getGraphTrend());
 				} else {
 					super.visitType(type);

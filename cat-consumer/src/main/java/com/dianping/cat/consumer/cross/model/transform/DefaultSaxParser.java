@@ -37,17 +37,17 @@ import com.dianping.cat.consumer.cross.model.entity.Type;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static CrossReport parse(InputStream in) throws SAXException, IOException {
       return parseEntity(CrossReport.class, new InputSource(removeBOM(in)));
@@ -150,19 +150,19 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         Object currentObj = m_objs.pop();
-         String currentTag = m_tags.pop();
+         Object currentObj = objs.pop();
+         String currentTag = tags.pop();
 
          if (currentObj instanceof CrossReport) {
             CrossReport crossReport = (CrossReport) currentObj;
@@ -175,107 +175,107 @@ public class DefaultSaxParser extends DefaultHandler {
          }
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForCrossReport(CrossReport parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_DOMAIN_NAMES.equals(qName) || ELEMENT_DOMAIN.equals(qName) || ELEMENT_IPS.equals(qName) || ELEMENT_IP.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else if (ENTITY_LOCAL.equals(qName)) {
-         Local local = m_maker.buildLocal(attributes);
+         Local local = maker.buildLocal(attributes);
 
-         m_linker.onLocal(parentObj, local);
-         m_objs.push(local);
+         linker.onLocal(parentObj, local);
+         objs.push(local);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under cross-report!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForLocal(Local parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_REMOTE.equals(qName)) {
-         Remote remote = m_maker.buildRemote(attributes);
+         Remote remote = maker.buildRemote(attributes);
 
-         m_linker.onRemote(parentObj, remote);
-         m_objs.push(remote);
+         linker.onRemote(parentObj, remote);
+         objs.push(remote);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under local!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForName(Name parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForRemote(Remote parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_TYPE.equals(qName)) {
-         Type type = m_maker.buildType(attributes);
+         Type type = maker.buildType(attributes);
 
-         m_linker.onType(parentObj, type);
-         m_objs.push(type);
+         linker.onType(parentObj, type);
+         objs.push(type);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under remote!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForType(Type parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_NAME.equals(qName)) {
-         Name name = m_maker.buildName(attributes);
+         Name name = maker.buildName(attributes);
 
-         m_linker.onName(parentObj, name);
-         m_objs.push(name);
+         linker.onName(parentObj, name);
+         objs.push(name);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under type!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_CROSS_REPORT.equals(qName)) {
-         CrossReport crossReport = m_maker.buildCrossReport(attributes);
+         CrossReport crossReport = maker.buildCrossReport(attributes);
 
-         m_entity = crossReport;
-         m_objs.push(crossReport);
-         m_tags.push(qName);
+         entity = crossReport;
+         objs.push(crossReport);
+         tags.push(qName);
       } else if (ENTITY_LOCAL.equals(qName)) {
-         Local local = m_maker.buildLocal(attributes);
+         Local local = maker.buildLocal(attributes);
 
-         m_entity = local;
-         m_objs.push(local);
-         m_tags.push(qName);
+         entity = local;
+         objs.push(local);
+         tags.push(qName);
       } else if (ENTITY_REMOTE.equals(qName)) {
-         Remote remote = m_maker.buildRemote(attributes);
+         Remote remote = maker.buildRemote(attributes);
 
-         m_entity = remote;
-         m_objs.push(remote);
-         m_tags.push(qName);
+         entity = remote;
+         objs.push(remote);
+         tags.push(qName);
       } else if (ENTITY_TYPE.equals(qName)) {
-         Type type = m_maker.buildType(attributes);
+         Type type = maker.buildType(attributes);
 
-         m_entity = type;
-         m_objs.push(type);
-         m_tags.push(qName);
+         entity = type;
+         objs.push(type);
+         tags.push(qName);
       } else if (ENTITY_NAME.equals(qName)) {
-         Name name = m_maker.buildName(attributes);
+         Name name = maker.buildName(attributes);
 
-         m_entity = name;
-         m_objs.push(name);
-         m_tags.push(qName);
+         entity = name;
+         objs.push(name);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -284,11 +284,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof CrossReport) {
                parseForCrossReport((CrossReport) parent, tag, qName, attributes);
@@ -305,7 +305,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

@@ -7,7 +7,7 @@ import com.dianping.cat.home.heartbeat.BaseEntity;
 import com.dianping.cat.home.heartbeat.IVisitor;
 
 public class HeartbeatDisplayPolicy extends BaseEntity<HeartbeatDisplayPolicy> {
-   private Map<String, Group> m_groups = new LinkedHashMap<String, Group>();
+   private Map<String, Group> groups = new LinkedHashMap<String, Group>();
 
    public HeartbeatDisplayPolicy() {
    }
@@ -18,7 +18,7 @@ public class HeartbeatDisplayPolicy extends BaseEntity<HeartbeatDisplayPolicy> {
    }
 
    public HeartbeatDisplayPolicy addGroup(Group group) {
-      m_groups.put(group.getId(), group);
+      groups.put(group.getId(), group);
       return this;
    }
 
@@ -39,18 +39,18 @@ public class HeartbeatDisplayPolicy extends BaseEntity<HeartbeatDisplayPolicy> {
    }
 
    public Group findGroup(String id) {
-      return m_groups.get(id);
+      return groups.get(id);
    }
 
    public Map<String, Group> getGroups() {
-      return m_groups;
+      return groups;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_groups == null ? 0 : m_groups.hashCode());
+      hash = hash * 31 + (groups == null ? 0 : groups.hashCode());
 
       return hash;
    }
@@ -60,7 +60,7 @@ public class HeartbeatDisplayPolicy extends BaseEntity<HeartbeatDisplayPolicy> {
    }
 
    public Group removeGroup(String id) {
-      return m_groups.remove(id);
+      return groups.remove(id);
    }
 
 }

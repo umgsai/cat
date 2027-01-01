@@ -9,18 +9,18 @@ import com.dianping.cat.configuration.server.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class LongConfig extends BaseEntity<LongConfig> {
    @Setter
-   private int m_defaultUrlThreshold = 1000;
+   private int defaultUrlThreshold = 1000;
 
    @Setter
-   private int m_defaultSqlThreshold = 100;
+   private int defaultSqlThreshold = 100;
 
-   private Map<String, Domain> m_domains = new LinkedHashMap<String, Domain>();
+   private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
    @Setter
-   private int m_defaultServiceThreshold = 50;
+   private int defaultServiceThreshold = 50;
 
    public LongConfig() {
    }
@@ -31,7 +31,7 @@ public class LongConfig extends BaseEntity<LongConfig> {
    }
 
    public LongConfig addDomain(Domain domain) {
-      m_domains.put(domain.getName(), domain);
+      domains.put(domain.getName(), domain);
       return this;
    }
 
@@ -64,48 +64,48 @@ public class LongConfig extends BaseEntity<LongConfig> {
    }
 
    public Domain findDomain(String name) {
-      return m_domains.get(name);
+      return domains.get(name);
    }
 
    public int getDefaultServiceThreshold() {
-      return m_defaultServiceThreshold;
+      return defaultServiceThreshold;
    }
 
    public int getDefaultSqlThreshold() {
-      return m_defaultSqlThreshold;
+      return defaultSqlThreshold;
    }
 
    public int getDefaultUrlThreshold() {
-      return m_defaultUrlThreshold;
+      return defaultUrlThreshold;
    }
 
    public Map<String, Domain> getDomains() {
-      return m_domains;
+      return domains;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + m_defaultUrlThreshold;
-      hash = hash * 31 + m_defaultSqlThreshold;
-      hash = hash * 31 + (m_domains == null ? 0 : m_domains.hashCode());
-      hash = hash * 31 + m_defaultServiceThreshold;
+      hash = hash * 31 + defaultUrlThreshold;
+      hash = hash * 31 + defaultSqlThreshold;
+      hash = hash * 31 + (domains == null ? 0 : domains.hashCode());
+      hash = hash * 31 + defaultServiceThreshold;
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(LongConfig other) {
-      m_defaultUrlThreshold = other.getDefaultUrlThreshold();
+      defaultUrlThreshold = other.getDefaultUrlThreshold();
 
-      m_defaultSqlThreshold = other.getDefaultSqlThreshold();
+      defaultSqlThreshold = other.getDefaultSqlThreshold();
 
-      m_defaultServiceThreshold = other.getDefaultServiceThreshold();
+      defaultServiceThreshold = other.getDefaultServiceThreshold();
    }
 
    public Domain removeDomain(String name) {
-      return m_domains.remove(name);
+      return domains.remove(name);
    }
 
 }

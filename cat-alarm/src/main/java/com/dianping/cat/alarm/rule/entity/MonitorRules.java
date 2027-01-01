@@ -7,7 +7,7 @@ import com.dianping.cat.alarm.rule.BaseEntity;
 import com.dianping.cat.alarm.rule.IVisitor;
 
 public class MonitorRules extends BaseEntity<MonitorRules> {
-   private Map<String, Rule> m_rules = new LinkedHashMap<String, Rule>();
+   private Map<String, Rule> rules = new LinkedHashMap<String, Rule>();
 
    public MonitorRules() {
    }
@@ -18,7 +18,7 @@ public class MonitorRules extends BaseEntity<MonitorRules> {
    }
 
    public MonitorRules addRule(Rule rule) {
-      m_rules.put(rule.getId(), rule);
+      rules.put(rule.getId(), rule);
       return this;
    }
 
@@ -39,19 +39,19 @@ public class MonitorRules extends BaseEntity<MonitorRules> {
    }
 
    public Rule findRule(String id) {
-      return m_rules.get(id);
+      return rules.get(id);
    }
 
    public Rule findOrCreateRule(String id) {
-      Rule rule = m_rules.get(id);
+      Rule rule = rules.get(id);
 
       if (rule == null) {
-         synchronized (m_rules) {
-            rule = m_rules.get(id);
+         synchronized (rules) {
+            rule = rules.get(id);
 
             if (rule == null) {
                rule = new Rule(id);
-               m_rules.put(id, rule);
+               rules.put(id, rule);
             }
          }
       }
@@ -60,14 +60,14 @@ public class MonitorRules extends BaseEntity<MonitorRules> {
    }
 
    public Map<String, Rule> getRules() {
-      return m_rules;
+      return rules;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_rules == null ? 0 : m_rules.hashCode());
+      hash = hash * 31 + (rules == null ? 0 : rules.hashCode());
 
       return hash;
    }
@@ -77,7 +77,7 @@ public class MonitorRules extends BaseEntity<MonitorRules> {
    }
 
    public Rule removeRule(String id) {
-      return m_rules.remove(id);
+      return rules.remove(id);
    }
 
 }

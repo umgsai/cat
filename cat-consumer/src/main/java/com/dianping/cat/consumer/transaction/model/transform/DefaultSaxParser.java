@@ -53,17 +53,17 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static TransactionReport parse(InputStream in) throws SAXException, IOException {
       return parseEntity(TransactionReport.class, new InputSource(removeBOM(in)));
@@ -166,19 +166,19 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         Object currentObj = m_objs.pop();
-         String currentTag = m_tags.pop();
+         Object currentObj = objs.pop();
+         String currentTag = tags.pop();
 
          if (currentObj instanceof TransactionReport) {
             TransactionReport transactionReport = (TransactionReport) currentObj;
@@ -211,217 +211,217 @@ public class DefaultSaxParser extends DefaultHandler {
          }
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForAllDuration(AllDuration parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForDuration(Duration parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForGraph(Graph parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForGraph2(Graph2 parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForGraphTrend(GraphTrend parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForMachine(Machine parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_TYPE.equals(qName)) {
-         TransactionType type = m_maker.buildType(attributes);
+         TransactionType type = maker.buildType(attributes);
 
-         m_linker.onType(parentObj, type);
-         m_objs.push(type);
+         linker.onType(parentObj, type);
+         objs.push(type);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under machine!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForName(TransactionName parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_SUCCESSMESSAGEURL.equals(qName) || ELEMENT_FAILMESSAGEURL.equals(qName) || ELEMENT_LONGESTMESSAGEURL.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else if (ENTITY_RANGE.equals(qName)) {
-         Range range = m_maker.buildRange(attributes);
+         Range range = maker.buildRange(attributes);
 
-         m_linker.onRange(parentObj, range);
-         m_objs.push(range);
+         linker.onRange(parentObj, range);
+         objs.push(range);
       } else if (ENTITY_DURATION.equals(qName)) {
-         Duration duration = m_maker.buildDuration(attributes);
+         Duration duration = maker.buildDuration(attributes);
 
-         m_linker.onDuration(parentObj, duration);
-         m_objs.push(duration);
+         linker.onDuration(parentObj, duration);
+         objs.push(duration);
       } else if (ENTITY_GRAPH.equals(qName)) {
-         Graph graph = m_maker.buildGraph(attributes);
+         Graph graph = maker.buildGraph(attributes);
 
-         m_linker.onGraph(parentObj, graph);
-         m_objs.push(graph);
+         linker.onGraph(parentObj, graph);
+         objs.push(graph);
       } else if (ENTITY_GRAPH_TREND.equals(qName)) {
-         GraphTrend graphTrend = m_maker.buildGraphTrend(attributes);
+         GraphTrend graphTrend = maker.buildGraphTrend(attributes);
 
-         m_linker.onGraphTrend(parentObj, graphTrend);
-         m_objs.push(graphTrend);
+         linker.onGraphTrend(parentObj, graphTrend);
+         objs.push(graphTrend);
       } else if (ENTITY_STATUSCODE.equals(qName)) {
-         StatusCode statusCode = m_maker.buildStatusCode(attributes);
+         StatusCode statusCode = maker.buildStatusCode(attributes);
 
-         m_linker.onStatusCode(parentObj, statusCode);
-         m_objs.push(statusCode);
+         linker.onStatusCode(parentObj, statusCode);
+         objs.push(statusCode);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under name!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForRange(Range parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForRange2(Range2 parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForStatusCode(StatusCode parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForTransactionReport(TransactionReport parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_DOMAIN_NAMES.equals(qName) || ELEMENT_DOMAIN.equals(qName) || ELEMENT_IPS.equals(qName) || ELEMENT_IP.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else if (ENTITY_MACHINE.equals(qName)) {
-         Machine machine = m_maker.buildMachine(attributes);
+         Machine machine = maker.buildMachine(attributes);
 
-         m_linker.onMachine(parentObj, machine);
-         m_objs.push(machine);
+         linker.onMachine(parentObj, machine);
+         objs.push(machine);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under transaction-report!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForType(TransactionType parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_SUCCESSMESSAGEURL.equals(qName) || ELEMENT_FAILMESSAGEURL.equals(qName) || ELEMENT_LONGESTMESSAGEURL.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else if (ENTITY_NAME.equals(qName)) {
-         TransactionName name = m_maker.buildName(attributes);
+         TransactionName name = maker.buildName(attributes);
 
-         m_linker.onName(parentObj, name);
-         m_objs.push(name);
+         linker.onName(parentObj, name);
+         objs.push(name);
       } else if (ENTITY_GRAPH2.equals(qName)) {
-         Graph2 graph2 = m_maker.buildGraph2(attributes);
+         Graph2 graph2 = maker.buildGraph2(attributes);
 
-         m_linker.onGraph2(parentObj, graph2);
-         m_objs.push(graph2);
+         linker.onGraph2(parentObj, graph2);
+         objs.push(graph2);
       } else if (ENTITY_GRAPH_TREND.equals(qName)) {
-         GraphTrend graphTrend = m_maker.buildGraphTrend(attributes);
+         GraphTrend graphTrend = maker.buildGraphTrend(attributes);
 
-         m_linker.onGraphTrend(parentObj, graphTrend);
-         m_objs.push(graphTrend);
+         linker.onGraphTrend(parentObj, graphTrend);
+         objs.push(graphTrend);
       } else if (ENTITY_RANGE2.equals(qName)) {
-         Range2 range2 = m_maker.buildRange2(attributes);
+         Range2 range2 = maker.buildRange2(attributes);
 
-         m_linker.onRange2(parentObj, range2);
-         m_objs.push(range2);
+         linker.onRange2(parentObj, range2);
+         objs.push(range2);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under type!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_TRANSACTION_REPORT.equals(qName)) {
-         TransactionReport transactionReport = m_maker.buildTransactionReport(attributes);
+         TransactionReport transactionReport = maker.buildTransactionReport(attributes);
 
-         m_entity = transactionReport;
-         m_objs.push(transactionReport);
-         m_tags.push(qName);
+         entity = transactionReport;
+         objs.push(transactionReport);
+         tags.push(qName);
       } else if (ENTITY_MACHINE.equals(qName)) {
-         Machine machine = m_maker.buildMachine(attributes);
+         Machine machine = maker.buildMachine(attributes);
 
-         m_entity = machine;
-         m_objs.push(machine);
-         m_tags.push(qName);
+         entity = machine;
+         objs.push(machine);
+         tags.push(qName);
       } else if (ENTITY_TYPE.equals(qName)) {
-         TransactionType type = m_maker.buildType(attributes);
+         TransactionType type = maker.buildType(attributes);
 
-         m_entity = type;
-         m_objs.push(type);
-         m_tags.push(qName);
+         entity = type;
+         objs.push(type);
+         tags.push(qName);
       } else if (ENTITY_NAME.equals(qName)) {
-         TransactionName name = m_maker.buildName(attributes);
+         TransactionName name = maker.buildName(attributes);
 
-         m_entity = name;
-         m_objs.push(name);
-         m_tags.push(qName);
+         entity = name;
+         objs.push(name);
+         tags.push(qName);
       } else if (ENTITY_RANGE.equals(qName)) {
-         Range range = m_maker.buildRange(attributes);
+         Range range = maker.buildRange(attributes);
 
-         m_entity = range;
-         m_objs.push(range);
-         m_tags.push(qName);
+         entity = range;
+         objs.push(range);
+         tags.push(qName);
       } else if (ENTITY_DURATION.equals(qName)) {
-         Duration duration = m_maker.buildDuration(attributes);
+         Duration duration = maker.buildDuration(attributes);
 
-         m_entity = duration;
-         m_objs.push(duration);
-         m_tags.push(qName);
+         entity = duration;
+         objs.push(duration);
+         tags.push(qName);
       } else if (ENTITY_RANGE2.equals(qName)) {
-         Range2 range2 = m_maker.buildRange2(attributes);
+         Range2 range2 = maker.buildRange2(attributes);
 
-         m_entity = range2;
-         m_objs.push(range2);
-         m_tags.push(qName);
+         entity = range2;
+         objs.push(range2);
+         tags.push(qName);
       } else if (ENTITY_GRAPH.equals(qName)) {
-         Graph graph = m_maker.buildGraph(attributes);
+         Graph graph = maker.buildGraph(attributes);
 
-         m_entity = graph;
-         m_objs.push(graph);
-         m_tags.push(qName);
+         entity = graph;
+         objs.push(graph);
+         tags.push(qName);
       } else if (ENTITY_GRAPH2.equals(qName)) {
-         Graph2 graph2 = m_maker.buildGraph2(attributes);
+         Graph2 graph2 = maker.buildGraph2(attributes);
 
-         m_entity = graph2;
-         m_objs.push(graph2);
-         m_tags.push(qName);
+         entity = graph2;
+         objs.push(graph2);
+         tags.push(qName);
       } else if (ENTITY_GRAPH_TREND.equals(qName)) {
-         GraphTrend graphTrend = m_maker.buildGraphTrend(attributes);
+         GraphTrend graphTrend = maker.buildGraphTrend(attributes);
 
-         m_entity = graphTrend;
-         m_objs.push(graphTrend);
-         m_tags.push(qName);
+         entity = graphTrend;
+         objs.push(graphTrend);
+         tags.push(qName);
       } else if (ENTITY_STATUSCODE.equals(qName)) {
-         StatusCode statusCode = m_maker.buildStatusCode(attributes);
+         StatusCode statusCode = maker.buildStatusCode(attributes);
 
-         m_entity = statusCode;
-         m_objs.push(statusCode);
-         m_tags.push(qName);
+         entity = statusCode;
+         objs.push(statusCode);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -430,11 +430,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof TransactionReport) {
                parseForTransactionReport((TransactionReport) parent, tag, qName, attributes);
@@ -465,7 +465,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

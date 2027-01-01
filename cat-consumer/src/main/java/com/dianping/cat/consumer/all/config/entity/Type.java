@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Type extends BaseEntity<Type> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private List<Name> m_nameList = new ArrayList<Name>();
+   private List<Name> nameList = new ArrayList<Name>();
 
    public Type() {
    }
 
    public Type(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Type extends BaseEntity<Type> {
    }
 
    public Type addName(Name name) {
-      m_nameList.add(name);
+      nameList.add(name);
       return this;
    }
 
@@ -52,25 +52,25 @@ public class Type extends BaseEntity<Type> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public List<Name> getNameList() {
-      return m_nameList;
+      return nameList;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Type other) {
-      assertAttributeEquals(other, ENTITY_TYPE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_TYPE, ATTR_ID, id, other.getId());
 
    }
 

@@ -9,31 +9,31 @@ import com.dianping.cat.consumer.storage.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
    @Setter
-   private int m_id;
+   private int id;
 
    @Setter
-   private long m_count;
+   private long count;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private long m_error;
+   private long error;
 
    @Setter
-   private long m_longCount;
+   private long longCount;
 
    public Segment() {
    }
 
    public Segment(int id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -57,91 +57,91 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public long getCount() {
-      return m_count;
+      return count;
    }
 
    public long getError() {
-      return m_error;
+      return error;
    }
 
    public int getId() {
-      return m_id;
+      return id;
    }
 
    public long getLongCount() {
-      return m_longCount;
+      return longCount;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + m_id;
+      hash = hash * 31 + id;
 
       return hash;
    }
 
    public Segment incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Segment incCount(long count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    public Segment incError() {
-      m_error++;
+      error++;
       return this;
    }
 
    public Segment incError(long error) {
-      m_error += error;
+      this.error += error;
       return this;
    }
 
    public Segment incLongCount() {
-      m_longCount++;
+      longCount++;
       return this;
    }
 
    public Segment incLongCount(long longCount) {
-      m_longCount += longCount;
+      this.longCount += longCount;
       return this;
    }
 
    public Segment incSum() {
-      m_sum++;
+      sum++;
       return this;
    }
 
    public Segment incSum(double sum) {
-      m_sum += sum;
+      this.sum += sum;
       return this;
    }
 
    @Override
    public void mergeAttributes(Segment other) {
-      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, id, other.getId());
 
-      m_count = other.getCount();
+      count = other.getCount();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_error = other.getError();
+      error = other.getError();
 
-      m_longCount = other.getLongCount();
+      longCount = other.getLongCount();
    }
 
 }

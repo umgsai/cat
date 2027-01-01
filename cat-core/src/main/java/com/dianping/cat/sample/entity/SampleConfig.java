@@ -7,7 +7,7 @@ import com.dianping.cat.sample.BaseEntity;
 import com.dianping.cat.sample.IVisitor;
 
 public class SampleConfig extends BaseEntity<SampleConfig> {
-   private Map<String, Domain> m_domains = new LinkedHashMap<String, Domain>();
+   private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
    public SampleConfig() {
    }
@@ -18,7 +18,7 @@ public class SampleConfig extends BaseEntity<SampleConfig> {
    }
 
    public SampleConfig addDomain(Domain domain) {
-      m_domains.put(domain.getId(), domain);
+      domains.put(domain.getId(), domain);
       return this;
    }
 
@@ -39,18 +39,18 @@ public class SampleConfig extends BaseEntity<SampleConfig> {
    }
 
    public Domain findDomain(String id) {
-      return m_domains.get(id);
+      return domains.get(id);
    }
 
    public Map<String, Domain> getDomains() {
-      return m_domains;
+      return domains;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domains == null ? 0 : m_domains.hashCode());
+      hash = hash * 31 + (domains == null ? 0 : domains.hashCode());
 
       return hash;
    }
@@ -60,7 +60,7 @@ public class SampleConfig extends BaseEntity<SampleConfig> {
    }
 
    public Domain removeDomain(String id) {
-      return m_domains.remove(id);
+      return domains.remove(id);
    }
 
 }

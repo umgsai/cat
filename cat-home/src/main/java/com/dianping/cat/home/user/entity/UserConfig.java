@@ -7,7 +7,7 @@ import com.dianping.cat.home.user.BaseEntity;
 import com.dianping.cat.home.user.IVisitor;
 
 public class UserConfig extends BaseEntity<UserConfig> {
-   private Map<String, User> m_users = new LinkedHashMap<String, User>();
+   private Map<String, User> users = new LinkedHashMap<String, User>();
 
    public UserConfig() {
    }
@@ -18,7 +18,7 @@ public class UserConfig extends BaseEntity<UserConfig> {
    }
 
    public UserConfig addUser(User user) {
-      m_users.put(user.getId(), user);
+      users.put(user.getId(), user);
       return this;
    }
 
@@ -39,18 +39,18 @@ public class UserConfig extends BaseEntity<UserConfig> {
    }
 
    public User findUser(String id) {
-      return m_users.get(id);
+      return users.get(id);
    }
 
    public Map<String, User> getUsers() {
-      return m_users;
+      return users;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_users == null ? 0 : m_users.hashCode());
+      hash = hash * 31 + (users == null ? 0 : users.hashCode());
 
       return hash;
    }
@@ -60,7 +60,7 @@ public class UserConfig extends BaseEntity<UserConfig> {
    }
 
    public User removeUser(String id) {
-      return m_users.remove(id);
+      return users.remove(id);
    }
 
 }

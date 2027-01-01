@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Report extends BaseEntity<Report> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private Map<String, Type> m_types = new LinkedHashMap<String, Type>();
+   private Map<String, Type> types = new LinkedHashMap<String, Type>();
 
    public Report() {
    }
 
    public Report(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Report extends BaseEntity<Report> {
    }
 
    public Report addType(Type type) {
-      m_types.put(type.getId(), type);
+      types.put(type.getId(), type);
       return this;
    }
 
@@ -52,19 +52,19 @@ public class Report extends BaseEntity<Report> {
    }
 
    public Type findType(String id) {
-      return m_types.get(id);
+      return types.get(id);
    }
 
    public Type findOrCreateType(String id) {
-      Type type = m_types.get(id);
+      Type type = types.get(id);
 
       if (type == null) {
-         synchronized (m_types) {
-            type = m_types.get(id);
+         synchronized (types) {
+            type = types.get(id);
 
             if (type == null) {
                type = new Type(id);
-               m_types.put(id, type);
+               types.put(id, type);
             }
          }
       }
@@ -73,30 +73,30 @@ public class Report extends BaseEntity<Report> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Type> getTypes() {
-      return m_types;
+      return types;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Report other) {
-      assertAttributeEquals(other, ENTITY_REPORT, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_REPORT, ATTR_ID, id, other.getId());
 
    }
 
    public Type removeType(String id) {
-      return m_types.remove(id);
+      return types.remove(id);
    }
 
 }

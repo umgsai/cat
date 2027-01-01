@@ -12,33 +12,33 @@ import com.dianping.cat.home.dependency.config.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class NodeConfig extends BaseEntity<NodeConfig> {
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private Integer m_defaultWarningThreshold;
+   private Integer defaultWarningThreshold;
 
    @Setter
-   private Integer m_defaultErrorThreshold;
+   private Integer defaultErrorThreshold;
 
    @Setter
-   private Double m_defaultWarningResponseTime;
+   private Double defaultWarningResponseTime;
 
    @Setter
-   private Double m_defaultErrorResponseTime;
+   private Double defaultErrorResponseTime;
 
-   private Map<String, DomainConfig> m_domainConfigs = new LinkedHashMap<String, DomainConfig>();
+   private Map<String, DomainConfig> domainConfigs = new LinkedHashMap<String, DomainConfig>();
 
    @Setter
-   private int m_defaultMinCountThreshold = 100;
+   private int defaultMinCountThreshold = 100;
 
    public NodeConfig() {
    }
 
    public NodeConfig(String type) {
-      m_type = type;
+      this.type = type;
    }
 
    @Override
@@ -47,7 +47,7 @@ public class NodeConfig extends BaseEntity<NodeConfig> {
    }
 
    public NodeConfig addDomainConfig(DomainConfig domainConfig) {
-      m_domainConfigs.put(domainConfig.getId(), domainConfig);
+      domainConfigs.put(domainConfig.getId(), domainConfig);
       return this;
    }
 
@@ -67,19 +67,19 @@ public class NodeConfig extends BaseEntity<NodeConfig> {
    }
 
    public DomainConfig findDomainConfig(String id) {
-      return m_domainConfigs.get(id);
+      return domainConfigs.get(id);
    }
 
    public DomainConfig findOrCreateDomainConfig(String id) {
-      DomainConfig domainConfig = m_domainConfigs.get(id);
+      DomainConfig domainConfig = domainConfigs.get(id);
 
       if (domainConfig == null) {
-         synchronized (m_domainConfigs) {
-            domainConfig = m_domainConfigs.get(id);
+         synchronized (domainConfigs) {
+            domainConfig = domainConfigs.get(id);
 
             if (domainConfig == null) {
                domainConfig = new DomainConfig(id);
-               m_domainConfigs.put(id, domainConfig);
+               domainConfigs.put(id, domainConfig);
             }
          }
       }
@@ -88,67 +88,67 @@ public class NodeConfig extends BaseEntity<NodeConfig> {
    }
 
    public Double getDefaultErrorResponseTime() {
-      return m_defaultErrorResponseTime;
+      return defaultErrorResponseTime;
    }
 
    public Integer getDefaultErrorThreshold() {
-      return m_defaultErrorThreshold;
+      return defaultErrorThreshold;
    }
 
    public int getDefaultMinCountThreshold() {
-      return m_defaultMinCountThreshold;
+      return defaultMinCountThreshold;
    }
 
    public Double getDefaultWarningResponseTime() {
-      return m_defaultWarningResponseTime;
+      return defaultWarningResponseTime;
    }
 
    public Integer getDefaultWarningThreshold() {
-      return m_defaultWarningThreshold;
+      return defaultWarningThreshold;
    }
 
    public Map<String, DomainConfig> getDomainConfigs() {
-      return m_domainConfigs;
+      return domainConfigs;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_type == null ? 0 : m_type.hashCode());
+      hash = hash * 31 + (type == null ? 0 : type.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(NodeConfig other) {
-      assertAttributeEquals(other, ENTITY_NODE_CONFIG, ATTR_TYPE, m_type, other.getType());
+      assertAttributeEquals(other, ENTITY_NODE_CONFIG, ATTR_TYPE, type, other.getType());
 
       if (other.getDefaultWarningThreshold() != null) {
-         m_defaultWarningThreshold = other.getDefaultWarningThreshold();
+         defaultWarningThreshold = other.getDefaultWarningThreshold();
       }
 
       if (other.getDefaultErrorThreshold() != null) {
-         m_defaultErrorThreshold = other.getDefaultErrorThreshold();
+         defaultErrorThreshold = other.getDefaultErrorThreshold();
       }
 
       if (other.getDefaultWarningResponseTime() != null) {
-         m_defaultWarningResponseTime = other.getDefaultWarningResponseTime();
+         defaultWarningResponseTime = other.getDefaultWarningResponseTime();
       }
 
       if (other.getDefaultErrorResponseTime() != null) {
-         m_defaultErrorResponseTime = other.getDefaultErrorResponseTime();
+         defaultErrorResponseTime = other.getDefaultErrorResponseTime();
       }
 
-      m_defaultMinCountThreshold = other.getDefaultMinCountThreshold();
+      defaultMinCountThreshold = other.getDefaultMinCountThreshold();
    }
 
    public DomainConfig removeDomainConfig(String id) {
-      return m_domainConfigs.remove(id);
+      return domainConfigs.remove(id);
    }
 
 }

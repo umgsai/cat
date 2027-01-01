@@ -32,18 +32,18 @@ import com.dianping.cat.alarm.server.entity.SubCondition;
 
 public class DefaultJsonParser {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private List<Object> m_entities = new ArrayList<Object>();
+   private List<Object> entities = new ArrayList<Object>();
 
-   private Class<?> m_entityClass;
+   private Class<?> entityClass;
 
    private DefaultJsonParser(Class<?> entityClass) {
-      m_entityClass = entityClass;
+      this.entityClass = entityClass;
    }
 
    public static <T extends IEntity<T>> T parse(Class<T> entityClass, InputStream in) throws IOException {
@@ -58,10 +58,10 @@ public class DefaultJsonParser {
       parser.parse(new JsonReader(reader));
       parser.onArrayEnd();
 
-      if (parser.m_entities.isEmpty()) {
+      if (parser.entities.isEmpty()) {
          return null;
       } else {
-         return (T) parser.m_entities.get(0);
+         return (T) parser.entities.get(0);
       }
    }
 
@@ -78,7 +78,7 @@ public class DefaultJsonParser {
       DefaultJsonParser parser = new DefaultJsonParser(entityClass);
 
       parser.parse(new JsonReader(reader));
-      return (List<T>) (List<?>) parser.m_entities;
+      return (List<T>) (List<?>) parser.entities;
    }
 
    public static <T extends IEntity<T>> List<T> parseArray(Class<T> entityClass, String json) throws Exception {
@@ -115,115 +115,115 @@ public class DefaultJsonParser {
 
    private Object createRootEntity() {
       try {
-         Object entity = m_entityClass.newInstance();
+         Object entity = entityClass.newInstance();
 
          return entity;
       } catch (Exception e) {
-         throw new RuntimeException(String.format("Unable to create entity(%s) instance!", m_entityClass.getName()), e);
+         throw new RuntimeException(String.format("Unable to create entity(%s) instance!", entityClass.getName()), e);
       }
    }
 
    private boolean isTopLevel() {
-      return m_objs.size() == 1;
+      return objs.size() == 1;
    }
 
    protected void onArrayBegin() {
-      if (m_objs.isEmpty()) {
-         m_objs.push(m_entities);
-         m_tags.push("");
+      if (objs.isEmpty()) {
+         objs.push(entities);
+         tags.push("");
       } else {
-         Object parent = m_objs.peek();
-         String tag = m_tags.peek();
+         Object parent = objs.peek();
+         String tag = tags.peek();
 
          if (parent instanceof ServerAlarmRuleConfig) {
             if (ENTITY_RULES.equals(tag)) {
-               m_objs.push(parent);
+               objs.push(parent);
             } else {
-               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
             }
          } else if (parent instanceof Rule) {
             if (ENTITY_CONDITIONS.equals(tag)) {
-               m_objs.push(parent);
+               objs.push(parent);
             } else {
-               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
             }
          } else if (parent instanceof Condition) {
             if (ENTITY_SUB_CONDITIONS.equals(tag)) {
-               m_objs.push(parent);
+               objs.push(parent);
             } else {
-               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
             }
          } else {
-            throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+            throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
          }
       }   }
 
    protected void onArrayEnd() {
-      m_objs.pop();
-      m_tags.pop();
+      objs.pop();
+      tags.pop();
 
    }
    protected void onName(String name) {
-      m_tags.push(name);
+      tags.push(name);
    }
 
    protected void onObjectBegin() {
       if (isTopLevel()) {
-         m_objs.push(createRootEntity());
-         m_tags.push("");
+         objs.push(createRootEntity());
+         tags.push("");
       } else {
-         Object parent = m_objs.peek();
-         String tag = m_tags.peek();
+         Object parent = objs.peek();
+         String tag = tags.peek();
 
          if (parent instanceof ServerAlarmRuleConfig) {
             if (ENTITY_RULES.equals(tag)) {
                Rule rules = new Rule();
 
-               m_linker.onRule((ServerAlarmRuleConfig) parent, rules);
-               m_objs.push(rules);
-               m_tags.push("");
+               linker.onRule((ServerAlarmRuleConfig) parent, rules);
+               objs.push(rules);
+               tags.push("");
             } else {
-               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags)); ///
+               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags)); ///
             }
          } else if (parent instanceof Rule) {
             if (ENTITY_CONDITIONS.equals(tag)) {
                Condition conditions = new Condition();
 
-               m_linker.onCondition((Rule) parent, conditions);
-               m_objs.push(conditions);
-               m_tags.push("");
+               linker.onCondition((Rule) parent, conditions);
+               objs.push(conditions);
+               tags.push("");
             } else {
-               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags)); ///
+               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags)); ///
             }
          } else if (parent instanceof Condition) {
             if (ENTITY_SUB_CONDITIONS.equals(tag)) {
                SubCondition subConditions = new SubCondition();
 
-               m_linker.onSubCondition((Condition) parent, subConditions);
-               m_objs.push(subConditions);
-               m_tags.push("");
+               linker.onSubCondition((Condition) parent, subConditions);
+               objs.push(subConditions);
+               tags.push("");
             } else {
-               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags)); ///
+               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags)); ///
             }
          } else {
-            throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+            throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
          }
       }
    }
 
    protected void onObjectEnd() {
-      m_tags.pop();
+      tags.pop();
 
-      Object entity = m_objs.pop();
+      Object entity = objs.pop();
 
       if (isTopLevel()) {
-         m_entities.add(entity);
+         entities.add(entity);
       }
    }
 
    protected void onValue(String value) {
-      Object parent = m_objs.peek();
-      String tag = m_tags.pop();
+      Object parent = objs.peek();
+      String tag = tags.pop();
 
       if (parent instanceof ServerAlarmRuleConfig) {
          parseForServerAlarmRuleConfig((ServerAlarmRuleConfig) parent, tag, value);
@@ -242,12 +242,12 @@ public class DefaultJsonParser {
       try {
          reader.parse(this);
       } catch (EOFException e) {
-         if (m_objs.size() > 1) {
-            throw new EOFException(String.format("Unexpected end while parsing json! tags: %s.", m_tags));
+         if (objs.size() > 1) {
+            throw new EOFException(String.format("Unexpected end while parsing json! tags: %s.", tags));
          }
       }
 
-      m_linker.finish();
+      linker.finish();
    }
 
    public void parseForCondition(Condition condition, String tag, String value) {
@@ -260,7 +260,7 @@ public class DefaultJsonParser {
       } else if (ATTR_ALERT_TYPE.equals(tag)) {
          condition.setAlertType(value);
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, condition, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, condition, tags));
       }
    }
 
@@ -272,7 +272,7 @@ public class DefaultJsonParser {
       } else if (ATTR_END_TIME.equals(tag)) {
          rule.setEndTime(value);
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, rule, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, rule, tags));
       }
    }
 
@@ -282,7 +282,7 @@ public class DefaultJsonParser {
       } else if (ATTR_ID.equals(tag)) {
          serverAlarmRuleConfig.setId(value);
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, serverAlarmRuleConfig, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, serverAlarmRuleConfig, tags));
       }
    }
 
@@ -292,35 +292,35 @@ public class DefaultJsonParser {
       } else if (ATTR_VALUE.equals(tag)) {
          subCondition.setValue(value);
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, subCondition, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, subCondition, tags));
       }
    }
 
 
    static class JsonReader {
-      private Reader m_reader;
+      private Reader reader;
 
-      private char[] m_buffer = new char[2048];
+      private char[] buffer = new char[2048];
 
-      private int m_size;
+      private int size;
 
-      private int m_index;
+      private int index;
 
       public JsonReader(Reader reader) {
-         m_reader = reader;
+         this.reader = reader;
       }
 
       private char next() throws IOException {
-         if (m_index >= m_size) {
-            m_size = m_reader.read(m_buffer);
-            m_index = 0;
+         if (index >= size) {
+            size = reader.read(buffer);
+            index = 0;
 
-            if (m_size == -1) {
+            if (size == -1) {
                throw new EOFException();
             }
          }
 
-         return m_buffer[m_index++];
+         return buffer[index++];
       }
 
       public void parse(DefaultJsonParser parser) throws IOException {

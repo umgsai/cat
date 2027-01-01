@@ -30,17 +30,17 @@ import com.dianping.cat.support.StringUtils;
 
 public class DefaultXmlParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultXmlMaker m_maker = new DefaultXmlMaker();
+   private DefaultXmlMaker maker = new DefaultXmlMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_root;
+   private IEntity<?> root;
 
-   private StringBuilder m_text = new StringBuilder(256);
+   private StringBuilder text = new StringBuilder(256);
 
    @SuppressWarnings("unchecked")
    public <T extends IEntity<?>> T parse(Class<T> entityType, InputSource input) throws IOException {
@@ -51,12 +51,12 @@ public class DefaultXmlParser extends DefaultHandler {
          factory.setFeature("http://xml.org/sax/features/validation", false);
          factory.newSAXParser().parse(input, this);
 
-         m_linker.finish();
+         linker.finish();
 
-         if (entityType.isAssignableFrom(m_root.getClass())) {
-            return (T) m_root;
+         if (entityType.isAssignableFrom(root.getClass())) {
+            return (T) root;
          } else {
-            throw new IllegalArgumentException(String.format("Expected %s, but was %s", entityType, m_root.getClass()));
+            throw new IllegalArgumentException(String.format("Expected %s, but was %s", entityType, root.getClass()));
          }
       } catch (ParserConfigurationException e) {
          throw new IllegalStateException("Unable to get SAX Parser! " + e, e);
@@ -94,15 +94,15 @@ public class DefaultXmlParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         Object currentObj = m_objs.pop();
+         Object currentObj = objs.pop();
 
-         m_tags.pop();
+         tags.pop();
 
          if (currentObj instanceof Property) {
             Property property = (Property) currentObj;
@@ -111,94 +111,94 @@ public class DefaultXmlParser extends DefaultHandler {
          }
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForConfig(ClientConfig parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_SERVERS.equals(qName) || ENTITY_PROPERTIES.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else if (ENTITY_HOST.equals(qName)) {
-         Host host = m_maker.buildHost(attributes);
+         Host host = maker.buildHost(attributes);
 
-         m_linker.onHost(parentObj, host);
-         m_objs.push(host);
+         linker.onHost(parentObj, host);
+         objs.push(host);
       } else if (ENTITY_DOMAIN.equals(qName)) {
-         Domain domain = m_maker.buildDomain(attributes);
+         Domain domain = maker.buildDomain(attributes);
 
-         m_linker.onDomain(parentObj, domain);
-         m_objs.push(domain);
+         linker.onDomain(parentObj, domain);
+         objs.push(domain);
       } else if (ENTITY_SERVER.equals(qName)) {
-         Server server = m_maker.buildServer(attributes);
+         Server server = maker.buildServer(attributes);
 
-         m_linker.onServer(parentObj, server);
-         m_objs.push(server);
+         linker.onServer(parentObj, server);
+         objs.push(server);
       } else if (ENTITY_PROPERTY.equals(qName)) {
-         Property property = m_maker.buildProperty(attributes);
+         Property property = maker.buildProperty(attributes);
 
-         m_linker.onProperty(parentObj, property);
-         m_objs.push(property);
+         linker.onProperty(parentObj, property);
+         objs.push(property);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under config!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForDomain(Domain parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForHost(Host parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForProperty(Property parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForServer(Server parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_CONFIG.equals(qName)) {
-         ClientConfig config = m_maker.buildConfig(attributes);
+         ClientConfig config = maker.buildConfig(attributes);
 
-         m_root = config;
-         m_objs.push(config);
-         m_tags.push(qName);
+         root = config;
+         objs.push(config);
+         tags.push(qName);
       } else if (ENTITY_HOST.equals(qName)) {
-         Host host = m_maker.buildHost(attributes);
+         Host host = maker.buildHost(attributes);
 
-         m_root = host;
-         m_objs.push(host);
-         m_tags.push(qName);
+         root = host;
+         objs.push(host);
+         tags.push(qName);
       } else if (ENTITY_DOMAIN.equals(qName)) {
-         Domain domain = m_maker.buildDomain(attributes);
+         Domain domain = maker.buildDomain(attributes);
 
-         m_root = domain;
-         m_objs.push(domain);
-         m_tags.push(qName);
+         root = domain;
+         objs.push(domain);
+         tags.push(qName);
       } else if (ENTITY_SERVER.equals(qName)) {
-         Server server = m_maker.buildServer(attributes);
+         Server server = maker.buildServer(attributes);
 
-         m_root = server;
-         m_objs.push(server);
-         m_tags.push(qName);
+         root = server;
+         objs.push(server);
+         tags.push(qName);
       } else if (ENTITY_PROPERTY.equals(qName)) {
-         Property property = m_maker.buildProperty(attributes);
+         Property property = maker.buildProperty(attributes);
 
-         m_root = property;
-         m_objs.push(property);
-         m_tags.push(qName);
+         root = property;
+         objs.push(property);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -207,11 +207,11 @@ public class DefaultXmlParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof ClientConfig) {
                parseForConfig((ClientConfig) parent, tag, qName, attributes);
@@ -228,7 +228,7 @@ public class DefaultXmlParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

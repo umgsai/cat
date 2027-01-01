@@ -9,28 +9,28 @@ import com.dianping.cat.consumer.transaction.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Graph extends BaseEntity<Graph> {
    @Setter
-   private int m_duration;
+   private int duration;
 
    @Setter
-   private String m_sum = "";
+   private String sum = "";
 
    @Setter
-   private String m_avg = "";
+   private String avg = "";
 
    @Setter
-   private String m_count = "";
+   private String count = "";
 
    @Setter
-   private String m_fails = "";
+   private String fails = "";
 
    public Graph() {
    }
 
    public Graph(int duration) {
-      m_duration = duration;
+      this.duration = duration;
    }
 
    @Override
@@ -54,45 +54,45 @@ public class Graph extends BaseEntity<Graph> {
    }
 
    public String getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public String getCount() {
-      return m_count;
+      return count;
    }
 
    public int getDuration() {
-      return m_duration;
+      return duration;
    }
 
    public String getFails() {
-      return m_fails;
+      return fails;
    }
 
    public String getSum() {
-      return m_sum;
+      return sum;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + m_duration;
+      hash = hash * 31 + duration;
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Graph other) {
-      assertAttributeEquals(other, ENTITY_GRAPH, ATTR_DURATION, m_duration, other.getDuration());
+      assertAttributeEquals(other, ENTITY_GRAPH, ATTR_DURATION, duration, other.getDuration());
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
 
-      m_count = other.getCount();
+      count = other.getCount();
 
-      m_fails = other.getFails();
+      fails = other.getFails();
    }
 
 }

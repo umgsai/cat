@@ -9,28 +9,28 @@ import com.dianping.cat.consumer.dependency.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Index extends BaseEntity<Index> {
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private long m_totalCount;
+   private long totalCount;
 
    @Setter
-   private long m_errorCount;
+   private long errorCount;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    public Index() {
    }
 
    public Index(String name) {
-      m_name = name;
+      this.name = name;
    }
 
    @Override
@@ -54,65 +54,65 @@ public class Index extends BaseEntity<Index> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public long getErrorCount() {
-      return m_errorCount;
+      return errorCount;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    public long getTotalCount() {
-      return m_totalCount;
+      return totalCount;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_name == null ? 0 : m_name.hashCode());
+      hash = hash * 31 + (name == null ? 0 : name.hashCode());
 
       return hash;
    }
 
    public Index incErrorCount() {
-      m_errorCount++;
+      errorCount++;
       return this;
    }
 
    public Index incErrorCount(long errorCount) {
-      m_errorCount += errorCount;
+      this.errorCount += errorCount;
       return this;
    }
 
    public Index incTotalCount() {
-      m_totalCount++;
+      totalCount++;
       return this;
    }
 
    public Index incTotalCount(long totalCount) {
-      m_totalCount += totalCount;
+      this.totalCount += totalCount;
       return this;
    }
 
    @Override
    public void mergeAttributes(Index other) {
-      assertAttributeEquals(other, ENTITY_INDEX, ATTR_NAME, m_name, other.getName());
+      assertAttributeEquals(other, ENTITY_INDEX, ATTR_NAME, name, other.getName());
 
-      m_totalCount = other.getTotalCount();
+      totalCount = other.getTotalCount();
 
-      m_errorCount = other.getErrorCount();
+      errorCount = other.getErrorCount();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
    }
 
 }

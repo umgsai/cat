@@ -9,15 +9,15 @@ import com.dianping.cat.alarm.rule.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Config extends BaseEntity<Config> {
    @Setter
-   private String m_starttime;
+   private String starttime;
 
    @Setter
-   private String m_endtime;
+   private String endtime;
 
-   private List<Condition> m_conditions = new ArrayList<Condition>();
+   private List<Condition> conditions = new ArrayList<Condition>();
 
    public Config() {
    }
@@ -28,7 +28,7 @@ public class Config extends BaseEntity<Config> {
    }
 
    public Config addCondition(Condition condition) {
-      m_conditions.add(condition);
+      conditions.add(condition);
       return this;
    }
 
@@ -57,24 +57,24 @@ public class Config extends BaseEntity<Config> {
    }
 
    public List<Condition> getConditions() {
-      return m_conditions;
+      return conditions;
    }
 
    public String getEndtime() {
-      return m_endtime;
+      return endtime;
    }
 
    public String getStarttime() {
-      return m_starttime;
+      return starttime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_starttime == null ? 0 : m_starttime.hashCode());
-      hash = hash * 31 + (m_endtime == null ? 0 : m_endtime.hashCode());
-      for (Condition e : m_conditions) {
+      hash = hash * 31 + (starttime == null ? 0 : starttime.hashCode());
+      hash = hash * 31 + (endtime == null ? 0 : endtime.hashCode());
+      for (Condition e : conditions) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
@@ -85,11 +85,11 @@ public class Config extends BaseEntity<Config> {
    @Override
    public void mergeAttributes(Config other) {
       if (other.getStarttime() != null) {
-         m_starttime = other.getStarttime();
+         starttime = other.getStarttime();
       }
 
       if (other.getEndtime() != null) {
-         m_endtime = other.getEndtime();
+         endtime = other.getEndtime();
       }
    }
 

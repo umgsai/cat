@@ -17,17 +17,17 @@ import com.dianping.cat.consumer.problem.model.entity.Segment;
 
 public class DefaultNativeBuilder implements IVisitor {
 
-   private IVisitor m_visitor;
+   private IVisitor visitor;
 
-   private DataOutputStream m_out;
+   private DataOutputStream out;
 
    public DefaultNativeBuilder(OutputStream out) {
       this(out, null);
    }
 
    public DefaultNativeBuilder(OutputStream out, IVisitor visitor) {
-      m_out = new DataOutputStream(out);
-      m_visitor = (visitor == null ? this : visitor);
+      this.out = new DataOutputStream(out);
+      this.visitor = (visitor == null ? this : visitor);
    }
 
    public static byte[] build(ProblemReport problemReport) {
@@ -83,7 +83,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(entity.getThreads().size());
 
          for (JavaThread thread : entity.getThreads().values()) {
-            thread.accept(m_visitor);
+            thread.accept(visitor);
          }
       }
 
@@ -92,13 +92,13 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(entity.getDurations().size());
 
          for (Duration duration : entity.getDurations().values()) {
-            duration.accept(m_visitor);
+            duration.accept(visitor);
          }
       }
 
       if (entity.getGraphTrend() != null) {
          writeTag(35, 1);
-         entity.getGraphTrend().accept(m_visitor);
+         entity.getGraphTrend().accept(visitor);
       }
 
       writeTag(63, 3);
@@ -121,7 +121,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(entry.getDurations().size());
 
          for (Duration duration : entry.getDurations().values()) {
-            duration.accept(m_visitor);
+            duration.accept(visitor);
          }
       }
 
@@ -130,7 +130,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(entry.getThreads().size());
 
          for (JavaThread thread : entry.getThreads().values()) {
-            thread.accept(m_visitor);
+            thread.accept(visitor);
          }
       }
 
@@ -160,7 +160,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(machine.getEntries().size());
 
          for (Entry entry : machine.getEntries()) {
-            entry.accept(m_visitor);
+            entry.accept(visitor);
          }
       }
 
@@ -169,7 +169,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(machine.getEntities().size());
 
          for (Entity entity : machine.getEntities().values()) {
-            entity.accept(m_visitor);
+            entity.accept(visitor);
          }
       }
 
@@ -218,7 +218,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(problemReport.getMachines().size());
 
          for (Machine machine : problemReport.getMachines().values()) {
-            machine.accept(m_visitor);
+            machine.accept(visitor);
          }
       }
 
@@ -269,7 +269,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(thread.getSegments().size());
 
          for (Segment segment : thread.getSegments().values()) {
-            segment.accept(m_visitor);
+            segment.accept(visitor);
          }
       }
 
@@ -294,7 +294,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeString(String value) {
       try {
-         m_out.writeUTF(value);
+         out.writeUTF(value);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -302,7 +302,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeTag(int field, int type) {
       try {
-         m_out.writeByte((field << 2) + type);
+         out.writeByte((field << 2) + type);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -311,10 +311,10 @@ public class DefaultNativeBuilder implements IVisitor {
    protected void writeVarint(long value) throws IOException {
       while (true) {
          if ((value & ~0x7FL) == 0) {
-            m_out.writeByte((byte) value);
+            out.writeByte((byte) value);
             return;
          } else {
-            m_out.writeByte(((byte) value & 0x7F) | 0x80);
+            out.writeByte(((byte) value & 0x7F) | 0x80);
             value >>>= 7;
          }
       }

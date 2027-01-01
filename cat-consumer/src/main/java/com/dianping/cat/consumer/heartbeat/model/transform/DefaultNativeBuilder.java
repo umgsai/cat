@@ -17,17 +17,17 @@ import com.dianping.cat.consumer.heartbeat.model.entity.Period;
 
 public class DefaultNativeBuilder implements IVisitor {
 
-   private IVisitor m_visitor;
+   private IVisitor visitor;
 
-   private DataOutputStream m_out;
+   private DataOutputStream out;
 
    public DefaultNativeBuilder(OutputStream out) {
       this(out, null);
    }
 
    public DefaultNativeBuilder(OutputStream out, IVisitor visitor) {
-      m_out = new DataOutputStream(out);
-      m_visitor = (visitor == null ? this : visitor);
+      this.out = new DataOutputStream(out);
+      this.visitor = (visitor == null ? this : visitor);
    }
 
    public static byte[] build(HeartbeatReport heartbeatReport) {
@@ -85,7 +85,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(extension.getDetails().size());
 
          for (Detail detail : extension.getDetails().values()) {
-            detail.accept(m_visitor);
+            detail.accept(visitor);
          }
       }
 
@@ -134,7 +134,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(heartbeatReport.getMachines().size());
 
          for (Machine machine : heartbeatReport.getMachines().values()) {
-            machine.accept(m_visitor);
+            machine.accept(visitor);
          }
       }
 
@@ -173,7 +173,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(machine.getPeriods().size());
 
          for (Period period : machine.getPeriods()) {
-            period.accept(m_visitor);
+            period.accept(visitor);
          }
       }
 
@@ -235,7 +235,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(period.getDisks().size());
 
          for (Disk disk : period.getDisks()) {
-            disk.accept(m_visitor);
+            disk.accept(visitor);
          }
       }
 
@@ -244,7 +244,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(period.getExtensions().size());
 
          for (Extension extension : period.getExtensions().values()) {
-            extension.accept(m_visitor);
+            extension.accept(visitor);
          }
       }
 
@@ -295,7 +295,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeString(String value) {
       try {
-         m_out.writeUTF(value);
+         out.writeUTF(value);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -303,7 +303,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeTag(int field, int type) {
       try {
-         m_out.writeByte((field << 2) + type);
+         out.writeByte((field << 2) + type);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -312,10 +312,10 @@ public class DefaultNativeBuilder implements IVisitor {
    protected void writeVarint(long value) throws IOException {
       while (true) {
          if ((value & ~0x7FL) == 0) {
-            m_out.writeByte((byte) value);
+            out.writeByte((byte) value);
             return;
          } else {
-            m_out.writeByte(((byte) value & 0x7F) | 0x80);
+            out.writeByte(((byte) value & 0x7F) | 0x80);
             value >>>= 7;
          }
       }

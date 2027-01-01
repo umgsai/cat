@@ -9,25 +9,25 @@ import com.dianping.cat.home.router.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class DefaultServer extends BaseEntity<DefaultServer> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private double m_weight = 1d;
+   private double weight = 1d;
 
    @Setter
-   private int m_port;
+   private int port;
 
    @Setter
-   private boolean m_enable;
+   private boolean enable;
 
    public DefaultServer() {
    }
 
    public DefaultServer(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -51,43 +51,43 @@ public class DefaultServer extends BaseEntity<DefaultServer> {
    }
 
    public boolean getEnable() {
-      return m_enable;
+      return enable;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public int getPort() {
-      return m_port;
+      return port;
    }
 
    public double getWeight() {
-      return m_weight;
+      return weight;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public boolean isEnable() {
-      return m_enable;
+      return enable;
    }
 
    @Override
    public void mergeAttributes(DefaultServer other) {
-      assertAttributeEquals(other, ENTITY_DEFAULT_SERVER, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DEFAULT_SERVER, ATTR_ID, id, other.getId());
 
-      m_weight = other.getWeight();
+      weight = other.getWeight();
 
-      m_port = other.getPort();
+      port = other.getPort();
 
-      m_enable = other.getEnable();
+      enable = other.getEnable();
    }
 
 }

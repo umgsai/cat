@@ -9,19 +9,19 @@ import com.dianping.cat.consumer.problem.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class GraphTrend extends BaseEntity<GraphTrend> {
    @Setter
-   private int m_duration;
+   private int duration;
 
    @Setter
-   private String m_fails;
+   private String fails;
 
    public GraphTrend() {
    }
 
    public GraphTrend(int duration) {
-      m_duration = duration;
+      this.duration = duration;
    }
 
    @Override
@@ -45,27 +45,27 @@ public class GraphTrend extends BaseEntity<GraphTrend> {
    }
 
    public int getDuration() {
-      return m_duration;
+      return duration;
    }
 
    public String getFails() {
-      return m_fails;
+      return fails;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + m_duration;
+      hash = hash * 31 + duration;
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(GraphTrend other) {
-      assertAttributeEquals(other, ENTITY_GRAPH_TREND, ATTR_DURATION, m_duration, other.getDuration());
+      assertAttributeEquals(other, ENTITY_GRAPH_TREND, ATTR_DURATION, duration, other.getDuration());
 
-      m_fails = other.getFails();
+      fails = other.getFails();
    }
 
 }

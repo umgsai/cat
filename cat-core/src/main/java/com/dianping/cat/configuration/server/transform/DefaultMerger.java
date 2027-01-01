@@ -16,30 +16,30 @@ import com.dianping.cat.configuration.server.entity.StorageConfig;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private ServerConfig m_serverConfig;
+   private ServerConfig serverConfig;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(ServerConfig serverConfig) {
-      m_serverConfig = serverConfig;
-      m_objs.push(serverConfig);
+      this.serverConfig = serverConfig;
+      objs.push(serverConfig);
    }
 
    public ServerConfig getServerConfig() {
-      return m_serverConfig;
+      return serverConfig;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeConsumer(ConsumerConfig to, ConsumerConfig from) {
@@ -80,7 +80,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitConsumer(ConsumerConfig from) {
-      ConsumerConfig to = (ConsumerConfig) m_objs.peek();
+      ConsumerConfig to = (ConsumerConfig) objs.peek();
 
       mergeConsumer(to, from);
       visitConsumerChildren(to, from);
@@ -95,15 +95,15 @@ public class DefaultMerger implements IVisitor {
             to.setLongConfig(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          from.getLongConfig().accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitDomain(Domain from) {
-      Domain to = (Domain) m_objs.peek();
+      Domain to = (Domain) objs.peek();
 
       mergeDomain(to, from);
       visitDomainChildren(to, from);
@@ -114,7 +114,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitHarfs(HarfsConfig from) {
-      HarfsConfig to = (HarfsConfig) m_objs.peek();
+      HarfsConfig to = (HarfsConfig) objs.peek();
 
       mergeHarfs(to, from);
       visitHarfsChildren(to, from);
@@ -125,7 +125,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitHdfs(HdfsConfig from) {
-      HdfsConfig to = (HdfsConfig) m_objs.peek();
+      HdfsConfig to = (HdfsConfig) objs.peek();
 
       mergeHdfs(to, from);
       visitHdfsChildren(to, from);
@@ -136,7 +136,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitLongConfig(LongConfig from) {
-      LongConfig to = (LongConfig) m_objs.peek();
+      LongConfig to = (LongConfig) objs.peek();
 
       mergeLongConfig(to, from);
       visitLongConfigChildren(to, from);
@@ -151,15 +151,15 @@ public class DefaultMerger implements IVisitor {
             to.addDomain(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitProperty(Property from) {
-      Property to = (Property) m_objs.peek();
+      Property to = (Property) objs.peek();
 
       mergeProperty(to, from);
       visitPropertyChildren(to, from);
@@ -170,7 +170,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitServer(Server from) {
-      Server to = (Server) m_objs.peek();
+      Server to = (Server) objs.peek();
 
       mergeServer(to, from);
       visitServerChildren(to, from);
@@ -185,9 +185,9 @@ public class DefaultMerger implements IVisitor {
             to.addProperty(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       if (from.getStorage() != null) {
@@ -198,9 +198,9 @@ public class DefaultMerger implements IVisitor {
             to.setStorage(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          from.getStorage().accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       if (from.getConsumer() != null) {
@@ -211,15 +211,15 @@ public class DefaultMerger implements IVisitor {
             to.setConsumer(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          from.getConsumer().accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitServerConfig(ServerConfig from) {
-      ServerConfig to = (ServerConfig) m_objs.peek();
+      ServerConfig to = (ServerConfig) objs.peek();
 
       mergeServerConfig(to, from);
       visitServerConfigChildren(to, from);
@@ -234,15 +234,15 @@ public class DefaultMerger implements IVisitor {
             to.addServer(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitStorage(StorageConfig from) {
-      StorageConfig to = (StorageConfig) m_objs.peek();
+      StorageConfig to = (StorageConfig) objs.peek();
 
       mergeStorage(to, from);
       visitStorageChildren(to, from);
@@ -257,9 +257,9 @@ public class DefaultMerger implements IVisitor {
             to.addHdfs(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (HarfsConfig source : from.getHarfses().values()) {
@@ -270,9 +270,9 @@ public class DefaultMerger implements IVisitor {
             to.addHarfs(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Property source : from.getProperties().values()) {
@@ -283,9 +283,9 @@ public class DefaultMerger implements IVisitor {
             to.addProperty(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

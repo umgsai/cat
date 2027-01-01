@@ -7,9 +7,9 @@ import com.dianping.cat.home.heavy.BaseEntity;
 import com.dianping.cat.home.heavy.IVisitor;
 
 public class HeavySql extends BaseEntity<HeavySql> {
-   private Map<String, Url> m_urls = new LinkedHashMap<String, Url>();
+   private Map<String, Url> urls = new LinkedHashMap<String, Url>();
 
-   private Map<String, Service> m_services = new LinkedHashMap<String, Service>();
+   private Map<String, Service> services = new LinkedHashMap<String, Service>();
 
    public HeavySql() {
    }
@@ -20,12 +20,12 @@ public class HeavySql extends BaseEntity<HeavySql> {
    }
 
    public HeavySql addService(Service service) {
-      m_services.put(service.getKey(), service);
+      services.put(service.getKey(), service);
       return this;
    }
 
    public HeavySql addUrl(Url url) {
-      m_urls.put(url.getKey(), url);
+      urls.put(url.getKey(), url);
       return this;
    }
 
@@ -50,23 +50,23 @@ public class HeavySql extends BaseEntity<HeavySql> {
    }
 
    public Service findService(String key) {
-      return m_services.get(key);
+      return services.get(key);
    }
 
    public Url findUrl(String key) {
-      return m_urls.get(key);
+      return urls.get(key);
    }
 
    public Service findOrCreateService(String key) {
-      Service service = m_services.get(key);
+      Service service = services.get(key);
 
       if (service == null) {
-         synchronized (m_services) {
-            service = m_services.get(key);
+         synchronized (services) {
+            service = services.get(key);
 
             if (service == null) {
                service = new Service(key);
-               m_services.put(key, service);
+               services.put(key, service);
             }
          }
       }
@@ -75,15 +75,15 @@ public class HeavySql extends BaseEntity<HeavySql> {
    }
 
    public Url findOrCreateUrl(String key) {
-      Url url = m_urls.get(key);
+      Url url = urls.get(key);
 
       if (url == null) {
-         synchronized (m_urls) {
-            url = m_urls.get(key);
+         synchronized (urls) {
+            url = urls.get(key);
 
             if (url == null) {
                url = new Url(key);
-               m_urls.put(key, url);
+               urls.put(key, url);
             }
          }
       }
@@ -92,19 +92,19 @@ public class HeavySql extends BaseEntity<HeavySql> {
    }
 
    public Map<String, Service> getServices() {
-      return m_services;
+      return services;
    }
 
    public Map<String, Url> getUrls() {
-      return m_urls;
+      return urls;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_urls == null ? 0 : m_urls.hashCode());
-      hash = hash * 31 + (m_services == null ? 0 : m_services.hashCode());
+      hash = hash * 31 + (urls == null ? 0 : urls.hashCode());
+      hash = hash * 31 + (services == null ? 0 : services.hashCode());
 
       return hash;
    }
@@ -114,11 +114,11 @@ public class HeavySql extends BaseEntity<HeavySql> {
    }
 
    public Service removeService(String key) {
-      return m_services.remove(key);
+      return services.remove(key);
    }
 
    public Url removeUrl(String key) {
-      return m_urls.remove(key);
+      return urls.remove(key);
    }
 
 }

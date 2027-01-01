@@ -70,35 +70,35 @@ import com.dianping.cat.status.model.entity.ThreadsInfo;
 
 public class DefaultXmlBuilder implements IVisitor {
 
-   private IVisitor m_visitor = this;
+   private IVisitor visitor = this;
 
-   private int m_level;
+   private int level;
 
-   private StringBuilder m_sb;
+   private StringBuilder sb;
 
-   private boolean m_compact;
+   private boolean compact;
 
    public DefaultXmlBuilder() {
       this(false);
    }
 
    public DefaultXmlBuilder(boolean compact) {
-      m_compact = compact;
+      this.compact = compact;
    }
 
    public String build(IEntity<?> entity) {
-      m_sb = new StringBuilder(8192);
-      m_sb.append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n");
+      sb = new StringBuilder(8192);
+      sb.append("<?xml version=\"1.0\" encoding=\"utf-8\"?>\r\n");
 
-      entity.accept(m_visitor);
-      return m_sb.toString();
+      entity.accept(visitor);
+      return sb.toString();
    }
 
    protected void endTag(String name) {
-      m_level--;
+      level--;
 
       indent();
-      m_sb.append("</").append(name).append(">\r\n");
+      sb.append("</").append(name).append(">\r\n");
    }
 
    protected String escape(Object value) {
@@ -142,9 +142,9 @@ public class DefaultXmlBuilder implements IVisitor {
    }
    
    protected void indent() {
-      if (!m_compact) {
-         for (int i = m_level - 1; i >= 0; i--) {
-            m_sb.append("   ");
+      if (!compact) {
+         for (int i = level - 1; i >= 0; i--) {
+            sb.append("   ");
          }
       }
    }
@@ -164,7 +164,7 @@ public class DefaultXmlBuilder implements IVisitor {
    protected void startTag(String name, Object text, boolean closed, java.util.Map<String, String> dynamicAttributes, Object... nameValues) {
       indent();
 
-      m_sb.append('<').append(name);
+      sb.append('<').append(name);
 
       int len = nameValues.length;
 
@@ -173,28 +173,28 @@ public class DefaultXmlBuilder implements IVisitor {
          Object attrValue = nameValues[i + 1];
 
          if (attrValue != null) {
-            m_sb.append(' ').append(attrName).append("=\"").append(escape(attrValue)).append('"');
+            sb.append(' ').append(attrName).append("=\"").append(escape(attrValue)).append('"');
          }
       }
 
       if (dynamicAttributes != null) {
          for (java.util.Map.Entry<String, String> e : dynamicAttributes.entrySet()) {
-            m_sb.append(' ').append(e.getKey()).append("=\"").append(escape(e.getValue())).append('"');
+            sb.append(' ').append(e.getKey()).append("=\"").append(escape(e.getValue())).append('"');
          }
       }
 
       if (text != null && closed) {
-         m_sb.append('>');
-         m_sb.append(escape(text, true));
-         m_sb.append("</").append(name).append(">\r\n");
+         sb.append('>');
+         sb.append(escape(text, true));
+         sb.append("</").append(name).append(">\r\n");
       } else {
          if (closed) {
-            m_sb.append('/');
+            sb.append('/');
          } else {
-            m_level++;
+            level++;
          }
    
-         m_sb.append(">\r\n");
+         sb.append(">\r\n");
       }
    }
 
@@ -252,17 +252,17 @@ public class DefaultXmlBuilder implements IVisitor {
       
       indent();
 
-      m_sb.append('<').append(name);
+      sb.append('<').append(name);
 
       if (attributes != null) {
          for (java.util.Map.Entry<String, String> e : attributes.entrySet()) {
-            m_sb.append(' ').append(e.getKey()).append("=\"").append(escape(e.getValue())).append('"');
+            sb.append(' ').append(e.getKey()).append("=\"").append(escape(e.getValue())).append('"');
          }
       }
 
-      m_sb.append(">");
-      m_sb.append(escape(text, true));
-      m_sb.append("</").append(name).append(">\r\n");
+      sb.append(">");
+      sb.append(escape(text, true));
+      sb.append("</").append(name).append(">\r\n");
    }
 
    protected void tagWithText(String name, String text, Object... nameValues) {
@@ -272,7 +272,7 @@ public class DefaultXmlBuilder implements IVisitor {
       
       indent();
 
-      m_sb.append('<').append(name);
+      sb.append('<').append(name);
 
       int len = nameValues.length;
 
@@ -281,13 +281,13 @@ public class DefaultXmlBuilder implements IVisitor {
          Object attrValue = nameValues[i + 1];
 
          if (attrValue != null) {
-            m_sb.append(' ').append(attrName).append("=\"").append(escape(attrValue)).append('"');
+            sb.append(' ').append(attrName).append("=\"").append(escape(attrValue)).append('"');
          }
       }
 
-      m_sb.append(">");
-      m_sb.append(escape(text, true));
-      m_sb.append("</").append(name).append(">\r\n");
+      sb.append(">");
+      sb.append(escape(text, true));
+      sb.append("</").append(name).append(">\r\n");
    }
 
    protected void element(String name, String text, String defaultValue, boolean escape) {
@@ -297,15 +297,15 @@ public class DefaultXmlBuilder implements IVisitor {
       
       indent();
       
-      m_sb.append('<').append(name).append(">");
+      sb.append('<').append(name).append(">");
       
       if (escape) {
-         m_sb.append(escape(text, true));
+         sb.append(escape(text, true));
       } else {
-         m_sb.append("<![CDATA[").append(text).append("]]>");
+         sb.append("<![CDATA[").append(text).append("]]>");
       }
       
-      m_sb.append("</").append(name).append(">\r\n");
+      sb.append("</").append(name).append(">\r\n");
    }
 
    protected String toString(java.util.Date date, String format) {
@@ -322,7 +322,7 @@ public class DefaultXmlBuilder implements IVisitor {
 
       if (!disk.getDiskVolumes().isEmpty()) {
          for (DiskVolumeInfo diskVolume : disk.getDiskVolumes()) {
-            diskVolume.accept(m_visitor);
+            diskVolume.accept(visitor);
          }
       }
 
@@ -342,7 +342,7 @@ public class DefaultXmlBuilder implements IVisitor {
 
       if (!extension.getDetails().isEmpty()) {
          for (ExtensionDetail extensionDetail : extension.getDetails().values()) {
-            extensionDetail.accept(m_visitor);
+            extensionDetail.accept(visitor);
          }
       }
 
@@ -365,7 +365,7 @@ public class DefaultXmlBuilder implements IVisitor {
 
       if (!memory.getGcs().isEmpty()) {
          for (GcInfo gc : memory.getGcs()) {
-            gc.accept(m_visitor);
+            gc.accept(visitor);
          }
       }
 
@@ -398,32 +398,32 @@ public class DefaultXmlBuilder implements IVisitor {
       startTag(ENTITY_STATUS, null, ATTR_TIMESTAMP, toString(status.getTimestamp(), "yyyy-MM-dd HH:mm:ss.SSS"));
 
       if (status.getRuntime() != null) {
-         status.getRuntime().accept(m_visitor);
+         status.getRuntime().accept(visitor);
       }
 
       if (status.getOs() != null) {
-         status.getOs().accept(m_visitor);
+         status.getOs().accept(visitor);
       }
 
       if (status.getDisk() != null) {
-         status.getDisk().accept(m_visitor);
+         status.getDisk().accept(visitor);
       }
 
       if (status.getMemory() != null) {
-         status.getMemory().accept(m_visitor);
+         status.getMemory().accept(visitor);
       }
 
       if (status.getThread() != null) {
-         status.getThread().accept(m_visitor);
+         status.getThread().accept(visitor);
       }
 
       if (status.getMessage() != null) {
-         status.getMessage().accept(m_visitor);
+         status.getMessage().accept(visitor);
       }
 
       if (!status.getExtensions().isEmpty()) {
          for (Extension extension : status.getExtensions().values()) {
-            extension.accept(m_visitor);
+            extension.accept(visitor);
          }
       }
 

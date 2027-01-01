@@ -15,12 +15,12 @@ import com.dianping.cat.home.heavy.entity.Url;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static HeavyReport parse(byte[] data) {
@@ -41,7 +41,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return heavyReport;
    }
 
@@ -61,13 +61,13 @@ public class DefaultNativeParser implements IVisitor {
               Url url = new Url();
 
               visitUrl(url);
-              m_linker.onUrl(heavyCache, url);
+              linker.onUrl(heavyCache, url);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Url url = new Url();
 
                  visitUrl(url);
-                 m_linker.onUrl(heavyCache, url);
+                 linker.onUrl(heavyCache, url);
                }
             }
             break;
@@ -76,13 +76,13 @@ public class DefaultNativeParser implements IVisitor {
               Service service = new Service();
 
               visitService(service);
-              m_linker.onService(heavyCache, service);
+              linker.onService(heavyCache, service);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Service service = new Service();
 
                  visitService(service);
-                 m_linker.onService(heavyCache, service);
+                 linker.onService(heavyCache, service);
                }
             }
             break;
@@ -105,13 +105,13 @@ public class DefaultNativeParser implements IVisitor {
               Url url = new Url();
 
               visitUrl(url);
-              m_linker.onUrl(heavyCall, url);
+              linker.onUrl(heavyCall, url);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Url url = new Url();
 
                  visitUrl(url);
-                 m_linker.onUrl(heavyCall, url);
+                 linker.onUrl(heavyCall, url);
                }
             }
             break;
@@ -120,13 +120,13 @@ public class DefaultNativeParser implements IVisitor {
               Service service = new Service();
 
               visitService(service);
-              m_linker.onService(heavyCall, service);
+              linker.onService(heavyCall, service);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Service service = new Service();
 
                  visitService(service);
-                 m_linker.onService(heavyCall, service);
+                 linker.onService(heavyCall, service);
                }
             }
             break;
@@ -161,19 +161,19 @@ public class DefaultNativeParser implements IVisitor {
             HeavySql heavySql = new HeavySql();
 
             visitHeavySql(heavySql);
-            m_linker.onHeavySql(heavyReport, heavySql);
+            linker.onHeavySql(heavyReport, heavySql);
             break;
          case 34:
             HeavyCall heavyCall = new HeavyCall();
 
             visitHeavyCall(heavyCall);
-            m_linker.onHeavyCall(heavyReport, heavyCall);
+            linker.onHeavyCall(heavyReport, heavyCall);
             break;
          case 35:
             HeavyCache heavyCache = new HeavyCache();
 
             visitHeavyCache(heavyCache);
-            m_linker.onHeavyCache(heavyReport, heavyCache);
+            linker.onHeavyCache(heavyReport, heavyCache);
             break;
       }
    }
@@ -194,13 +194,13 @@ public class DefaultNativeParser implements IVisitor {
               Url url = new Url();
 
               visitUrl(url);
-              m_linker.onUrl(heavySql, url);
+              linker.onUrl(heavySql, url);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Url url = new Url();
 
                  visitUrl(url);
-                 m_linker.onUrl(heavySql, url);
+                 linker.onUrl(heavySql, url);
                }
             }
             break;
@@ -209,13 +209,13 @@ public class DefaultNativeParser implements IVisitor {
               Service service = new Service();
 
               visitService(service);
-              m_linker.onService(heavySql, service);
+              linker.onService(heavySql, service);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Service service = new Service();
 
                  visitService(service);
-                 m_linker.onService(heavySql, service);
+                 linker.onService(heavySql, service);
                }
             }
             break;
@@ -306,7 +306,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -314,7 +314,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -325,7 +325,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

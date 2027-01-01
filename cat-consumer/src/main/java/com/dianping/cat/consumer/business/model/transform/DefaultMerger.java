@@ -10,30 +10,30 @@ import com.dianping.cat.consumer.business.model.entity.Segment;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private BusinessReport m_businessReport;
+   private BusinessReport businessReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(BusinessReport businessReport) {
-      m_businessReport = businessReport;
-      m_objs.push(businessReport);
+      this.businessReport = businessReport;
+      objs.push(businessReport);
    }
 
    public BusinessReport getBusinessReport() {
-      return m_businessReport;
+      return businessReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeBusinessItem(BusinessItem to, BusinessItem from) {
@@ -50,7 +50,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitBusinessItem(BusinessItem from) {
-      BusinessItem to = (BusinessItem) m_objs.peek();
+      BusinessItem to = (BusinessItem) objs.peek();
 
       mergeBusinessItem(to, from);
       visitBusinessItemChildren(to, from);
@@ -65,15 +65,15 @@ public class DefaultMerger implements IVisitor {
             to.addSegment(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitBusinessReport(BusinessReport from) {
-      BusinessReport to = (BusinessReport) m_objs.peek();
+      BusinessReport to = (BusinessReport) objs.peek();
 
       mergeBusinessReport(to, from);
       visitBusinessReportChildren(to, from);
@@ -88,15 +88,15 @@ public class DefaultMerger implements IVisitor {
             to.addBusinessItem(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitSegment(Segment from) {
-      Segment to = (Segment) m_objs.peek();
+      Segment to = (Segment) objs.peek();
 
       mergeSegment(to, from);
       visitSegmentChildren(to, from);

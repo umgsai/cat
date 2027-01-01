@@ -9,19 +9,19 @@ import com.dianping.cat.sample.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private Double m_sample;
+   private Double sample;
 
    public Domain() {
    }
 
    public Domain(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -45,28 +45,28 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Double getSample() {
-      return m_sample;
+      return sample;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Domain other) {
-      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, id, other.getId());
 
       if (other.getSample() != null) {
-         m_sample = other.getSample();
+         sample = other.getSample();
       }
    }
 

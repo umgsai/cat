@@ -9,18 +9,18 @@ import com.dianping.cat.alarm.server.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Condition extends BaseEntity<Condition> {
    @Setter
-   private String m_interval;
+   private String interval;
 
    @Setter
-   private int m_duration;
+   private int duration;
 
    @Setter
-   private String m_alertType;
+   private String alertType;
 
-   private List<SubCondition> m_subConditions = new ArrayList<SubCondition>();
+   private List<SubCondition> subConditions = new ArrayList<SubCondition>();
 
    public Condition() {
    }
@@ -31,7 +31,7 @@ public class Condition extends BaseEntity<Condition> {
    }
 
    public Condition addSubCondition(SubCondition subCondition) {
-      m_subConditions.add(subCondition);
+      subConditions.add(subCondition);
       return this;
    }
 
@@ -64,29 +64,29 @@ public class Condition extends BaseEntity<Condition> {
    }
 
    public String getAlertType() {
-      return m_alertType;
+      return alertType;
    }
 
    public int getDuration() {
-      return m_duration;
+      return duration;
    }
 
    public String getInterval() {
-      return m_interval;
+      return interval;
    }
 
    public List<SubCondition> getSubConditions() {
-      return m_subConditions;
+      return subConditions;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_interval == null ? 0 : m_interval.hashCode());
-      hash = hash * 31 + m_duration;
-      hash = hash * 31 + (m_alertType == null ? 0 : m_alertType.hashCode());
-      for (SubCondition e : m_subConditions) {
+      hash = hash * 31 + (interval == null ? 0 : interval.hashCode());
+      hash = hash * 31 + duration;
+      hash = hash * 31 + (alertType == null ? 0 : alertType.hashCode());
+      for (SubCondition e : subConditions) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
@@ -97,13 +97,13 @@ public class Condition extends BaseEntity<Condition> {
    @Override
    public void mergeAttributes(Condition other) {
       if (other.getInterval() != null) {
-         m_interval = other.getInterval();
+         interval = other.getInterval();
       }
 
-      m_duration = other.getDuration();
+      duration = other.getDuration();
 
       if (other.getAlertType() != null) {
-         m_alertType = other.getAlertType();
+         alertType = other.getAlertType();
       }
    }
 

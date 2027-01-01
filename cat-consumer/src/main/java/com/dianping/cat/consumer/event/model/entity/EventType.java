@@ -12,39 +12,39 @@ import com.dianping.cat.consumer.event.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class EventType extends BaseEntity<EventType> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_totalCount;
+   private long totalCount;
 
    @Setter
-   private long m_failCount;
+   private long failCount;
 
    @Setter
-   private double m_failPercent;
+   private double failPercent;
 
    @Setter
-   private String m_successMessageUrl;
+   private String successMessageUrl;
 
    @Setter
-   private String m_failMessageUrl;
+   private String failMessageUrl;
 
-   private Map<String, EventName> m_names = new ConcurrentHashMap<String, EventName>();
-
-   @Setter
-   private double m_tps;
+   private Map<String, EventName> names = new ConcurrentHashMap<String, EventName>();
 
    @Setter
-   private GraphTrend m_graphTrend;
+   private double tps;
+
+   @Setter
+   private GraphTrend graphTrend;
 
    public EventType() {
    }
 
    public EventType(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -53,7 +53,7 @@ public class EventType extends BaseEntity<EventType> {
    }
 
    public EventType addName(EventName name) {
-      m_names.put(name.getId(), name);
+      names.put(name.getId(), name);
       return this;
    }
 
@@ -73,19 +73,19 @@ public class EventType extends BaseEntity<EventType> {
    }
 
    public EventName findName(String id) {
-      return m_names.get(id);
+      return names.get(id);
    }
 
    public EventName findOrCreateName(String id) {
-      EventName name = m_names.get(id);
+      EventName name = names.get(id);
 
       if (name == null) {
-         synchronized (m_names) {
-            name = m_names.get(id);
+         synchronized (names) {
+            name = names.get(id);
 
             if (name == null) {
                name = new EventName(id);
-               m_names.put(id, name);
+               names.put(id, name);
             }
          }
       }
@@ -94,85 +94,85 @@ public class EventType extends BaseEntity<EventType> {
    }
 
    public long getFailCount() {
-      return m_failCount;
+      return failCount;
    }
 
    public String getFailMessageUrl() {
-      return m_failMessageUrl;
+      return failMessageUrl;
    }
 
    public double getFailPercent() {
-      return m_failPercent;
+      return failPercent;
    }
 
    public GraphTrend getGraphTrend() {
-      return m_graphTrend;
+      return graphTrend;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, EventName> getNames() {
-      return m_names;
+      return names;
    }
 
    public String getSuccessMessageUrl() {
-      return m_successMessageUrl;
+      return successMessageUrl;
    }
 
    public long getTotalCount() {
-      return m_totalCount;
+      return totalCount;
    }
 
    public double getTps() {
-      return m_tps;
+      return tps;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public EventType incFailCount() {
-      m_failCount++;
+      failCount++;
       return this;
    }
 
    public EventType incFailCount(long failCount) {
-      m_failCount += failCount;
+      this.failCount += failCount;
       return this;
    }
 
    public EventType incTotalCount() {
-      m_totalCount++;
+      totalCount++;
       return this;
    }
 
    public EventType incTotalCount(long totalCount) {
-      m_totalCount += totalCount;
+      this.totalCount += totalCount;
       return this;
    }
 
    @Override
    public void mergeAttributes(EventType other) {
-      assertAttributeEquals(other, ENTITY_TYPE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_TYPE, ATTR_ID, id, other.getId());
 
-      m_totalCount = other.getTotalCount();
+      totalCount = other.getTotalCount();
 
-      m_failCount = other.getFailCount();
+      failCount = other.getFailCount();
 
-      m_failPercent = other.getFailPercent();
+      failPercent = other.getFailPercent();
 
-      m_tps = other.getTps();
+      tps = other.getTps();
    }
 
    public EventName removeName(String id) {
-      return m_names.remove(id);
+      return names.remove(id);
    }
 
 }

@@ -34,17 +34,17 @@ import com.dianping.cat.home.heavy.entity.Url;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static HeavyReport parse(InputStream in) throws SAXException, IOException {
       return parseEntity(HeavyReport.class, new InputSource(removeBOM(in)));
@@ -147,157 +147,157 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         m_objs.pop();
-         m_tags.pop();
+         objs.pop();
+         tags.pop();
 
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForHeavyCache(HeavyCache parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_URL.equals(qName)) {
-         Url url = m_maker.buildUrl(attributes);
+         Url url = maker.buildUrl(attributes);
 
-         m_linker.onUrl(parentObj, url);
-         m_objs.push(url);
+         linker.onUrl(parentObj, url);
+         objs.push(url);
       } else if (ENTITY_SERVICE.equals(qName)) {
-         Service service = m_maker.buildService(attributes);
+         Service service = maker.buildService(attributes);
 
-         m_linker.onService(parentObj, service);
-         m_objs.push(service);
+         linker.onService(parentObj, service);
+         objs.push(service);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under heavy-cache!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForHeavyCall(HeavyCall parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_URL.equals(qName)) {
-         Url url = m_maker.buildUrl(attributes);
+         Url url = maker.buildUrl(attributes);
 
-         m_linker.onUrl(parentObj, url);
-         m_objs.push(url);
+         linker.onUrl(parentObj, url);
+         objs.push(url);
       } else if (ENTITY_SERVICE.equals(qName)) {
-         Service service = m_maker.buildService(attributes);
+         Service service = maker.buildService(attributes);
 
-         m_linker.onService(parentObj, service);
-         m_objs.push(service);
+         linker.onService(parentObj, service);
+         objs.push(service);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under heavy-call!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForHeavyReport(HeavyReport parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_HEAVY_SQL.equals(qName)) {
-         HeavySql heavySql = m_maker.buildHeavySql(attributes);
+         HeavySql heavySql = maker.buildHeavySql(attributes);
 
-         m_linker.onHeavySql(parentObj, heavySql);
-         m_objs.push(heavySql);
+         linker.onHeavySql(parentObj, heavySql);
+         objs.push(heavySql);
       } else if (ENTITY_HEAVY_CALL.equals(qName)) {
-         HeavyCall heavyCall = m_maker.buildHeavyCall(attributes);
+         HeavyCall heavyCall = maker.buildHeavyCall(attributes);
 
-         m_linker.onHeavyCall(parentObj, heavyCall);
-         m_objs.push(heavyCall);
+         linker.onHeavyCall(parentObj, heavyCall);
+         objs.push(heavyCall);
       } else if (ENTITY_HEAVY_CACHE.equals(qName)) {
-         HeavyCache heavyCache = m_maker.buildHeavyCache(attributes);
+         HeavyCache heavyCache = maker.buildHeavyCache(attributes);
 
-         m_linker.onHeavyCache(parentObj, heavyCache);
-         m_objs.push(heavyCache);
+         linker.onHeavyCache(parentObj, heavyCache);
+         objs.push(heavyCache);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under heavy-report!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForHeavySql(HeavySql parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_URL.equals(qName)) {
-         Url url = m_maker.buildUrl(attributes);
+         Url url = maker.buildUrl(attributes);
 
-         m_linker.onUrl(parentObj, url);
-         m_objs.push(url);
+         linker.onUrl(parentObj, url);
+         objs.push(url);
       } else if (ENTITY_SERVICE.equals(qName)) {
-         Service service = m_maker.buildService(attributes);
+         Service service = maker.buildService(attributes);
 
-         m_linker.onService(parentObj, service);
-         m_objs.push(service);
+         linker.onService(parentObj, service);
+         objs.push(service);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under heavy-sql!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForService(Service parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForUrl(Url parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_HEAVY_REPORT.equals(qName)) {
-         HeavyReport heavyReport = m_maker.buildHeavyReport(attributes);
+         HeavyReport heavyReport = maker.buildHeavyReport(attributes);
 
-         m_entity = heavyReport;
-         m_objs.push(heavyReport);
-         m_tags.push(qName);
+         entity = heavyReport;
+         objs.push(heavyReport);
+         tags.push(qName);
       } else if (ENTITY_HEAVY_SQL.equals(qName)) {
-         HeavySql heavySql = m_maker.buildHeavySql(attributes);
+         HeavySql heavySql = maker.buildHeavySql(attributes);
 
-         m_entity = heavySql;
-         m_objs.push(heavySql);
-         m_tags.push(qName);
+         entity = heavySql;
+         objs.push(heavySql);
+         tags.push(qName);
       } else if (ENTITY_URL.equals(qName)) {
-         Url url = m_maker.buildUrl(attributes);
+         Url url = maker.buildUrl(attributes);
 
-         m_entity = url;
-         m_objs.push(url);
-         m_tags.push(qName);
+         entity = url;
+         objs.push(url);
+         tags.push(qName);
       } else if (ENTITY_SERVICE.equals(qName)) {
-         Service service = m_maker.buildService(attributes);
+         Service service = maker.buildService(attributes);
 
-         m_entity = service;
-         m_objs.push(service);
-         m_tags.push(qName);
+         entity = service;
+         objs.push(service);
+         tags.push(qName);
       } else if (ENTITY_HEAVY_CALL.equals(qName)) {
-         HeavyCall heavyCall = m_maker.buildHeavyCall(attributes);
+         HeavyCall heavyCall = maker.buildHeavyCall(attributes);
 
-         m_entity = heavyCall;
-         m_objs.push(heavyCall);
-         m_tags.push(qName);
+         entity = heavyCall;
+         objs.push(heavyCall);
+         tags.push(qName);
       } else if (ENTITY_HEAVY_CACHE.equals(qName)) {
-         HeavyCache heavyCache = m_maker.buildHeavyCache(attributes);
+         HeavyCache heavyCache = maker.buildHeavyCache(attributes);
 
-         m_entity = heavyCache;
-         m_objs.push(heavyCache);
-         m_tags.push(qName);
+         entity = heavyCache;
+         objs.push(heavyCache);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -306,11 +306,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof HeavyReport) {
                parseForHeavyReport((HeavyReport) parent, tag, qName, attributes);
@@ -329,7 +329,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

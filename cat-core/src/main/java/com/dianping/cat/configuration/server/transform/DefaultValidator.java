@@ -28,21 +28,21 @@ import com.dianping.cat.configuration.server.entity.StorageConfig;
 
 public class DefaultValidator implements IVisitor {
 
-   private Path m_path = new Path();
+   private Path path = new Path();
    
    protected void assertRequired(String name, Object value) {
       if (value == null) {
-         throw new RuntimeException(String.format("%s at path(%s) is required!", name, m_path));
+         throw new RuntimeException(String.format("%s at path(%s) is required!", name, path));
       }
    }
 
    @Override
    public void visitConsumer(ConsumerConfig consumer) {
-      m_path.down(ENTITY_CONSUMER);
+      path.down(ENTITY_CONSUMER);
 
       visitConsumerChildren(consumer);
 
-      m_path.up(ENTITY_CONSUMER);
+      path.up(ENTITY_CONSUMER);
    }
 
    protected void visitConsumerChildren(ConsumerConfig consumer) {
@@ -53,38 +53,38 @@ public class DefaultValidator implements IVisitor {
 
    @Override
    public void visitDomain(Domain domain) {
-      m_path.down(ENTITY_DOMAIN);
+      path.down(ENTITY_DOMAIN);
 
       assertRequired(ATTR_NAME, domain.getName());
 
-      m_path.up(ENTITY_DOMAIN);
+      path.up(ENTITY_DOMAIN);
    }
 
    @Override
    public void visitHarfs(HarfsConfig harfs) {
-      m_path.down(ENTITY_HARFS);
+      path.down(ENTITY_HARFS);
 
       assertRequired(ATTR_ID, harfs.getId());
 
-      m_path.up(ENTITY_HARFS);
+      path.up(ENTITY_HARFS);
    }
 
    @Override
    public void visitHdfs(HdfsConfig hdfs) {
-      m_path.down(ENTITY_HDFS);
+      path.down(ENTITY_HDFS);
 
       assertRequired(ATTR_ID, hdfs.getId());
 
-      m_path.up(ENTITY_HDFS);
+      path.up(ENTITY_HDFS);
    }
 
    @Override
    public void visitLongConfig(LongConfig longConfig) {
-      m_path.down(ENTITY_LONG_CONFIG);
+      path.down(ENTITY_LONG_CONFIG);
 
       visitLongConfigChildren(longConfig);
 
-      m_path.up(ENTITY_LONG_CONFIG);
+      path.up(ENTITY_LONG_CONFIG);
    }
 
    protected void visitLongConfigChildren(LongConfig longConfig) {
@@ -95,32 +95,32 @@ public class DefaultValidator implements IVisitor {
 
    @Override
    public void visitProperty(Property property) {
-      m_path.down(ENTITY_PROPERTY);
+      path.down(ENTITY_PROPERTY);
 
       assertRequired(ATTR_NAME, property.getName());
 
-      m_path.up(ENTITY_PROPERTY);
+      path.up(ENTITY_PROPERTY);
    }
 
    @Override
    public void visitServer(Server server) {
-      m_path.down(ENTITY_SERVER);
+      path.down(ENTITY_SERVER);
 
       assertRequired(ATTR_ID, server.getId());
 
       visitServerChildren(server);
 
-      m_path.up(ENTITY_SERVER);
+      path.up(ENTITY_SERVER);
    }
 
    protected void visitServerChildren(Server server) {
-      m_path.down(ENTITY_PROPERTIES);
+      path.down(ENTITY_PROPERTIES);
 
       for (Property property : server.getProperties().values()) {
          visitProperty(property);
       }
 
-      m_path.up(ENTITY_PROPERTIES);
+      path.up(ENTITY_PROPERTIES);
 
       if (server.getStorage() != null) {
          visitStorage(server.getStorage());
@@ -133,11 +133,11 @@ public class DefaultValidator implements IVisitor {
 
    @Override
    public void visitServerConfig(ServerConfig serverConfig) {
-      m_path.down(ENTITY_SERVER_CONFIG);
+      path.down(ENTITY_SERVER_CONFIG);
 
       visitServerConfigChildren(serverConfig);
 
-      m_path.up(ENTITY_SERVER_CONFIG);
+      path.up(ENTITY_SERVER_CONFIG);
    }
 
    protected void visitServerConfigChildren(ServerConfig serverConfig) {
@@ -148,11 +148,11 @@ public class DefaultValidator implements IVisitor {
 
    @Override
    public void visitStorage(StorageConfig storage) {
-      m_path.down(ENTITY_STORAGE);
+      path.down(ENTITY_STORAGE);
 
       visitStorageChildren(storage);
 
-      m_path.up(ENTITY_STORAGE);
+      path.up(ENTITY_STORAGE);
    }
 
    protected void visitStorageChildren(StorageConfig storage) {
@@ -164,20 +164,20 @@ public class DefaultValidator implements IVisitor {
          visitHarfs(harfs);
       }
 
-      m_path.down(ENTITY_PROPERTIES);
+      path.down(ENTITY_PROPERTIES);
 
       for (Property property : storage.getProperties().values()) {
          visitProperty(property);
       }
 
-      m_path.up(ENTITY_PROPERTIES);
+      path.up(ENTITY_PROPERTIES);
    }
 
    static class Path {
-      private Stack<String> m_sections = new Stack<String>();
+      private Stack<String> sections = new Stack<String>();
 
       public Path down(String nextSection) {
-         m_sections.push(nextSection);
+         sections.push(nextSection);
 
          return this;
       }
@@ -186,7 +186,7 @@ public class DefaultValidator implements IVisitor {
       public String toString() {
          StringBuilder sb = new StringBuilder();
 
-         for (String section : m_sections) {
+         for (String section : sections) {
             sb.append('/').append(section);
          }
 
@@ -194,11 +194,11 @@ public class DefaultValidator implements IVisitor {
       }
 
       public Path up(String currentSection) {
-         if (m_sections.isEmpty() || !m_sections.peek().equals(currentSection)) {
+         if (sections.isEmpty() || !sections.peek().equals(currentSection)) {
             throw new RuntimeException("INTERNAL ERROR: stack mismatched!");
          }
 
-         m_sections.pop();
+         sections.pop();
          return this;
       }
    }

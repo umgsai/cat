@@ -12,21 +12,21 @@ import com.dianping.cat.consumer.problem.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Duration extends BaseEntity<Duration> {
    @Setter
-   private int m_value;
+   private int value;
 
    @Setter
-   private int m_count;
+   private int count;
 
-   private List<String> m_messages = new ArrayList<String>();
+   private List<String> messages = new ArrayList<String>();
 
    public Duration() {
    }
 
    public Duration(int value) {
-      m_value = value;
+      this.value = value;
    }
 
    @Override
@@ -35,7 +35,7 @@ public class Duration extends BaseEntity<Duration> {
    }
 
    public Duration addMessage(String message) {
-      m_messages.add(message);
+      messages.add(message);
       return this;
    }
 
@@ -55,41 +55,41 @@ public class Duration extends BaseEntity<Duration> {
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public List<String> getMessages() {
-      return m_messages;
+      return messages;
    }
 
    public int getValue() {
-      return m_value;
+      return value;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + m_value;
+      hash = hash * 31 + value;
 
       return hash;
    }
 
    public Duration incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Duration incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    @Override
    public void mergeAttributes(Duration other) {
-      assertAttributeEquals(other, ENTITY_DURATION, ATTR_VALUE, m_value, other.getValue());
+      assertAttributeEquals(other, ENTITY_DURATION, ATTR_VALUE, value, other.getValue());
 
-      m_count = other.getCount();
+      count = other.getCount();
    }
 
 }

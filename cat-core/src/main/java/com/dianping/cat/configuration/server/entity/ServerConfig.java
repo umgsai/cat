@@ -7,7 +7,7 @@ import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
 public class ServerConfig extends BaseEntity<ServerConfig> {
-   private Map<String, Server> m_servers = new LinkedHashMap<String, Server>();
+   private Map<String, Server> servers = new LinkedHashMap<String, Server>();
 
    public ServerConfig() {
    }
@@ -18,7 +18,7 @@ public class ServerConfig extends BaseEntity<ServerConfig> {
    }
 
    public ServerConfig addServer(Server server) {
-      m_servers.put(server.getId(), server);
+      servers.put(server.getId(), server);
       return this;
    }
 
@@ -39,18 +39,18 @@ public class ServerConfig extends BaseEntity<ServerConfig> {
    }
 
    public Server findServer(String id) {
-      return m_servers.get(id);
+      return servers.get(id);
    }
 
    public Map<String, Server> getServers() {
-      return m_servers;
+      return servers;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_servers == null ? 0 : m_servers.hashCode());
+      hash = hash * 31 + (servers == null ? 0 : servers.hashCode());
 
       return hash;
    }
@@ -60,7 +60,7 @@ public class ServerConfig extends BaseEntity<ServerConfig> {
    }
 
    public Server removeServer(String id) {
-      return m_servers.remove(id);
+      return servers.remove(id);
    }
 
 }

@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Local extends BaseEntity<Local> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private Map<String, Remote> m_remotes = new LinkedHashMap<String, Remote>();
+   private Map<String, Remote> remotes = new LinkedHashMap<String, Remote>();
 
    public Local() {
    }
 
    public Local(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Local extends BaseEntity<Local> {
    }
 
    public Local addRemote(Remote remote) {
-      m_remotes.put(remote.getId(), remote);
+      remotes.put(remote.getId(), remote);
       return this;
    }
 
@@ -52,19 +52,19 @@ public class Local extends BaseEntity<Local> {
    }
 
    public Remote findRemote(String id) {
-      return m_remotes.get(id);
+      return remotes.get(id);
    }
 
    public Remote findOrCreateRemote(String id) {
-      Remote remote = m_remotes.get(id);
+      Remote remote = remotes.get(id);
 
       if (remote == null) {
-         synchronized (m_remotes) {
-            remote = m_remotes.get(id);
+         synchronized (remotes) {
+            remote = remotes.get(id);
 
             if (remote == null) {
                remote = new Remote(id);
-               m_remotes.put(id, remote);
+               remotes.put(id, remote);
             }
          }
       }
@@ -73,30 +73,30 @@ public class Local extends BaseEntity<Local> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Remote> getRemotes() {
-      return m_remotes;
+      return remotes;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Local other) {
-      assertAttributeEquals(other, ENTITY_LOCAL, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_LOCAL, ATTR_ID, id, other.getId());
 
    }
 
    public Remote removeRemote(String id) {
-      return m_remotes.remove(id);
+      return remotes.remove(id);
    }
 
 }

@@ -40,17 +40,17 @@ import com.dianping.cat.home.router.entity.ServerGroup;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static RouterConfig parse(InputStream in) throws SAXException, IOException {
       return parseEntity(RouterConfig.class, new InputSource(removeBOM(in)));
@@ -153,188 +153,188 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         m_objs.pop();
-         m_tags.pop();
+         objs.pop();
+         tags.pop();
 
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForDefaultServer(DefaultServer parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForDomain(Domain parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_GROUP.equals(qName)) {
-         Group group = m_maker.buildGroup(attributes);
+         Group group = maker.buildGroup(attributes);
 
-         m_linker.onGroup(parentObj, group);
-         m_objs.push(group);
+         linker.onGroup(parentObj, group);
+         objs.push(group);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under domain!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForGroup(Group parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_SERVER.equals(qName)) {
-         Server server = m_maker.buildServer(attributes);
+         Server server = maker.buildServer(attributes);
 
-         m_linker.onServer(parentObj, server);
-         m_objs.push(server);
+         linker.onServer(parentObj, server);
+         objs.push(server);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under group!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForGroupServer(GroupServer parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForNetwork(Network parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForNetworkPolicy(NetworkPolicy parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_NETWORK.equals(qName)) {
-         Network network = m_maker.buildNetwork(attributes);
+         Network network = maker.buildNetwork(attributes);
 
-         m_linker.onNetwork(parentObj, network);
-         m_objs.push(network);
+         linker.onNetwork(parentObj, network);
+         objs.push(network);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under network-policy!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForRouterConfig(RouterConfig parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_DEFAULT_SERVER.equals(qName)) {
-         DefaultServer defaultServer = m_maker.buildDefaultServer(attributes);
+         DefaultServer defaultServer = maker.buildDefaultServer(attributes);
 
-         m_linker.onDefaultServer(parentObj, defaultServer);
-         m_objs.push(defaultServer);
+         linker.onDefaultServer(parentObj, defaultServer);
+         objs.push(defaultServer);
       } else if (ENTITY_NETWORK_POLICY.equals(qName)) {
-         NetworkPolicy networkPolicy = m_maker.buildNetworkPolicy(attributes);
+         NetworkPolicy networkPolicy = maker.buildNetworkPolicy(attributes);
 
-         m_linker.onNetworkPolicy(parentObj, networkPolicy);
-         m_objs.push(networkPolicy);
+         linker.onNetworkPolicy(parentObj, networkPolicy);
+         objs.push(networkPolicy);
       } else if (ENTITY_SERVER_GROUP.equals(qName)) {
-         ServerGroup serverGroup = m_maker.buildServerGroup(attributes);
+         ServerGroup serverGroup = maker.buildServerGroup(attributes);
 
-         m_linker.onServerGroup(parentObj, serverGroup);
-         m_objs.push(serverGroup);
+         linker.onServerGroup(parentObj, serverGroup);
+         objs.push(serverGroup);
       } else if (ENTITY_DOMAIN.equals(qName)) {
-         Domain domain = m_maker.buildDomain(attributes);
+         Domain domain = maker.buildDomain(attributes);
 
-         m_linker.onDomain(parentObj, domain);
-         m_objs.push(domain);
+         linker.onDomain(parentObj, domain);
+         objs.push(domain);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under router-config!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForServer(Server parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForServerGroup(ServerGroup parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_GROUP_SERVER.equals(qName)) {
-         GroupServer groupServer = m_maker.buildGroupServer(attributes);
+         GroupServer groupServer = maker.buildGroupServer(attributes);
 
-         m_linker.onGroupServer(parentObj, groupServer);
-         m_objs.push(groupServer);
+         linker.onGroupServer(parentObj, groupServer);
+         objs.push(groupServer);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under server-group!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_ROUTER_CONFIG.equals(qName)) {
-         RouterConfig routerConfig = m_maker.buildRouterConfig(attributes);
+         RouterConfig routerConfig = maker.buildRouterConfig(attributes);
 
-         m_entity = routerConfig;
-         m_objs.push(routerConfig);
-         m_tags.push(qName);
+         entity = routerConfig;
+         objs.push(routerConfig);
+         tags.push(qName);
       } else if (ENTITY_DEFAULT_SERVER.equals(qName)) {
-         DefaultServer defaultServer = m_maker.buildDefaultServer(attributes);
+         DefaultServer defaultServer = maker.buildDefaultServer(attributes);
 
-         m_entity = defaultServer;
-         m_objs.push(defaultServer);
-         m_tags.push(qName);
+         entity = defaultServer;
+         objs.push(defaultServer);
+         tags.push(qName);
       } else if (ENTITY_NETWORK_POLICY.equals(qName)) {
-         NetworkPolicy networkPolicy = m_maker.buildNetworkPolicy(attributes);
+         NetworkPolicy networkPolicy = maker.buildNetworkPolicy(attributes);
 
-         m_entity = networkPolicy;
-         m_objs.push(networkPolicy);
-         m_tags.push(qName);
+         entity = networkPolicy;
+         objs.push(networkPolicy);
+         tags.push(qName);
       } else if (ENTITY_NETWORK.equals(qName)) {
-         Network network = m_maker.buildNetwork(attributes);
+         Network network = maker.buildNetwork(attributes);
 
-         m_entity = network;
-         m_objs.push(network);
-         m_tags.push(qName);
+         entity = network;
+         objs.push(network);
+         tags.push(qName);
       } else if (ENTITY_SERVER_GROUP.equals(qName)) {
-         ServerGroup serverGroup = m_maker.buildServerGroup(attributes);
+         ServerGroup serverGroup = maker.buildServerGroup(attributes);
 
-         m_entity = serverGroup;
-         m_objs.push(serverGroup);
-         m_tags.push(qName);
+         entity = serverGroup;
+         objs.push(serverGroup);
+         tags.push(qName);
       } else if (ENTITY_GROUP_SERVER.equals(qName)) {
-         GroupServer groupServer = m_maker.buildGroupServer(attributes);
+         GroupServer groupServer = maker.buildGroupServer(attributes);
 
-         m_entity = groupServer;
-         m_objs.push(groupServer);
-         m_tags.push(qName);
+         entity = groupServer;
+         objs.push(groupServer);
+         tags.push(qName);
       } else if (ENTITY_DOMAIN.equals(qName)) {
-         Domain domain = m_maker.buildDomain(attributes);
+         Domain domain = maker.buildDomain(attributes);
 
-         m_entity = domain;
-         m_objs.push(domain);
-         m_tags.push(qName);
+         entity = domain;
+         objs.push(domain);
+         tags.push(qName);
       } else if (ENTITY_GROUP.equals(qName)) {
-         Group group = m_maker.buildGroup(attributes);
+         Group group = maker.buildGroup(attributes);
 
-         m_entity = group;
-         m_objs.push(group);
-         m_tags.push(qName);
+         entity = group;
+         objs.push(group);
+         tags.push(qName);
       } else if (ENTITY_SERVER.equals(qName)) {
-         Server server = m_maker.buildServer(attributes);
+         Server server = maker.buildServer(attributes);
 
-         m_entity = server;
-         m_objs.push(server);
-         m_tags.push(qName);
+         entity = server;
+         objs.push(server);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -343,11 +343,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof RouterConfig) {
                parseForRouterConfig((RouterConfig) parent, tag, qName, attributes);
@@ -372,7 +372,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

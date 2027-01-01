@@ -7,24 +7,24 @@ import com.dianping.cat.configuration.web.url.entity.PatternItem;
 import com.dianping.cat.configuration.web.url.entity.UrlPattern;
 
 public class DefaultLinker implements ILinker {
-   private boolean m_deferrable;
+   private boolean deferrable;
 
-   private List<Runnable> m_deferedJobs = new ArrayList<Runnable>();
+   private List<Runnable> deferedJobs = new ArrayList<Runnable>();
 
    public DefaultLinker(boolean deferrable) {
-      m_deferrable = deferrable;
+      this.deferrable = deferrable;
    }
 
    public void finish() {
-      for (Runnable job : m_deferedJobs) {
+      for (Runnable job : deferedJobs) {
          job.run();
       }
    }
 
    @Override
    public boolean onCode(final UrlPattern parent, final Code code) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addCode(code);
@@ -39,8 +39,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onPatternItem(final UrlPattern parent, final PatternItem patternItem) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addPatternItem(patternItem);

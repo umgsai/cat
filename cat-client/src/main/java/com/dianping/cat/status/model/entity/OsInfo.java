@@ -6,40 +6,40 @@ import com.dianping.cat.status.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class OsInfo extends BaseEntity<OsInfo> {
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private String m_arch;
+   private String arch;
 
    @Setter
-   private String m_version;
+   private String version;
 
    @Setter
-   private int m_availableProcessors;
+   private int availableProcessors;
 
    @Setter
-   private double m_systemLoadAverage;
+   private double systemLoadAverage;
 
    @Setter
-   private long m_processTime;
+   private long processTime;
 
    @Setter
-   private long m_totalPhysicalMemory;
+   private long totalPhysicalMemory;
 
    @Setter
-   private long m_freePhysicalMemory;
+   private long freePhysicalMemory;
 
    @Setter
-   private long m_committedVirtualMemory;
+   private long committedVirtualMemory;
 
    @Setter
-   private long m_totalSwapSpace;
+   private long totalSwapSpace;
 
    @Setter
-   private long m_freeSwapSpace;
+   private long freeSwapSpace;
 
    public OsInfo() {
    }
@@ -106,64 +106,64 @@ public class OsInfo extends BaseEntity<OsInfo> {
    }
 
    public String getArch() {
-      return m_arch;
+      return arch;
    }
 
    public int getAvailableProcessors() {
-      return m_availableProcessors;
+      return availableProcessors;
    }
 
    public long getCommittedVirtualMemory() {
-      return m_committedVirtualMemory;
+      return committedVirtualMemory;
    }
 
    public long getFreePhysicalMemory() {
-      return m_freePhysicalMemory;
+      return freePhysicalMemory;
    }
 
    public long getFreeSwapSpace() {
-      return m_freeSwapSpace;
+      return freeSwapSpace;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public long getProcessTime() {
-      return m_processTime;
+      return processTime;
    }
 
    public double getSystemLoadAverage() {
-      return m_systemLoadAverage;
+      return systemLoadAverage;
    }
 
    public long getTotalPhysicalMemory() {
-      return m_totalPhysicalMemory;
+      return totalPhysicalMemory;
    }
 
    public long getTotalSwapSpace() {
-      return m_totalSwapSpace;
+      return totalSwapSpace;
    }
 
    public String getVersion() {
-      return m_version;
+      return version;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_name == null ? 0 : m_name.hashCode());
-      hash = hash * 31 + (m_arch == null ? 0 : m_arch.hashCode());
-      hash = hash * 31 + (m_version == null ? 0 : m_version.hashCode());
-      hash = hash * 31 + m_availableProcessors;
-      hash = hash * 31 + (int) (Double.doubleToLongBits(m_systemLoadAverage) ^ (Double.doubleToLongBits(m_systemLoadAverage) >>> 32));
-      hash = hash * 31 + (int) (m_processTime ^ (m_processTime >>> 32));
-      hash = hash * 31 + (int) (m_totalPhysicalMemory ^ (m_totalPhysicalMemory >>> 32));
-      hash = hash * 31 + (int) (m_freePhysicalMemory ^ (m_freePhysicalMemory >>> 32));
-      hash = hash * 31 + (int) (m_committedVirtualMemory ^ (m_committedVirtualMemory >>> 32));
-      hash = hash * 31 + (int) (m_totalSwapSpace ^ (m_totalSwapSpace >>> 32));
-      hash = hash * 31 + (int) (m_freeSwapSpace ^ (m_freeSwapSpace >>> 32));
+      hash = hash * 31 + (name == null ? 0 : name.hashCode());
+      hash = hash * 31 + (arch == null ? 0 : arch.hashCode());
+      hash = hash * 31 + (version == null ? 0 : version.hashCode());
+      hash = hash * 31 + availableProcessors;
+      hash = hash * 31 + (int) (Double.doubleToLongBits(systemLoadAverage) ^ (Double.doubleToLongBits(systemLoadAverage) >>> 32));
+      hash = hash * 31 + (int) (processTime ^ (processTime >>> 32));
+      hash = hash * 31 + (int) (totalPhysicalMemory ^ (totalPhysicalMemory >>> 32));
+      hash = hash * 31 + (int) (freePhysicalMemory ^ (freePhysicalMemory >>> 32));
+      hash = hash * 31 + (int) (committedVirtualMemory ^ (committedVirtualMemory >>> 32));
+      hash = hash * 31 + (int) (totalSwapSpace ^ (totalSwapSpace >>> 32));
+      hash = hash * 31 + (int) (freeSwapSpace ^ (freeSwapSpace >>> 32));
 
       return hash;
    }
@@ -171,32 +171,32 @@ public class OsInfo extends BaseEntity<OsInfo> {
    @Override
    public void mergeAttributes(OsInfo other) {
       if (other.getName() != null) {
-         m_name = other.getName();
+         name = other.getName();
       }
 
       if (other.getArch() != null) {
-         m_arch = other.getArch();
+         arch = other.getArch();
       }
 
       if (other.getVersion() != null) {
-         m_version = other.getVersion();
+         version = other.getVersion();
       }
 
-      m_availableProcessors = other.getAvailableProcessors();
+      availableProcessors = other.getAvailableProcessors();
 
-      m_systemLoadAverage = other.getSystemLoadAverage();
+      systemLoadAverage = other.getSystemLoadAverage();
 
-      m_processTime = other.getProcessTime();
+      processTime = other.getProcessTime();
 
-      m_totalPhysicalMemory = other.getTotalPhysicalMemory();
+      totalPhysicalMemory = other.getTotalPhysicalMemory();
 
-      m_freePhysicalMemory = other.getFreePhysicalMemory();
+      freePhysicalMemory = other.getFreePhysicalMemory();
 
-      m_committedVirtualMemory = other.getCommittedVirtualMemory();
+      committedVirtualMemory = other.getCommittedVirtualMemory();
 
-      m_totalSwapSpace = other.getTotalSwapSpace();
+      totalSwapSpace = other.getTotalSwapSpace();
 
-      m_freeSwapSpace = other.getFreeSwapSpace();
+      freeSwapSpace = other.getFreeSwapSpace();
    }
 
 }

@@ -9,19 +9,19 @@ import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Detail extends BaseEntity<Detail> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private double m_value;
+   private double value;
 
    public Detail() {
    }
 
    public Detail(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -45,27 +45,27 @@ public class Detail extends BaseEntity<Detail> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public double getValue() {
-      return m_value;
+      return value;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Detail other) {
-      assertAttributeEquals(other, ENTITY_DETAIL, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DETAIL, ATTR_ID, id, other.getId());
 
-      m_value = other.getValue();
+      value = other.getValue();
    }
 
 }

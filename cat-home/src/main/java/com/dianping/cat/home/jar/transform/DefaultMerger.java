@@ -11,30 +11,30 @@ import com.dianping.cat.home.jar.entity.Machine;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private JarReport m_jarReport;
+   private JarReport jarReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(JarReport jarReport) {
-      m_jarReport = jarReport;
-      m_objs.push(jarReport);
+      this.jarReport = jarReport;
+      objs.push(jarReport);
    }
 
    public JarReport getJarReport() {
-      return m_jarReport;
+      return jarReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeDomain(Domain to, Domain from) {
@@ -55,7 +55,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDomain(Domain from) {
-      Domain to = (Domain) m_objs.peek();
+      Domain to = (Domain) objs.peek();
 
       mergeDomain(to, from);
       visitDomainChildren(to, from);
@@ -70,15 +70,15 @@ public class DefaultMerger implements IVisitor {
             to.addMachine(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitJar(Jar from) {
-      Jar to = (Jar) m_objs.peek();
+      Jar to = (Jar) objs.peek();
 
       mergeJar(to, from);
       visitJarChildren(to, from);
@@ -89,7 +89,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitJarReport(JarReport from) {
-      JarReport to = (JarReport) m_objs.peek();
+      JarReport to = (JarReport) objs.peek();
 
       mergeJarReport(to, from);
       visitJarReportChildren(to, from);
@@ -104,15 +104,15 @@ public class DefaultMerger implements IVisitor {
             to.addDomain(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitMachine(Machine from) {
-      Machine to = (Machine) m_objs.peek();
+      Machine to = (Machine) objs.peek();
 
       mergeMachine(to, from);
       visitMachineChildren(to, from);
@@ -127,9 +127,9 @@ public class DefaultMerger implements IVisitor {
             to.addJar(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

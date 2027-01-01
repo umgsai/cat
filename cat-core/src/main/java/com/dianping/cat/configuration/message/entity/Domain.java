@@ -12,24 +12,24 @@ import com.dianping.cat.configuration.message.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_startTypes;
+   private String startTypes;
 
    @Setter
-   private String m_matchTypes;
+   private String matchTypes;
 
-   private Map<String, Property> m_properties = new LinkedHashMap<String, Property>();
+   private Map<String, Property> properties = new LinkedHashMap<String, Property>();
 
    public Domain() {
    }
 
    public Domain(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -38,7 +38,7 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Domain addProperty(Property property) {
-      m_properties.put(property.getName(), property);
+      properties.put(property.getName(), property);
       return this;
    }
 
@@ -58,42 +58,42 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Property findProperty(String name) {
-      return m_properties.get(name);
+      return properties.get(name);
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getMatchTypes() {
-      return m_matchTypes;
+      return matchTypes;
    }
 
    public Map<String, Property> getProperties() {
-      return m_properties;
+      return properties;
    }
 
    public String getStartTypes() {
-      return m_startTypes;
+      return startTypes;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Domain other) {
-      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, id, other.getId());
 
    }
 
    public Property removeProperty(String name) {
-      return m_properties.remove(name);
+      return properties.remove(name);
    }
 
 }

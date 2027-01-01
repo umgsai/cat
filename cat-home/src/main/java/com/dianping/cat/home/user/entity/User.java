@@ -9,19 +9,19 @@ import com.dianping.cat.home.user.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class User extends BaseEntity<User> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private int m_role;
+   private int role;
 
    public User() {
    }
 
    public User(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -45,27 +45,27 @@ public class User extends BaseEntity<User> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public int getRole() {
-      return m_role;
+      return role;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(User other) {
-      assertAttributeEquals(other, ENTITY_USER, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_USER, ATTR_ID, id, other.getId());
 
-      m_role = other.getRole();
+      role = other.getRole();
    }
 
 }

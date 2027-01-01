@@ -14,18 +14,18 @@ import lombok.experimental.Accessors;
 
 public class Domain extends BaseEntity<Domain> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private Map<String, Operation> m_operations = new LinkedHashMap<String, Operation>();
+   private Map<String, Operation> operations = new LinkedHashMap<String, Operation>();
 
-   private Map<String, Sql> m_sqls = new LinkedHashMap<String, Sql>();
+   private Map<String, Sql> sqls = new LinkedHashMap<String, Sql>();
 
    public Domain() {
    }
 
    public Domain(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -34,12 +34,12 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Domain addOperation(Operation operation) {
-      m_operations.put(operation.getId(), operation);
+      operations.put(operation.getId(), operation);
       return this;
    }
 
    public Domain addSql(Sql sql) {
-      m_sqls.put(sql.getId(), sql);
+      sqls.put(sql.getId(), sql);
       return this;
    }
 
@@ -59,23 +59,23 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Operation findOperation(String id) {
-      return m_operations.get(id);
+      return operations.get(id);
    }
 
    public Sql findSql(String id) {
-      return m_sqls.get(id);
+      return sqls.get(id);
    }
 
    public Operation findOrCreateOperation(String id) {
-      Operation operation = m_operations.get(id);
+      Operation operation = operations.get(id);
 
       if (operation == null) {
-         synchronized (m_operations) {
-            operation = m_operations.get(id);
+         synchronized (operations) {
+            operation = operations.get(id);
 
             if (operation == null) {
                operation = new Operation(id);
-               m_operations.put(id, operation);
+               operations.put(id, operation);
             }
          }
       }
@@ -84,15 +84,15 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Sql findOrCreateSql(String id) {
-      Sql sql = m_sqls.get(id);
+      Sql sql = sqls.get(id);
 
       if (sql == null) {
-         synchronized (m_sqls) {
-            sql = m_sqls.get(id);
+         synchronized (sqls) {
+            sql = sqls.get(id);
 
             if (sql == null) {
                sql = new Sql(id);
-               m_sqls.put(id, sql);
+               sqls.put(id, sql);
             }
          }
       }
@@ -101,38 +101,38 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Operation> getOperations() {
-      return m_operations;
+      return operations;
    }
 
    public Map<String, Sql> getSqls() {
-      return m_sqls;
+      return sqls;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Domain other) {
-      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, id, other.getId());
 
    }
 
    public Operation removeOperation(String id) {
-      return m_operations.remove(id);
+      return operations.remove(id);
    }
 
    public Sql removeSql(String id) {
-      return m_sqls.remove(id);
+      return sqls.remove(id);
    }
 
 }

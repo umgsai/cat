@@ -12,12 +12,12 @@ import com.dianping.cat.home.group.entity.Group;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static DomainGroup parse(byte[] data) {
@@ -38,7 +38,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return domainGroup;
    }
 
@@ -61,13 +61,13 @@ public class DefaultNativeParser implements IVisitor {
               Group group = new Group();
 
               visitGroup(group);
-              m_linker.onGroup(domain, group);
+              linker.onGroup(domain, group);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Group group = new Group();
 
                  visitGroup(group);
-                 m_linker.onGroup(domain, group);
+                 linker.onGroup(domain, group);
                }
             }
             break;
@@ -94,13 +94,13 @@ public class DefaultNativeParser implements IVisitor {
               Domain domain = new Domain();
 
               visitDomain(domain);
-              m_linker.onDomain(domainGroup, domain);
+              linker.onDomain(domainGroup, domain);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Domain domain = new Domain();
 
                  visitDomain(domain);
-                 m_linker.onDomain(domainGroup, domain);
+                 linker.onDomain(domainGroup, domain);
                }
             }
             break;
@@ -143,7 +143,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -151,7 +151,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -162,7 +162,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

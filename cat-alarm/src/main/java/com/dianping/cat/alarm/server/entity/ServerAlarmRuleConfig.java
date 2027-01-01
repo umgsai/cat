@@ -11,10 +11,10 @@ import lombok.experimental.Accessors;
 
 public class ServerAlarmRuleConfig extends BaseEntity<ServerAlarmRuleConfig> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private List<Rule> m_rules = new ArrayList<Rule>();
+   private List<Rule> rules = new ArrayList<Rule>();
 
    public ServerAlarmRuleConfig() {
    }
@@ -25,7 +25,7 @@ public class ServerAlarmRuleConfig extends BaseEntity<ServerAlarmRuleConfig> {
    }
 
    public ServerAlarmRuleConfig addRule(Rule rule) {
-      m_rules.add(rule);
+      rules.add(rule);
       return this;
    }
 
@@ -50,19 +50,19 @@ public class ServerAlarmRuleConfig extends BaseEntity<ServerAlarmRuleConfig> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public List<Rule> getRules() {
-      return m_rules;
+      return rules;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
-      for (Rule e : m_rules) {
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
+      for (Rule e : rules) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
@@ -73,7 +73,7 @@ public class ServerAlarmRuleConfig extends BaseEntity<ServerAlarmRuleConfig> {
    @Override
    public void mergeAttributes(ServerAlarmRuleConfig other) {
       if (other.getId() != null) {
-         m_id = other.getId();
+         id = other.getId();
       }
    }
 

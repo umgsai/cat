@@ -9,15 +9,15 @@ import com.dianping.cat.alarm.server.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Rule extends BaseEntity<Rule> {
    @Setter
-   private String m_startTime;
+   private String startTime;
 
    @Setter
-   private String m_endTime;
+   private String endTime;
 
-   private List<Condition> m_conditions = new ArrayList<Condition>();
+   private List<Condition> conditions = new ArrayList<Condition>();
 
    public Rule() {
    }
@@ -28,7 +28,7 @@ public class Rule extends BaseEntity<Rule> {
    }
 
    public Rule addCondition(Condition condition) {
-      m_conditions.add(condition);
+      conditions.add(condition);
       return this;
    }
 
@@ -57,24 +57,24 @@ public class Rule extends BaseEntity<Rule> {
    }
 
    public List<Condition> getConditions() {
-      return m_conditions;
+      return conditions;
    }
 
    public String getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public String getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_startTime == null ? 0 : m_startTime.hashCode());
-      hash = hash * 31 + (m_endTime == null ? 0 : m_endTime.hashCode());
-      for (Condition e : m_conditions) {
+      hash = hash * 31 + (startTime == null ? 0 : startTime.hashCode());
+      hash = hash * 31 + (endTime == null ? 0 : endTime.hashCode());
+      for (Condition e : conditions) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
@@ -85,11 +85,11 @@ public class Rule extends BaseEntity<Rule> {
    @Override
    public void mergeAttributes(Rule other) {
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 

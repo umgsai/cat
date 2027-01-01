@@ -12,17 +12,17 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class ServerFilterConfig extends BaseEntity<ServerFilterConfig> {
-   private Set<String> m_transactionTypes = new LinkedHashSet<String>();
+   private Set<String> transactionTypes = new LinkedHashSet<String>();
 
-   private Set<String> m_transactionNames = new LinkedHashSet<String>();
+   private Set<String> transactionNames = new LinkedHashSet<String>();
 
-   private Set<String> m_domains = new LinkedHashSet<String>();
+   private Set<String> domains = new LinkedHashSet<String>();
 
-   private Map<String, CrashLogDomain> m_crashLogDomains = new LinkedHashMap<String, CrashLogDomain>();
+   private Map<String, CrashLogDomain> crashLogDomains = new LinkedHashMap<String, CrashLogDomain>();
 
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private AtomicTreeConfig m_atomicTreeConfig;
+   @Accessors(chain = true)
+   private AtomicTreeConfig atomicTreeConfig;
 
    public ServerFilterConfig() {
    }
@@ -33,22 +33,22 @@ public class ServerFilterConfig extends BaseEntity<ServerFilterConfig> {
    }
 
    public ServerFilterConfig addCrashLogDomain(CrashLogDomain crashLogDomain) {
-      m_crashLogDomains.put(crashLogDomain.getId(), crashLogDomain);
+      crashLogDomains.put(crashLogDomain.getId(), crashLogDomain);
       return this;
    }
 
    public ServerFilterConfig addDomain(String domain) {
-      m_domains.add(domain);
+      domains.add(domain);
       return this;
    }
 
    public ServerFilterConfig addTransactionName(String transactionName) {
-      m_transactionNames.add(transactionName);
+      transactionNames.add(transactionName);
       return this;
    }
 
    public ServerFilterConfig addTransactionType(String transactionType) {
-      m_transactionTypes.add(transactionType);
+      transactionTypes.add(transactionType);
       return this;
    }
 
@@ -85,47 +85,47 @@ public class ServerFilterConfig extends BaseEntity<ServerFilterConfig> {
    }
 
    public CrashLogDomain findCrashLogDomain(String id) {
-      return m_crashLogDomains.get(id);
+      return crashLogDomains.get(id);
    }
 
    public AtomicTreeConfig getAtomicTreeConfig() {
-      return m_atomicTreeConfig;
+      return atomicTreeConfig;
    }
 
    public Map<String, CrashLogDomain> getCrashLogDomains() {
-      return m_crashLogDomains;
+      return crashLogDomains;
    }
 
    public Set<String> getDomains() {
-      return m_domains;
+      return domains;
    }
 
    public Set<String> getTransactionNames() {
-      return m_transactionNames;
+      return transactionNames;
    }
 
    public Set<String> getTransactionTypes() {
-      return m_transactionTypes;
+      return transactionTypes;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      for (String e : m_transactionTypes) {
+      for (String e : transactionTypes) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
-      for (String e : m_transactionNames) {
+      for (String e : transactionNames) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
-      for (String e : m_domains) {
+      for (String e : domains) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
-      hash = hash * 31 + (m_crashLogDomains == null ? 0 : m_crashLogDomains.hashCode());
-      hash = hash * 31 + (m_atomicTreeConfig == null ? 0 : m_atomicTreeConfig.hashCode());
+      hash = hash * 31 + (crashLogDomains == null ? 0 : crashLogDomains.hashCode());
+      hash = hash * 31 + (atomicTreeConfig == null ? 0 : atomicTreeConfig.hashCode());
 
       return hash;
    }
@@ -135,7 +135,7 @@ public class ServerFilterConfig extends BaseEntity<ServerFilterConfig> {
    }
 
    public CrashLogDomain removeCrashLogDomain(String id) {
-      return m_crashLogDomains.remove(id);
+      return crashLogDomains.remove(id);
    }
 
 }

@@ -12,24 +12,24 @@ import com.dianping.cat.consumer.problem.model.entity.ProblemReport;
 import com.dianping.cat.consumer.problem.model.entity.Segment;
 
 public class DefaultLinker implements ILinker {
-   private boolean m_deferrable;
+   private boolean deferrable;
 
-   private List<Runnable> m_deferedJobs = new ArrayList<Runnable>();
+   private List<Runnable> deferedJobs = new ArrayList<Runnable>();
 
    public DefaultLinker(boolean deferrable) {
-      m_deferrable = deferrable;
+      this.deferrable = deferrable;
    }
 
    public void finish() {
-      for (Runnable job : m_deferedJobs) {
+      for (Runnable job : deferedJobs) {
          job.run();
       }
    }
 
    @Override
    public boolean onDuration(final Entry parent, final Duration duration) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addDuration(duration);
@@ -44,8 +44,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onDuration(final Entity parent, final Duration duration) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addDuration(duration);
@@ -60,8 +60,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onEntity(final Machine parent, final Entity entity) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addEntity(entity);
@@ -88,8 +88,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onMachine(final ProblemReport parent, final Machine machine) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addMachine(machine);
@@ -104,8 +104,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onSegment(final JavaThread parent, final Segment segment) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addSegment(segment);
@@ -120,8 +120,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onThread(final Entry parent, final JavaThread thread) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addThread(thread);
@@ -136,8 +136,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onThread(final Entity parent, final JavaThread thread) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addThread(thread);

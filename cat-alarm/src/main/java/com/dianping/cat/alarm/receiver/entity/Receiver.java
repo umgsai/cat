@@ -12,27 +12,27 @@ import com.dianping.cat.alarm.receiver.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Receiver extends BaseEntity<Receiver> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private Boolean m_enable;
+   private Boolean enable;
 
-   private List<String> m_emails = new ArrayList<String>();
+   private List<String> emails = new ArrayList<String>();
 
-   private List<String> m_dxs = new ArrayList<String>();
+   private List<String> dxs = new ArrayList<String>();
 
-   private List<String> m_phones = new ArrayList<String>();
+   private List<String> phones = new ArrayList<String>();
 
-   private List<String> m_weixins = new ArrayList<String>();
+   private List<String> weixins = new ArrayList<String>();
 
    public Receiver() {
    }
 
    public Receiver(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -41,22 +41,22 @@ public class Receiver extends BaseEntity<Receiver> {
    }
 
    public Receiver addDx(String dx) {
-      m_dxs.add(dx);
+      dxs.add(dx);
       return this;
    }
 
    public Receiver addEmail(String email) {
-      m_emails.add(email);
+      emails.add(email);
       return this;
    }
 
    public Receiver addPhone(String phone) {
-      m_phones.add(phone);
+      phones.add(phone);
       return this;
    }
 
    public Receiver addWeixin(String weixin) {
-      m_weixins.add(weixin);
+      weixins.add(weixin);
       return this;
    }
 
@@ -76,48 +76,48 @@ public class Receiver extends BaseEntity<Receiver> {
    }
 
    public List<String> getDxs() {
-      return m_dxs;
+      return dxs;
    }
 
    public List<String> getEmails() {
-      return m_emails;
+      return emails;
    }
 
    public Boolean getEnable() {
-      return m_enable;
+      return enable;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public List<String> getPhones() {
-      return m_phones;
+      return phones;
    }
 
    public List<String> getWeixins() {
-      return m_weixins;
+      return weixins;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public boolean isEnable() {
-      return m_enable != null && m_enable.booleanValue();
+      return enable != null && enable.booleanValue();
    }
 
    @Override
    public void mergeAttributes(Receiver other) {
-      assertAttributeEquals(other, ENTITY_RECEIVER, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_RECEIVER, ATTR_ID, id, other.getId());
 
       if (other.getEnable() != null) {
-         m_enable = other.getEnable();
+         enable = other.getEnable();
       }
    }
 

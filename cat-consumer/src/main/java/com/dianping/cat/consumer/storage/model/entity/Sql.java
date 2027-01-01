@@ -9,22 +9,22 @@ import com.dianping.cat.consumer.storage.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Sql extends BaseEntity<Sql> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_statement;
+   private String statement;
 
    @Setter
-   private int m_count;
+   private int count;
 
    public Sql() {
    }
 
    public Sql(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -48,45 +48,45 @@ public class Sql extends BaseEntity<Sql> {
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getStatement() {
-      return m_statement;
+      return statement;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Sql incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Sql incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    @Override
    public void mergeAttributes(Sql other) {
-      assertAttributeEquals(other, ENTITY_SQL, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_SQL, ATTR_ID, id, other.getId());
 
       if (other.getStatement() != null) {
-         m_statement = other.getStatement();
+         statement = other.getStatement();
       }
 
-      m_count = other.getCount();
+      count = other.getCount();
    }
 
 }

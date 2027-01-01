@@ -27,28 +27,28 @@ import com.dianping.cat.consumer.storage.model.transform.BaseVisitor;
 
 public class AllMachineMerger extends BaseVisitor {
 
-	private StorageReport m_storageReport;
+	private StorageReport storageReport;
 
-	private String m_currentDomain;
+	private String currentDomain;
 
-	private String m_currentOperation;
+	private String currentOperation;
 
 	public StorageReport getStorageReport() {
-		return m_storageReport;
+		return storageReport;
 	}
 
 	@Override
 	public void visitDomain(Domain domain) {
-		m_currentDomain = domain.getId();
+		currentDomain = domain.getId();
 
 		super.visitDomain(domain);
 	}
 
 	@Override
 	public void visitOperation(Operation operation) {
-		m_currentOperation = operation.getId();
-		Operation to = m_storageReport.findOrCreateMachine(Constants.ALL).findOrCreateDomain(m_currentDomain)
-								.findOrCreateOperation(m_currentOperation);
+		currentOperation = operation.getId();
+		Operation to = storageReport.findOrCreateMachine(Constants.ALL).findOrCreateDomain(currentDomain)
+								.findOrCreateOperation(currentOperation);
 
 		to.setCount(to.getCount() + operation.getCount());
 		to.setLongCount(to.getLongCount() + operation.getLongCount());
@@ -61,8 +61,8 @@ public class AllMachineMerger extends BaseVisitor {
 
 	@Override
 	public void visitSegment(Segment segment) {
-		Segment to = m_storageReport.findOrCreateMachine(Constants.ALL).findOrCreateDomain(m_currentDomain)
-								.findOrCreateOperation(m_currentOperation).findOrCreateSegment(segment.getId());
+		Segment to = storageReport.findOrCreateMachine(Constants.ALL).findOrCreateDomain(currentDomain)
+								.findOrCreateOperation(currentOperation).findOrCreateSegment(segment.getId());
 
 		to.setCount(to.getCount() + segment.getCount());
 		to.setLongCount(to.getLongCount() + segment.getLongCount());
@@ -73,13 +73,13 @@ public class AllMachineMerger extends BaseVisitor {
 
 	@Override
 	public void visitStorageReport(StorageReport storageReport) {
-		m_storageReport = new StorageReport(storageReport.getId());
+		this.storageReport = new StorageReport(storageReport.getId());
 
-		m_storageReport.setName(storageReport.getName()).setType(storageReport.getType())
+		this.storageReport.setName(storageReport.getName()).setType(storageReport.getType())
 								.setStartTime(storageReport.getStartTime()).setEndTime(storageReport.getEndTime());
-		m_storageReport.getIds().addAll(storageReport.getIds());
-		m_storageReport.getIps().addAll(storageReport.getIps());
-		m_storageReport.getOps().addAll(storageReport.getOps());
+		this.storageReport.getIds().addAll(storageReport.getIds());
+		this.storageReport.getIps().addAll(storageReport.getIps());
+		this.storageReport.getOps().addAll(storageReport.getOps());
 
 		super.visitStorageReport(storageReport);
 	}

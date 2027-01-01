@@ -14,12 +14,12 @@ import com.dianping.cat.consumer.cross.model.entity.Type;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static CrossReport parse(byte[] data) {
@@ -40,7 +40,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return crossReport;
    }
 
@@ -91,13 +91,13 @@ public class DefaultNativeParser implements IVisitor {
               Local local = new Local();
 
               visitLocal(local);
-              m_linker.onLocal(crossReport, local);
+              linker.onLocal(crossReport, local);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Local local = new Local();
 
                  visitLocal(local);
-                 m_linker.onLocal(crossReport, local);
+                 linker.onLocal(crossReport, local);
                }
             }
             break;
@@ -123,13 +123,13 @@ public class DefaultNativeParser implements IVisitor {
               Remote remote = new Remote();
 
               visitRemote(remote);
-              m_linker.onRemote(local, remote);
+              linker.onRemote(local, remote);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Remote remote = new Remote();
 
                  visitRemote(remote);
-                 m_linker.onRemote(local, remote);
+                 linker.onRemote(local, remote);
                }
             }
             break;
@@ -198,7 +198,7 @@ public class DefaultNativeParser implements IVisitor {
             Type type = new Type();
 
             visitType(type);
-            m_linker.onType(remote, type);
+            linker.onType(remote, type);
             break;
       }
    }
@@ -240,13 +240,13 @@ public class DefaultNativeParser implements IVisitor {
               Name name = new Name();
 
               visitName(name);
-              m_linker.onName(type, name);
+              linker.onName(type, name);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Name name = new Name();
 
                  visitName(name);
-                 m_linker.onName(type, name);
+                 linker.onName(type, name);
                }
             }
             break;
@@ -287,7 +287,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -295,7 +295,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -306,7 +306,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

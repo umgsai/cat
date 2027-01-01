@@ -9,25 +9,25 @@ import com.dianping.cat.home.storage.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Storage extends BaseEntity<Storage> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_department;
+   private String department;
 
    @Setter
-   private String m_productline;
+   private String productline;
 
    @Setter
-   private String m_title;
+   private String title;
 
    public Storage() {
    }
 
    public Storage(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -51,44 +51,44 @@ public class Storage extends BaseEntity<Storage> {
    }
 
    public String getDepartment() {
-      return m_department;
+      return department;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getProductline() {
-      return m_productline;
+      return productline;
    }
 
    public String getTitle() {
-      return m_title;
+      return title;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Storage other) {
-      assertAttributeEquals(other, ENTITY_STORAGE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_STORAGE, ATTR_ID, id, other.getId());
 
       if (other.getDepartment() != null) {
-         m_department = other.getDepartment();
+         department = other.getDepartment();
       }
 
       if (other.getProductline() != null) {
-         m_productline = other.getProductline();
+         productline = other.getProductline();
       }
 
       if (other.getTitle() != null) {
-         m_title = other.getTitle();
+         title = other.getTitle();
       }
    }
 

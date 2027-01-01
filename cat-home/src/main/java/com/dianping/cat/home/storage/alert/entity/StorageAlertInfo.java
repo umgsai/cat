@@ -12,24 +12,24 @@ import com.dianping.cat.home.storage.alert.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class StorageAlertInfo extends BaseEntity<StorageAlertInfo> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private java.util.Date m_startTime;
+   private java.util.Date startTime;
 
    @Setter
-   private java.util.Date m_endTime;
+   private java.util.Date endTime;
 
-   private Map<String, Storage> m_storages = new LinkedHashMap<String, Storage>();
+   private Map<String, Storage> storages = new LinkedHashMap<String, Storage>();
 
    public StorageAlertInfo() {
    }
 
    public StorageAlertInfo(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -38,7 +38,7 @@ public class StorageAlertInfo extends BaseEntity<StorageAlertInfo> {
    }
 
    public StorageAlertInfo addStorage(Storage storage) {
-      m_storages.put(storage.getId(), storage);
+      storages.put(storage.getId(), storage);
       return this;
    }
 
@@ -58,19 +58,19 @@ public class StorageAlertInfo extends BaseEntity<StorageAlertInfo> {
    }
 
    public Storage findStorage(String id) {
-      return m_storages.get(id);
+      return storages.get(id);
    }
 
    public Storage findOrCreateStorage(String id) {
-      Storage storage = m_storages.get(id);
+      Storage storage = storages.get(id);
 
       if (storage == null) {
-         synchronized (m_storages) {
-            storage = m_storages.get(id);
+         synchronized (storages) {
+            storage = storages.get(id);
 
             if (storage == null) {
                storage = new Storage(id);
-               m_storages.put(id, storage);
+               storages.put(id, storage);
             }
          }
       }
@@ -79,45 +79,45 @@ public class StorageAlertInfo extends BaseEntity<StorageAlertInfo> {
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    public Map<String, Storage> getStorages() {
-      return m_storages;
+      return storages;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(StorageAlertInfo other) {
-      assertAttributeEquals(other, ENTITY_STORAGE_ALERT_INFO, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_STORAGE_ALERT_INFO, ATTR_ID, id, other.getId());
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 
    public Storage removeStorage(String id) {
-      return m_storages.remove(id);
+      return storages.remove(id);
    }
 
 }

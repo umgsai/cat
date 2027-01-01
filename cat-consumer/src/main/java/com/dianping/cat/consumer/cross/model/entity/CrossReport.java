@@ -14,28 +14,28 @@ import com.dianping.cat.consumer.cross.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class CrossReport extends BaseEntity<CrossReport> {
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private java.util.Date m_startTime;
+   private java.util.Date startTime;
 
    @Setter
-   private java.util.Date m_endTime;
+   private java.util.Date endTime;
 
-   private Set<String> m_domainNames = new LinkedHashSet<String>();
+   private Set<String> domainNames = new LinkedHashSet<String>();
 
-   private Set<String> m_ips = new LinkedHashSet<String>();
+   private Set<String> ips = new LinkedHashSet<String>();
 
-   private Map<String, Local> m_locals = new LinkedHashMap<String, Local>();
+   private Map<String, Local> locals = new LinkedHashMap<String, Local>();
 
    public CrossReport() {
    }
 
    public CrossReport(String domain) {
-      m_domain = domain;
+      this.domain = domain;
    }
 
    @Override
@@ -44,17 +44,17 @@ public class CrossReport extends BaseEntity<CrossReport> {
    }
 
    public CrossReport addDomain(String domain) {
-      m_domainNames.add(domain);
+      domainNames.add(domain);
       return this;
    }
 
    public CrossReport addIp(String ip) {
-      m_ips.add(ip);
+      ips.add(ip);
       return this;
    }
 
    public CrossReport addLocal(Local local) {
-      m_locals.put(local.getId(), local);
+      locals.put(local.getId(), local);
       return this;
    }
 
@@ -74,19 +74,19 @@ public class CrossReport extends BaseEntity<CrossReport> {
    }
 
    public Local findLocal(String id) {
-      return m_locals.get(id);
+      return locals.get(id);
    }
 
    public Local findOrCreateLocal(String id) {
-      Local local = m_locals.get(id);
+      Local local = locals.get(id);
 
       if (local == null) {
-         synchronized (m_locals) {
-            local = m_locals.get(id);
+         synchronized (locals) {
+            local = locals.get(id);
 
             if (local == null) {
                local = new Local(id);
-               m_locals.put(id, local);
+               locals.put(id, local);
             }
          }
       }
@@ -95,53 +95,53 @@ public class CrossReport extends BaseEntity<CrossReport> {
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public Set<String> getDomainNames() {
-      return m_domainNames;
+      return domainNames;
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public Set<String> getIps() {
-      return m_ips;
+      return ips;
    }
 
    public Map<String, Local> getLocals() {
-      return m_locals;
+      return locals;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(CrossReport other) {
-      assertAttributeEquals(other, ENTITY_CROSS_REPORT, ATTR_DOMAIN, m_domain, other.getDomain());
+      assertAttributeEquals(other, ENTITY_CROSS_REPORT, ATTR_DOMAIN, domain, other.getDomain());
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 
    public Local removeLocal(String id) {
-      return m_locals.remove(id);
+      return locals.remove(id);
    }
 
 }

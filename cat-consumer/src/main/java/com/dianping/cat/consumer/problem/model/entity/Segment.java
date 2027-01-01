@@ -12,21 +12,21 @@ import com.dianping.cat.consumer.problem.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
    @Setter
-   private Integer m_id;
+   private Integer id;
 
    @Setter
-   private int m_count;
+   private int count;
 
-   private List<String> m_messages = new ArrayList<String>();
+   private List<String> messages = new ArrayList<String>();
 
    public Segment() {
    }
 
    public Segment(Integer id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -35,7 +35,7 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public Segment addMessage(String message) {
-      m_messages.add(message);
+      messages.add(message);
       return this;
    }
 
@@ -55,41 +55,41 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public Integer getId() {
-      return m_id;
+      return id;
    }
 
    public List<String> getMessages() {
-      return m_messages;
+      return messages;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Segment incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Segment incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    @Override
    public void mergeAttributes(Segment other) {
-      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, id, other.getId());
 
-      m_count = other.getCount();
+      count = other.getCount();
    }
 
 }

@@ -7,7 +7,7 @@ import com.dianping.cat.consumer.all.config.BaseEntity;
 import com.dianping.cat.consumer.all.config.IVisitor;
 
 public class AllConfig extends BaseEntity<AllConfig> {
-   private Map<String, Report> m_reports = new LinkedHashMap<String, Report>();
+   private Map<String, Report> reports = new LinkedHashMap<String, Report>();
 
    public AllConfig() {
    }
@@ -18,7 +18,7 @@ public class AllConfig extends BaseEntity<AllConfig> {
    }
 
    public AllConfig addReport(Report report) {
-      m_reports.put(report.getId(), report);
+      reports.put(report.getId(), report);
       return this;
    }
 
@@ -39,19 +39,19 @@ public class AllConfig extends BaseEntity<AllConfig> {
    }
 
    public Report findReport(String id) {
-      return m_reports.get(id);
+      return reports.get(id);
    }
 
    public Report findOrCreateReport(String id) {
-      Report report = m_reports.get(id);
+      Report report = reports.get(id);
 
       if (report == null) {
-         synchronized (m_reports) {
-            report = m_reports.get(id);
+         synchronized (reports) {
+            report = reports.get(id);
 
             if (report == null) {
                report = new Report(id);
-               m_reports.put(id, report);
+               reports.put(id, report);
             }
          }
       }
@@ -60,14 +60,14 @@ public class AllConfig extends BaseEntity<AllConfig> {
    }
 
    public Map<String, Report> getReports() {
-      return m_reports;
+      return reports;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_reports == null ? 0 : m_reports.hashCode());
+      hash = hash * 31 + (reports == null ? 0 : reports.hashCode());
 
       return hash;
    }
@@ -77,7 +77,7 @@ public class AllConfig extends BaseEntity<AllConfig> {
    }
 
    public Report removeReport(String id) {
-      return m_reports.remove(id);
+      return reports.remove(id);
    }
 
 }

@@ -9,19 +9,19 @@ import com.dianping.cat.configuration.server.filter.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class CrashLogDomain extends BaseEntity<CrashLogDomain> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_title;
+   private String title;
 
    public CrashLogDomain() {
    }
 
    public CrashLogDomain(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -45,28 +45,28 @@ public class CrashLogDomain extends BaseEntity<CrashLogDomain> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getTitle() {
-      return m_title;
+      return title;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(CrashLogDomain other) {
-      assertAttributeEquals(other, ENTITY_CRASH_LOG_DOMAIN, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_CRASH_LOG_DOMAIN, ATTR_ID, id, other.getId());
 
       if (other.getTitle() != null) {
-         m_title = other.getTitle();
+         title = other.getTitle();
       }
    }
 

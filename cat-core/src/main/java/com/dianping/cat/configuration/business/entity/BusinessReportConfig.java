@@ -11,12 +11,12 @@ import lombok.experimental.Accessors;
 
 public class BusinessReportConfig extends BaseEntity<BusinessReportConfig> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private Map<String, BusinessItemConfig> m_businessItemConfigs = new LinkedHashMap<String, BusinessItemConfig>();
+   private Map<String, BusinessItemConfig> businessItemConfigs = new LinkedHashMap<String, BusinessItemConfig>();
 
-   private Map<String, CustomConfig> m_customConfigs = new LinkedHashMap<String, CustomConfig>();
+   private Map<String, CustomConfig> customConfigs = new LinkedHashMap<String, CustomConfig>();
 
    public BusinessReportConfig() {
    }
@@ -27,12 +27,12 @@ public class BusinessReportConfig extends BaseEntity<BusinessReportConfig> {
    }
 
    public BusinessReportConfig addBusinessItemConfig(BusinessItemConfig businessItemConfig) {
-      m_businessItemConfigs.put(businessItemConfig.getId(), businessItemConfig);
+      businessItemConfigs.put(businessItemConfig.getId(), businessItemConfig);
       return this;
    }
 
    public BusinessReportConfig addCustomConfig(CustomConfig customConfig) {
-      m_customConfigs.put(customConfig.getId(), customConfig);
+      customConfigs.put(customConfig.getId(), customConfig);
       return this;
    }
 
@@ -61,32 +61,32 @@ public class BusinessReportConfig extends BaseEntity<BusinessReportConfig> {
    }
 
    public BusinessItemConfig findBusinessItemConfig(String id) {
-      return m_businessItemConfigs.get(id);
+      return businessItemConfigs.get(id);
    }
 
    public CustomConfig findCustomConfig(String id) {
-      return m_customConfigs.get(id);
+      return customConfigs.get(id);
    }
 
    public Map<String, BusinessItemConfig> getBusinessItemConfigs() {
-      return m_businessItemConfigs;
+      return businessItemConfigs;
    }
 
    public Map<String, CustomConfig> getCustomConfigs() {
-      return m_customConfigs;
+      return customConfigs;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
-      hash = hash * 31 + (m_businessItemConfigs == null ? 0 : m_businessItemConfigs.hashCode());
-      hash = hash * 31 + (m_customConfigs == null ? 0 : m_customConfigs.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
+      hash = hash * 31 + (businessItemConfigs == null ? 0 : businessItemConfigs.hashCode());
+      hash = hash * 31 + (customConfigs == null ? 0 : customConfigs.hashCode());
 
       return hash;
    }
@@ -94,16 +94,16 @@ public class BusinessReportConfig extends BaseEntity<BusinessReportConfig> {
    @Override
    public void mergeAttributes(BusinessReportConfig other) {
       if (other.getId() != null) {
-         m_id = other.getId();
+         id = other.getId();
       }
    }
 
    public BusinessItemConfig removeBusinessItemConfig(String id) {
-      return m_businessItemConfigs.remove(id);
+      return businessItemConfigs.remove(id);
    }
 
    public CustomConfig removeCustomConfig(String id) {
-      return m_customConfigs.remove(id);
+      return customConfigs.remove(id);
    }
 
 }

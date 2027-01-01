@@ -9,31 +9,31 @@ import com.dianping.cat.home.exception.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class ExceptionLimit extends BaseEntity<ExceptionLimit> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private int m_warning;
+   private int warning;
 
    @Setter
-   private int m_error;
+   private int error;
 
    @Setter
-   private Boolean m_available;
+   private Boolean available;
 
    public ExceptionLimit() {
    }
 
    public ExceptionLimit(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -57,60 +57,60 @@ public class ExceptionLimit extends BaseEntity<ExceptionLimit> {
    }
 
    public Boolean getAvailable() {
-      return m_available;
+      return available;
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public int getError() {
-      return m_error;
+      return error;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public int getWarning() {
-      return m_warning;
+      return warning;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public boolean isAvailable() {
-      return m_available != null && m_available.booleanValue();
+      return available != null && available.booleanValue();
    }
 
    @Override
    public void mergeAttributes(ExceptionLimit other) {
-      assertAttributeEquals(other, ENTITY_EXCEPTION_LIMIT, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_EXCEPTION_LIMIT, ATTR_ID, id, other.getId());
 
       if (other.getDomain() != null) {
-         m_domain = other.getDomain();
+         domain = other.getDomain();
       }
 
       if (other.getName() != null) {
-         m_name = other.getName();
+         name = other.getName();
       }
 
-      m_warning = other.getWarning();
+      warning = other.getWarning();
 
-      m_error = other.getError();
+      error = other.getError();
 
       if (other.getAvailable() != null) {
-         m_available = other.getAvailable();
+         available = other.getAvailable();
       }
    }
 

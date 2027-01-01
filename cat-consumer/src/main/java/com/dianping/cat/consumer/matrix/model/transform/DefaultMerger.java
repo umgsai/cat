@@ -10,30 +10,30 @@ import com.dianping.cat.consumer.matrix.model.entity.Ratio;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private MatrixReport m_matrixReport;
+   private MatrixReport matrixReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(MatrixReport matrixReport) {
-      m_matrixReport = matrixReport;
-      m_objs.push(matrixReport);
+      this.matrixReport = matrixReport;
+      objs.push(matrixReport);
    }
 
    public MatrixReport getMatrixReport() {
-      return m_matrixReport;
+      return matrixReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeMatrix(Matrix to, Matrix from) {
@@ -51,7 +51,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitMatrix(Matrix from) {
-      Matrix to = (Matrix) m_objs.peek();
+      Matrix to = (Matrix) objs.peek();
 
       mergeMatrix(to, from);
       visitMatrixChildren(to, from);
@@ -66,15 +66,15 @@ public class DefaultMerger implements IVisitor {
             to.addRatio(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitMatrixReport(MatrixReport from) {
-      MatrixReport to = (MatrixReport) m_objs.peek();
+      MatrixReport to = (MatrixReport) objs.peek();
 
       mergeMatrixReport(to, from);
       visitMatrixReportChildren(to, from);
@@ -89,15 +89,15 @@ public class DefaultMerger implements IVisitor {
             to.addMatrix(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitRatio(Ratio from) {
-      Ratio to = (Ratio) m_objs.peek();
+      Ratio to = (Ratio) objs.peek();
 
       mergeRatio(to, from);
       visitRatioChildren(to, from);

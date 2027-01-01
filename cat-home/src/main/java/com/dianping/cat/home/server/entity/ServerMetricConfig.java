@@ -7,7 +7,7 @@ import com.dianping.cat.home.server.BaseEntity;
 import com.dianping.cat.home.server.IVisitor;
 
 public class ServerMetricConfig extends BaseEntity<ServerMetricConfig> {
-   private Map<String, Group> m_groups = new LinkedHashMap<String, Group>();
+   private Map<String, Group> groups = new LinkedHashMap<String, Group>();
 
    public ServerMetricConfig() {
    }
@@ -18,7 +18,7 @@ public class ServerMetricConfig extends BaseEntity<ServerMetricConfig> {
    }
 
    public ServerMetricConfig addGroup(Group group) {
-      m_groups.put(group.getId(), group);
+      groups.put(group.getId(), group);
       return this;
    }
 
@@ -39,19 +39,19 @@ public class ServerMetricConfig extends BaseEntity<ServerMetricConfig> {
    }
 
    public Group findGroup(String id) {
-      return m_groups.get(id);
+      return groups.get(id);
    }
 
    public Group findOrCreateGroup(String id) {
-      Group group = m_groups.get(id);
+      Group group = groups.get(id);
 
       if (group == null) {
-         synchronized (m_groups) {
-            group = m_groups.get(id);
+         synchronized (groups) {
+            group = groups.get(id);
 
             if (group == null) {
                group = new Group(id);
-               m_groups.put(id, group);
+               groups.put(id, group);
             }
          }
       }
@@ -60,14 +60,14 @@ public class ServerMetricConfig extends BaseEntity<ServerMetricConfig> {
    }
 
    public Map<String, Group> getGroups() {
-      return m_groups;
+      return groups;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_groups == null ? 0 : m_groups.hashCode());
+      hash = hash * 31 + (groups == null ? 0 : groups.hashCode());
 
       return hash;
    }
@@ -77,7 +77,7 @@ public class ServerMetricConfig extends BaseEntity<ServerMetricConfig> {
    }
 
    public Group removeGroup(String id) {
-      return m_groups.remove(id);
+      return groups.remove(id);
    }
 
 }

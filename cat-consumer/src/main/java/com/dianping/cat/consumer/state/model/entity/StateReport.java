@@ -12,24 +12,24 @@ import com.dianping.cat.consumer.state.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class StateReport extends BaseEntity<StateReport> {
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private java.util.Date m_startTime;
+   private java.util.Date startTime;
 
    @Setter
-   private java.util.Date m_endTime;
+   private java.util.Date endTime;
 
-   private Map<String, Machine> m_machines = new LinkedHashMap<String, Machine>();
+   private Map<String, Machine> machines = new LinkedHashMap<String, Machine>();
 
    public StateReport() {
    }
 
    public StateReport(String domain) {
-      m_domain = domain;
+      this.domain = domain;
    }
 
    @Override
@@ -38,7 +38,7 @@ public class StateReport extends BaseEntity<StateReport> {
    }
 
    public StateReport addMachine(Machine machine) {
-      m_machines.put(machine.getIp(), machine);
+      machines.put(machine.getIp(), machine);
       return this;
    }
 
@@ -58,19 +58,19 @@ public class StateReport extends BaseEntity<StateReport> {
    }
 
    public Machine findMachine(String ip) {
-      return m_machines.get(ip);
+      return machines.get(ip);
    }
 
    public Machine findOrCreateMachine(String ip) {
-      Machine machine = m_machines.get(ip);
+      Machine machine = machines.get(ip);
 
       if (machine == null) {
-         synchronized (m_machines) {
-            machine = m_machines.get(ip);
+         synchronized (machines) {
+            machine = machines.get(ip);
 
             if (machine == null) {
                machine = new Machine(ip);
-               m_machines.put(ip, machine);
+               machines.put(ip, machine);
             }
          }
       }
@@ -79,45 +79,45 @@ public class StateReport extends BaseEntity<StateReport> {
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public Map<String, Machine> getMachines() {
-      return m_machines;
+      return machines;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(StateReport other) {
-      assertAttributeEquals(other, ENTITY_STATE_REPORT, ATTR_DOMAIN, m_domain, other.getDomain());
+      assertAttributeEquals(other, ENTITY_STATE_REPORT, ATTR_DOMAIN, domain, other.getDomain());
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 
    public Machine removeMachine(String ip) {
-      return m_machines.remove(ip);
+      return machines.remove(ip);
    }
 
 }

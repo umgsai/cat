@@ -14,28 +14,28 @@ import com.dianping.cat.consumer.transaction.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class TransactionReport extends BaseEntity<TransactionReport> {
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private java.util.Date m_startTime;
+   private java.util.Date startTime;
 
    @Setter
-   private java.util.Date m_endTime;
+   private java.util.Date endTime;
 
-   private Set<String> m_domainNames = new LinkedHashSet<String>();
+   private Set<String> domainNames = new LinkedHashSet<String>();
 
-   private Map<String, Machine> m_machines = new ConcurrentHashMap<String, Machine>();
+   private Map<String, Machine> machines = new ConcurrentHashMap<String, Machine>();
 
-   private Set<String> m_ips = new LinkedHashSet<String>();
+   private Set<String> ips = new LinkedHashSet<String>();
 
    public TransactionReport() {
    }
 
    public TransactionReport(String domain) {
-      m_domain = domain;
+      this.domain = domain;
    }
 
    @Override
@@ -44,17 +44,17 @@ public class TransactionReport extends BaseEntity<TransactionReport> {
    }
 
    public TransactionReport addDomain(String domain) {
-      m_domainNames.add(domain);
+      domainNames.add(domain);
       return this;
    }
 
    public TransactionReport addIp(String ip) {
-      m_ips.add(ip);
+      ips.add(ip);
       return this;
    }
 
    public TransactionReport addMachine(Machine machine) {
-      m_machines.put(machine.getIp(), machine);
+      machines.put(machine.getIp(), machine);
       return this;
    }
 
@@ -74,19 +74,19 @@ public class TransactionReport extends BaseEntity<TransactionReport> {
    }
 
    public Machine findMachine(String ip) {
-      return m_machines.get(ip);
+      return machines.get(ip);
    }
 
    public Machine findOrCreateMachine(String ip) {
-      Machine machine = m_machines.get(ip);
+      Machine machine = machines.get(ip);
 
       if (machine == null) {
-         synchronized (m_machines) {
-            machine = m_machines.get(ip);
+         synchronized (machines) {
+            machine = machines.get(ip);
 
             if (machine == null) {
                machine = new Machine(ip);
-               m_machines.put(ip, machine);
+               machines.put(ip, machine);
             }
          }
       }
@@ -95,53 +95,53 @@ public class TransactionReport extends BaseEntity<TransactionReport> {
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public Set<String> getDomainNames() {
-      return m_domainNames;
+      return domainNames;
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public Set<String> getIps() {
-      return m_ips;
+      return ips;
    }
 
    public Map<String, Machine> getMachines() {
-      return m_machines;
+      return machines;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(TransactionReport other) {
-      assertAttributeEquals(other, ENTITY_TRANSACTION_REPORT, ATTR_DOMAIN, m_domain, other.getDomain());
+      assertAttributeEquals(other, ENTITY_TRANSACTION_REPORT, ATTR_DOMAIN, domain, other.getDomain());
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 
    public Machine removeMachine(String ip) {
-      return m_machines.remove(ip);
+      return machines.remove(ip);
    }
 
 }

@@ -11,30 +11,30 @@ import com.dianping.cat.home.utilization.entity.UtilizationReport;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private UtilizationReport m_utilizationReport;
+   private UtilizationReport utilizationReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(UtilizationReport utilizationReport) {
-      m_utilizationReport = utilizationReport;
-      m_objs.push(utilizationReport);
+      this.utilizationReport = utilizationReport;
+      objs.push(utilizationReport);
    }
 
    public UtilizationReport getUtilizationReport() {
-      return m_utilizationReport;
+      return utilizationReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeApplicationState(ApplicationState to, ApplicationState from) {
@@ -55,7 +55,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitApplicationState(ApplicationState from) {
-      ApplicationState to = (ApplicationState) m_objs.peek();
+      ApplicationState to = (ApplicationState) objs.peek();
 
       mergeApplicationState(to, from);
       visitApplicationStateChildren(to, from);
@@ -66,7 +66,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDomain(Domain from) {
-      Domain to = (Domain) m_objs.peek();
+      Domain to = (Domain) objs.peek();
 
       mergeDomain(to, from);
       visitDomainChildren(to, from);
@@ -81,9 +81,9 @@ public class DefaultMerger implements IVisitor {
             to.addMachineState(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (ApplicationState source : from.getApplicationStates().values()) {
@@ -94,15 +94,15 @@ public class DefaultMerger implements IVisitor {
             to.addApplicationState(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitMachineState(MachineState from) {
-      MachineState to = (MachineState) m_objs.peek();
+      MachineState to = (MachineState) objs.peek();
 
       mergeMachineState(to, from);
       visitMachineStateChildren(to, from);
@@ -113,7 +113,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitUtilizationReport(UtilizationReport from) {
-      UtilizationReport to = (UtilizationReport) m_objs.peek();
+      UtilizationReport to = (UtilizationReport) objs.peek();
 
       mergeUtilizationReport(to, from);
       visitUtilizationReportChildren(to, from);
@@ -128,9 +128,9 @@ public class DefaultMerger implements IVisitor {
             to.addDomain(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

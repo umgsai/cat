@@ -8,16 +8,16 @@ import com.dianping.cat.consumer.all.config.entity.Report;
 import com.dianping.cat.consumer.all.config.entity.Type;
 
 public class DefaultLinker implements ILinker {
-   private boolean m_deferrable;
+   private boolean deferrable;
 
-   private List<Runnable> m_deferedJobs = new ArrayList<Runnable>();
+   private List<Runnable> deferedJobs = new ArrayList<Runnable>();
 
    public DefaultLinker(boolean deferrable) {
-      m_deferrable = deferrable;
+      this.deferrable = deferrable;
    }
 
    public void finish() {
-      for (Runnable job : m_deferedJobs) {
+      for (Runnable job : deferedJobs) {
          job.run();
       }
    }
@@ -30,8 +30,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onReport(final AllConfig parent, final Report report) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addReport(report);
@@ -46,8 +46,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onType(final Report parent, final Type type) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addType(type);

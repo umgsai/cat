@@ -7,7 +7,7 @@ import com.dianping.cat.alarm.sender.BaseEntity;
 import com.dianping.cat.alarm.sender.IVisitor;
 
 public class SenderConfig extends BaseEntity<SenderConfig> {
-   private Map<String, Sender> m_senders = new LinkedHashMap<String, Sender>();
+   private Map<String, Sender> senders = new LinkedHashMap<String, Sender>();
 
    public SenderConfig() {
    }
@@ -18,7 +18,7 @@ public class SenderConfig extends BaseEntity<SenderConfig> {
    }
 
    public SenderConfig addSender(Sender sender) {
-      m_senders.put(sender.getId(), sender);
+      senders.put(sender.getId(), sender);
       return this;
    }
 
@@ -39,18 +39,18 @@ public class SenderConfig extends BaseEntity<SenderConfig> {
    }
 
    public Sender findSender(String id) {
-      return m_senders.get(id);
+      return senders.get(id);
    }
 
    public Map<String, Sender> getSenders() {
-      return m_senders;
+      return senders;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_senders == null ? 0 : m_senders.hashCode());
+      hash = hash * 31 + (senders == null ? 0 : senders.hashCode());
 
       return hash;
    }
@@ -60,7 +60,7 @@ public class SenderConfig extends BaseEntity<SenderConfig> {
    }
 
    public Sender removeSender(String id) {
-      return m_senders.remove(id);
+      return senders.remove(id);
    }
 
 }

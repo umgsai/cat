@@ -10,30 +10,30 @@ import com.dianping.cat.home.service.client.entity.Method;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private ClientReport m_clientReport;
+   private ClientReport clientReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(ClientReport clientReport) {
-      m_clientReport = clientReport;
-      m_objs.push(clientReport);
+      this.clientReport = clientReport;
+      objs.push(clientReport);
    }
 
    public ClientReport getClientReport() {
-      return m_clientReport;
+      return clientReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeClientReport(ClientReport to, ClientReport from) {
@@ -50,7 +50,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitClientReport(ClientReport from) {
-      ClientReport to = (ClientReport) m_objs.peek();
+      ClientReport to = (ClientReport) objs.peek();
 
       mergeClientReport(to, from);
       visitClientReportChildren(to, from);
@@ -65,15 +65,15 @@ public class DefaultMerger implements IVisitor {
             to.addDomain(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitDomain(Domain from) {
-      Domain to = (Domain) m_objs.peek();
+      Domain to = (Domain) objs.peek();
 
       mergeDomain(to, from);
       visitDomainChildren(to, from);
@@ -88,15 +88,15 @@ public class DefaultMerger implements IVisitor {
             to.addMethod(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitMethod(Method from) {
-      Method to = (Method) m_objs.peek();
+      Method to = (Method) objs.peek();
 
       mergeMethod(to, from);
       visitMethodChildren(to, from);

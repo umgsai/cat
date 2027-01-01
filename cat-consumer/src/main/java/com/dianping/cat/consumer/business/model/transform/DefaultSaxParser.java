@@ -28,17 +28,17 @@ import com.dianping.cat.consumer.business.model.entity.Segment;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static BusinessReport parse(InputStream in) throws SAXException, IOException {
       return parseEntity(BusinessReport.class, new InputSource(removeBOM(in)));
@@ -141,83 +141,83 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         m_objs.pop();
-         m_tags.pop();
+         objs.pop();
+         tags.pop();
 
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForBusinessItem(BusinessItem parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_SEGMENT.equals(qName)) {
-         Segment segment = m_maker.buildSegment(attributes);
+         Segment segment = maker.buildSegment(attributes);
 
-         m_linker.onSegment(parentObj, segment);
-         m_objs.push(segment);
+         linker.onSegment(parentObj, segment);
+         objs.push(segment);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under business-item!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForBusinessReport(BusinessReport parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_BUSINESS_ITEM.equals(qName)) {
-         BusinessItem businessItem = m_maker.buildBusinessItem(attributes);
+         BusinessItem businessItem = maker.buildBusinessItem(attributes);
 
-         m_linker.onBusinessItem(parentObj, businessItem);
-         m_objs.push(businessItem);
+         linker.onBusinessItem(parentObj, businessItem);
+         objs.push(businessItem);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under business-report!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForSegment(Segment parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_BUSINESS_REPORT.equals(qName)) {
-         BusinessReport businessReport = m_maker.buildBusinessReport(attributes);
+         BusinessReport businessReport = maker.buildBusinessReport(attributes);
 
-         m_entity = businessReport;
-         m_objs.push(businessReport);
-         m_tags.push(qName);
+         entity = businessReport;
+         objs.push(businessReport);
+         tags.push(qName);
       } else if (ENTITY_BUSINESS_ITEM.equals(qName)) {
-         BusinessItem businessItem = m_maker.buildBusinessItem(attributes);
+         BusinessItem businessItem = maker.buildBusinessItem(attributes);
 
-         m_entity = businessItem;
-         m_objs.push(businessItem);
-         m_tags.push(qName);
+         entity = businessItem;
+         objs.push(businessItem);
+         tags.push(qName);
       } else if (ENTITY_SEGMENT.equals(qName)) {
-         Segment segment = m_maker.buildSegment(attributes);
+         Segment segment = maker.buildSegment(attributes);
 
-         m_entity = segment;
-         m_objs.push(segment);
-         m_tags.push(qName);
+         entity = segment;
+         objs.push(segment);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -226,11 +226,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof BusinessReport) {
                parseForBusinessReport((BusinessReport) parent, tag, qName, attributes);
@@ -243,7 +243,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

@@ -10,30 +10,30 @@ import com.dianping.cat.home.dependency.graph.entity.TopologyNode;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private TopologyGraph m_topologyGraph;
+   private TopologyGraph topologyGraph;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(TopologyGraph topologyGraph) {
-      m_topologyGraph = topologyGraph;
-      m_objs.push(topologyGraph);
+      this.topologyGraph = topologyGraph;
+      objs.push(topologyGraph);
    }
 
    public TopologyGraph getTopologyGraph() {
-      return m_topologyGraph;
+      return topologyGraph;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeTopologyEdge(TopologyEdge to, TopologyEdge from) {
@@ -50,7 +50,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitTopologyEdge(TopologyEdge from) {
-      TopologyEdge to = (TopologyEdge) m_objs.peek();
+      TopologyEdge to = (TopologyEdge) objs.peek();
 
       mergeTopologyEdge(to, from);
       visitTopologyEdgeChildren(to, from);
@@ -61,7 +61,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitTopologyGraph(TopologyGraph from) {
-      TopologyGraph to = (TopologyGraph) m_objs.peek();
+      TopologyGraph to = (TopologyGraph) objs.peek();
 
       mergeTopologyGraph(to, from);
       visitTopologyGraphChildren(to, from);
@@ -76,9 +76,9 @@ public class DefaultMerger implements IVisitor {
             to.addTopologyNode(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (TopologyEdge source : from.getEdges().values()) {
@@ -89,15 +89,15 @@ public class DefaultMerger implements IVisitor {
             to.addTopologyEdge(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitTopologyNode(TopologyNode from) {
-      TopologyNode to = (TopologyNode) m_objs.peek();
+      TopologyNode to = (TopologyNode) objs.peek();
 
       mergeTopologyNode(to, from);
       visitTopologyNodeChildren(to, from);

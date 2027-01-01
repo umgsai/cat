@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Machine extends BaseEntity<Machine> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_ip;
+   @Accessors(chain = true)
+   private String ip;
 
-   private Map<String, TransactionType> m_types = new ConcurrentHashMap<String, TransactionType>();
+   private Map<String, TransactionType> types = new ConcurrentHashMap<String, TransactionType>();
 
    public Machine() {
    }
 
    public Machine(String ip) {
-      m_ip = ip;
+      this.ip = ip;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Machine addType(TransactionType type) {
-      m_types.put(type.getId(), type);
+      types.put(type.getId(), type);
       return this;
    }
 
@@ -52,19 +52,19 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public TransactionType findType(String id) {
-      return m_types.get(id);
+      return types.get(id);
    }
 
    public TransactionType findOrCreateType(String id) {
-      TransactionType type = m_types.get(id);
+      TransactionType type = types.get(id);
 
       if (type == null) {
-         synchronized (m_types) {
-            type = m_types.get(id);
+         synchronized (types) {
+            type = types.get(id);
 
             if (type == null) {
                type = new TransactionType(id);
-               m_types.put(id, type);
+               types.put(id, type);
             }
          }
       }
@@ -73,30 +73,30 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public String getIp() {
-      return m_ip;
+      return ip;
    }
 
    public Map<String, TransactionType> getTypes() {
-      return m_types;
+      return types;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_ip == null ? 0 : m_ip.hashCode());
+      hash = hash * 31 + (ip == null ? 0 : ip.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Machine other) {
-      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_IP, m_ip, other.getIp());
+      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_IP, ip, other.getIp());
 
    }
 
    public TransactionType removeType(String id) {
-      return m_types.remove(id);
+      return types.remove(id);
    }
 
 }

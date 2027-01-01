@@ -7,7 +7,7 @@ import com.dianping.cat.home.business.BaseEntity;
 import com.dianping.cat.home.business.IVisitor;
 
 public class BusinessTagConfig extends BaseEntity<BusinessTagConfig> {
-   private Map<String, Tag> m_tags = new LinkedHashMap<String, Tag>();
+   private Map<String, Tag> tags = new LinkedHashMap<String, Tag>();
 
    public BusinessTagConfig() {
    }
@@ -18,7 +18,7 @@ public class BusinessTagConfig extends BaseEntity<BusinessTagConfig> {
    }
 
    public BusinessTagConfig addTag(Tag tag) {
-      m_tags.put(tag.getId(), tag);
+      tags.put(tag.getId(), tag);
       return this;
    }
 
@@ -39,18 +39,18 @@ public class BusinessTagConfig extends BaseEntity<BusinessTagConfig> {
    }
 
    public Tag findTag(String id) {
-      return m_tags.get(id);
+      return tags.get(id);
    }
 
    public Map<String, Tag> getTags() {
-      return m_tags;
+      return tags;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_tags == null ? 0 : m_tags.hashCode());
+      hash = hash * 31 + (tags == null ? 0 : tags.hashCode());
 
       return hash;
    }
@@ -60,7 +60,7 @@ public class BusinessTagConfig extends BaseEntity<BusinessTagConfig> {
    }
 
    public Tag removeTag(String id) {
-      return m_tags.remove(id);
+      return tags.remove(id);
    }
 
 }

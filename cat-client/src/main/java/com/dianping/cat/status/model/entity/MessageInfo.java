@@ -6,16 +6,16 @@ import com.dianping.cat.status.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class MessageInfo extends BaseEntity<MessageInfo> {
    @Setter
-   private long m_produced;
+   private long produced;
 
    @Setter
-   private long m_overflowed;
+   private long overflowed;
 
    @Setter
-   private long m_bytes;
+   private long bytes;
 
    public MessageInfo() {
    }
@@ -50,35 +50,35 @@ public class MessageInfo extends BaseEntity<MessageInfo> {
    }
 
    public long getBytes() {
-      return m_bytes;
+      return bytes;
    }
 
    public long getOverflowed() {
-      return m_overflowed;
+      return overflowed;
    }
 
    public long getProduced() {
-      return m_produced;
+      return produced;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (int) (m_produced ^ (m_produced >>> 32));
-      hash = hash * 31 + (int) (m_overflowed ^ (m_overflowed >>> 32));
-      hash = hash * 31 + (int) (m_bytes ^ (m_bytes >>> 32));
+      hash = hash * 31 + (int) (produced ^ (produced >>> 32));
+      hash = hash * 31 + (int) (overflowed ^ (overflowed >>> 32));
+      hash = hash * 31 + (int) (bytes ^ (bytes >>> 32));
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(MessageInfo other) {
-      m_produced = other.getProduced();
+      produced = other.getProduced();
 
-      m_overflowed = other.getOverflowed();
+      overflowed = other.getOverflowed();
 
-      m_bytes = other.getBytes();
+      bytes = other.getBytes();
    }
 
 }

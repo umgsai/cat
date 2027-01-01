@@ -14,36 +14,36 @@ import com.dianping.cat.consumer.storage.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class StorageReport extends BaseEntity<StorageReport> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private java.util.Date m_startTime;
+   private java.util.Date startTime;
 
    @Setter
-   private java.util.Date m_endTime;
+   private java.util.Date endTime;
 
-   private Set<String> m_ids = new LinkedHashSet<String>();
+   private Set<String> ids = new LinkedHashSet<String>();
 
-   private Set<String> m_ips = new LinkedHashSet<String>();
+   private Set<String> ips = new LinkedHashSet<String>();
 
-   private Set<String> m_ops = new LinkedHashSet<String>();
+   private Set<String> ops = new LinkedHashSet<String>();
 
-   private Map<String, Machine> m_machines = new LinkedHashMap<String, Machine>();
+   private Map<String, Machine> machines = new LinkedHashMap<String, Machine>();
 
    public StorageReport() {
    }
 
    public StorageReport(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -52,22 +52,22 @@ public class StorageReport extends BaseEntity<StorageReport> {
    }
 
    public StorageReport addId(String id) {
-      m_ids.add(id);
+      ids.add(id);
       return this;
    }
 
    public StorageReport addIp(String ip) {
-      m_ips.add(ip);
+      ips.add(ip);
       return this;
    }
 
    public StorageReport addMachine(Machine machine) {
-      m_machines.put(machine.getId(), machine);
+      machines.put(machine.getId(), machine);
       return this;
    }
 
    public StorageReport addOp(String op) {
-      m_ops.add(op);
+      ops.add(op);
       return this;
    }
 
@@ -87,19 +87,19 @@ public class StorageReport extends BaseEntity<StorageReport> {
    }
 
    public Machine findMachine(String id) {
-      return m_machines.get(id);
+      return machines.get(id);
    }
 
    public Machine findOrCreateMachine(String id) {
-      Machine machine = m_machines.get(id);
+      Machine machine = machines.get(id);
 
       if (machine == null) {
-         synchronized (m_machines) {
-            machine = m_machines.get(id);
+         synchronized (machines) {
+            machine = machines.get(id);
 
             if (machine == null) {
                machine = new Machine(id);
-               m_machines.put(id, machine);
+               machines.put(id, machine);
             }
          }
       }
@@ -108,73 +108,73 @@ public class StorageReport extends BaseEntity<StorageReport> {
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Set<String> getIds() {
-      return m_ids;
+      return ids;
    }
 
    public Set<String> getIps() {
-      return m_ips;
+      return ips;
    }
 
    public Map<String, Machine> getMachines() {
-      return m_machines;
+      return machines;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public Set<String> getOps() {
-      return m_ops;
+      return ops;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(StorageReport other) {
-      assertAttributeEquals(other, ENTITY_STORAGE_REPORT, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_STORAGE_REPORT, ATTR_ID, id, other.getId());
 
       if (other.getName() != null) {
-         m_name = other.getName();
+         name = other.getName();
       }
 
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 
    public Machine removeMachine(String id) {
-      return m_machines.remove(id);
+      return machines.remove(id);
    }
 
 }

@@ -33,17 +33,17 @@ import com.dianping.cat.consumer.dependency.model.entity.Segment;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static DependencyReport parse(InputStream in) throws SAXException, IOException {
       return parseEntity(DependencyReport.class, new InputSource(removeBOM(in)));
@@ -146,19 +146,19 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         Object currentObj = m_objs.pop();
-         String currentTag = m_tags.pop();
+         Object currentObj = objs.pop();
+         String currentTag = tags.pop();
 
          if (currentObj instanceof DependencyReport) {
             DependencyReport dependencyReport = (DependencyReport) currentObj;
@@ -169,85 +169,85 @@ public class DefaultSaxParser extends DefaultHandler {
          }
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForDependency(Dependency parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForDependencyReport(DependencyReport parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_DOMAIN_NAMES.equals(qName) || ELEMENT_DOMAINNAME.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else if (ENTITY_SEGMENT.equals(qName)) {
-         Segment segment = m_maker.buildSegment(attributes);
+         Segment segment = maker.buildSegment(attributes);
 
-         m_linker.onSegment(parentObj, segment);
-         m_objs.push(segment);
+         linker.onSegment(parentObj, segment);
+         objs.push(segment);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under dependency-report!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForIndex(Index parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForSegment(Segment parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_INDEX.equals(qName)) {
-         Index index = m_maker.buildIndex(attributes);
+         Index index = maker.buildIndex(attributes);
 
-         m_linker.onIndex(parentObj, index);
-         m_objs.push(index);
+         linker.onIndex(parentObj, index);
+         objs.push(index);
       } else if (ENTITY_DEPENDENCY.equals(qName)) {
-         Dependency dependency = m_maker.buildDependency(attributes);
+         Dependency dependency = maker.buildDependency(attributes);
 
-         m_linker.onDependency(parentObj, dependency);
-         m_objs.push(dependency);
+         linker.onDependency(parentObj, dependency);
+         objs.push(dependency);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under segment!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_DEPENDENCY_REPORT.equals(qName)) {
-         DependencyReport dependencyReport = m_maker.buildDependencyReport(attributes);
+         DependencyReport dependencyReport = maker.buildDependencyReport(attributes);
 
-         m_entity = dependencyReport;
-         m_objs.push(dependencyReport);
-         m_tags.push(qName);
+         entity = dependencyReport;
+         objs.push(dependencyReport);
+         tags.push(qName);
       } else if (ENTITY_SEGMENT.equals(qName)) {
-         Segment segment = m_maker.buildSegment(attributes);
+         Segment segment = maker.buildSegment(attributes);
 
-         m_entity = segment;
-         m_objs.push(segment);
-         m_tags.push(qName);
+         entity = segment;
+         objs.push(segment);
+         tags.push(qName);
       } else if (ENTITY_INDEX.equals(qName)) {
-         Index index = m_maker.buildIndex(attributes);
+         Index index = maker.buildIndex(attributes);
 
-         m_entity = index;
-         m_objs.push(index);
-         m_tags.push(qName);
+         entity = index;
+         objs.push(index);
+         tags.push(qName);
       } else if (ENTITY_DEPENDENCY.equals(qName)) {
-         Dependency dependency = m_maker.buildDependency(attributes);
+         Dependency dependency = maker.buildDependency(attributes);
 
-         m_entity = dependency;
-         m_objs.push(dependency);
-         m_tags.push(qName);
+         entity = dependency;
+         objs.push(dependency);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -256,11 +256,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof DependencyReport) {
                parseForDependencyReport((DependencyReport) parent, tag, qName, attributes);
@@ -275,7 +275,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

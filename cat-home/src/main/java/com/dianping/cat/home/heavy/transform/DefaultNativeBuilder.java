@@ -15,17 +15,17 @@ import com.dianping.cat.home.heavy.entity.Url;
 
 public class DefaultNativeBuilder implements IVisitor {
 
-   private IVisitor m_visitor;
+   private IVisitor visitor;
 
-   private DataOutputStream m_out;
+   private DataOutputStream out;
 
    public DefaultNativeBuilder(OutputStream out) {
       this(out, null);
    }
 
    public DefaultNativeBuilder(OutputStream out, IVisitor visitor) {
-      m_out = new DataOutputStream(out);
-      m_visitor = (visitor == null ? this : visitor);
+      this.out = new DataOutputStream(out);
+      this.visitor = (visitor == null ? this : visitor);
    }
 
    public static byte[] build(HeavyReport heavyReport) {
@@ -46,7 +46,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(heavyCache.getUrls().size());
 
          for (Url url : heavyCache.getUrls().values()) {
-            url.accept(m_visitor);
+            url.accept(visitor);
          }
       }
 
@@ -55,7 +55,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(heavyCache.getServices().size());
 
          for (Service service : heavyCache.getServices().values()) {
-            service.accept(m_visitor);
+            service.accept(visitor);
          }
       }
 
@@ -69,7 +69,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(heavyCall.getUrls().size());
 
          for (Url url : heavyCall.getUrls().values()) {
-            url.accept(m_visitor);
+            url.accept(visitor);
          }
       }
 
@@ -78,7 +78,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(heavyCall.getServices().size());
 
          for (Service service : heavyCall.getServices().values()) {
-            service.accept(m_visitor);
+            service.accept(visitor);
          }
       }
 
@@ -106,17 +106,17 @@ public class DefaultNativeBuilder implements IVisitor {
 
       if (heavyReport.getHeavySql() != null) {
          writeTag(33, 1);
-         heavyReport.getHeavySql().accept(m_visitor);
+         heavyReport.getHeavySql().accept(visitor);
       }
 
       if (heavyReport.getHeavyCall() != null) {
          writeTag(34, 1);
-         heavyReport.getHeavyCall().accept(m_visitor);
+         heavyReport.getHeavyCall().accept(visitor);
       }
 
       if (heavyReport.getHeavyCache() != null) {
          writeTag(35, 1);
-         heavyReport.getHeavyCache().accept(m_visitor);
+         heavyReport.getHeavyCache().accept(visitor);
       }
 
       writeTag(63, 3);
@@ -129,7 +129,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(heavySql.getUrls().size());
 
          for (Url url : heavySql.getUrls().values()) {
-            url.accept(m_visitor);
+            url.accept(visitor);
          }
       }
 
@@ -138,7 +138,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(heavySql.getServices().size());
 
          for (Service service : heavySql.getServices().values()) {
-            service.accept(m_visitor);
+            service.accept(visitor);
          }
       }
 
@@ -227,7 +227,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeString(String value) {
       try {
-         m_out.writeUTF(value);
+         out.writeUTF(value);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -235,7 +235,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeTag(int field, int type) {
       try {
-         m_out.writeByte((field << 2) + type);
+         out.writeByte((field << 2) + type);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -244,10 +244,10 @@ public class DefaultNativeBuilder implements IVisitor {
    protected void writeVarint(long value) throws IOException {
       while (true) {
          if ((value & ~0x7FL) == 0) {
-            m_out.writeByte((byte) value);
+            out.writeByte((byte) value);
             return;
          } else {
-            m_out.writeByte(((byte) value & 0x7F) | 0x80);
+            out.writeByte(((byte) value & 0x7F) | 0x80);
             value >>>= 7;
          }
       }

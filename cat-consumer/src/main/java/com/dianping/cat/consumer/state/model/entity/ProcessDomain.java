@@ -14,32 +14,32 @@ import com.dianping.cat.consumer.state.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class ProcessDomain extends BaseEntity<ProcessDomain> {
    @Setter
-   private String m_name;
+   private String name;
 
-   private Set<String> m_ips = new LinkedHashSet<String>();
-
-   @Setter
-   private long m_total;
+   private Set<String> ips = new LinkedHashSet<String>();
 
    @Setter
-   private long m_totalLoss;
+   private long total;
 
    @Setter
-   private double m_size;
+   private long totalLoss;
 
    @Setter
-   private double m_avg;
+   private double size;
 
-   private Map<Long, Detail> m_details = new LinkedHashMap<Long, Detail>();
+   @Setter
+   private double avg;
+
+   private Map<Long, Detail> details = new LinkedHashMap<Long, Detail>();
 
    public ProcessDomain() {
    }
 
    public ProcessDomain(String name) {
-      m_name = name;
+      this.name = name;
    }
 
    @Override
@@ -48,12 +48,12 @@ public class ProcessDomain extends BaseEntity<ProcessDomain> {
    }
 
    public ProcessDomain addDetail(Detail detail) {
-      m_details.put(detail.getId(), detail);
+      details.put(detail.getId(), detail);
       return this;
    }
 
    public ProcessDomain addIp(String ip) {
-      m_ips.add(ip);
+      ips.add(ip);
       return this;
    }
 
@@ -73,19 +73,19 @@ public class ProcessDomain extends BaseEntity<ProcessDomain> {
    }
 
    public Detail findDetail(Long id) {
-      return m_details.get(id);
+      return details.get(id);
    }
 
    public Detail findOrCreateDetail(Long id) {
-      Detail detail = m_details.get(id);
+      Detail detail = details.get(id);
 
       if (detail == null) {
-         synchronized (m_details) {
-            detail = m_details.get(id);
+         synchronized (details) {
+            detail = details.get(id);
 
             if (detail == null) {
                detail = new Detail(id);
-               m_details.put(id, detail);
+               details.put(id, detail);
             }
          }
       }
@@ -94,57 +94,57 @@ public class ProcessDomain extends BaseEntity<ProcessDomain> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public Map<Long, Detail> getDetails() {
-      return m_details;
+      return details;
    }
 
    public Set<String> getIps() {
-      return m_ips;
+      return ips;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public double getSize() {
-      return m_size;
+      return size;
    }
 
    public long getTotal() {
-      return m_total;
+      return total;
    }
 
    public long getTotalLoss() {
-      return m_totalLoss;
+      return totalLoss;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_name == null ? 0 : m_name.hashCode());
+      hash = hash * 31 + (name == null ? 0 : name.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(ProcessDomain other) {
-      assertAttributeEquals(other, ENTITY_PROCESSDOMAIN, ATTR_NAME, m_name, other.getName());
+      assertAttributeEquals(other, ENTITY_PROCESSDOMAIN, ATTR_NAME, name, other.getName());
 
-      m_total = other.getTotal();
+      total = other.getTotal();
 
-      m_totalLoss = other.getTotalLoss();
+      totalLoss = other.getTotalLoss();
 
-      m_size = other.getSize();
+      size = other.getSize();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
    }
 
    public Detail removeDetail(Long id) {
-      return m_details.remove(id);
+      return details.remove(id);
    }
 
 }

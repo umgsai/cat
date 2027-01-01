@@ -6,13 +6,13 @@ import com.dianping.cat.home.business.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class BusinessItem extends BaseEntity<BusinessItem> {
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private String m_itemId;
+   private String itemId;
 
    public BusinessItem() {
    }
@@ -43,19 +43,19 @@ public class BusinessItem extends BaseEntity<BusinessItem> {
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public String getItemId() {
-      return m_itemId;
+      return itemId;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
-      hash = hash * 31 + (m_itemId == null ? 0 : m_itemId.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
+      hash = hash * 31 + (itemId == null ? 0 : itemId.hashCode());
 
       return hash;
    }
@@ -63,11 +63,11 @@ public class BusinessItem extends BaseEntity<BusinessItem> {
    @Override
    public void mergeAttributes(BusinessItem other) {
       if (other.getDomain() != null) {
-         m_domain = other.getDomain();
+         domain = other.getDomain();
       }
 
       if (other.getItemId() != null) {
-         m_itemId = other.getItemId();
+         itemId = other.getItemId();
       }
    }
 

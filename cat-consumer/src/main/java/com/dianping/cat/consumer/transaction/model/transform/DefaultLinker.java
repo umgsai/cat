@@ -16,24 +16,24 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionReport;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 
 public class DefaultLinker implements ILinker {
-   private boolean m_deferrable;
+   private boolean deferrable;
 
-   private List<Runnable> m_deferedJobs = new ArrayList<Runnable>();
+   private List<Runnable> deferedJobs = new ArrayList<Runnable>();
 
    public DefaultLinker(boolean deferrable) {
-      m_deferrable = deferrable;
+      this.deferrable = deferrable;
    }
 
    public void finish() {
-      for (Runnable job : m_deferedJobs) {
+      for (Runnable job : deferedJobs) {
          job.run();
       }
    }
 
    @Override
    public boolean onAllDuration(final TransactionType parent, final AllDuration allDuration) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addAllDuration(allDuration);
@@ -48,8 +48,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onAllDuration(final TransactionName parent, final AllDuration allDuration) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addAllDuration(allDuration);
@@ -64,8 +64,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onAllDuration(final Range parent, final AllDuration allDuration) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addAllDuration(allDuration);
@@ -80,8 +80,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onAllDuration(final Range2 parent, final AllDuration allDuration) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addAllDuration(allDuration);
@@ -96,8 +96,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onDuration(final TransactionName parent, final Duration duration) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addDuration(duration);
@@ -112,8 +112,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onGraph(final TransactionName parent, final Graph graph) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addGraph(graph);
@@ -128,8 +128,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onGraph2(final TransactionType parent, final Graph2 graph2) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addGraph2(graph2);
@@ -156,8 +156,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onMachine(final TransactionReport parent, final Machine machine) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addMachine(machine);
@@ -172,8 +172,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onName(final TransactionType parent, final TransactionName name) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addName(name);
@@ -188,8 +188,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onRange(final TransactionName parent, final Range range) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addRange(range);
@@ -204,8 +204,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onRange2(final TransactionType parent, final Range2 range2) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addRange2(range2);
@@ -220,8 +220,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onStatusCode(final TransactionName parent, final StatusCode statusCode) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addStatusCode(statusCode);
@@ -236,8 +236,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onType(final Machine parent, final TransactionType type) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addType(type);

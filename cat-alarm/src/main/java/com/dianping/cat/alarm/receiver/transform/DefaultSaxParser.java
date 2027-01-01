@@ -35,17 +35,17 @@ import com.dianping.cat.alarm.receiver.entity.Receiver;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static AlertConfig parse(InputStream in) throws SAXException, IOException {
       return parseEntity(AlertConfig.class, new InputSource(removeBOM(in)));
@@ -148,19 +148,19 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         Object currentObj = m_objs.pop();
-         String currentTag = m_tags.pop();
+         Object currentObj = objs.pop();
+         String currentTag = tags.pop();
 
          if (currentObj instanceof Receiver) {
             Receiver receiver = (Receiver) currentObj;
@@ -177,53 +177,53 @@ public class DefaultSaxParser extends DefaultHandler {
          }
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForAlertConfig(AlertConfig parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_RECEIVER.equals(qName)) {
-         Receiver receiver = m_maker.buildReceiver(attributes);
+         Receiver receiver = maker.buildReceiver(attributes);
 
-         m_linker.onReceiver(parentObj, receiver);
-         m_objs.push(receiver);
+         linker.onReceiver(parentObj, receiver);
+         objs.push(receiver);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under alert-config!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForReceiver(Receiver parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_EMAILS.equals(qName) || ELEMENT_EMAIL.equals(qName) || ELEMENT_DXS.equals(qName) || ELEMENT_DX.equals(qName) || ELEMENT_PHONES.equals(qName) || ELEMENT_PHONE.equals(qName) || ELEMENT_WEIXINS.equals(qName) || ELEMENT_WEIXIN.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under receiver!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_ALERT_CONFIG.equals(qName)) {
-         AlertConfig alertConfig = m_maker.buildAlertConfig(attributes);
+         AlertConfig alertConfig = maker.buildAlertConfig(attributes);
 
-         m_entity = alertConfig;
-         m_objs.push(alertConfig);
-         m_tags.push(qName);
+         entity = alertConfig;
+         objs.push(alertConfig);
+         tags.push(qName);
       } else if (ENTITY_RECEIVER.equals(qName)) {
-         Receiver receiver = m_maker.buildReceiver(attributes);
+         Receiver receiver = maker.buildReceiver(attributes);
 
-         m_entity = receiver;
-         m_objs.push(receiver);
-         m_tags.push(qName);
+         entity = receiver;
+         objs.push(receiver);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -232,11 +232,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof AlertConfig) {
                parseForAlertConfig((AlertConfig) parent, tag, qName, attributes);
@@ -247,7 +247,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

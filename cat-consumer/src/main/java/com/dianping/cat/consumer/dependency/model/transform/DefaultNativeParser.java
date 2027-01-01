@@ -13,12 +13,12 @@ import com.dianping.cat.consumer.dependency.model.entity.Segment;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static DependencyReport parse(byte[] data) {
@@ -39,7 +39,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return dependencyReport;
    }
 
@@ -116,13 +116,13 @@ public class DefaultNativeParser implements IVisitor {
               Segment segment = new Segment();
 
               visitSegment(segment);
-              m_linker.onSegment(dependencyReport, segment);
+              linker.onSegment(dependencyReport, segment);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Segment segment = new Segment();
 
                  visitSegment(segment);
-                 m_linker.onSegment(dependencyReport, segment);
+                 linker.onSegment(dependencyReport, segment);
                }
             }
             break;
@@ -180,13 +180,13 @@ public class DefaultNativeParser implements IVisitor {
               Index index = new Index();
 
               visitIndex(index);
-              m_linker.onIndex(segment, index);
+              linker.onIndex(segment, index);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Index index = new Index();
 
                  visitIndex(index);
-                 m_linker.onIndex(segment, index);
+                 linker.onIndex(segment, index);
                }
             }
             break;
@@ -195,13 +195,13 @@ public class DefaultNativeParser implements IVisitor {
               Dependency dependency = new Dependency();
 
               visitDependency(dependency);
-              m_linker.onDependency(segment, dependency);
+              linker.onDependency(segment, dependency);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Dependency dependency = new Dependency();
 
                  visitDependency(dependency);
-                 m_linker.onDependency(segment, dependency);
+                 linker.onDependency(segment, dependency);
                }
             }
             break;
@@ -242,7 +242,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -250,7 +250,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -261,7 +261,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

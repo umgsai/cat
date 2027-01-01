@@ -9,31 +9,31 @@ import com.dianping.cat.home.dependency.config.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class DomainConfig extends BaseEntity<DomainConfig> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private int m_warningThreshold;
+   private int warningThreshold;
 
    @Setter
-   private int m_errorThreshold;
+   private int errorThreshold;
 
    @Setter
-   private double m_warningResponseTime;
+   private double warningResponseTime;
 
    @Setter
-   private double m_errorResponseTime;
+   private double errorResponseTime;
 
    @Setter
-   private int m_minCountThreshold = 100;
+   private int minCountThreshold = 100;
 
    public DomainConfig() {
    }
 
    public DomainConfig(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -57,51 +57,51 @@ public class DomainConfig extends BaseEntity<DomainConfig> {
    }
 
    public double getErrorResponseTime() {
-      return m_errorResponseTime;
+      return errorResponseTime;
    }
 
    public int getErrorThreshold() {
-      return m_errorThreshold;
+      return errorThreshold;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public int getMinCountThreshold() {
-      return m_minCountThreshold;
+      return minCountThreshold;
    }
 
    public double getWarningResponseTime() {
-      return m_warningResponseTime;
+      return warningResponseTime;
    }
 
    public int getWarningThreshold() {
-      return m_warningThreshold;
+      return warningThreshold;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(DomainConfig other) {
-      assertAttributeEquals(other, ENTITY_DOMAIN_CONFIG, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DOMAIN_CONFIG, ATTR_ID, id, other.getId());
 
-      m_warningThreshold = other.getWarningThreshold();
+      warningThreshold = other.getWarningThreshold();
 
-      m_errorThreshold = other.getErrorThreshold();
+      errorThreshold = other.getErrorThreshold();
 
-      m_warningResponseTime = other.getWarningResponseTime();
+      warningResponseTime = other.getWarningResponseTime();
 
-      m_errorResponseTime = other.getErrorResponseTime();
+      errorResponseTime = other.getErrorResponseTime();
 
-      m_minCountThreshold = other.getMinCountThreshold();
+      minCountThreshold = other.getMinCountThreshold();
    }
 
 }

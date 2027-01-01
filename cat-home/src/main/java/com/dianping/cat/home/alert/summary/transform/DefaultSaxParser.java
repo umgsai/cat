@@ -28,17 +28,17 @@ import com.dianping.cat.home.alert.summary.entity.Category;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static AlertSummary parse(InputStream in) throws SAXException, IOException {
       return parseEntity(AlertSummary.class, new InputSource(removeBOM(in)));
@@ -141,83 +141,83 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         m_objs.pop();
-         m_tags.pop();
+         objs.pop();
+         tags.pop();
 
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForAlert(Alert parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForAlertSummary(AlertSummary parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_CATEGORY.equals(qName)) {
-         Category category = m_maker.buildCategory(attributes);
+         Category category = maker.buildCategory(attributes);
 
-         m_linker.onCategory(parentObj, category);
-         m_objs.push(category);
+         linker.onCategory(parentObj, category);
+         objs.push(category);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under alert-summary!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForCategory(Category parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_ALERT.equals(qName)) {
-         Alert alert = m_maker.buildAlert(attributes);
+         Alert alert = maker.buildAlert(attributes);
 
-         m_linker.onAlert(parentObj, alert);
-         m_objs.push(alert);
+         linker.onAlert(parentObj, alert);
+         objs.push(alert);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under category!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_ALERT_SUMMARY.equals(qName)) {
-         AlertSummary alertSummary = m_maker.buildAlertSummary(attributes);
+         AlertSummary alertSummary = maker.buildAlertSummary(attributes);
 
-         m_entity = alertSummary;
-         m_objs.push(alertSummary);
-         m_tags.push(qName);
+         entity = alertSummary;
+         objs.push(alertSummary);
+         tags.push(qName);
       } else if (ENTITY_CATEGORY.equals(qName)) {
-         Category category = m_maker.buildCategory(attributes);
+         Category category = maker.buildCategory(attributes);
 
-         m_entity = category;
-         m_objs.push(category);
-         m_tags.push(qName);
+         entity = category;
+         objs.push(category);
+         tags.push(qName);
       } else if (ENTITY_ALERT.equals(qName)) {
-         Alert alert = m_maker.buildAlert(attributes);
+         Alert alert = maker.buildAlert(attributes);
 
-         m_entity = alert;
-         m_objs.push(alert);
-         m_tags.push(qName);
+         entity = alert;
+         objs.push(alert);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -226,11 +226,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof AlertSummary) {
                parseForAlertSummary((AlertSummary) parent, tag, qName, attributes);
@@ -243,7 +243,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

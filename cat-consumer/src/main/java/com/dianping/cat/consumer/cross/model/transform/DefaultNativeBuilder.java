@@ -14,17 +14,17 @@ import com.dianping.cat.consumer.cross.model.entity.Type;
 
 public class DefaultNativeBuilder implements IVisitor {
 
-   private IVisitor m_visitor;
+   private IVisitor visitor;
 
-   private DataOutputStream m_out;
+   private DataOutputStream out;
 
    public DefaultNativeBuilder(OutputStream out) {
       this(out, null);
    }
 
    public DefaultNativeBuilder(OutputStream out, IVisitor visitor) {
-      m_out = new DataOutputStream(out);
-      m_visitor = (visitor == null ? this : visitor);
+      this.out = new DataOutputStream(out);
+      this.visitor = (visitor == null ? this : visitor);
    }
 
    public static byte[] build(CrossReport crossReport) {
@@ -80,7 +80,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(crossReport.getLocals().size());
 
          for (Local local : crossReport.getLocals().values()) {
-            local.accept(m_visitor);
+            local.accept(visitor);
          }
       }
 
@@ -99,7 +99,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(local.getRemotes().size());
 
          for (Remote remote : local.getRemotes().values()) {
-            remote.accept(m_visitor);
+            remote.accept(visitor);
          }
       }
 
@@ -158,7 +158,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
       if (remote.getType() != null) {
          writeTag(33, 1);
-         remote.getType().accept(m_visitor);
+         remote.getType().accept(visitor);
       }
 
       writeTag(63, 3);
@@ -194,7 +194,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(type.getNames().size());
 
          for (Name name : type.getNames().values()) {
-            name.accept(m_visitor);
+            name.accept(visitor);
          }
       }
 
@@ -235,7 +235,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeString(String value) {
       try {
-         m_out.writeUTF(value);
+         out.writeUTF(value);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -243,7 +243,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeTag(int field, int type) {
       try {
-         m_out.writeByte((field << 2) + type);
+         out.writeByte((field << 2) + type);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -252,10 +252,10 @@ public class DefaultNativeBuilder implements IVisitor {
    protected void writeVarint(long value) throws IOException {
       while (true) {
          if ((value & ~0x7FL) == 0) {
-            m_out.writeByte((byte) value);
+            out.writeByte((byte) value);
             return;
          } else {
-            m_out.writeByte(((byte) value & 0x7F) | 0x80);
+            out.writeByte(((byte) value & 0x7F) | 0x80);
             value >>>= 7;
          }
       }

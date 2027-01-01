@@ -7,7 +7,7 @@ import com.dianping.cat.home.storage.BaseEntity;
 import com.dianping.cat.home.storage.IVisitor;
 
 public class StorageGroupConfig extends BaseEntity<StorageGroupConfig> {
-   private Map<String, StorageGroup> m_storageGroups = new LinkedHashMap<String, StorageGroup>();
+   private Map<String, StorageGroup> storageGroups = new LinkedHashMap<String, StorageGroup>();
 
    public StorageGroupConfig() {
    }
@@ -18,7 +18,7 @@ public class StorageGroupConfig extends BaseEntity<StorageGroupConfig> {
    }
 
    public StorageGroupConfig addStorageGroup(StorageGroup storageGroup) {
-      m_storageGroups.put(storageGroup.getId(), storageGroup);
+      storageGroups.put(storageGroup.getId(), storageGroup);
       return this;
    }
 
@@ -39,18 +39,18 @@ public class StorageGroupConfig extends BaseEntity<StorageGroupConfig> {
    }
 
    public StorageGroup findStorageGroup(String id) {
-      return m_storageGroups.get(id);
+      return storageGroups.get(id);
    }
 
    public Map<String, StorageGroup> getStorageGroups() {
-      return m_storageGroups;
+      return storageGroups;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_storageGroups == null ? 0 : m_storageGroups.hashCode());
+      hash = hash * 31 + (storageGroups == null ? 0 : storageGroups.hashCode());
 
       return hash;
    }
@@ -60,7 +60,7 @@ public class StorageGroupConfig extends BaseEntity<StorageGroupConfig> {
    }
 
    public StorageGroup removeStorageGroup(String id) {
-      return m_storageGroups.remove(id);
+      return storageGroups.remove(id);
    }
 
 }

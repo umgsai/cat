@@ -16,18 +16,18 @@ import lombok.experimental.Accessors;
 
 public class Machine extends BaseEntity<Machine> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_ip;
+   @Accessors(chain = true)
+   private String ip;
 
-   private List<Entry> m_entries = new ArrayList<Entry>();
+   private List<Entry> entries = new ArrayList<Entry>();
 
-   private Map<String, Entity> m_entities = new LinkedHashMap<String, Entity>();
+   private Map<String, Entity> entities = new LinkedHashMap<String, Entity>();
 
    public Machine() {
    }
 
    public Machine(String ip) {
-      m_ip = ip;
+      this.ip = ip;
    }
 
    @Override
@@ -36,12 +36,12 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Machine addEntity(Entity entity) {
-      m_entities.put(entity.getId(), entity);
+      entities.put(entity.getId(), entity);
       return this;
    }
 
    public Machine addEntry(Entry entry) {
-      m_entries.add(entry);
+      entries.add(entry);
       return this;
    }
 
@@ -61,19 +61,19 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Entity findEntity(String id) {
-      return m_entities.get(id);
+      return entities.get(id);
    }
 
    public Entity findOrCreateEntity(String id) {
-      Entity entity = m_entities.get(id);
+      Entity entity = entities.get(id);
 
       if (entity == null) {
-         synchronized (m_entities) {
-            entity = m_entities.get(id);
+         synchronized (entities) {
+            entity = entities.get(id);
 
             if (entity == null) {
                entity = new Entity(id);
-               m_entities.put(id, entity);
+               entities.put(id, entity);
             }
          }
       }
@@ -82,34 +82,34 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Map<String, Entity> getEntities() {
-      return m_entities;
+      return entities;
    }
 
    public List<Entry> getEntries() {
-      return m_entries;
+      return entries;
    }
 
    public String getIp() {
-      return m_ip;
+      return ip;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_ip == null ? 0 : m_ip.hashCode());
+      hash = hash * 31 + (ip == null ? 0 : ip.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Machine other) {
-      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_IP, m_ip, other.getIp());
+      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_IP, ip, other.getIp());
 
    }
 
    public Entity removeEntity(String id) {
-      return m_entities.remove(id);
+      return entities.remove(id);
    }
 
 }

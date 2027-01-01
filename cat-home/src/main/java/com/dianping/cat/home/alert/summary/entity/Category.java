@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Category extends BaseEntity<Category> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_name;
+   @Accessors(chain = true)
+   private String name;
 
-   private List<Alert> m_alerts = new ArrayList<Alert>();
+   private List<Alert> alerts = new ArrayList<Alert>();
 
    public Category() {
    }
 
    public Category(String name) {
-      m_name = name;
+      this.name = name;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Category extends BaseEntity<Category> {
    }
 
    public Category addAlert(Alert alert) {
-      m_alerts.add(alert);
+      alerts.add(alert);
       return this;
    }
 
@@ -52,25 +52,25 @@ public class Category extends BaseEntity<Category> {
    }
 
    public List<Alert> getAlerts() {
-      return m_alerts;
+      return alerts;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_name == null ? 0 : m_name.hashCode());
+      hash = hash * 31 + (name == null ? 0 : name.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Category other) {
-      assertAttributeEquals(other, ENTITY_CATEGORY, ATTR_NAME, m_name, other.getName());
+      assertAttributeEquals(other, ENTITY_CATEGORY, ATTR_NAME, name, other.getName());
 
    }
 

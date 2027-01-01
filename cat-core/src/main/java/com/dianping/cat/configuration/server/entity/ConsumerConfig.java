@@ -8,8 +8,8 @@ import lombok.experimental.Accessors;
 
 public class ConsumerConfig extends BaseEntity<ConsumerConfig> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private LongConfig m_longConfig;
+   @Accessors(chain = true)
+   private LongConfig longConfig;
 
    public ConsumerConfig() {
    }
@@ -36,14 +36,14 @@ public class ConsumerConfig extends BaseEntity<ConsumerConfig> {
    }
 
    public LongConfig getLongConfig() {
-      return m_longConfig;
+      return longConfig;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_longConfig == null ? 0 : m_longConfig.hashCode());
+      hash = hash * 31 + (longConfig == null ? 0 : longConfig.hashCode());
 
       return hash;
    }

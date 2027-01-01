@@ -9,19 +9,19 @@ import com.dianping.cat.consumer.transaction.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class StatusCode extends BaseEntity<StatusCode> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_count;
+   private long count;
 
    public StatusCode() {
    }
 
    public StatusCode(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -45,37 +45,37 @@ public class StatusCode extends BaseEntity<StatusCode> {
    }
 
    public long getCount() {
-      return m_count;
+      return count;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public StatusCode incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public StatusCode incCount(long count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    @Override
    public void mergeAttributes(StatusCode other) {
-      assertAttributeEquals(other, ENTITY_STATUSCODE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_STATUSCODE, ATTR_ID, id, other.getId());
 
-      m_count = other.getCount();
+      count = other.getCount();
    }
 
 }

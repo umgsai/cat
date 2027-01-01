@@ -9,37 +9,37 @@ import com.dianping.cat.home.utilization.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class ApplicationState extends BaseEntity<ApplicationState> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_failureCount;
+   private long failureCount;
 
    @Setter
-   private double m_failurePercent;
+   private double failurePercent;
 
    @Setter
-   private long m_count;
+   private long count;
 
    @Setter
-   private double m_maxQps;
+   private double maxQps;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private double m_avg95;
+   private double avg95;
 
    public ApplicationState() {
    }
 
    public ApplicationState(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -63,63 +63,63 @@ public class ApplicationState extends BaseEntity<ApplicationState> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public double getAvg95() {
-      return m_avg95;
+      return avg95;
    }
 
    public long getCount() {
-      return m_count;
+      return count;
    }
 
    public long getFailureCount() {
-      return m_failureCount;
+      return failureCount;
    }
 
    public double getFailurePercent() {
-      return m_failurePercent;
+      return failurePercent;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public double getMaxQps() {
-      return m_maxQps;
+      return maxQps;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(ApplicationState other) {
-      assertAttributeEquals(other, ENTITY_APPLICATIONSTATE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_APPLICATIONSTATE, ATTR_ID, id, other.getId());
 
-      m_failureCount = other.getFailureCount();
+      failureCount = other.getFailureCount();
 
-      m_failurePercent = other.getFailurePercent();
+      failurePercent = other.getFailurePercent();
 
-      m_count = other.getCount();
+      count = other.getCount();
 
-      m_maxQps = other.getMaxQps();
+      maxQps = other.getMaxQps();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_avg95 = other.getAvg95();
+      avg95 = other.getAvg95();
    }
 
 }

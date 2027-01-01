@@ -9,18 +9,18 @@ import com.dianping.cat.alarm.rule.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Condition extends BaseEntity<Condition> {
    @Setter
-   private Integer m_minute = 3;
+   private Integer minute = 3;
 
-   private List<SubCondition> m_subConditions = new ArrayList<SubCondition>();
-
-   @Setter
-   private String m_title;
+   private List<SubCondition> subConditions = new ArrayList<SubCondition>();
 
    @Setter
-   private String m_alertType = "error";
+   private String title;
+
+   @Setter
+   private String alertType = "error";
 
    public Condition() {
    }
@@ -31,7 +31,7 @@ public class Condition extends BaseEntity<Condition> {
    }
 
    public Condition addSubCondition(SubCondition subCondition) {
-      m_subConditions.add(subCondition);
+      subConditions.add(subCondition);
       return this;
    }
 
@@ -64,32 +64,32 @@ public class Condition extends BaseEntity<Condition> {
    }
 
    public String getAlertType() {
-      return m_alertType;
+      return alertType;
    }
 
    public Integer getMinute() {
-      return m_minute;
+      return minute;
    }
 
    public List<SubCondition> getSubConditions() {
-      return m_subConditions;
+      return subConditions;
    }
 
    public String getTitle() {
-      return m_title;
+      return title;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_minute == null ? 0 : m_minute.hashCode());
-      for (SubCondition e : m_subConditions) {
+      hash = hash * 31 + (minute == null ? 0 : minute.hashCode());
+      for (SubCondition e : subConditions) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
-      hash = hash * 31 + (m_title == null ? 0 : m_title.hashCode());
-      hash = hash * 31 + (m_alertType == null ? 0 : m_alertType.hashCode());
+      hash = hash * 31 + (title == null ? 0 : title.hashCode());
+      hash = hash * 31 + (alertType == null ? 0 : alertType.hashCode());
 
       return hash;
    }
@@ -97,15 +97,15 @@ public class Condition extends BaseEntity<Condition> {
    @Override
    public void mergeAttributes(Condition other) {
       if (other.getMinute() != null) {
-         m_minute = other.getMinute();
+         minute = other.getMinute();
       }
 
       if (other.getTitle() != null) {
-         m_title = other.getTitle();
+         title = other.getTitle();
       }
 
       if (other.getAlertType() != null) {
-         m_alertType = other.getAlertType();
+         alertType = other.getAlertType();
       }
    }
 

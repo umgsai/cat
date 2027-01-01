@@ -30,17 +30,17 @@ import com.dianping.cat.home.jar.entity.Machine;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static JarReport parse(InputStream in) throws SAXException, IOException {
       return parseEntity(JarReport.class, new InputSource(removeBOM(in)));
@@ -143,102 +143,102 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         m_objs.pop();
-         m_tags.pop();
+         objs.pop();
+         tags.pop();
 
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForDomain(Domain parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_MACHINE.equals(qName)) {
-         Machine machine = m_maker.buildMachine(attributes);
+         Machine machine = maker.buildMachine(attributes);
 
-         m_linker.onMachine(parentObj, machine);
-         m_objs.push(machine);
+         linker.onMachine(parentObj, machine);
+         objs.push(machine);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under domain!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForJar(Jar parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForJarReport(JarReport parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_DOMAIN.equals(qName)) {
-         Domain domain = m_maker.buildDomain(attributes);
+         Domain domain = maker.buildDomain(attributes);
 
-         m_linker.onDomain(parentObj, domain);
-         m_objs.push(domain);
+         linker.onDomain(parentObj, domain);
+         objs.push(domain);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under jar-report!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForMachine(Machine parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_JAR.equals(qName)) {
-         Jar jar = m_maker.buildJar(attributes);
+         Jar jar = maker.buildJar(attributes);
 
-         m_linker.onJar(parentObj, jar);
-         m_objs.push(jar);
+         linker.onJar(parentObj, jar);
+         objs.push(jar);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under machine!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_JAR_REPORT.equals(qName)) {
-         JarReport jarReport = m_maker.buildJarReport(attributes);
+         JarReport jarReport = maker.buildJarReport(attributes);
 
-         m_entity = jarReport;
-         m_objs.push(jarReport);
-         m_tags.push(qName);
+         entity = jarReport;
+         objs.push(jarReport);
+         tags.push(qName);
       } else if (ENTITY_DOMAIN.equals(qName)) {
-         Domain domain = m_maker.buildDomain(attributes);
+         Domain domain = maker.buildDomain(attributes);
 
-         m_entity = domain;
-         m_objs.push(domain);
-         m_tags.push(qName);
+         entity = domain;
+         objs.push(domain);
+         tags.push(qName);
       } else if (ENTITY_MACHINE.equals(qName)) {
-         Machine machine = m_maker.buildMachine(attributes);
+         Machine machine = maker.buildMachine(attributes);
 
-         m_entity = machine;
-         m_objs.push(machine);
-         m_tags.push(qName);
+         entity = machine;
+         objs.push(machine);
+         tags.push(qName);
       } else if (ENTITY_JAR.equals(qName)) {
-         Jar jar = m_maker.buildJar(attributes);
+         Jar jar = maker.buildJar(attributes);
 
-         m_entity = jar;
-         m_objs.push(jar);
-         m_tags.push(qName);
+         entity = jar;
+         objs.push(jar);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -247,11 +247,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof JarReport) {
                parseForJarReport((JarReport) parent, tag, qName, attributes);
@@ -266,7 +266,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

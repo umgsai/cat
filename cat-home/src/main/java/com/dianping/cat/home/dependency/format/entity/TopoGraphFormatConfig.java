@@ -7,7 +7,7 @@ import com.dianping.cat.home.dependency.format.BaseEntity;
 import com.dianping.cat.home.dependency.format.IVisitor;
 
 public class TopoGraphFormatConfig extends BaseEntity<TopoGraphFormatConfig> {
-   private List<ProductLine> m_productLines = new ArrayList<ProductLine>();
+   private List<ProductLine> productLines = new ArrayList<ProductLine>();
 
    public TopoGraphFormatConfig() {
    }
@@ -18,7 +18,7 @@ public class TopoGraphFormatConfig extends BaseEntity<TopoGraphFormatConfig> {
    }
 
    public TopoGraphFormatConfig addProductLine(ProductLine productLine) {
-      m_productLines.add(productLine);
+      productLines.add(productLine);
       return this;
    }
 
@@ -39,14 +39,14 @@ public class TopoGraphFormatConfig extends BaseEntity<TopoGraphFormatConfig> {
    }
 
    public List<ProductLine> getProductLines() {
-      return m_productLines;
+      return productLines;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      for (ProductLine e : m_productLines) {
+      for (ProductLine e : productLines) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 

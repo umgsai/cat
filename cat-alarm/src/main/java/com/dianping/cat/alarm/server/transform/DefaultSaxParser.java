@@ -30,17 +30,17 @@ import com.dianping.cat.alarm.server.entity.SubCondition;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static ServerAlarmRuleConfig parse(InputStream in) throws SAXException, IOException {
       return parseEntity(ServerAlarmRuleConfig.class, new InputSource(removeBOM(in)));
@@ -143,102 +143,102 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         m_objs.pop();
-         m_tags.pop();
+         objs.pop();
+         tags.pop();
 
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForCondition(Condition parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_SUB_CONDITION.equals(qName)) {
-         SubCondition subCondition = m_maker.buildSubCondition(attributes);
+         SubCondition subCondition = maker.buildSubCondition(attributes);
 
-         m_linker.onSubCondition(parentObj, subCondition);
-         m_objs.push(subCondition);
+         linker.onSubCondition(parentObj, subCondition);
+         objs.push(subCondition);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under condition!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForRule(Rule parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_CONDITION.equals(qName)) {
-         Condition condition = m_maker.buildCondition(attributes);
+         Condition condition = maker.buildCondition(attributes);
 
-         m_linker.onCondition(parentObj, condition);
-         m_objs.push(condition);
+         linker.onCondition(parentObj, condition);
+         objs.push(condition);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under rule!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForServerAlarmRuleConfig(ServerAlarmRuleConfig parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_RULE.equals(qName)) {
-         Rule rule = m_maker.buildRule(attributes);
+         Rule rule = maker.buildRule(attributes);
 
-         m_linker.onRule(parentObj, rule);
-         m_objs.push(rule);
+         linker.onRule(parentObj, rule);
+         objs.push(rule);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under server-alarm-rule-config!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForSubCondition(SubCondition parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_SERVER_ALARM_RULE_CONFIG.equals(qName)) {
-         ServerAlarmRuleConfig serverAlarmRuleConfig = m_maker.buildServerAlarmRuleConfig(attributes);
+         ServerAlarmRuleConfig serverAlarmRuleConfig = maker.buildServerAlarmRuleConfig(attributes);
 
-         m_entity = serverAlarmRuleConfig;
-         m_objs.push(serverAlarmRuleConfig);
-         m_tags.push(qName);
+         entity = serverAlarmRuleConfig;
+         objs.push(serverAlarmRuleConfig);
+         tags.push(qName);
       } else if (ENTITY_RULE.equals(qName)) {
-         Rule rule = m_maker.buildRule(attributes);
+         Rule rule = maker.buildRule(attributes);
 
-         m_entity = rule;
-         m_objs.push(rule);
-         m_tags.push(qName);
+         entity = rule;
+         objs.push(rule);
+         tags.push(qName);
       } else if (ENTITY_CONDITION.equals(qName)) {
-         Condition condition = m_maker.buildCondition(attributes);
+         Condition condition = maker.buildCondition(attributes);
 
-         m_entity = condition;
-         m_objs.push(condition);
-         m_tags.push(qName);
+         entity = condition;
+         objs.push(condition);
+         tags.push(qName);
       } else if (ENTITY_SUB_CONDITION.equals(qName)) {
-         SubCondition subCondition = m_maker.buildSubCondition(attributes);
+         SubCondition subCondition = maker.buildSubCondition(attributes);
 
-         m_entity = subCondition;
-         m_objs.push(subCondition);
-         m_tags.push(qName);
+         entity = subCondition;
+         objs.push(subCondition);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -247,11 +247,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof ServerAlarmRuleConfig) {
                parseForServerAlarmRuleConfig((ServerAlarmRuleConfig) parent, tag, qName, attributes);
@@ -266,7 +266,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

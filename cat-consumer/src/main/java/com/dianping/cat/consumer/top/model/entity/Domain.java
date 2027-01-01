@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Domain extends BaseEntity<Domain> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_name;
+   @Accessors(chain = true)
+   private String name;
 
-   private Map<Integer, Segment> m_segments = new LinkedHashMap<Integer, Segment>();
+   private Map<Integer, Segment> segments = new LinkedHashMap<Integer, Segment>();
 
    public Domain() {
    }
 
    public Domain(String name) {
-      m_name = name;
+      this.name = name;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Domain addSegment(Segment segment) {
-      m_segments.put(segment.getId(), segment);
+      segments.put(segment.getId(), segment);
       return this;
    }
 
@@ -52,19 +52,19 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Segment findSegment(Integer id) {
-      return m_segments.get(id);
+      return segments.get(id);
    }
 
    public Segment findOrCreateSegment(Integer id) {
-      Segment segment = m_segments.get(id);
+      Segment segment = segments.get(id);
 
       if (segment == null) {
-         synchronized (m_segments) {
-            segment = m_segments.get(id);
+         synchronized (segments) {
+            segment = segments.get(id);
 
             if (segment == null) {
                segment = new Segment(id);
-               m_segments.put(id, segment);
+               segments.put(id, segment);
             }
          }
       }
@@ -73,30 +73,30 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public Map<Integer, Segment> getSegments() {
-      return m_segments;
+      return segments;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_name == null ? 0 : m_name.hashCode());
+      hash = hash * 31 + (name == null ? 0 : name.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Domain other) {
-      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_NAME, m_name, other.getName());
+      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_NAME, name, other.getName());
 
    }
 
    public Segment removeSegment(Integer id) {
-      return m_segments.remove(id);
+      return segments.remove(id);
    }
 
 }

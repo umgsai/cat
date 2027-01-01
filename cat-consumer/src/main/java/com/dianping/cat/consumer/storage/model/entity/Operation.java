@@ -12,33 +12,33 @@ import com.dianping.cat.consumer.storage.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Operation extends BaseEntity<Operation> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_count;
+   private long count;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private long m_error;
+   private long error;
 
    @Setter
-   private long m_longCount;
+   private long longCount;
 
-   private Map<Integer, Segment> m_segments = new LinkedHashMap<Integer, Segment>();
+   private Map<Integer, Segment> segments = new LinkedHashMap<Integer, Segment>();
 
    public Operation() {
    }
 
    public Operation(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -47,7 +47,7 @@ public class Operation extends BaseEntity<Operation> {
    }
 
    public Operation addSegment(Segment segment) {
-      m_segments.put(segment.getId(), segment);
+      segments.put(segment.getId(), segment);
       return this;
    }
 
@@ -67,19 +67,19 @@ public class Operation extends BaseEntity<Operation> {
    }
 
    public Segment findSegment(int id) {
-      return m_segments.get(id);
+      return segments.get(id);
    }
 
    public Segment findOrCreateSegment(int id) {
-      Segment segment = m_segments.get(id);
+      Segment segment = segments.get(id);
 
       if (segment == null) {
-         synchronized (m_segments) {
-            segment = m_segments.get(id);
+         synchronized (segments) {
+            segment = segments.get(id);
 
             if (segment == null) {
                segment = new Segment(id);
-               m_segments.put(id, segment);
+               segments.put(id, segment);
             }
          }
       }
@@ -88,99 +88,99 @@ public class Operation extends BaseEntity<Operation> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public long getCount() {
-      return m_count;
+      return count;
    }
 
    public long getError() {
-      return m_error;
+      return error;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public long getLongCount() {
-      return m_longCount;
+      return longCount;
    }
 
    public Map<Integer, Segment> getSegments() {
-      return m_segments;
+      return segments;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Operation incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Operation incCount(long count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    public Operation incError() {
-      m_error++;
+      error++;
       return this;
    }
 
    public Operation incError(long error) {
-      m_error += error;
+      this.error += error;
       return this;
    }
 
    public Operation incLongCount() {
-      m_longCount++;
+      longCount++;
       return this;
    }
 
    public Operation incLongCount(long longCount) {
-      m_longCount += longCount;
+      this.longCount += longCount;
       return this;
    }
 
    public Operation incSum() {
-      m_sum++;
+      sum++;
       return this;
    }
 
    public Operation incSum(double sum) {
-      m_sum += sum;
+      this.sum += sum;
       return this;
    }
 
    @Override
    public void mergeAttributes(Operation other) {
-      assertAttributeEquals(other, ENTITY_OPERATION, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_OPERATION, ATTR_ID, id, other.getId());
 
-      m_count = other.getCount();
+      count = other.getCount();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_error = other.getError();
+      error = other.getError();
 
-      m_longCount = other.getLongCount();
+      longCount = other.getLongCount();
    }
 
    public Segment removeSegment(int id) {
-      return m_segments.remove(id);
+      return segments.remove(id);
    }
 
 }

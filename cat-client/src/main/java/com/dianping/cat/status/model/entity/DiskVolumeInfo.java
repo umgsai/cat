@@ -9,25 +9,25 @@ import com.dianping.cat.status.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class DiskVolumeInfo extends BaseEntity<DiskVolumeInfo> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_total;
+   private long total;
 
    @Setter
-   private long m_free;
+   private long free;
 
    @Setter
-   private long m_usable;
+   private long usable;
 
    public DiskVolumeInfo() {
    }
 
    public DiskVolumeInfo(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -51,39 +51,39 @@ public class DiskVolumeInfo extends BaseEntity<DiskVolumeInfo> {
    }
 
    public long getFree() {
-      return m_free;
+      return free;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public long getTotal() {
-      return m_total;
+      return total;
    }
 
    public long getUsable() {
-      return m_usable;
+      return usable;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(DiskVolumeInfo other) {
-      assertAttributeEquals(other, ENTITY_DISK_VOLUME, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DISK_VOLUME, ATTR_ID, id, other.getId());
 
-      m_total = other.getTotal();
+      total = other.getTotal();
 
-      m_free = other.getFree();
+      free = other.getFree();
 
-      m_usable = other.getUsable();
+      usable = other.getUsable();
    }
 
 }

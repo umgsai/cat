@@ -7,7 +7,7 @@ import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
 public class DiskInfo extends BaseEntity<DiskInfo> {
-   private List<DiskVolumeInfo> m_diskVolumes = new ArrayList<DiskVolumeInfo>();
+   private List<DiskVolumeInfo> diskVolumes = new ArrayList<DiskVolumeInfo>();
 
    public DiskInfo() {
    }
@@ -18,7 +18,7 @@ public class DiskInfo extends BaseEntity<DiskInfo> {
    }
 
    public DiskInfo addDiskVolume(DiskVolumeInfo diskVolume) {
-      m_diskVolumes.add(diskVolume);
+      diskVolumes.add(diskVolume);
       return this;
    }
 
@@ -39,7 +39,7 @@ public class DiskInfo extends BaseEntity<DiskInfo> {
    }
 
    public DiskVolumeInfo findDiskVolume(String id) {
-      for (DiskVolumeInfo diskVolume : m_diskVolumes) {
+      for (DiskVolumeInfo diskVolume : diskVolumes) {
          if (!equals(diskVolume.getId(), id)) {
             continue;
          }
@@ -51,14 +51,14 @@ public class DiskInfo extends BaseEntity<DiskInfo> {
    }
 
    public List<DiskVolumeInfo> getDiskVolumes() {
-      return m_diskVolumes;
+      return diskVolumes;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      for (DiskVolumeInfo e : m_diskVolumes) {
+      for (DiskVolumeInfo e : diskVolumes) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
@@ -71,16 +71,16 @@ public class DiskInfo extends BaseEntity<DiskInfo> {
    }
 
    public DiskVolumeInfo removeDiskVolume(String id) {
-      int len = m_diskVolumes.size();
+      int len = diskVolumes.size();
 
       for (int i = 0; i < len; i++) {
-         DiskVolumeInfo diskVolume = m_diskVolumes.get(i);
+         DiskVolumeInfo diskVolume = diskVolumes.get(i);
 
          if (!equals(diskVolume.getId(), id)) {
             continue;
          }
 
-         return m_diskVolumes.remove(i);
+         return diskVolumes.remove(i);
       }
 
       return null;

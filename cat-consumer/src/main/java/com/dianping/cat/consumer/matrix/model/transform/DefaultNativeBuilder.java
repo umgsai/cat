@@ -12,17 +12,17 @@ import com.dianping.cat.consumer.matrix.model.entity.Ratio;
 
 public class DefaultNativeBuilder implements IVisitor {
 
-   private IVisitor m_visitor;
+   private IVisitor visitor;
 
-   private DataOutputStream m_out;
+   private DataOutputStream out;
 
    public DefaultNativeBuilder(OutputStream out) {
       this(out, null);
    }
 
    public DefaultNativeBuilder(OutputStream out, IVisitor visitor) {
-      m_out = new DataOutputStream(out);
-      m_visitor = (visitor == null ? this : visitor);
+      this.out = new DataOutputStream(out);
+      this.visitor = (visitor == null ? this : visitor);
    }
 
    public static byte[] build(MatrixReport matrixReport) {
@@ -64,7 +64,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(matrix.getRatios().size());
 
          for (Ratio ratio : matrix.getRatios().values()) {
-            ratio.accept(m_visitor);
+            ratio.accept(visitor);
          }
       }
 
@@ -104,7 +104,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(matrixReport.getMatrixs().size());
 
          for (Matrix matrix : matrixReport.getMatrixs().values()) {
-            matrix.accept(m_visitor);
+            matrix.accept(visitor);
          }
       }
 
@@ -164,7 +164,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeString(String value) {
       try {
-         m_out.writeUTF(value);
+         out.writeUTF(value);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -172,7 +172,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeTag(int field, int type) {
       try {
-         m_out.writeByte((field << 2) + type);
+         out.writeByte((field << 2) + type);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -181,10 +181,10 @@ public class DefaultNativeBuilder implements IVisitor {
    protected void writeVarint(long value) throws IOException {
       while (true) {
          if ((value & ~0x7FL) == 0) {
-            m_out.writeByte((byte) value);
+            out.writeByte((byte) value);
             return;
          } else {
-            m_out.writeByte(((byte) value & 0x7F) | 0x80);
+            out.writeByte(((byte) value & 0x7F) | 0x80);
             value >>>= 7;
          }
       }

@@ -12,21 +12,21 @@ import com.dianping.cat.home.storage.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class StorageGroup extends BaseEntity<StorageGroup> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private Link m_link;
+   private Link link;
 
-   private Map<String, Storage> m_storages = new LinkedHashMap<String, Storage>();
+   private Map<String, Storage> storages = new LinkedHashMap<String, Storage>();
 
    public StorageGroup() {
    }
 
    public StorageGroup(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -35,7 +35,7 @@ public class StorageGroup extends BaseEntity<StorageGroup> {
    }
 
    public StorageGroup addStorage(Storage storage) {
-      m_storages.put(storage.getId(), storage);
+      storages.put(storage.getId(), storage);
       return this;
    }
 
@@ -55,38 +55,38 @@ public class StorageGroup extends BaseEntity<StorageGroup> {
    }
 
    public Storage findStorage(String id) {
-      return m_storages.get(id);
+      return storages.get(id);
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Link getLink() {
-      return m_link;
+      return link;
    }
 
    public Map<String, Storage> getStorages() {
-      return m_storages;
+      return storages;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(StorageGroup other) {
-      assertAttributeEquals(other, ENTITY_STORAGE_GROUP, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_STORAGE_GROUP, ATTR_ID, id, other.getId());
 
    }
 
    public Storage removeStorage(String id) {
-      return m_storages.remove(id);
+      return storages.remove(id);
    }
 
 }

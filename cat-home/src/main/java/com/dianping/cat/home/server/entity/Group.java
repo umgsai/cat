@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Group extends BaseEntity<Group> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private Map<String, Item> m_items = new LinkedHashMap<String, Item>();
+   private Map<String, Item> items = new LinkedHashMap<String, Item>();
 
    public Group() {
    }
 
    public Group(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Group extends BaseEntity<Group> {
    }
 
    public Group addItem(Item item) {
-      m_items.put(item.getId(), item);
+      items.put(item.getId(), item);
       return this;
    }
 
@@ -52,19 +52,19 @@ public class Group extends BaseEntity<Group> {
    }
 
    public Item findItem(String id) {
-      return m_items.get(id);
+      return items.get(id);
    }
 
    public Item findOrCreateItem(String id) {
-      Item item = m_items.get(id);
+      Item item = items.get(id);
 
       if (item == null) {
-         synchronized (m_items) {
-            item = m_items.get(id);
+         synchronized (items) {
+            item = items.get(id);
 
             if (item == null) {
                item = new Item(id);
-               m_items.put(id, item);
+               items.put(id, item);
             }
          }
       }
@@ -73,30 +73,30 @@ public class Group extends BaseEntity<Group> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Item> getItems() {
-      return m_items;
+      return items;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Group other) {
-      assertAttributeEquals(other, ENTITY_GROUP, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_GROUP, ATTR_ID, id, other.getId());
 
    }
 
    public Item removeItem(String id) {
-      return m_items.remove(id);
+      return items.remove(id);
    }
 
 }

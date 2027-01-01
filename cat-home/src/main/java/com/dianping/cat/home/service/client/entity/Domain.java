@@ -12,33 +12,33 @@ import com.dianping.cat.home.service.client.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_totalCount;
+   private long totalCount;
 
    @Setter
-   private long m_failureCount;
+   private long failureCount;
 
    @Setter
-   private double m_failurePercent;
+   private double failurePercent;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
-   private Map<String, Method> m_methods = new LinkedHashMap<String, Method>();
+   private Map<String, Method> methods = new LinkedHashMap<String, Method>();
 
    public Domain() {
    }
 
    public Domain(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -47,7 +47,7 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Domain addMethod(Method method) {
-      m_methods.put(method.getId(), method);
+      methods.put(method.getId(), method);
       return this;
    }
 
@@ -67,19 +67,19 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public Method findMethod(String id) {
-      return m_methods.get(id);
+      return methods.get(id);
    }
 
    public Method findOrCreateMethod(String id) {
-      Method method = m_methods.get(id);
+      Method method = methods.get(id);
 
       if (method == null) {
-         synchronized (m_methods) {
-            method = m_methods.get(id);
+         synchronized (methods) {
+            method = methods.get(id);
 
             if (method == null) {
                method = new Method(id);
-               m_methods.put(id, method);
+               methods.put(id, method);
             }
          }
       }
@@ -88,89 +88,89 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public long getFailureCount() {
-      return m_failureCount;
+      return failureCount;
    }
 
    public double getFailurePercent() {
-      return m_failurePercent;
+      return failurePercent;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Method> getMethods() {
-      return m_methods;
+      return methods;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    public long getTotalCount() {
-      return m_totalCount;
+      return totalCount;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Domain incFailureCount() {
-      m_failureCount++;
+      failureCount++;
       return this;
    }
 
    public Domain incFailureCount(long failureCount) {
-      m_failureCount += failureCount;
+      this.failureCount += failureCount;
       return this;
    }
 
    public Domain incSum() {
-      m_sum++;
+      sum++;
       return this;
    }
 
    public Domain incSum(double sum) {
-      m_sum += sum;
+      this.sum += sum;
       return this;
    }
 
    public Domain incTotalCount() {
-      m_totalCount++;
+      totalCount++;
       return this;
    }
 
    public Domain incTotalCount(long totalCount) {
-      m_totalCount += totalCount;
+      this.totalCount += totalCount;
       return this;
    }
 
    @Override
    public void mergeAttributes(Domain other) {
-      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, id, other.getId());
 
-      m_totalCount = other.getTotalCount();
+      totalCount = other.getTotalCount();
 
-      m_failureCount = other.getFailureCount();
+      failureCount = other.getFailureCount();
 
-      m_failurePercent = other.getFailurePercent();
+      failurePercent = other.getFailurePercent();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
    }
 
    public Method removeMethod(String id) {
-      return m_methods.remove(id);
+      return methods.remove(id);
    }
 
 }

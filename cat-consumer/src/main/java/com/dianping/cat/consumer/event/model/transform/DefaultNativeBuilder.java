@@ -16,17 +16,17 @@ import com.dianping.cat.consumer.event.model.entity.StatusCode;
 
 public class DefaultNativeBuilder implements IVisitor {
 
-   private IVisitor m_visitor;
+   private IVisitor visitor;
 
-   private DataOutputStream m_out;
+   private DataOutputStream out;
 
    public DefaultNativeBuilder(OutputStream out) {
       this(out, null);
    }
 
    public DefaultNativeBuilder(OutputStream out, IVisitor visitor) {
-      m_out = new DataOutputStream(out);
-      m_visitor = (visitor == null ? this : visitor);
+      this.out = new DataOutputStream(out);
+      this.visitor = (visitor == null ? this : visitor);
    }
 
    public static byte[] build(EventReport eventReport) {
@@ -82,7 +82,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(eventReport.getMachines().size());
 
          for (Machine machine : eventReport.getMachines().values()) {
-            machine.accept(m_visitor);
+            machine.accept(visitor);
          }
       }
 
@@ -115,7 +115,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(machine.getTypes().size());
 
          for (EventType type : machine.getTypes().values()) {
-            type.accept(m_visitor);
+            type.accept(visitor);
          }
       }
 
@@ -156,13 +156,13 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(name.getRanges().size());
 
          for (Range range : name.getRanges().values()) {
-            range.accept(m_visitor);
+            range.accept(visitor);
          }
       }
 
       if (name.getGraphTrend() != null) {
          writeTag(34, 1);
-         name.getGraphTrend().accept(m_visitor);
+         name.getGraphTrend().accept(visitor);
       }
 
       if (!name.getStatusCodes().isEmpty()) {
@@ -170,7 +170,7 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(name.getStatusCodes().size());
 
          for (StatusCode statusCode : name.getStatusCodes().values()) {
-            statusCode.accept(m_visitor);
+            statusCode.accept(visitor);
          }
       }
 
@@ -240,13 +240,13 @@ public class DefaultNativeBuilder implements IVisitor {
          writeInt(type.getNames().size());
 
          for (EventName name : type.getNames().values()) {
-            name.accept(m_visitor);
+            name.accept(visitor);
          }
       }
 
       if (type.getGraphTrend() != null) {
          writeTag(34, 1);
-         type.getGraphTrend().accept(m_visitor);
+         type.getGraphTrend().accept(visitor);
       }
 
       writeTag(63, 3);
@@ -286,7 +286,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeString(String value) {
       try {
-         m_out.writeUTF(value);
+         out.writeUTF(value);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -294,7 +294,7 @@ public class DefaultNativeBuilder implements IVisitor {
 
    private void writeTag(int field, int type) {
       try {
-         m_out.writeByte((field << 2) + type);
+         out.writeByte((field << 2) + type);
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -303,10 +303,10 @@ public class DefaultNativeBuilder implements IVisitor {
    protected void writeVarint(long value) throws IOException {
       while (true) {
          if ((value & ~0x7FL) == 0) {
-            m_out.writeByte((byte) value);
+            out.writeByte((byte) value);
             return;
          } else {
-            m_out.writeByte(((byte) value & 0x7F) | 0x80);
+            out.writeByte(((byte) value & 0x7F) | 0x80);
             value >>>= 7;
          }
       }

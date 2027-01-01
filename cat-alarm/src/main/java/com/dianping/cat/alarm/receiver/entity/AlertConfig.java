@@ -10,11 +10,11 @@ import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class AlertConfig extends BaseEntity<AlertConfig> {
-   private Map<String, Receiver> m_receivers = new LinkedHashMap<String, Receiver>();
+   private Map<String, Receiver> receivers = new LinkedHashMap<String, Receiver>();
 
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private Boolean m_enable;
+   @Accessors(chain = true)
+   private Boolean enable;
 
    public AlertConfig() {
    }
@@ -25,7 +25,7 @@ public class AlertConfig extends BaseEntity<AlertConfig> {
    }
 
    public AlertConfig addReceiver(Receiver receiver) {
-      m_receivers.put(receiver.getId(), receiver);
+      receivers.put(receiver.getId(), receiver);
       return this;
    }
 
@@ -50,19 +50,19 @@ public class AlertConfig extends BaseEntity<AlertConfig> {
    }
 
    public Receiver findReceiver(String id) {
-      return m_receivers.get(id);
+      return receivers.get(id);
    }
 
    public Receiver findOrCreateReceiver(String id) {
-      Receiver receiver = m_receivers.get(id);
+      Receiver receiver = receivers.get(id);
 
       if (receiver == null) {
-         synchronized (m_receivers) {
-            receiver = m_receivers.get(id);
+         synchronized (receivers) {
+            receiver = receivers.get(id);
 
             if (receiver == null) {
                receiver = new Receiver(id);
-               m_receivers.put(id, receiver);
+               receivers.put(id, receiver);
             }
          }
       }
@@ -71,36 +71,36 @@ public class AlertConfig extends BaseEntity<AlertConfig> {
    }
 
    public Boolean getEnable() {
-      return m_enable;
+      return enable;
    }
 
    public Map<String, Receiver> getReceivers() {
-      return m_receivers;
+      return receivers;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_receivers == null ? 0 : m_receivers.hashCode());
-      hash = hash * 31 + (m_enable == null ? 0 : m_enable.hashCode());
+      hash = hash * 31 + (receivers == null ? 0 : receivers.hashCode());
+      hash = hash * 31 + (enable == null ? 0 : enable.hashCode());
 
       return hash;
    }
 
    public boolean isEnable() {
-      return m_enable != null && m_enable.booleanValue();
+      return enable != null && enable.booleanValue();
    }
 
    @Override
    public void mergeAttributes(AlertConfig other) {
       if (other.getEnable() != null) {
-         m_enable = other.getEnable();
+         enable = other.getEnable();
       }
    }
 
    public Receiver removeReceiver(String id) {
-      return m_receivers.remove(id);
+      return receivers.remove(id);
    }
 
 }

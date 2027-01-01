@@ -12,23 +12,23 @@ import com.dianping.cat.status.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Extension extends BaseEntity<Extension> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_description;
+   private String description;
 
-   private Map<String, ExtensionDetail> m_details = new LinkedHashMap<String, ExtensionDetail>();
+   private Map<String, ExtensionDetail> details = new LinkedHashMap<String, ExtensionDetail>();
 
-   private Map<String, String> m_dynamicAttributes = new LinkedHashMap<String, String>();
+   private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public Extension() {
    }
 
    public Extension(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -37,7 +37,7 @@ public class Extension extends BaseEntity<Extension> {
    }
 
    public Extension addExtensionDetail(ExtensionDetail extensionDetail) {
-      m_details.put(extensionDetail.getId(), extensionDetail);
+      details.put(extensionDetail.getId(), extensionDetail);
       return this;
    }
 
@@ -57,19 +57,19 @@ public class Extension extends BaseEntity<Extension> {
    }
 
    public ExtensionDetail findExtensionDetail(String id) {
-      return m_details.get(id);
+      return details.get(id);
    }
 
    public ExtensionDetail findOrCreateExtensionDetail(String id) {
-      ExtensionDetail extensionDetail = m_details.get(id);
+      ExtensionDetail extensionDetail = details.get(id);
 
       if (extensionDetail == null) {
-         synchronized (m_details) {
-            extensionDetail = m_details.get(id);
+         synchronized (details) {
+            extensionDetail = details.get(id);
 
             if (extensionDetail == null) {
                extensionDetail = new ExtensionDetail(id);
-               m_details.put(id, extensionDetail);
+               details.put(id, extensionDetail);
             }
          }
       }
@@ -78,50 +78,50 @@ public class Extension extends BaseEntity<Extension> {
    }
 
    public String getDynamicAttribute(String name) {
-      return m_dynamicAttributes.get(name);
+      return dynamicAttributes.get(name);
    }
 
    public Map<String, String> getDynamicAttributes() {
-      return m_dynamicAttributes;
+      return dynamicAttributes;
    }
 
    public String getDescription() {
-      return m_description;
+      return description;
    }
 
    public Map<String, ExtensionDetail> getDetails() {
-      return m_details;
+      return details;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Extension other) {
-      assertAttributeEquals(other, ENTITY_EXTENSION, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_EXTENSION, ATTR_ID, id, other.getId());
 
       for (Map.Entry<String, String> e : other.getDynamicAttributes().entrySet()) {
-         m_dynamicAttributes.put(e.getKey(), e.getValue());
+         dynamicAttributes.put(e.getKey(), e.getValue());
       }
 
    }
 
    public ExtensionDetail removeExtensionDetail(String id) {
-      return m_details.remove(id);
+      return details.remove(id);
    }
 
    public Extension setDynamicAttribute(String name, String value) {
-      m_dynamicAttributes.put(name, value);
+      dynamicAttributes.put(name, value);
       return this;
    }
 

@@ -9,30 +9,30 @@ import com.dianping.cat.consumer.cross.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Type extends BaseEntity<Type> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_totalCount;
+   private long totalCount;
 
    @Setter
-   private int m_failCount;
+   private int failCount;
 
    @Setter
-   private double m_failPercent;
+   private double failPercent;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private double m_tps;
+   private double tps;
 
-   private Map<String, Name> m_names = new LinkedHashMap<String, Name>();
+   private Map<String, Name> names = new LinkedHashMap<String, Name>();
 
    public Type() {
    }
@@ -43,7 +43,7 @@ public class Type extends BaseEntity<Type> {
    }
 
    public Type addName(Name name) {
-      m_names.put(name.getId(), name);
+      names.put(name.getId(), name);
       return this;
    }
 
@@ -92,19 +92,19 @@ public class Type extends BaseEntity<Type> {
    }
 
    public Name findName(String id) {
-      return m_names.get(id);
+      return names.get(id);
    }
 
    public Name findOrCreateName(String id) {
-      Name name = m_names.get(id);
+      Name name = names.get(id);
 
       if (name == null) {
-         synchronized (m_names) {
-            name = m_names.get(id);
+         synchronized (names) {
+            name = names.get(id);
 
             if (name == null) {
                name = new Name(id);
-               m_names.put(id, name);
+               names.put(id, name);
             }
          }
       }
@@ -113,94 +113,94 @@ public class Type extends BaseEntity<Type> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public int getFailCount() {
-      return m_failCount;
+      return failCount;
    }
 
    public double getFailPercent() {
-      return m_failPercent;
+      return failPercent;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Name> getNames() {
-      return m_names;
+      return names;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    public long getTotalCount() {
-      return m_totalCount;
+      return totalCount;
    }
 
    public double getTps() {
-      return m_tps;
+      return tps;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
-      hash = hash * 31 + (int) (m_totalCount ^ (m_totalCount >>> 32));
-      hash = hash * 31 + m_failCount;
-      hash = hash * 31 + (int) (Double.doubleToLongBits(m_failPercent) ^ (Double.doubleToLongBits(m_failPercent) >>> 32));
-      hash = hash * 31 + (int) (Double.doubleToLongBits(m_avg) ^ (Double.doubleToLongBits(m_avg) >>> 32));
-      hash = hash * 31 + (int) (Double.doubleToLongBits(m_sum) ^ (Double.doubleToLongBits(m_sum) >>> 32));
-      hash = hash * 31 + (int) (Double.doubleToLongBits(m_tps) ^ (Double.doubleToLongBits(m_tps) >>> 32));
-      hash = hash * 31 + (m_names == null ? 0 : m_names.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
+      hash = hash * 31 + (int) (totalCount ^ (totalCount >>> 32));
+      hash = hash * 31 + failCount;
+      hash = hash * 31 + (int) (Double.doubleToLongBits(failPercent) ^ (Double.doubleToLongBits(failPercent) >>> 32));
+      hash = hash * 31 + (int) (Double.doubleToLongBits(avg) ^ (Double.doubleToLongBits(avg) >>> 32));
+      hash = hash * 31 + (int) (Double.doubleToLongBits(sum) ^ (Double.doubleToLongBits(sum) >>> 32));
+      hash = hash * 31 + (int) (Double.doubleToLongBits(tps) ^ (Double.doubleToLongBits(tps) >>> 32));
+      hash = hash * 31 + (names == null ? 0 : names.hashCode());
 
       return hash;
    }
 
    public Type incFailCount() {
-      m_failCount++;
+      failCount++;
       return this;
    }
 
    public Type incFailCount(int failCount) {
-      m_failCount += failCount;
+      this.failCount += failCount;
       return this;
    }
 
    public Type incTotalCount() {
-      m_totalCount++;
+      totalCount++;
       return this;
    }
 
    public Type incTotalCount(long totalCount) {
-      m_totalCount += totalCount;
+      this.totalCount += totalCount;
       return this;
    }
 
    @Override
    public void mergeAttributes(Type other) {
       if (other.getId() != null) {
-         m_id = other.getId();
+         id = other.getId();
       }
 
-      m_totalCount = other.getTotalCount();
+      totalCount = other.getTotalCount();
 
-      m_failCount = other.getFailCount();
+      failCount = other.getFailCount();
 
-      m_failPercent = other.getFailPercent();
+      failPercent = other.getFailPercent();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_tps = other.getTps();
+      tps = other.getTps();
    }
 
    public Name removeName(String id) {
-      return m_names.remove(id);
+      return names.remove(id);
    }
 
 }

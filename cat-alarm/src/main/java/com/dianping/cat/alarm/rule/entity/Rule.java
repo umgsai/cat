@@ -14,25 +14,25 @@ import com.dianping.cat.alarm.rule.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Rule extends BaseEntity<Rule> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private Boolean m_available;
+   private Boolean available;
 
-   private List<MetricItem> m_metricItems = new ArrayList<MetricItem>();
+   private List<MetricItem> metricItems = new ArrayList<MetricItem>();
 
-   private List<Config> m_configs = new ArrayList<Config>();
+   private List<Config> configs = new ArrayList<Config>();
 
-   private Map<String, String> m_dynamicAttributes = new LinkedHashMap<String, String>();
+   private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public Rule() {
    }
 
    public Rule(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -41,12 +41,12 @@ public class Rule extends BaseEntity<Rule> {
    }
 
    public Rule addConfig(Config config) {
-      m_configs.add(config);
+      configs.add(config);
       return this;
    }
 
    public Rule addMetricItem(MetricItem metricItem) {
-      m_metricItems.add(metricItem);
+      metricItems.add(metricItem);
       return this;
    }
 
@@ -66,57 +66,57 @@ public class Rule extends BaseEntity<Rule> {
    }
 
    public String getDynamicAttribute(String name) {
-      return m_dynamicAttributes.get(name);
+      return dynamicAttributes.get(name);
    }
 
    public Map<String, String> getDynamicAttributes() {
-      return m_dynamicAttributes;
+      return dynamicAttributes;
    }
 
    public Boolean getAvailable() {
-      return m_available;
+      return available;
    }
 
    public List<Config> getConfigs() {
-      return m_configs;
+      return configs;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public List<MetricItem> getMetricItems() {
-      return m_metricItems;
+      return metricItems;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public boolean isAvailable() {
-      return m_available != null && m_available.booleanValue();
+      return available != null && available.booleanValue();
    }
 
    @Override
    public void mergeAttributes(Rule other) {
-      assertAttributeEquals(other, ENTITY_RULE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_RULE, ATTR_ID, id, other.getId());
 
       for (Map.Entry<String, String> e : other.getDynamicAttributes().entrySet()) {
-         m_dynamicAttributes.put(e.getKey(), e.getValue());
+         dynamicAttributes.put(e.getKey(), e.getValue());
       }
 
       if (other.getAvailable() != null) {
-         m_available = other.getAvailable();
+         available = other.getAvailable();
       }
    }
 
    public void setDynamicAttribute(String name, String value) {
-      m_dynamicAttributes.put(name, value);
+      dynamicAttributes.put(name, value);
    }
 
 }

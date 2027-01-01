@@ -9,34 +9,34 @@ import com.dianping.cat.home.service.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private long m_totalCount;
+   private long totalCount;
 
    @Setter
-   private long m_failureCount;
+   private long failureCount;
 
    @Setter
-   private double m_failurePercent;
+   private double failurePercent;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    @Setter
-   private double m_qps;
+   private double qps;
 
    public Domain() {
    }
 
    public Domain(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -60,45 +60,45 @@ public class Domain extends BaseEntity<Domain> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public long getFailureCount() {
-      return m_failureCount;
+      return failureCount;
    }
 
    public double getFailurePercent() {
-      return m_failurePercent;
+      return failurePercent;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public double getQps() {
-      return m_qps;
+      return qps;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    public long getTotalCount() {
-      return m_totalCount;
+      return totalCount;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Domain other) {
-      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DOMAIN, ATTR_ID, id, other.getId());
 
    }
 

@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Extension extends BaseEntity<Extension> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private Map<String, Detail> m_details = new LinkedHashMap<String, Detail>();
+   private Map<String, Detail> details = new LinkedHashMap<String, Detail>();
 
    public Extension() {
    }
 
    public Extension(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Extension extends BaseEntity<Extension> {
    }
 
    public Extension addDetail(Detail detail) {
-      m_details.put(detail.getId(), detail);
+      details.put(detail.getId(), detail);
       return this;
    }
 
@@ -52,19 +52,19 @@ public class Extension extends BaseEntity<Extension> {
    }
 
    public Detail findDetail(String id) {
-      return m_details.get(id);
+      return details.get(id);
    }
 
    public Detail findOrCreateDetail(String id) {
-      Detail detail = m_details.get(id);
+      Detail detail = details.get(id);
 
       if (detail == null) {
-         synchronized (m_details) {
-            detail = m_details.get(id);
+         synchronized (details) {
+            detail = details.get(id);
 
             if (detail == null) {
                detail = new Detail(id);
-               m_details.put(id, detail);
+               details.put(id, detail);
             }
          }
       }
@@ -73,30 +73,30 @@ public class Extension extends BaseEntity<Extension> {
    }
 
    public Map<String, Detail> getDetails() {
-      return m_details;
+      return details;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Extension other) {
-      assertAttributeEquals(other, ENTITY_EXTENSION, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_EXTENSION, ATTR_ID, id, other.getId());
 
    }
 
    public Detail removeDetail(String id) {
-      return m_details.remove(id);
+      return details.remove(id);
    }
 
 }

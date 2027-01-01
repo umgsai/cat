@@ -12,24 +12,24 @@ import com.dianping.cat.consumer.problem.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class JavaThread extends BaseEntity<JavaThread> {
    @Setter
-   private String m_groupName;
+   private String groupName;
 
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private String m_id;
+   private String id;
 
-   private Map<Integer, Segment> m_segments = new LinkedHashMap<Integer, Segment>();
+   private Map<Integer, Segment> segments = new LinkedHashMap<Integer, Segment>();
 
    public JavaThread() {
    }
 
    public JavaThread(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -38,7 +38,7 @@ public class JavaThread extends BaseEntity<JavaThread> {
    }
 
    public JavaThread addSegment(Segment segment) {
-      m_segments.put(segment.getId(), segment);
+      segments.put(segment.getId(), segment);
       return this;
    }
 
@@ -58,19 +58,19 @@ public class JavaThread extends BaseEntity<JavaThread> {
    }
 
    public Segment findSegment(Integer id) {
-      return m_segments.get(id);
+      return segments.get(id);
    }
 
    public Segment findOrCreateSegment(Integer id) {
-      Segment segment = m_segments.get(id);
+      Segment segment = segments.get(id);
 
       if (segment == null) {
-         synchronized (m_segments) {
-            segment = m_segments.get(id);
+         synchronized (segments) {
+            segment = segments.get(id);
 
             if (segment == null) {
                segment = new Segment(id);
-               m_segments.put(id, segment);
+               segments.put(id, segment);
             }
          }
       }
@@ -79,45 +79,45 @@ public class JavaThread extends BaseEntity<JavaThread> {
    }
 
    public String getGroupName() {
-      return m_groupName;
+      return groupName;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public Map<Integer, Segment> getSegments() {
-      return m_segments;
+      return segments;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(JavaThread other) {
-      assertAttributeEquals(other, ENTITY_THREAD, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_THREAD, ATTR_ID, id, other.getId());
 
       if (other.getGroupName() != null) {
-         m_groupName = other.getGroupName();
+         groupName = other.getGroupName();
       }
 
       if (other.getName() != null) {
-         m_name = other.getName();
+         name = other.getName();
       }
    }
 
    public Segment removeSegment(Integer id) {
-      return m_segments.remove(id);
+      return segments.remove(id);
    }
 
 }

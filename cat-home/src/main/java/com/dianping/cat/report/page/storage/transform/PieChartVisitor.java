@@ -32,16 +32,16 @@ import com.dianping.cat.report.graph.PieChart.Item;
 
 public class PieChartVisitor extends BaseVisitor {
 
-	private String m_ip;
+	private String ip;
 
-	private Map<String, Long> m_items = new HashMap<String, Long>();
+	private Map<String, Long> items = new HashMap<String, Long>();
 
 	public String getPiechartJson() {
-		if (!m_items.isEmpty()) {
+		if (!this.items.isEmpty()) {
 			PieChart chart = new PieChart();
 			List<Item> items = new ArrayList<Item>();
 
-			for (Entry<String, Long> entry : m_items.entrySet()) {
+			for (Entry<String, Long> entry : this.items.entrySet()) {
 				Item item = new Item();
 
 				item.setNumber(entry.getValue()).setTitle(entry.getKey());
@@ -56,7 +56,7 @@ public class PieChartVisitor extends BaseVisitor {
 
 	@Override
 	public void visitMachine(Machine machine) {
-		m_ip = machine.getId();
+		ip = machine.getId();
 
 		super.visitMachine(machine);
 	}
@@ -66,12 +66,12 @@ public class PieChartVisitor extends BaseVisitor {
 		long errors = operation.getError();
 
 		if (errors > 0) {
-			Long item = m_items.get(m_ip);
+			Long item = items.get(ip);
 
 			if (item == null) {
-				m_items.put(m_ip, errors);
+				items.put(ip, errors);
 			} else {
-				m_items.put(m_ip, item + errors);
+				items.put(ip, item + errors);
 			}
 		}
 	}

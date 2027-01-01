@@ -46,18 +46,18 @@ import com.dianping.cat.home.router.entity.ServerGroup;
 
 public class DefaultJsonParser {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private List<Object> m_entities = new ArrayList<Object>();
+   private List<Object> entities = new ArrayList<Object>();
 
-   private Class<?> m_entityClass;
+   private Class<?> entityClass;
 
    private DefaultJsonParser(Class<?> entityClass) {
-      m_entityClass = entityClass;
+      this.entityClass = entityClass;
    }
 
    public static <T extends IEntity<T>> T parse(Class<T> entityClass, InputStream in) throws IOException {
@@ -72,10 +72,10 @@ public class DefaultJsonParser {
       parser.parse(new JsonReader(reader));
       parser.onArrayEnd();
 
-      if (parser.m_entities.isEmpty()) {
+      if (parser.entities.isEmpty()) {
          return null;
       } else {
-         return (T) parser.m_entities.get(0);
+         return (T) parser.entities.get(0);
       }
    }
 
@@ -92,7 +92,7 @@ public class DefaultJsonParser {
       DefaultJsonParser parser = new DefaultJsonParser(entityClass);
 
       parser.parse(new JsonReader(reader));
-      return (List<T>) (List<?>) parser.m_entities;
+      return (List<T>) (List<?>) parser.entities;
    }
 
    public static <T extends IEntity<T>> List<T> parseArray(Class<T> entityClass, String json) throws Exception {
@@ -129,158 +129,158 @@ public class DefaultJsonParser {
 
    private Object createRootEntity() {
       try {
-         Object entity = m_entityClass.newInstance();
+         Object entity = entityClass.newInstance();
 
          return entity;
       } catch (Exception e) {
-         throw new RuntimeException(String.format("Unable to create entity(%s) instance!", m_entityClass.getName()), e);
+         throw new RuntimeException(String.format("Unable to create entity(%s) instance!", entityClass.getName()), e);
       }
    }
 
    private boolean isTopLevel() {
-      return m_objs.size() == 1;
+      return objs.size() == 1;
    }
 
    protected void onArrayBegin() {
-      if (m_objs.isEmpty()) {
-         m_objs.push(m_entities);
-         m_tags.push("");
+      if (objs.isEmpty()) {
+         objs.push(entities);
+         tags.push("");
       } else {
-         Object parent = m_objs.peek();
-         String tag = m_tags.peek();
+         Object parent = objs.peek();
+         String tag = tags.peek();
 
          if (parent instanceof Group) {
             if (ENTITY_SERVERS.equals(tag)) {
-               m_objs.push(parent);
+               objs.push(parent);
             } else {
-               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
             }
          } else {
-            throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+            throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
          }
       }   }
 
    protected void onArrayEnd() {
-      m_objs.pop();
-      m_tags.pop();
+      objs.pop();
+      tags.pop();
 
    }
    protected void onName(String name) {
-      m_tags.push(name);
+      tags.push(name);
    }
 
    protected void onObjectBegin() {
       if (isTopLevel()) {
-         m_objs.push(createRootEntity());
-         m_tags.push("");
+         objs.push(createRootEntity());
+         tags.push("");
       } else {
-         Object parent = m_objs.peek();
-         String tag = m_tags.peek();
+         Object parent = objs.peek();
+         String tag = tags.peek();
 
          if (parent instanceof RouterConfig) {
             if (ENTITY_DEFAULT_SERVERS.equals(tag) || ENTITY_NETWORK_POLICIES.equals(tag) || ENTITY_SERVER_GROUPS.equals(tag) || ENTITY_DOMAINS.equals(tag)) {
-               m_objs.push(parent);
+               objs.push(parent);
             } else {
-               String parentTag = m_tags.size() >= 2 ? m_tags.get(m_tags.size() - 2) : null;
+               String parentTag = tags.size() >= 2 ? tags.get(tags.size() - 2) : null;
 
                if (ENTITY_DEFAULT_SERVERS.equals(parentTag)) {
                   DefaultServer defaultServers = new DefaultServer();
 
-                  m_linker.onDefaultServer((RouterConfig) parent, defaultServers);
-                  m_objs.push(defaultServers);
+                  linker.onDefaultServer((RouterConfig) parent, defaultServers);
+                  objs.push(defaultServers);
                } else if (ENTITY_NETWORK_POLICIES.equals(parentTag)) {
                   NetworkPolicy networkPolicies = new NetworkPolicy();
 
-                  m_linker.onNetworkPolicy((RouterConfig) parent, networkPolicies);
-                  m_objs.push(networkPolicies);
+                  linker.onNetworkPolicy((RouterConfig) parent, networkPolicies);
+                  objs.push(networkPolicies);
                } else if (ENTITY_SERVER_GROUPS.equals(parentTag)) {
                   ServerGroup serverGroups = new ServerGroup();
 
-                  m_linker.onServerGroup((RouterConfig) parent, serverGroups);
-                  m_objs.push(serverGroups);
+                  linker.onServerGroup((RouterConfig) parent, serverGroups);
+                  objs.push(serverGroups);
                } else if (ENTITY_DOMAINS.equals(parentTag)) {
                   Domain domains = new Domain();
 
-                  m_linker.onDomain((RouterConfig) parent, domains);
-                  m_objs.push(domains);
+                  linker.onDomain((RouterConfig) parent, domains);
+                  objs.push(domains);
                } else {
-                  throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+                  throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
                }
             }
          } else if (parent instanceof NetworkPolicy) {
             if (ENTITY_NETWORKS.equals(tag)) {
-               m_objs.push(parent);
+               objs.push(parent);
             } else {
-               String parentTag = m_tags.size() >= 2 ? m_tags.get(m_tags.size() - 2) : null;
+               String parentTag = tags.size() >= 2 ? tags.get(tags.size() - 2) : null;
 
                if (ENTITY_NETWORKS.equals(parentTag)) {
                   Network networks = new Network();
 
-                  m_linker.onNetwork((NetworkPolicy) parent, networks);
-                  m_objs.push(networks);
+                  linker.onNetwork((NetworkPolicy) parent, networks);
+                  objs.push(networks);
                } else {
-                  throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+                  throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
                }
             }
          } else if (parent instanceof ServerGroup) {
             if (ENTITY_GROUP_SERVERS.equals(tag)) {
-               m_objs.push(parent);
+               objs.push(parent);
             } else {
-               String parentTag = m_tags.size() >= 2 ? m_tags.get(m_tags.size() - 2) : null;
+               String parentTag = tags.size() >= 2 ? tags.get(tags.size() - 2) : null;
 
                if (ENTITY_GROUP_SERVERS.equals(parentTag)) {
                   GroupServer groupServers = new GroupServer();
 
-                  m_linker.onGroupServer((ServerGroup) parent, groupServers);
-                  m_objs.push(groupServers);
+                  linker.onGroupServer((ServerGroup) parent, groupServers);
+                  objs.push(groupServers);
                } else {
-                  throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+                  throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
                }
             }
          } else if (parent instanceof Domain) {
             if (ENTITY_GROUPS.equals(tag)) {
-               m_objs.push(parent);
+               objs.push(parent);
             } else {
-               String parentTag = m_tags.size() >= 2 ? m_tags.get(m_tags.size() - 2) : null;
+               String parentTag = tags.size() >= 2 ? tags.get(tags.size() - 2) : null;
 
                if (ENTITY_GROUPS.equals(parentTag)) {
                   Group groups = new Group();
 
-                  m_linker.onGroup((Domain) parent, groups);
-                  m_objs.push(groups);
+                  linker.onGroup((Domain) parent, groups);
+                  objs.push(groups);
                } else {
-                  throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+                  throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
                }
             }
          } else if (parent instanceof Group) {
             if (ENTITY_SERVERS.equals(tag)) {
                Server servers = new Server();
 
-               m_linker.onServer((Group) parent, servers);
-               m_objs.push(servers);
-               m_tags.push("");
+               linker.onServer((Group) parent, servers);
+               objs.push(servers);
+               tags.push("");
             } else {
-               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags)); ///
+               throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags)); ///
             }
          } else {
-            throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, m_tags));
+            throw new RuntimeException(String.format("Unknown tag(%s) found at %s!", tag, tags));
          }
       }
    }
 
    protected void onObjectEnd() {
-      m_tags.pop();
+      tags.pop();
 
-      Object entity = m_objs.pop();
+      Object entity = objs.pop();
 
       if (isTopLevel()) {
-         m_entities.add(entity);
+         entities.add(entity);
       }
    }
 
    protected void onValue(String value) {
-      Object parent = m_objs.peek();
-      String tag = m_tags.pop();
+      Object parent = objs.peek();
+      String tag = tags.pop();
 
       if (parent instanceof RouterConfig) {
          parseForRouterConfig((RouterConfig) parent, tag, value);
@@ -309,12 +309,12 @@ public class DefaultJsonParser {
       try {
          reader.parse(this);
       } catch (EOFException e) {
-         if (m_objs.size() > 1) {
-            throw new EOFException(String.format("Unexpected end while parsing json! tags: %s.", m_tags));
+         if (objs.size() > 1) {
+            throw new EOFException(String.format("Unexpected end while parsing json! tags: %s.", tags));
          }
       }
 
-      m_linker.finish();
+      linker.finish();
    }
 
    public void parseForDefaultServer(DefaultServer defaultServer, String tag, String value) {
@@ -327,7 +327,7 @@ public class DefaultJsonParser {
       } else if (ATTR_ENABLE.equals(tag)) {
          defaultServer.setEnable(convert(Boolean.class, value, false));
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, defaultServer, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, defaultServer, tags));
       }
    }
 
@@ -337,7 +337,7 @@ public class DefaultJsonParser {
       } else if (ATTR_ID.equals(tag)) {
          domain.setId(value);
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, domain, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, domain, tags));
       }
    }
 
@@ -347,7 +347,7 @@ public class DefaultJsonParser {
       } else if (ATTR_ID.equals(tag)) {
          group.setId(value);
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, group, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, group, tags));
       }
    }
 
@@ -355,7 +355,7 @@ public class DefaultJsonParser {
       if (ATTR_ID.equals(tag)) {
          groupServer.setId(value);
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, groupServer, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, groupServer, tags));
       }
    }
 
@@ -363,7 +363,7 @@ public class DefaultJsonParser {
       if (ATTR_ID.equals(tag)) {
          network.setId(value);
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, network, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, network, tags));
       }
    }
 
@@ -379,7 +379,7 @@ public class DefaultJsonParser {
       } else if (ATTR_SERVER_GROUP.equals(tag)) {
          networkPolicy.setServerGroup(value);
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, networkPolicy, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, networkPolicy, tags));
       }
    }
 
@@ -397,7 +397,7 @@ public class DefaultJsonParser {
       } else if (ATTR_ENDTIME.equals(tag)) {
          routerConfig.setEndTime(toDate(value, "yyyy-MM-dd HH:mm:ss"));
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, routerConfig, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, routerConfig, tags));
       }
    }
 
@@ -409,7 +409,7 @@ public class DefaultJsonParser {
       } else if (ATTR_WEIGHT.equals(tag)) {
          server.setWeight(convert(Double.class, value, 0.0));
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, server, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, server, tags));
       }
    }
 
@@ -421,7 +421,7 @@ public class DefaultJsonParser {
       } else if (ATTR_TITLE.equals(tag)) {
          serverGroup.setTitle(value);
       } else {
-         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, serverGroup, m_tags));
+         throw new RuntimeException(String.format("Unknown tag(%s) of %s under %s!", tag, serverGroup, tags));
       }
    }
 
@@ -435,29 +435,29 @@ public class DefaultJsonParser {
    }
 
    static class JsonReader {
-      private Reader m_reader;
+      private Reader reader;
 
-      private char[] m_buffer = new char[2048];
+      private char[] buffer = new char[2048];
 
-      private int m_size;
+      private int size;
 
-      private int m_index;
+      private int index;
 
       public JsonReader(Reader reader) {
-         m_reader = reader;
+         this.reader = reader;
       }
 
       private char next() throws IOException {
-         if (m_index >= m_size) {
-            m_size = m_reader.read(m_buffer);
-            m_index = 0;
+         if (index >= size) {
+            size = reader.read(buffer);
+            index = 0;
 
-            if (m_size == -1) {
+            if (size == -1) {
                throw new EOFException();
             }
          }
 
-         return m_buffer[m_index++];
+         return buffer[index++];
       }
 
       public void parse(DefaultJsonParser parser) throws IOException {

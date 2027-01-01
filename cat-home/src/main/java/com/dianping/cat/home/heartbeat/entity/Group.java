@@ -12,21 +12,21 @@ import com.dianping.cat.home.heartbeat.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Group extends BaseEntity<Group> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private int m_order;
+   private int order;
 
-   private Map<String, Metric> m_metrics = new LinkedHashMap<String, Metric>();
+   private Map<String, Metric> metrics = new LinkedHashMap<String, Metric>();
 
    public Group() {
    }
 
    public Group(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -35,7 +35,7 @@ public class Group extends BaseEntity<Group> {
    }
 
    public Group addMetric(Metric metric) {
-      m_metrics.put(metric.getId(), metric);
+      metrics.put(metric.getId(), metric);
       return this;
    }
 
@@ -55,39 +55,39 @@ public class Group extends BaseEntity<Group> {
    }
 
    public Metric findMetric(String id) {
-      return m_metrics.get(id);
+      return metrics.get(id);
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Metric> getMetrics() {
-      return m_metrics;
+      return metrics;
    }
 
    public int getOrder() {
-      return m_order;
+      return order;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Group other) {
-      assertAttributeEquals(other, ENTITY_GROUP, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_GROUP, ATTR_ID, id, other.getId());
 
-      m_order = other.getOrder();
+      order = other.getOrder();
    }
 
    public Metric removeMetric(String id) {
-      return m_metrics.remove(id);
+      return metrics.remove(id);
    }
 
 }

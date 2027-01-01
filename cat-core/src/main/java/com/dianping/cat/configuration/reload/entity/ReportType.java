@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class ReportType extends BaseEntity<ReportType> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private List<ReportPeriod> m_reportPeriods = new ArrayList<ReportPeriod>();
+   private List<ReportPeriod> reportPeriods = new ArrayList<ReportPeriod>();
 
    public ReportType() {
    }
 
    public ReportType(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class ReportType extends BaseEntity<ReportType> {
    }
 
    public ReportType addReportPeriod(ReportPeriod reportPeriod) {
-      m_reportPeriods.add(reportPeriod);
+      reportPeriods.add(reportPeriod);
       return this;
    }
 
@@ -52,25 +52,25 @@ public class ReportType extends BaseEntity<ReportType> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public List<ReportPeriod> getReportPeriods() {
-      return m_reportPeriods;
+      return reportPeriods;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(ReportType other) {
-      assertAttributeEquals(other, ENTITY_REPORT_TYPE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_REPORT_TYPE, ATTR_ID, id, other.getId());
 
    }
 

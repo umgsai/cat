@@ -36,24 +36,24 @@ import com.dianping.cat.report.graph.PieChart.Item;
 
 public class PieGraphChartVisitor extends BaseVisitor {
 
-	private String m_type;
+	private String type;
 
-	private String m_name;
+	private String name;
 
-	private Map<String, Long> m_items = new HashMap<String, Long>();
+	private Map<String, Long> items = new HashMap<String, Long>();
 
-	private String m_ip;
+	private String ip;
 
 	public PieGraphChartVisitor(String type, String name) {
-		m_type = type;
-		m_name = name;
+		this.type = type;
+		this.name = name;
 	}
 
 	public PieChart getPieChart() {
 		PieChart chart = new PieChart();
 		List<Item> items = new ArrayList<Item>();
 
-		for (Entry<String, Long> entry : m_items.entrySet()) {
+		for (Entry<String, Long> entry : this.items.entrySet()) {
 			Item item = new Item();
 
 			item.setNumber(entry.getValue()).setTitle(entry.getKey());
@@ -67,16 +67,16 @@ public class PieGraphChartVisitor extends BaseVisitor {
 	@Override
 	public void visitMachine(Machine machine) {
 		if (!Constants.ALL.equalsIgnoreCase(machine.getIp())) {
-			m_ip = machine.getIp();
+			ip = machine.getIp();
 
 			for (TransactionType type : machine.getTypes().values()) {
-				if (m_type != null && m_type.equals(type.getId())) {
-					if (StringUtils.isEmpty(m_name)) {
-						m_items.put(m_ip, type.getTotalCount());
+				if (this.type != null && this.type.equals(type.getId())) {
+					if (StringUtils.isEmpty(this.name)) {
+						items.put(ip, type.getTotalCount());
 					} else {
 						for (TransactionName name : type.getNames().values()) {
-							if (m_name.equals(name.getId())) {
-								m_items.put(m_ip, name.getTotalCount());
+							if (this.name.equals(name.getId())) {
+								items.put(ip, name.getTotalCount());
 								break;
 							}
 						}

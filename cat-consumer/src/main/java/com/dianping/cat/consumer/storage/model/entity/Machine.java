@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Machine extends BaseEntity<Machine> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private Map<String, Domain> m_domains = new LinkedHashMap<String, Domain>();
+   private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
    public Machine() {
    }
 
    public Machine(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Machine addDomain(Domain domain) {
-      m_domains.put(domain.getId(), domain);
+      domains.put(domain.getId(), domain);
       return this;
    }
 
@@ -52,19 +52,19 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Domain findDomain(String id) {
-      return m_domains.get(id);
+      return domains.get(id);
    }
 
    public Domain findOrCreateDomain(String id) {
-      Domain domain = m_domains.get(id);
+      Domain domain = domains.get(id);
 
       if (domain == null) {
-         synchronized (m_domains) {
-            domain = m_domains.get(id);
+         synchronized (domains) {
+            domain = domains.get(id);
 
             if (domain == null) {
                domain = new Domain(id);
-               m_domains.put(id, domain);
+               domains.put(id, domain);
             }
          }
       }
@@ -73,30 +73,30 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Map<String, Domain> getDomains() {
-      return m_domains;
+      return domains;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Machine other) {
-      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_ID, id, other.getId());
 
    }
 
    public Domain removeDomain(String id) {
-      return m_domains.remove(id);
+      return domains.remove(id);
    }
 
 }

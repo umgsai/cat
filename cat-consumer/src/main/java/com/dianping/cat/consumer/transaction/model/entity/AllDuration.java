@@ -9,19 +9,19 @@ import com.dianping.cat.consumer.transaction.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class AllDuration extends BaseEntity<AllDuration> {
    @Setter
-   private int m_value;
+   private int value;
 
    @Setter
-   private int m_count;
+   private int count;
 
    public AllDuration() {
    }
 
    public AllDuration(int value) {
-      m_value = value;
+      this.value = value;
    }
 
    @Override
@@ -45,37 +45,37 @@ public class AllDuration extends BaseEntity<AllDuration> {
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public int getValue() {
-      return m_value;
+      return value;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + m_value;
+      hash = hash * 31 + value;
 
       return hash;
    }
 
    public AllDuration incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public AllDuration incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    @Override
    public void mergeAttributes(AllDuration other) {
-      assertAttributeEquals(other, ENTITY_ALL_DURATION, ATTR_VALUE, m_value, other.getValue());
+      assertAttributeEquals(other, ENTITY_ALL_DURATION, ATTR_VALUE, value, other.getValue());
 
-      m_count = other.getCount();
+      count = other.getCount();
    }
 
 }

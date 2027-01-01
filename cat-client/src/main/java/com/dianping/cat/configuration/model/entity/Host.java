@@ -6,19 +6,19 @@ import com.dianping.cat.configuration.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Host extends BaseEntity<Host> {
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private String m_ip;
+   private String ip;
 
    @Setter
-   private Integer m_id;
+   private Integer id;
 
    @Setter
-   private boolean m_enabled = true;
+   private boolean enabled = true;
 
    public Host() {
    }
@@ -57,52 +57,52 @@ public class Host extends BaseEntity<Host> {
    }
 
    public boolean getEnabled() {
-      return m_enabled;
+      return enabled;
    }
 
    public Integer getId() {
-      return m_id;
+      return id;
    }
 
    public String getIp() {
-      return m_ip;
+      return ip;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_name == null ? 0 : m_name.hashCode());
-      hash = hash * 31 + (m_ip == null ? 0 : m_ip.hashCode());
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
-      hash = hash * 31 + (m_enabled ? 1 : 0);
+      hash = hash * 31 + (name == null ? 0 : name.hashCode());
+      hash = hash * 31 + (ip == null ? 0 : ip.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
+      hash = hash * 31 + (enabled ? 1 : 0);
 
       return hash;
    }
 
    public boolean isEnabled() {
-      return m_enabled;
+      return enabled;
    }
 
    @Override
    public void mergeAttributes(Host other) {
       if (other.getName() != null) {
-         m_name = other.getName();
+         name = other.getName();
       }
 
       if (other.getIp() != null) {
-         m_ip = other.getIp();
+         ip = other.getIp();
       }
 
       if (other.getId() != null) {
-         m_id = other.getId();
+         id = other.getId();
       }
 
-      m_enabled = other.getEnabled();
+      enabled = other.getEnabled();
    }
 
 }

@@ -37,24 +37,24 @@ import com.dianping.cat.report.graph.PieChart.Item;
 
 public class PieGraphChartVisitor extends BaseVisitor {
 
-	private String m_type;
+	private String type;
 
-	private String m_status;
+	private String status;
 
-	private Map<String, Integer> m_items = new HashMap<String, Integer>();
+	private Map<String, Integer> items = new HashMap<String, Integer>();
 
-	private String m_ip;
+	private String ip;
 
 	public PieGraphChartVisitor(String type, String status) {
-		m_type = type;
-		m_status = status;
+		this.type = type;
+		this.status = status;
 	}
 
 	public PieChart getPieChart() {
 		PieChart chart = new PieChart();
 		List<Item> items = new ArrayList<Item>();
 
-		for (java.util.Map.Entry<String, Integer> entry : m_items.entrySet()) {
+		for (java.util.Map.Entry<String, Integer> entry : this.items.entrySet()) {
 			Item item = new Item();
 
 			item.setNumber(entry.getValue()).setTitle(entry.getKey());
@@ -68,12 +68,12 @@ public class PieGraphChartVisitor extends BaseVisitor {
 	@Override
 	public void visitDuration(Duration duration) {
 		int count = duration.getCount();
-		Integer old = m_items.get(m_ip);
+		Integer old = items.get(ip);
 
 		if (old == null) {
-			m_items.put(m_ip, count);
+			items.put(ip, count);
 		} else {
-			m_items.put(m_ip, count + old);
+			items.put(ip, count + old);
 		}
 	}
 
@@ -82,8 +82,8 @@ public class PieGraphChartVisitor extends BaseVisitor {
 		String type = entity.getType();
 		String name = entity.getStatus();
 
-		if (type.equals(m_type)) {
-			if (StringUtils.isEmpty(m_status) || name.equals(m_status)) {
+		if (type.equals(this.type)) {
+			if (StringUtils.isEmpty(status) || name.equals(status)) {
 				super.visitEntity(entity);
 			}
 		}
@@ -91,7 +91,7 @@ public class PieGraphChartVisitor extends BaseVisitor {
 
 	@Override
 	public void visitMachine(Machine machine) {
-		m_ip = machine.getIp();
+		ip = machine.getIp();
 
 		super.visitMachine(machine);
 	}

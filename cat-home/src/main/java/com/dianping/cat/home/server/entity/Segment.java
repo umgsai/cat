@@ -9,22 +9,22 @@ import com.dianping.cat.home.server.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_category;
+   private String category;
 
    @Setter
-   private String m_type;
+   private String type;
 
    public Segment() {
    }
 
    public Segment(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -48,36 +48,36 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public String getCategory() {
-      return m_category;
+      return category;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Segment other) {
-      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, id, other.getId());
 
       if (other.getCategory() != null) {
-         m_category = other.getCategory();
+         category = other.getCategory();
       }
 
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
    }
 

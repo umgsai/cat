@@ -9,25 +9,25 @@ import com.dianping.cat.alarm.policy.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Level extends BaseEntity<Level> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_send;
+   private String send;
 
    @Setter
-   private Integer m_suspendMinute;
+   private Integer suspendMinute;
 
    @Setter
-   private Integer m_recoverMinute;
+   private Integer recoverMinute;
 
    public Level() {
    }
 
    public Level(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -51,44 +51,44 @@ public class Level extends BaseEntity<Level> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public Integer getRecoverMinute() {
-      return m_recoverMinute;
+      return recoverMinute;
    }
 
    public String getSend() {
-      return m_send;
+      return send;
    }
 
    public Integer getSuspendMinute() {
-      return m_suspendMinute;
+      return suspendMinute;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Level other) {
-      assertAttributeEquals(other, ENTITY_LEVEL, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_LEVEL, ATTR_ID, id, other.getId());
 
       if (other.getSend() != null) {
-         m_send = other.getSend();
+         send = other.getSend();
       }
 
       if (other.getSuspendMinute() != null) {
-         m_suspendMinute = other.getSuspendMinute();
+         suspendMinute = other.getSuspendMinute();
       }
 
       if (other.getRecoverMinute() != null) {
-         m_recoverMinute = other.getRecoverMinute();
+         recoverMinute = other.getRecoverMinute();
       }
    }
 

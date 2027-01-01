@@ -12,65 +12,65 @@ import com.dianping.cat.consumer.state.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Machine extends BaseEntity<Machine> {
    @Setter
-   private String m_ip;
+   private String ip;
 
-   private Map<String, ProcessDomain> m_processDomains = new LinkedHashMap<String, ProcessDomain>();
+   private Map<String, ProcessDomain> processDomains = new LinkedHashMap<String, ProcessDomain>();
 
-   private Map<Long, Message> m_messages = new LinkedHashMap<Long, Message>();
-
-   @Setter
-   private long m_total;
+   private Map<Long, Message> messages = new LinkedHashMap<Long, Message>();
 
    @Setter
-   private long m_totalLoss;
+   private long total;
 
    @Setter
-   private double m_maxTps;
+   private long totalLoss;
 
    @Setter
-   private double m_avgTps;
+   private double maxTps;
 
    @Setter
-   private long m_blockTotal;
+   private double avgTps;
 
    @Setter
-   private long m_blockLoss;
+   private long blockTotal;
 
    @Setter
-   private long m_blockTime;
+   private long blockLoss;
 
    @Setter
-   private long m_pigeonTimeError;
+   private long blockTime;
 
    @Setter
-   private long m_networkTimeError;
+   private long pigeonTimeError;
 
    @Setter
-   private long m_dump;
+   private long networkTimeError;
 
    @Setter
-   private long m_dumpLoss;
+   private long dump;
 
    @Setter
-   private double m_size;
+   private long dumpLoss;
 
    @Setter
-   private double m_delaySum;
+   private double size;
 
    @Setter
-   private double m_delayAvg;
+   private double delaySum;
 
    @Setter
-   private int m_delayCount;
+   private double delayAvg;
+
+   @Setter
+   private int delayCount;
 
    public Machine() {
    }
 
    public Machine(String ip) {
-      m_ip = ip;
+      this.ip = ip;
    }
 
    @Override
@@ -79,12 +79,12 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Machine addMessage(Message message) {
-      m_messages.put(message.getId(), message);
+      messages.put(message.getId(), message);
       return this;
    }
 
    public Machine addProcessDomain(ProcessDomain processDomain) {
-      m_processDomains.put(processDomain.getName(), processDomain);
+      processDomains.put(processDomain.getName(), processDomain);
       return this;
    }
 
@@ -104,23 +104,23 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public Message findMessage(Long id) {
-      return m_messages.get(id);
+      return messages.get(id);
    }
 
    public ProcessDomain findProcessDomain(String name) {
-      return m_processDomains.get(name);
+      return processDomains.get(name);
    }
 
    public Message findOrCreateMessage(Long id) {
-      Message message = m_messages.get(id);
+      Message message = messages.get(id);
 
       if (message == null) {
-         synchronized (m_messages) {
-            message = m_messages.get(id);
+         synchronized (messages) {
+            message = messages.get(id);
 
             if (message == null) {
                message = new Message(id);
-               m_messages.put(id, message);
+               messages.put(id, message);
             }
          }
       }
@@ -129,15 +129,15 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public ProcessDomain findOrCreateProcessDomain(String name) {
-      ProcessDomain processDomain = m_processDomains.get(name);
+      ProcessDomain processDomain = processDomains.get(name);
 
       if (processDomain == null) {
-         synchronized (m_processDomains) {
-            processDomain = m_processDomains.get(name);
+         synchronized (processDomains) {
+            processDomain = processDomains.get(name);
 
             if (processDomain == null) {
                processDomain = new ProcessDomain(name);
-               m_processDomains.put(name, processDomain);
+               processDomains.put(name, processDomain);
             }
          }
       }
@@ -146,127 +146,127 @@ public class Machine extends BaseEntity<Machine> {
    }
 
    public double getAvgTps() {
-      return m_avgTps;
+      return avgTps;
    }
 
    public long getBlockLoss() {
-      return m_blockLoss;
+      return blockLoss;
    }
 
    public long getBlockTime() {
-      return m_blockTime;
+      return blockTime;
    }
 
    public long getBlockTotal() {
-      return m_blockTotal;
+      return blockTotal;
    }
 
    public double getDelayAvg() {
-      return m_delayAvg;
+      return delayAvg;
    }
 
    public int getDelayCount() {
-      return m_delayCount;
+      return delayCount;
    }
 
    public double getDelaySum() {
-      return m_delaySum;
+      return delaySum;
    }
 
    public long getDump() {
-      return m_dump;
+      return dump;
    }
 
    public long getDumpLoss() {
-      return m_dumpLoss;
+      return dumpLoss;
    }
 
    public String getIp() {
-      return m_ip;
+      return ip;
    }
 
    public double getMaxTps() {
-      return m_maxTps;
+      return maxTps;
    }
 
    public Map<Long, Message> getMessages() {
-      return m_messages;
+      return messages;
    }
 
    public long getNetworkTimeError() {
-      return m_networkTimeError;
+      return networkTimeError;
    }
 
    public long getPigeonTimeError() {
-      return m_pigeonTimeError;
+      return pigeonTimeError;
    }
 
    public Map<String, ProcessDomain> getProcessDomains() {
-      return m_processDomains;
+      return processDomains;
    }
 
    public double getSize() {
-      return m_size;
+      return size;
    }
 
    public long getTotal() {
-      return m_total;
+      return total;
    }
 
    public long getTotalLoss() {
-      return m_totalLoss;
+      return totalLoss;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_ip == null ? 0 : m_ip.hashCode());
+      hash = hash * 31 + (ip == null ? 0 : ip.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Machine other) {
-      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_IP, m_ip, other.getIp());
+      assertAttributeEquals(other, ENTITY_MACHINE, ATTR_IP, ip, other.getIp());
 
-      m_total = other.getTotal();
+      total = other.getTotal();
 
-      m_totalLoss = other.getTotalLoss();
+      totalLoss = other.getTotalLoss();
 
-      m_maxTps = other.getMaxTps();
+      maxTps = other.getMaxTps();
 
-      m_avgTps = other.getAvgTps();
+      avgTps = other.getAvgTps();
 
-      m_blockTotal = other.getBlockTotal();
+      blockTotal = other.getBlockTotal();
 
-      m_blockLoss = other.getBlockLoss();
+      blockLoss = other.getBlockLoss();
 
-      m_blockTime = other.getBlockTime();
+      blockTime = other.getBlockTime();
 
-      m_pigeonTimeError = other.getPigeonTimeError();
+      pigeonTimeError = other.getPigeonTimeError();
 
-      m_networkTimeError = other.getNetworkTimeError();
+      networkTimeError = other.getNetworkTimeError();
 
-      m_dump = other.getDump();
+      dump = other.getDump();
 
-      m_dumpLoss = other.getDumpLoss();
+      dumpLoss = other.getDumpLoss();
 
-      m_size = other.getSize();
+      size = other.getSize();
 
-      m_delaySum = other.getDelaySum();
+      delaySum = other.getDelaySum();
 
-      m_delayAvg = other.getDelayAvg();
+      delayAvg = other.getDelayAvg();
 
-      m_delayCount = other.getDelayCount();
+      delayCount = other.getDelayCount();
    }
 
    public Message removeMessage(Long id) {
-      return m_messages.remove(id);
+      return messages.remove(id);
    }
 
    public ProcessDomain removeProcessDomain(String name) {
-      return m_processDomains.remove(name);
+      return processDomains.remove(name);
    }
 
 }

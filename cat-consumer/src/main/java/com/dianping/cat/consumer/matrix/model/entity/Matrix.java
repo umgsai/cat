@@ -12,30 +12,30 @@ import com.dianping.cat.consumer.matrix.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Matrix extends BaseEntity<Matrix> {
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private int m_count;
+   private int count;
 
    @Setter
-   private long m_totalTime;
+   private long totalTime;
 
    @Setter
-   private String m_url;
+   private String url;
 
-   private Map<String, Ratio> m_ratios = new LinkedHashMap<String, Ratio>();
+   private Map<String, Ratio> ratios = new LinkedHashMap<String, Ratio>();
 
    public Matrix() {
    }
 
    public Matrix(String name) {
-      m_name = name;
+      this.name = name;
    }
 
    @Override
@@ -44,7 +44,7 @@ public class Matrix extends BaseEntity<Matrix> {
    }
 
    public Matrix addRatio(Ratio ratio) {
-      m_ratios.put(ratio.getType(), ratio);
+      ratios.put(ratio.getType(), ratio);
       return this;
    }
 
@@ -64,19 +64,19 @@ public class Matrix extends BaseEntity<Matrix> {
    }
 
    public Ratio findRatio(String type) {
-      return m_ratios.get(type);
+      return ratios.get(type);
    }
 
    public Ratio findOrCreateRatio(String type) {
-      Ratio ratio = m_ratios.get(type);
+      Ratio ratio = ratios.get(type);
 
       if (ratio == null) {
-         synchronized (m_ratios) {
-            ratio = m_ratios.get(type);
+         synchronized (ratios) {
+            ratio = ratios.get(type);
 
             if (ratio == null) {
                ratio = new Ratio(type);
-               m_ratios.put(type, ratio);
+               ratios.put(type, ratio);
             }
          }
       }
@@ -85,67 +85,67 @@ public class Matrix extends BaseEntity<Matrix> {
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    public Map<String, Ratio> getRatios() {
-      return m_ratios;
+      return ratios;
    }
 
    public long getTotalTime() {
-      return m_totalTime;
+      return totalTime;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    public String getUrl() {
-      return m_url;
+      return url;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_name == null ? 0 : m_name.hashCode());
+      hash = hash * 31 + (name == null ? 0 : name.hashCode());
 
       return hash;
    }
 
    public Matrix incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Matrix incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    @Override
    public void mergeAttributes(Matrix other) {
-      assertAttributeEquals(other, ENTITY_MATRIX, ATTR_NAME, m_name, other.getName());
+      assertAttributeEquals(other, ENTITY_MATRIX, ATTR_NAME, name, other.getName());
 
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
 
-      m_count = other.getCount();
+      count = other.getCount();
 
-      m_totalTime = other.getTotalTime();
+      totalTime = other.getTotalTime();
 
       if (other.getUrl() != null) {
-         m_url = other.getUrl();
+         url = other.getUrl();
       }
    }
 
    public Ratio removeRatio(String type) {
-      return m_ratios.remove(type);
+      return ratios.remove(type);
    }
 
 }

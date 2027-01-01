@@ -6,16 +6,16 @@ import com.dianping.cat.home.router.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Server extends BaseEntity<Server> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private int m_port;
+   private int port;
 
    @Setter
-   private double m_weight = 1d;
+   private double weight = 1d;
 
    public Server() {
    }
@@ -50,24 +50,24 @@ public class Server extends BaseEntity<Server> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public int getPort() {
-      return m_port;
+      return port;
    }
 
    public double getWeight() {
-      return m_weight;
+      return weight;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
-      hash = hash * 31 + m_port;
-      hash = hash * 31 + (int) (Double.doubleToLongBits(m_weight) ^ (Double.doubleToLongBits(m_weight) >>> 32));
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
+      hash = hash * 31 + port;
+      hash = hash * 31 + (int) (Double.doubleToLongBits(weight) ^ (Double.doubleToLongBits(weight) >>> 32));
 
       return hash;
    }
@@ -75,12 +75,12 @@ public class Server extends BaseEntity<Server> {
    @Override
    public void mergeAttributes(Server other) {
       if (other.getId() != null) {
-         m_id = other.getId();
+         id = other.getId();
       }
 
-      m_port = other.getPort();
+      port = other.getPort();
 
-      m_weight = other.getWeight();
+      weight = other.getWeight();
    }
 
 }

@@ -9,28 +9,28 @@ import com.dianping.cat.home.heavy.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Url extends BaseEntity<Url> {
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private String m_name;
+   private String name;
 
    @Setter
-   private String m_logview;
+   private String logview;
 
    @Setter
-   private long m_count;
+   private long count;
 
    @Setter
-   private String m_key;
+   private String key;
 
    public Url() {
    }
 
    public Url(String key) {
-      m_key = key;
+      this.key = key;
    }
 
    @Override
@@ -54,51 +54,51 @@ public class Url extends BaseEntity<Url> {
    }
 
    public long getCount() {
-      return m_count;
+      return count;
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public String getKey() {
-      return m_key;
+      return key;
    }
 
    public String getLogview() {
-      return m_logview;
+      return logview;
    }
 
    public String getName() {
-      return m_name;
+      return name;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_key == null ? 0 : m_key.hashCode());
+      hash = hash * 31 + (key == null ? 0 : key.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Url other) {
-      assertAttributeEquals(other, ENTITY_URL, ATTR_KEY, m_key, other.getKey());
+      assertAttributeEquals(other, ENTITY_URL, ATTR_KEY, key, other.getKey());
 
       if (other.getDomain() != null) {
-         m_domain = other.getDomain();
+         domain = other.getDomain();
       }
 
       if (other.getName() != null) {
-         m_name = other.getName();
+         name = other.getName();
       }
 
       if (other.getLogview() != null) {
-         m_logview = other.getLogview();
+         logview = other.getLogview();
       }
 
-      m_count = other.getCount();
+      count = other.getCount();
    }
 
 }

@@ -11,30 +11,30 @@ import com.dianping.cat.consumer.dependency.model.entity.Segment;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private DependencyReport m_dependencyReport;
+   private DependencyReport dependencyReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(DependencyReport dependencyReport) {
-      m_dependencyReport = dependencyReport;
-      m_objs.push(dependencyReport);
+      this.dependencyReport = dependencyReport;
+      objs.push(dependencyReport);
    }
 
    public DependencyReport getDependencyReport() {
-      return m_dependencyReport;
+      return dependencyReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeDependency(Dependency to, Dependency from) {
@@ -56,7 +56,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDependency(Dependency from) {
-      Dependency to = (Dependency) m_objs.peek();
+      Dependency to = (Dependency) objs.peek();
 
       mergeDependency(to, from);
       visitDependencyChildren(to, from);
@@ -67,7 +67,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDependencyReport(DependencyReport from) {
-      DependencyReport to = (DependencyReport) m_objs.peek();
+      DependencyReport to = (DependencyReport) objs.peek();
 
       mergeDependencyReport(to, from);
       visitDependencyReportChildren(to, from);
@@ -82,15 +82,15 @@ public class DefaultMerger implements IVisitor {
             to.addSegment(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitIndex(Index from) {
-      Index to = (Index) m_objs.peek();
+      Index to = (Index) objs.peek();
 
       mergeIndex(to, from);
       visitIndexChildren(to, from);
@@ -101,7 +101,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitSegment(Segment from) {
-      Segment to = (Segment) m_objs.peek();
+      Segment to = (Segment) objs.peek();
 
       mergeSegment(to, from);
       visitSegmentChildren(to, from);
@@ -116,9 +116,9 @@ public class DefaultMerger implements IVisitor {
             to.addIndex(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Dependency source : from.getDependencies().values()) {
@@ -129,9 +129,9 @@ public class DefaultMerger implements IVisitor {
             to.addDependency(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

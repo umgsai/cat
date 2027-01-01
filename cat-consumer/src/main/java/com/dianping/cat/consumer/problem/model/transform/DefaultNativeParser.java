@@ -17,12 +17,12 @@ import com.dianping.cat.consumer.problem.model.entity.Segment;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static ProblemReport parse(byte[] data) {
@@ -43,7 +43,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return problemReport;
    }
 
@@ -101,13 +101,13 @@ public class DefaultNativeParser implements IVisitor {
               JavaThread thread = new JavaThread();
 
               visitThread(thread);
-              m_linker.onThread(entity, thread);
+              linker.onThread(entity, thread);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  JavaThread thread = new JavaThread();
 
                  visitThread(thread);
-                 m_linker.onThread(entity, thread);
+                 linker.onThread(entity, thread);
                }
             }
             break;
@@ -116,13 +116,13 @@ public class DefaultNativeParser implements IVisitor {
               Duration duration = new Duration();
 
               visitDuration(duration);
-              m_linker.onDuration(entity, duration);
+              linker.onDuration(entity, duration);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Duration duration = new Duration();
 
                  visitDuration(duration);
-                 m_linker.onDuration(entity, duration);
+                 linker.onDuration(entity, duration);
                }
             }
             break;
@@ -130,7 +130,7 @@ public class DefaultNativeParser implements IVisitor {
             GraphTrend graphTrend = new GraphTrend();
 
             visitGraphTrend(graphTrend);
-            m_linker.onGraphTrend(entity, graphTrend);
+            linker.onGraphTrend(entity, graphTrend);
             break;
       }
    }
@@ -157,13 +157,13 @@ public class DefaultNativeParser implements IVisitor {
               Duration duration = new Duration();
 
               visitDuration(duration);
-              m_linker.onDuration(entry, duration);
+              linker.onDuration(entry, duration);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Duration duration = new Duration();
 
                  visitDuration(duration);
-                 m_linker.onDuration(entry, duration);
+                 linker.onDuration(entry, duration);
                }
             }
             break;
@@ -172,13 +172,13 @@ public class DefaultNativeParser implements IVisitor {
               JavaThread thread = new JavaThread();
 
               visitThread(thread);
-              m_linker.onThread(entry, thread);
+              linker.onThread(entry, thread);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  JavaThread thread = new JavaThread();
 
                  visitThread(thread);
-                 m_linker.onThread(entry, thread);
+                 linker.onThread(entry, thread);
                }
             }
             break;
@@ -224,13 +224,13 @@ public class DefaultNativeParser implements IVisitor {
               Entry entry = new Entry();
 
               visitEntry(entry);
-              m_linker.onEntry(machine, entry);
+              linker.onEntry(machine, entry);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Entry entry = new Entry();
 
                  visitEntry(entry);
-                 m_linker.onEntry(machine, entry);
+                 linker.onEntry(machine, entry);
                }
             }
             break;
@@ -239,13 +239,13 @@ public class DefaultNativeParser implements IVisitor {
               Entity entity = new Entity();
 
               visitEntity(entity);
-              m_linker.onEntity(machine, entity);
+              linker.onEntity(machine, entity);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Entity entity = new Entity();
 
                  visitEntity(entity);
-                 m_linker.onEntity(machine, entity);
+                 linker.onEntity(machine, entity);
                }
             }
             break;
@@ -299,13 +299,13 @@ public class DefaultNativeParser implements IVisitor {
               Machine machine = new Machine();
 
               visitMachine(machine);
-              m_linker.onMachine(problemReport, machine);
+              linker.onMachine(problemReport, machine);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Machine machine = new Machine();
 
                  visitMachine(machine);
-                 m_linker.onMachine(problemReport, machine);
+                 linker.onMachine(problemReport, machine);
                }
             }
             break;
@@ -366,13 +366,13 @@ public class DefaultNativeParser implements IVisitor {
               Segment segment = new Segment();
 
               visitSegment(segment);
-              m_linker.onSegment(thread, segment);
+              linker.onSegment(thread, segment);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Segment segment = new Segment();
 
                  visitSegment(segment);
-                 m_linker.onSegment(thread, segment);
+                 linker.onSegment(thread, segment);
                }
             }
             break;
@@ -397,7 +397,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -405,7 +405,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -416,7 +416,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

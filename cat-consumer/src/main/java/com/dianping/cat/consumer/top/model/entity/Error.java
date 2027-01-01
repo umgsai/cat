@@ -9,19 +9,19 @@ import com.dianping.cat.consumer.top.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Error extends BaseEntity<Error> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private int m_count;
+   private int count;
 
    public Error() {
    }
 
    public Error(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -45,37 +45,37 @@ public class Error extends BaseEntity<Error> {
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Error incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Error incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    @Override
    public void mergeAttributes(Error other) {
-      assertAttributeEquals(other, ENTITY_ERROR, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_ERROR, ATTR_ID, id, other.getId());
 
-      m_count = other.getCount();
+      count = other.getCount();
    }
 
 }

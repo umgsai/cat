@@ -12,30 +12,30 @@ import com.dianping.cat.consumer.cross.model.entity.Type;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private CrossReport m_crossReport;
+   private CrossReport crossReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(CrossReport crossReport) {
-      m_crossReport = crossReport;
-      m_objs.push(crossReport);
+      this.crossReport = crossReport;
+      objs.push(crossReport);
    }
 
    public CrossReport getCrossReport() {
-      return m_crossReport;
+      return crossReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeCrossReport(CrossReport to, CrossReport from) {
@@ -62,7 +62,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitCrossReport(CrossReport from) {
-      CrossReport to = (CrossReport) m_objs.peek();
+      CrossReport to = (CrossReport) objs.peek();
 
       mergeCrossReport(to, from);
       visitCrossReportChildren(to, from);
@@ -77,15 +77,15 @@ public class DefaultMerger implements IVisitor {
             to.addLocal(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitLocal(Local from) {
-      Local to = (Local) m_objs.peek();
+      Local to = (Local) objs.peek();
 
       mergeLocal(to, from);
       visitLocalChildren(to, from);
@@ -100,15 +100,15 @@ public class DefaultMerger implements IVisitor {
             to.addRemote(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitName(Name from) {
-      Name to = (Name) m_objs.peek();
+      Name to = (Name) objs.peek();
 
       mergeName(to, from);
       visitNameChildren(to, from);
@@ -119,7 +119,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitRemote(Remote from) {
-      Remote to = (Remote) m_objs.peek();
+      Remote to = (Remote) objs.peek();
 
       mergeRemote(to, from);
       visitRemoteChildren(to, from);
@@ -134,15 +134,15 @@ public class DefaultMerger implements IVisitor {
             to.setType(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          from.getType().accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitType(Type from) {
-      Type to = (Type) m_objs.peek();
+      Type to = (Type) objs.peek();
 
       mergeType(to, from);
       visitTypeChildren(to, from);
@@ -157,9 +157,9 @@ public class DefaultMerger implements IVisitor {
             to.addName(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

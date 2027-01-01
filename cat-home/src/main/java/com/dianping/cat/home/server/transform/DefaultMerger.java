@@ -11,30 +11,30 @@ import com.dianping.cat.home.server.entity.ServerMetricConfig;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private ServerMetricConfig m_serverMetricConfig;
+   private ServerMetricConfig serverMetricConfig;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(ServerMetricConfig serverMetricConfig) {
-      m_serverMetricConfig = serverMetricConfig;
-      m_objs.push(serverMetricConfig);
+      this.serverMetricConfig = serverMetricConfig;
+      objs.push(serverMetricConfig);
    }
 
    public ServerMetricConfig getServerMetricConfig() {
-      return m_serverMetricConfig;
+      return serverMetricConfig;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeGroup(Group to, Group from) {
@@ -55,7 +55,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitGroup(Group from) {
-      Group to = (Group) m_objs.peek();
+      Group to = (Group) objs.peek();
 
       mergeGroup(to, from);
       visitGroupChildren(to, from);
@@ -70,15 +70,15 @@ public class DefaultMerger implements IVisitor {
             to.addItem(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitItem(Item from) {
-      Item to = (Item) m_objs.peek();
+      Item to = (Item) objs.peek();
 
       mergeItem(to, from);
       visitItemChildren(to, from);
@@ -93,15 +93,15 @@ public class DefaultMerger implements IVisitor {
             to.addSegment(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitSegment(Segment from) {
-      Segment to = (Segment) m_objs.peek();
+      Segment to = (Segment) objs.peek();
 
       mergeSegment(to, from);
       visitSegmentChildren(to, from);
@@ -112,7 +112,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitServerMetricConfig(ServerMetricConfig from) {
-      ServerMetricConfig to = (ServerMetricConfig) m_objs.peek();
+      ServerMetricConfig to = (ServerMetricConfig) objs.peek();
 
       mergeServerMetricConfig(to, from);
       visitServerMetricConfigChildren(to, from);
@@ -127,9 +127,9 @@ public class DefaultMerger implements IVisitor {
             to.addGroup(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

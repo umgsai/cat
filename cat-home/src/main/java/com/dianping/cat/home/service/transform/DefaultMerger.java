@@ -9,30 +9,30 @@ import com.dianping.cat.home.service.entity.ServiceReport;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private ServiceReport m_serviceReport;
+   private ServiceReport serviceReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(ServiceReport serviceReport) {
-      m_serviceReport = serviceReport;
-      m_objs.push(serviceReport);
+      this.serviceReport = serviceReport;
+      objs.push(serviceReport);
    }
 
    public ServiceReport getServiceReport() {
-      return m_serviceReport;
+      return serviceReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeDomain(Domain to, Domain from) {
@@ -51,7 +51,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDomain(Domain from) {
-      Domain to = (Domain) m_objs.peek();
+      Domain to = (Domain) objs.peek();
 
       mergeDomain(to, from);
       visitDomainChildren(to, from);
@@ -62,7 +62,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitServiceReport(ServiceReport from) {
-      ServiceReport to = (ServiceReport) m_objs.peek();
+      ServiceReport to = (ServiceReport) objs.peek();
 
       mergeServiceReport(to, from);
       visitServiceReportChildren(to, from);
@@ -77,9 +77,9 @@ public class DefaultMerger implements IVisitor {
             to.addDomain(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

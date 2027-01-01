@@ -12,27 +12,27 @@ import com.dianping.cat.home.storage.alert.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Target extends BaseEntity<Target> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_title;
+   private String title;
 
    @Setter
-   private int m_level;
+   private int level;
 
    @Setter
-   private int m_count;
+   private int count;
 
-   private List<Detail> m_details = new ArrayList<Detail>();
+   private List<Detail> details = new ArrayList<Detail>();
 
    public Target() {
    }
 
    public Target(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -41,7 +41,7 @@ public class Target extends BaseEntity<Target> {
    }
 
    public Target addDetail(Detail detail) {
-      m_details.add(detail);
+      details.add(detail);
       return this;
    }
 
@@ -61,7 +61,7 @@ public class Target extends BaseEntity<Target> {
    }
 
    public Detail findDetail(String content) {
-      for (Detail detail : m_details) {
+      for (Detail detail : details) {
          if (!equals(detail.getContent(), content)) {
             continue;
          }
@@ -73,68 +73,68 @@ public class Target extends BaseEntity<Target> {
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public List<Detail> getDetails() {
-      return m_details;
+      return details;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public int getLevel() {
-      return m_level;
+      return level;
    }
 
    public String getTitle() {
-      return m_title;
+      return title;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Target incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Target incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    @Override
    public void mergeAttributes(Target other) {
-      assertAttributeEquals(other, ENTITY_TARGET, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_TARGET, ATTR_ID, id, other.getId());
 
       if (other.getTitle() != null) {
-         m_title = other.getTitle();
+         title = other.getTitle();
       }
 
-      m_level = other.getLevel();
+      level = other.getLevel();
 
-      m_count = other.getCount();
+      count = other.getCount();
    }
 
    public Detail removeDetail(String content) {
-      int len = m_details.size();
+      int len = details.size();
 
       for (int i = 0; i < len; i++) {
-         Detail detail = m_details.get(i);
+         Detail detail = details.get(i);
 
          if (!equals(detail.getContent(), content)) {
             continue;
          }
 
-         return m_details.remove(i);
+         return details.remove(i);
       }
 
       return null;

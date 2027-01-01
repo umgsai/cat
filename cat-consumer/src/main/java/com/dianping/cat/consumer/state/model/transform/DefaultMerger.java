@@ -12,30 +12,30 @@ import com.dianping.cat.consumer.state.model.entity.StateReport;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private StateReport m_stateReport;
+   private StateReport stateReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(StateReport stateReport) {
-      m_stateReport = stateReport;
-      m_objs.push(stateReport);
+      this.stateReport = stateReport;
+      objs.push(stateReport);
    }
 
    public StateReport getStateReport() {
-      return m_stateReport;
+      return stateReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeDetail(Detail to, Detail from) {
@@ -61,7 +61,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitDetail(Detail from) {
-      Detail to = (Detail) m_objs.peek();
+      Detail to = (Detail) objs.peek();
 
       mergeDetail(to, from);
       visitDetailChildren(to, from);
@@ -72,7 +72,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitMachine(Machine from) {
-      Machine to = (Machine) m_objs.peek();
+      Machine to = (Machine) objs.peek();
 
       mergeMachine(to, from);
       visitMachineChildren(to, from);
@@ -87,9 +87,9 @@ public class DefaultMerger implements IVisitor {
             to.addProcessDomain(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Message source : from.getMessages().values()) {
@@ -100,15 +100,15 @@ public class DefaultMerger implements IVisitor {
             to.addMessage(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitMessage(Message from) {
-      Message to = (Message) m_objs.peek();
+      Message to = (Message) objs.peek();
 
       mergeMessage(to, from);
       visitMessageChildren(to, from);
@@ -119,7 +119,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitProcessDomain(ProcessDomain from) {
-      ProcessDomain to = (ProcessDomain) m_objs.peek();
+      ProcessDomain to = (ProcessDomain) objs.peek();
 
       mergeProcessDomain(to, from);
       visitProcessDomainChildren(to, from);
@@ -134,15 +134,15 @@ public class DefaultMerger implements IVisitor {
             to.addDetail(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitStateReport(StateReport from) {
-      StateReport to = (StateReport) m_objs.peek();
+      StateReport to = (StateReport) objs.peek();
 
       mergeStateReport(to, from);
       visitStateReportChildren(to, from);
@@ -157,9 +157,9 @@ public class DefaultMerger implements IVisitor {
             to.addMachine(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

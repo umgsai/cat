@@ -13,24 +13,24 @@ import com.dianping.cat.home.router.entity.Server;
 import com.dianping.cat.home.router.entity.ServerGroup;
 
 public class DefaultLinker implements ILinker {
-   private boolean m_deferrable;
+   private boolean deferrable;
 
-   private List<Runnable> m_deferedJobs = new ArrayList<Runnable>();
+   private List<Runnable> deferedJobs = new ArrayList<Runnable>();
 
    public DefaultLinker(boolean deferrable) {
-      m_deferrable = deferrable;
+      this.deferrable = deferrable;
    }
 
    public void finish() {
-      for (Runnable job : m_deferedJobs) {
+      for (Runnable job : deferedJobs) {
          job.run();
       }
    }
 
    @Override
    public boolean onDefaultServer(final RouterConfig parent, final DefaultServer defaultServer) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addDefaultServer(defaultServer);
@@ -45,8 +45,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onDomain(final RouterConfig parent, final Domain domain) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addDomain(domain);
@@ -61,8 +61,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onGroup(final Domain parent, final Group group) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addGroup(group);
@@ -77,8 +77,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onGroupServer(final ServerGroup parent, final GroupServer groupServer) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addGroupServer(groupServer);
@@ -93,8 +93,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onNetwork(final NetworkPolicy parent, final Network network) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addNetwork(network);
@@ -109,8 +109,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onNetworkPolicy(final RouterConfig parent, final NetworkPolicy networkPolicy) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addNetworkPolicy(networkPolicy);
@@ -131,8 +131,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onServerGroup(final RouterConfig parent, final ServerGroup serverGroup) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addServerGroup(serverGroup);

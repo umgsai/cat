@@ -9,28 +9,28 @@ import com.dianping.cat.consumer.cross.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Remote extends BaseEntity<Remote> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_role;
+   private String role;
 
    @Setter
-   private Type m_type;
+   private Type type;
 
    @Setter
-   private String m_app;
+   private String app;
 
    @Setter
-   private String m_ip;
+   private String ip;
 
    public Remote() {
    }
 
    public Remote(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -54,48 +54,48 @@ public class Remote extends BaseEntity<Remote> {
    }
 
    public String getApp() {
-      return m_app;
+      return app;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public String getIp() {
-      return m_ip;
+      return ip;
    }
 
    public String getRole() {
-      return m_role;
+      return role;
    }
 
    public Type getType() {
-      return m_type;
+      return type;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Remote other) {
-      assertAttributeEquals(other, ENTITY_REMOTE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_REMOTE, ATTR_ID, id, other.getId());
 
       if (other.getRole() != null) {
-         m_role = other.getRole();
+         role = other.getRole();
       }
 
       if (other.getApp() != null) {
-         m_app = other.getApp();
+         app = other.getApp();
       }
 
       if (other.getIp() != null) {
-         m_ip = other.getIp();
+         ip = other.getIp();
       }
    }
 

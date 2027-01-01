@@ -6,31 +6,31 @@ import com.dianping.cat.status.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class ThreadsInfo extends BaseEntity<ThreadsInfo> {
    @Setter
-   private int m_count;
+   private int count;
 
    @Setter
-   private int m_daemonCount;
+   private int daemonCount;
 
    @Setter
-   private int m_peekCount;
+   private int peekCount;
 
    @Setter
-   private int m_totalStartedCount;
+   private int totalStartedCount;
 
    @Setter
-   private int m_catThreadCount;
+   private int catThreadCount;
 
    @Setter
-   private int m_pigeonThreadCount;
+   private int pigeonThreadCount;
 
    @Setter
-   private int m_httpThreadCount;
+   private int httpThreadCount;
 
    @Setter
-   private String m_dump;
+   private String dump;
 
    public ThreadsInfo() {
    }
@@ -85,68 +85,68 @@ public class ThreadsInfo extends BaseEntity<ThreadsInfo> {
    }
 
    public int getCatThreadCount() {
-      return m_catThreadCount;
+      return catThreadCount;
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public int getDaemonCount() {
-      return m_daemonCount;
+      return daemonCount;
    }
 
    public String getDump() {
-      return m_dump;
+      return dump;
    }
 
    public int getHttpThreadCount() {
-      return m_httpThreadCount;
+      return httpThreadCount;
    }
 
    public int getPeekCount() {
-      return m_peekCount;
+      return peekCount;
    }
 
    public int getPigeonThreadCount() {
-      return m_pigeonThreadCount;
+      return pigeonThreadCount;
    }
 
    public int getTotalStartedCount() {
-      return m_totalStartedCount;
+      return totalStartedCount;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + m_count;
-      hash = hash * 31 + m_daemonCount;
-      hash = hash * 31 + m_peekCount;
-      hash = hash * 31 + m_totalStartedCount;
-      hash = hash * 31 + m_catThreadCount;
-      hash = hash * 31 + m_pigeonThreadCount;
-      hash = hash * 31 + m_httpThreadCount;
-      hash = hash * 31 + (m_dump == null ? 0 : m_dump.hashCode());
+      hash = hash * 31 + count;
+      hash = hash * 31 + daemonCount;
+      hash = hash * 31 + peekCount;
+      hash = hash * 31 + totalStartedCount;
+      hash = hash * 31 + catThreadCount;
+      hash = hash * 31 + pigeonThreadCount;
+      hash = hash * 31 + httpThreadCount;
+      hash = hash * 31 + (dump == null ? 0 : dump.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(ThreadsInfo other) {
-      m_count = other.getCount();
+      count = other.getCount();
 
-      m_daemonCount = other.getDaemonCount();
+      daemonCount = other.getDaemonCount();
 
-      m_peekCount = other.getPeekCount();
+      peekCount = other.getPeekCount();
 
-      m_totalStartedCount = other.getTotalStartedCount();
+      totalStartedCount = other.getTotalStartedCount();
 
-      m_catThreadCount = other.getCatThreadCount();
+      catThreadCount = other.getCatThreadCount();
 
-      m_pigeonThreadCount = other.getPigeonThreadCount();
+      pigeonThreadCount = other.getPigeonThreadCount();
 
-      m_httpThreadCount = other.getHttpThreadCount();
+      httpThreadCount = other.getHttpThreadCount();
    }
 
 }

@@ -6,13 +6,13 @@ import com.dianping.cat.alarm.server.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class SubCondition extends BaseEntity<SubCondition> {
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private String m_value;
+   private String value;
 
    public SubCondition() {
    }
@@ -43,19 +43,19 @@ public class SubCondition extends BaseEntity<SubCondition> {
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    public String getValue() {
-      return m_value;
+      return value;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_type == null ? 0 : m_type.hashCode());
-      hash = hash * 31 + (m_value == null ? 0 : m_value.hashCode());
+      hash = hash * 31 + (type == null ? 0 : type.hashCode());
+      hash = hash * 31 + (value == null ? 0 : value.hashCode());
 
       return hash;
    }
@@ -63,11 +63,11 @@ public class SubCondition extends BaseEntity<SubCondition> {
    @Override
    public void mergeAttributes(SubCondition other) {
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
 
       if (other.getValue() != null) {
-         m_value = other.getValue();
+         value = other.getValue();
       }
    }
 

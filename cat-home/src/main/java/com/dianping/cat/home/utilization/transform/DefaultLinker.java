@@ -8,24 +8,24 @@ import com.dianping.cat.home.utilization.entity.MachineState;
 import com.dianping.cat.home.utilization.entity.UtilizationReport;
 
 public class DefaultLinker implements ILinker {
-   private boolean m_deferrable;
+   private boolean deferrable;
 
-   private List<Runnable> m_deferedJobs = new ArrayList<Runnable>();
+   private List<Runnable> deferedJobs = new ArrayList<Runnable>();
 
    public DefaultLinker(boolean deferrable) {
-      m_deferrable = deferrable;
+      this.deferrable = deferrable;
    }
 
    public void finish() {
-      for (Runnable job : m_deferedJobs) {
+      for (Runnable job : deferedJobs) {
          job.run();
       }
    }
 
    @Override
    public boolean onApplicationState(final Domain parent, final ApplicationState applicationState) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addApplicationState(applicationState);
@@ -40,8 +40,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onDomain(final UtilizationReport parent, final Domain domain) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addDomain(domain);
@@ -56,8 +56,8 @@ public class DefaultLinker implements ILinker {
 
    @Override
    public boolean onMachineState(final Domain parent, final MachineState machineState) {
-      if (m_deferrable) {
-         m_deferedJobs.add(new Runnable() {
+      if (deferrable) {
+         deferedJobs.add(new Runnable() {
             @Override
             public void run() {
                parent.addMachineState(machineState);

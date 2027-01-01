@@ -9,25 +9,25 @@ import com.dianping.cat.consumer.business.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
    @Setter
-   private Integer m_id;
+   private Integer id;
 
    @Setter
-   private int m_count;
+   private int count;
 
    @Setter
-   private double m_sum;
+   private double sum;
 
    @Setter
-   private double m_avg;
+   private double avg;
 
    public Segment() {
    }
 
    public Segment(Integer id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -51,59 +51,59 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public double getAvg() {
-      return m_avg;
+      return avg;
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public Integer getId() {
-      return m_id;
+      return id;
    }
 
    public double getSum() {
-      return m_sum;
+      return sum;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Segment incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Segment incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    public Segment incSum() {
-      m_sum++;
+      sum++;
       return this;
    }
 
    public Segment incSum(double sum) {
-      m_sum += sum;
+      this.sum += sum;
       return this;
    }
 
    @Override
    public void mergeAttributes(Segment other) {
-      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, id, other.getId());
 
-      m_count = other.getCount();
+      count = other.getCount();
 
-      m_sum = other.getSum();
+      sum = other.getSum();
 
-      m_avg = other.getAvg();
+      avg = other.getAvg();
    }
 
 }

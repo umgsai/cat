@@ -10,30 +10,30 @@ import com.dianping.cat.configuration.web.url.entity.UrlPattern;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private UrlPattern m_urlPattern;
+   private UrlPattern urlPattern;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(UrlPattern urlPattern) {
-      m_urlPattern = urlPattern;
-      m_objs.push(urlPattern);
+      this.urlPattern = urlPattern;
+      objs.push(urlPattern);
    }
 
    public UrlPattern getUrlPattern() {
-      return m_urlPattern;
+      return urlPattern;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeCode(Code to, Code from) {
@@ -50,7 +50,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitCode(Code from) {
-      Code to = (Code) m_objs.peek();
+      Code to = (Code) objs.peek();
 
       mergeCode(to, from);
       visitCodeChildren(to, from);
@@ -61,7 +61,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitPatternItem(PatternItem from) {
-      PatternItem to = (PatternItem) m_objs.peek();
+      PatternItem to = (PatternItem) objs.peek();
 
       mergePatternItem(to, from);
       visitPatternItemChildren(to, from);
@@ -72,7 +72,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitUrlPattern(UrlPattern from) {
-      UrlPattern to = (UrlPattern) m_objs.peek();
+      UrlPattern to = (UrlPattern) objs.peek();
 
       mergeUrlPattern(to, from);
       visitUrlPatternChildren(to, from);
@@ -87,9 +87,9 @@ public class DefaultMerger implements IVisitor {
             to.addPatternItem(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (Code source : from.getCodes().values()) {
@@ -100,9 +100,9 @@ public class DefaultMerger implements IVisitor {
             to.addCode(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

@@ -14,12 +14,12 @@ import com.dianping.cat.consumer.state.model.entity.StateReport;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static StateReport parse(byte[] data) {
@@ -40,7 +40,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return stateReport;
    }
 
@@ -134,13 +134,13 @@ public class DefaultNativeParser implements IVisitor {
               ProcessDomain processDomain = new ProcessDomain();
 
               visitProcessDomain(processDomain);
-              m_linker.onProcessDomain(machine, processDomain);
+              linker.onProcessDomain(machine, processDomain);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  ProcessDomain processDomain = new ProcessDomain();
 
                  visitProcessDomain(processDomain);
-                 m_linker.onProcessDomain(machine, processDomain);
+                 linker.onProcessDomain(machine, processDomain);
                }
             }
             break;
@@ -149,13 +149,13 @@ public class DefaultNativeParser implements IVisitor {
               Message message = new Message();
 
               visitMessage(message);
-              m_linker.onMessage(machine, message);
+              linker.onMessage(machine, message);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Message message = new Message();
 
                  visitMessage(message);
-                 m_linker.onMessage(machine, message);
+                 linker.onMessage(machine, message);
                }
             }
             break;
@@ -258,13 +258,13 @@ public class DefaultNativeParser implements IVisitor {
               Detail detail = new Detail();
 
               visitDetail(detail);
-              m_linker.onDetail(processDomain, detail);
+              linker.onDetail(processDomain, detail);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Detail detail = new Detail();
 
                  visitDetail(detail);
-                 m_linker.onDetail(processDomain, detail);
+                 linker.onDetail(processDomain, detail);
                }
             }
             break;
@@ -300,13 +300,13 @@ public class DefaultNativeParser implements IVisitor {
               Machine machine = new Machine();
 
               visitMachine(machine);
-              m_linker.onMachine(stateReport, machine);
+              linker.onMachine(stateReport, machine);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Machine machine = new Machine();
 
                  visitMachine(machine);
-                 m_linker.onMachine(stateReport, machine);
+                 linker.onMachine(stateReport, machine);
                }
             }
             break;
@@ -347,7 +347,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -355,7 +355,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -366,7 +366,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

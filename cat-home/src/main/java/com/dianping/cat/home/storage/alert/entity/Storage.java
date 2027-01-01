@@ -12,24 +12,24 @@ import com.dianping.cat.home.storage.alert.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Storage extends BaseEntity<Storage> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private int m_level;
+   private int level;
 
    @Setter
-   private int m_count;
+   private int count;
 
-   private Map<String, Machine> m_machines = new LinkedHashMap<String, Machine>();
+   private Map<String, Machine> machines = new LinkedHashMap<String, Machine>();
 
    public Storage() {
    }
 
    public Storage(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -38,7 +38,7 @@ public class Storage extends BaseEntity<Storage> {
    }
 
    public Storage addMachine(Machine machine) {
-      m_machines.put(machine.getId(), machine);
+      machines.put(machine.getId(), machine);
       return this;
    }
 
@@ -58,19 +58,19 @@ public class Storage extends BaseEntity<Storage> {
    }
 
    public Machine findMachine(String id) {
-      return m_machines.get(id);
+      return machines.get(id);
    }
 
    public Machine findOrCreateMachine(String id) {
-      Machine machine = m_machines.get(id);
+      Machine machine = machines.get(id);
 
       if (machine == null) {
-         synchronized (m_machines) {
-            machine = m_machines.get(id);
+         synchronized (machines) {
+            machine = machines.get(id);
 
             if (machine == null) {
                machine = new Machine(id);
-               m_machines.put(id, machine);
+               machines.put(id, machine);
             }
          }
       }
@@ -79,51 +79,51 @@ public class Storage extends BaseEntity<Storage> {
    }
 
    public int getCount() {
-      return m_count;
+      return count;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public int getLevel() {
-      return m_level;
+      return level;
    }
 
    public Map<String, Machine> getMachines() {
-      return m_machines;
+      return machines;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public Storage incCount() {
-      m_count++;
+      count++;
       return this;
    }
 
    public Storage incCount(int count) {
-      m_count += count;
+      this.count += count;
       return this;
    }
 
    @Override
    public void mergeAttributes(Storage other) {
-      assertAttributeEquals(other, ENTITY_STORAGE, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_STORAGE, ATTR_ID, id, other.getId());
 
-      m_level = other.getLevel();
+      level = other.getLevel();
 
-      m_count = other.getCount();
+      count = other.getCount();
    }
 
    public Machine removeMachine(String id) {
-      return m_machines.remove(id);
+      return machines.remove(id);
    }
 
 }

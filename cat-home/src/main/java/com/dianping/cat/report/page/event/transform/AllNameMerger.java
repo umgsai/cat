@@ -29,76 +29,76 @@ import com.dianping.cat.consumer.event.model.transform.BaseVisitor;
 
 public class AllNameMerger extends BaseVisitor {
 
-	public EventReport m_report;
+	public EventReport report;
 
-	public String m_currentIp;
+	public String currentIp;
 
-	public String m_currentType;
+	public String currentType;
 
-	public String m_currentName;
+	public String currentName;
 
-	public Integer m_currentRange;
+	public Integer currentRange;
 
-	public EventReportMerger m_merger = new EventReportMerger(new EventReport());
+	public EventReportMerger merger = new EventReportMerger(new EventReport());
 
 	public EventReport getReport() {
-		return m_report;
+		return report;
 	}
 
 	@Override
 	public void visitEventReport(EventReport eventReport) {
-		m_report = new EventReport(eventReport.getDomain());
-		m_report.setStartTime(eventReport.getStartTime());
-		m_report.setEndTime(eventReport.getEndTime());
-		m_report.getIps().addAll(eventReport.getIps());
+		report = new EventReport(eventReport.getDomain());
+		report.setStartTime(eventReport.getStartTime());
+		report.setEndTime(eventReport.getEndTime());
+		report.getIps().addAll(eventReport.getIps());
 
 		super.visitEventReport(eventReport);
 	}
 
 	@Override
 	public void visitMachine(Machine machine) {
-		m_currentIp = machine.getIp();
-		m_report.findOrCreateMachine(m_currentIp);
+		currentIp = machine.getIp();
+		report.findOrCreateMachine(currentIp);
 		super.visitMachine(machine);
 	}
 
 	@Override
 	public void visitName(EventName name) {
-		m_currentName = name.getId();
-		EventName temp = m_report.findOrCreateMachine(m_currentIp).findOrCreateType(m_currentType)
-								.findOrCreateName(m_currentName);
+		currentName = name.getId();
+		EventName temp = report.findOrCreateMachine(currentIp).findOrCreateType(currentType)
+								.findOrCreateName(currentName);
 
-		m_merger.mergeName(temp, name);
+		merger.mergeName(temp, name);
 
-		EventName all = m_report.findOrCreateMachine(m_currentIp).findOrCreateType(m_currentType)
+		EventName all = report.findOrCreateMachine(currentIp).findOrCreateType(currentType)
 								.findOrCreateName(Constants.ALL);
-		m_merger.mergeName(all, name);
+		merger.mergeName(all, name);
 
-		m_merger.mergeName(temp, name);
+		merger.mergeName(temp, name);
 		super.visitName(name);
 	}
 
 	@Override
 	public void visitRange(Range range) {
-		m_currentRange = range.getValue();
-		Range temp = m_report.findOrCreateMachine(m_currentIp).findOrCreateType(m_currentType).findOrCreateName(m_currentName)
-								.findOrCreateRange(m_currentRange);
+		currentRange = range.getValue();
+		Range temp = report.findOrCreateMachine(currentIp).findOrCreateType(currentType).findOrCreateName(currentName)
+								.findOrCreateRange(currentRange);
 
-		m_merger.mergeRange(temp, range);
+		merger.mergeRange(temp, range);
 
-		Range all = m_report.findOrCreateMachine(m_currentIp).findOrCreateType(m_currentType).findOrCreateName(Constants.ALL)
-								.findOrCreateRange(m_currentRange);
+		Range all = report.findOrCreateMachine(currentIp).findOrCreateType(currentType).findOrCreateName(Constants.ALL)
+								.findOrCreateRange(currentRange);
 
-		m_merger.mergeRange(all, range);
+		merger.mergeRange(all, range);
 		super.visitRange(range);
 	}
 
 	@Override
 	public void visitType(EventType type) {
-		m_currentType = type.getId();
-		EventType temp = m_report.findOrCreateMachine(m_currentIp).findOrCreateType(m_currentType);
+		currentType = type.getId();
+		EventType temp = report.findOrCreateMachine(currentIp).findOrCreateType(currentType);
 
-		m_merger.mergeType(temp, type);
+		merger.mergeType(temp, type);
 		super.visitType(type);
 	}
 

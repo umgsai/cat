@@ -33,96 +33,96 @@ import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 
 public class AllMachineMerger extends BaseVisitor {
 
-	public TransactionReport m_report;
+	public TransactionReport report;
 
-	public String m_currentType;
+	public String currentType;
 
-	public String m_currentName = null;
+	public String currentName = null;
 
-	public Integer m_currentRange;
+	public Integer currentRange;
 
-	public Integer m_currentDuration;
+	public Integer currentDuration;
 
-	public TransactionReportMerger m_merger = new TransactionReportMerger(new TransactionReport());
+	public TransactionReportMerger merger = new TransactionReportMerger(new TransactionReport());
 
 	public TransactionReport getReport() {
-		return m_report;
+		return report;
 	}
 
 	@Override
 	public void visitDuration(Duration duration) {
-		m_currentDuration = duration.getValue();
-		Duration temp = m_report.findOrCreateMachine(Constants.ALL).findOrCreateType(m_currentType)
-								.findOrCreateName(m_currentName).findOrCreateDuration(m_currentDuration);
+		currentDuration = duration.getValue();
+		Duration temp = report.findOrCreateMachine(Constants.ALL).findOrCreateType(currentType)
+								.findOrCreateName(currentName).findOrCreateDuration(currentDuration);
 
-		m_merger.mergeDuration(temp, duration);
+		merger.mergeDuration(temp, duration);
 
 		super.visitDuration(duration);
 	}
 
 	@Override
 	public void visitMachine(Machine machine) {
-		m_report.findOrCreateMachine(Constants.ALL);
+		report.findOrCreateMachine(Constants.ALL);
 		super.visitMachine(machine);
 	}
 
 	@Override
 	public void visitName(TransactionName name) {
-		m_currentName = name.getId();
-		TransactionName temp = m_report.findOrCreateMachine(Constants.ALL).findOrCreateType(m_currentType)
-								.findOrCreateName(m_currentName);
+		currentName = name.getId();
+		TransactionName temp = report.findOrCreateMachine(Constants.ALL).findOrCreateType(currentType)
+								.findOrCreateName(currentName);
 
-		m_merger.mergeName(temp, name);
+		merger.mergeName(temp, name);
 		super.visitName(name);
-		m_currentName = null;
+		currentName = null;
 	}
 
 	@Override
 	public void visitRange(Range range) {
-		m_currentRange = range.getValue();
-		Range temp = m_report.findOrCreateMachine(Constants.ALL).findOrCreateType(m_currentType)
-								.findOrCreateName(m_currentName).findOrCreateRange(m_currentRange);
+		currentRange = range.getValue();
+		Range temp = report.findOrCreateMachine(Constants.ALL).findOrCreateType(currentType)
+								.findOrCreateName(currentName).findOrCreateRange(currentRange);
 
-		m_merger.mergeRange(temp, range);
+		merger.mergeRange(temp, range);
 		super.visitRange(range);
 	}
 
 	@Override
 	public void visitTransactionReport(TransactionReport transactionReport) {
-		m_report = new TransactionReport(transactionReport.getDomain());
-		m_report.setStartTime(transactionReport.getStartTime());
-		m_report.setEndTime(transactionReport.getEndTime());
-		m_report.getIps().addAll(transactionReport.getIps());
+		report = new TransactionReport(transactionReport.getDomain());
+		report.setStartTime(transactionReport.getStartTime());
+		report.setEndTime(transactionReport.getEndTime());
+		report.getIps().addAll(transactionReport.getIps());
 
 		super.visitTransactionReport(transactionReport);
 	}
 
 	@Override
 	public void visitType(TransactionType type) {
-		m_currentType = type.getId();
-		TransactionType temp = m_report.findOrCreateMachine(Constants.ALL).findOrCreateType(m_currentType);
+		currentType = type.getId();
+		TransactionType temp = report.findOrCreateMachine(Constants.ALL).findOrCreateType(currentType);
 
-		m_merger.mergeType(temp, type);
+		merger.mergeType(temp, type);
 		super.visitType(type);
 	}
 
 	@Override
 	public void visitGraph(Graph graph) {
 		int duration = graph.getDuration();
-		Graph temp = m_report.findOrCreateMachine(Constants.ALL).findOrCreateType(m_currentType)
-								.findOrCreateName(m_currentName).findOrCreateGraph(duration);
+		Graph temp = report.findOrCreateMachine(Constants.ALL).findOrCreateType(currentType)
+								.findOrCreateName(currentName).findOrCreateGraph(duration);
 
-		m_merger.mergeGraph(temp, graph);
+		merger.mergeGraph(temp, graph);
 		super.visitGraph(graph);
 	}
 
 	@Override
 	public void visitGraph2(Graph2 graph2) {
 		int duration = graph2.getDuration();
-		Graph2 temp = m_report.findOrCreateMachine(Constants.ALL).findOrCreateType(m_currentType)
+		Graph2 temp = report.findOrCreateMachine(Constants.ALL).findOrCreateType(currentType)
 								.findOrCreateGraph2(duration);
 
-		m_merger.mergeGraph2(temp, graph2);
+		merger.mergeGraph2(temp, graph2);
 		super.visitGraph2(graph2);
 	}
 
@@ -130,9 +130,9 @@ public class AllMachineMerger extends BaseVisitor {
 	public void visitGraphTrend(GraphTrend graph) {
 		GraphTrend temp = null;
 
-		if (m_currentName != null) {
-			TransactionName name = m_report.findOrCreateMachine(Constants.ALL).findOrCreateType(m_currentType)
-									.findOrCreateName(m_currentName);
+		if (currentName != null) {
+			TransactionName name = report.findOrCreateMachine(Constants.ALL).findOrCreateType(currentType)
+									.findOrCreateName(currentName);
 			temp = name.getGraphTrend();
 
 			if (temp == null) {
@@ -141,7 +141,7 @@ public class AllMachineMerger extends BaseVisitor {
 				name.setGraphTrend(temp);
 			}
 		} else {
-			TransactionType type = m_report.findOrCreateMachine(Constants.ALL).findOrCreateType(m_currentType);
+			TransactionType type = report.findOrCreateMachine(Constants.ALL).findOrCreateType(currentType);
 			temp = type.getGraphTrend();
 
 			if (temp == null) {
@@ -151,7 +151,7 @@ public class AllMachineMerger extends BaseVisitor {
 			}
 		}
 
-		m_merger.mergeGraphTrend(temp, graph);
+		merger.mergeGraphTrend(temp, graph);
 		super.visitGraphTrend(graph);
 	}
 }

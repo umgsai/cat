@@ -12,23 +12,23 @@ import com.dianping.cat.consumer.dependency.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
    @Setter
-   private Integer m_id;
+   private Integer id;
 
    @Setter
-   private Integer m_exceptionCount;
+   private Integer exceptionCount;
 
-   private Map<String, Index> m_indexs = new LinkedHashMap<String, Index>();
+   private Map<String, Index> indexs = new LinkedHashMap<String, Index>();
 
-   private Map<String, Dependency> m_dependencies = new LinkedHashMap<String, Dependency>();
+   private Map<String, Dependency> dependencies = new LinkedHashMap<String, Dependency>();
 
    public Segment() {
    }
 
    public Segment(Integer id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -37,12 +37,12 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public Segment addDependency(Dependency dependency) {
-      m_dependencies.put(dependency.getKey(), dependency);
+      dependencies.put(dependency.getKey(), dependency);
       return this;
    }
 
    public Segment addIndex(Index index) {
-      m_indexs.put(index.getName(), index);
+      indexs.put(index.getName(), index);
       return this;
    }
 
@@ -62,23 +62,23 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public Dependency findDependency(String key) {
-      return m_dependencies.get(key);
+      return dependencies.get(key);
    }
 
    public Index findIndex(String name) {
-      return m_indexs.get(name);
+      return indexs.get(name);
    }
 
    public Dependency findOrCreateDependency(String key) {
-      Dependency dependency = m_dependencies.get(key);
+      Dependency dependency = dependencies.get(key);
 
       if (dependency == null) {
-         synchronized (m_dependencies) {
-            dependency = m_dependencies.get(key);
+         synchronized (dependencies) {
+            dependency = dependencies.get(key);
 
             if (dependency == null) {
                dependency = new Dependency(key);
-               m_dependencies.put(key, dependency);
+               dependencies.put(key, dependency);
             }
          }
       }
@@ -87,15 +87,15 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public Index findOrCreateIndex(String name) {
-      Index index = m_indexs.get(name);
+      Index index = indexs.get(name);
 
       if (index == null) {
-         synchronized (m_indexs) {
-            index = m_indexs.get(name);
+         synchronized (indexs) {
+            index = indexs.get(name);
 
             if (index == null) {
                index = new Index(name);
-               m_indexs.put(name, index);
+               indexs.put(name, index);
             }
          }
       }
@@ -104,45 +104,45 @@ public class Segment extends BaseEntity<Segment> {
    }
 
    public Map<String, Dependency> getDependencies() {
-      return m_dependencies;
+      return dependencies;
    }
 
    public Integer getExceptionCount() {
-      return m_exceptionCount;
+      return exceptionCount;
    }
 
    public Integer getId() {
-      return m_id;
+      return id;
    }
 
    public Map<String, Index> getIndexs() {
-      return m_indexs;
+      return indexs;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Segment other) {
-      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_SEGMENT, ATTR_ID, id, other.getId());
 
       if (other.getExceptionCount() != null) {
-         m_exceptionCount = other.getExceptionCount();
+         exceptionCount = other.getExceptionCount();
       }
    }
 
    public Dependency removeDependency(String key) {
-      return m_dependencies.remove(key);
+      return dependencies.remove(key);
    }
 
    public Index removeIndex(String name) {
-      return m_indexs.remove(name);
+      return indexs.remove(name);
    }
 
 }

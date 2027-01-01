@@ -6,16 +6,16 @@ import com.dianping.cat.home.resource.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Resource extends BaseEntity<Resource> {
    @Setter
-   private String m_path;
+   private String path;
 
    @Setter
-   private String m_op;
+   private String op;
 
    @Setter
-   private int m_role;
+   private int role;
 
    public Resource() {
    }
@@ -50,24 +50,24 @@ public class Resource extends BaseEntity<Resource> {
    }
 
    public String getOp() {
-      return m_op;
+      return op;
    }
 
    public String getPath() {
-      return m_path;
+      return path;
    }
 
    public int getRole() {
-      return m_role;
+      return role;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_path == null ? 0 : m_path.hashCode());
-      hash = hash * 31 + (m_op == null ? 0 : m_op.hashCode());
-      hash = hash * 31 + m_role;
+      hash = hash * 31 + (path == null ? 0 : path.hashCode());
+      hash = hash * 31 + (op == null ? 0 : op.hashCode());
+      hash = hash * 31 + role;
 
       return hash;
    }
@@ -75,14 +75,14 @@ public class Resource extends BaseEntity<Resource> {
    @Override
    public void mergeAttributes(Resource other) {
       if (other.getPath() != null) {
-         m_path = other.getPath();
+         path = other.getPath();
       }
 
       if (other.getOp() != null) {
-         m_op = other.getOp();
+         op = other.getOp();
       }
 
-      m_role = other.getRole();
+      role = other.getRole();
    }
 
 }

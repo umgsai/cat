@@ -16,12 +16,12 @@ import com.dianping.cat.consumer.event.model.entity.StatusCode;
 
 public class DefaultNativeParser implements IVisitor {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DataInputStream m_in;
+   private DataInputStream in;
 
    public DefaultNativeParser(InputStream in) {
-      m_in = new DataInputStream(in);
+      this.in = new DataInputStream(in);
    }
 
    public static EventReport parse(byte[] data) {
@@ -42,7 +42,7 @@ public class DefaultNativeParser implements IVisitor {
          }
       }
       
-      parser.m_linker.finish();
+      parser.linker.finish();
       return eventReport;
    }
 
@@ -93,13 +93,13 @@ public class DefaultNativeParser implements IVisitor {
               Machine machine = new Machine();
 
               visitMachine(machine);
-              m_linker.onMachine(eventReport, machine);
+              linker.onMachine(eventReport, machine);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Machine machine = new Machine();
 
                  visitMachine(machine);
-                 m_linker.onMachine(eventReport, machine);
+                 linker.onMachine(eventReport, machine);
                }
             }
             break;
@@ -148,13 +148,13 @@ public class DefaultNativeParser implements IVisitor {
               EventType type = new EventType();
 
               visitType(type);
-              m_linker.onType(machine, type);
+              linker.onType(machine, type);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  EventType type = new EventType();
 
                  visitType(type);
-                 m_linker.onType(machine, type);
+                 linker.onType(machine, type);
                }
             }
             break;
@@ -198,13 +198,13 @@ public class DefaultNativeParser implements IVisitor {
               Range range = new Range();
 
               visitRange(range);
-              m_linker.onRange(name, range);
+              linker.onRange(name, range);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  Range range = new Range();
 
                  visitRange(range);
-                 m_linker.onRange(name, range);
+                 linker.onRange(name, range);
                }
             }
             break;
@@ -212,20 +212,20 @@ public class DefaultNativeParser implements IVisitor {
             GraphTrend graphTrend = new GraphTrend();
 
             visitGraphTrend(graphTrend);
-            m_linker.onGraphTrend(name, graphTrend);
+            linker.onGraphTrend(name, graphTrend);
             break;
          case 35:
             if (_type == 1) { 
               StatusCode statusCode = new StatusCode();
 
               visitStatusCode(statusCode);
-              m_linker.onStatusCode(name, statusCode);
+              linker.onStatusCode(name, statusCode);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  StatusCode statusCode = new StatusCode();
 
                  visitStatusCode(statusCode);
-                 m_linker.onStatusCode(name, statusCode);
+                 linker.onStatusCode(name, statusCode);
                }
             }
             break;
@@ -312,13 +312,13 @@ public class DefaultNativeParser implements IVisitor {
               EventName name = new EventName();
 
               visitName(name);
-              m_linker.onName(type, name);
+              linker.onName(type, name);
             } else if (_type == 2) {
                for (int i = readInt(); i > 0; i--) {
                  EventName name = new EventName();
 
                  visitName(name);
-                 m_linker.onName(type, name);
+                 linker.onName(type, name);
                }
             }
             break;
@@ -326,7 +326,7 @@ public class DefaultNativeParser implements IVisitor {
             GraphTrend graphTrend = new GraphTrend();
 
             visitGraphTrend(graphTrend);
-            m_linker.onGraphTrend(type, graphTrend);
+            linker.onGraphTrend(type, graphTrend);
             break;
       }
    }
@@ -365,7 +365,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private String readString() {
       try {
-         return m_in.readUTF();
+         return in.readUTF();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -373,7 +373,7 @@ public class DefaultNativeParser implements IVisitor {
 
    private byte readTag() {
       try {
-         return m_in.readByte();
+         return in.readByte();
       } catch (IOException e) {
          throw new RuntimeException(e);
       }
@@ -384,7 +384,7 @@ public class DefaultNativeParser implements IVisitor {
       long result = 0;
 
       while (shift < length) {
-         final byte b = m_in.readByte();
+         final byte b = in.readByte();
          result |= (long) (b & 0x7F) << shift;
          if ((b & 0x80) == 0) {
             return result;

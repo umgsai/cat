@@ -29,27 +29,27 @@ import com.dianping.cat.consumer.storage.model.transform.BaseVisitor;
 
 public class StorageOperationFilter extends BaseVisitor {
 
-	private StorageReport m_storageReport;
+	private StorageReport storageReport;
 
-	private String m_currentMachine;
+	private String currentMachine;
 
-	private String m_currentOperation;
+	private String currentOperation;
 
-	private String m_currentDomain;
+	private String currentDomain;
 
-	private Set<String> m_operations;
+	private Set<String> operations;
 
 	public StorageOperationFilter(Set<String> ops) {
-		m_operations = ops;
+		operations = ops;
 	}
 
 	public StorageReport getStorageReport() {
-		return m_storageReport;
+		return storageReport;
 	}
 
 	private void mergeOperation(Operation operation) {
-		Operation to = m_storageReport.findOrCreateMachine(m_currentMachine).findOrCreateDomain(m_currentDomain)
-								.findOrCreateOperation(m_currentOperation);
+		Operation to = storageReport.findOrCreateMachine(currentMachine).findOrCreateDomain(currentDomain)
+								.findOrCreateOperation(currentOperation);
 
 		to.setCount(to.getCount() + operation.getCount());
 		to.setLongCount(to.getLongCount() + operation.getLongCount());
@@ -59,8 +59,8 @@ public class StorageOperationFilter extends BaseVisitor {
 	}
 
 	private void mergeSegment(Segment segment) {
-		Segment to = m_storageReport.findOrCreateMachine(m_currentMachine).findOrCreateDomain(m_currentDomain)
-								.findOrCreateOperation(m_currentOperation).findOrCreateSegment(segment.getId());
+		Segment to = storageReport.findOrCreateMachine(currentMachine).findOrCreateDomain(currentDomain)
+								.findOrCreateOperation(currentOperation).findOrCreateSegment(segment.getId());
 
 		to.setCount(to.getCount() + segment.getCount());
 		to.setLongCount(to.getLongCount() + segment.getLongCount());
@@ -71,22 +71,22 @@ public class StorageOperationFilter extends BaseVisitor {
 
 	@Override
 	public void visitDomain(Domain domain) {
-		m_currentDomain = domain.getId();
+		currentDomain = domain.getId();
 		super.visitDomain(domain);
 	}
 
 	@Override
 	public void visitMachine(Machine machine) {
-		m_currentMachine = machine.getId();
+		currentMachine = machine.getId();
 		super.visitMachine(machine);
 	}
 
 	@Override
 	public void visitOperation(Operation operation) {
-		if (m_operations.contains(operation.getId())) {
-			m_currentOperation = operation.getId();
+		if (operations.contains(operation.getId())) {
+			currentOperation = operation.getId();
 
-			m_storageReport.getOps().add(m_currentOperation);
+			storageReport.getOps().add(currentOperation);
 			mergeOperation(operation);
 			super.visitOperation(operation);
 		}
@@ -100,12 +100,12 @@ public class StorageOperationFilter extends BaseVisitor {
 
 	@Override
 	public void visitStorageReport(StorageReport storageReport) {
-		m_storageReport = new StorageReport(storageReport.getId());
+		this.storageReport = new StorageReport(storageReport.getId());
 
-		m_storageReport.setName(storageReport.getName()).setType(storageReport.getType())
+		this.storageReport.setName(storageReport.getName()).setType(storageReport.getType())
 								.setStartTime(storageReport.getStartTime()).setEndTime(storageReport.getEndTime());
-		m_storageReport.getIds().addAll(storageReport.getIds());
-		m_storageReport.getIps().addAll(storageReport.getIps());
+		this.storageReport.getIds().addAll(storageReport.getIds());
+		this.storageReport.getIps().addAll(storageReport.getIps());
 		super.visitStorageReport(storageReport);
 	}
 

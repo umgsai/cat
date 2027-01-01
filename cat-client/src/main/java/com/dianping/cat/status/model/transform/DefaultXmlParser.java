@@ -44,17 +44,17 @@ import com.dianping.cat.support.StringUtils;
 
 public class DefaultXmlParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultXmlMaker m_maker = new DefaultXmlMaker();
+   private DefaultXmlMaker maker = new DefaultXmlMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_root;
+   private IEntity<?> root;
 
-   private StringBuilder m_text = new StringBuilder(256);
+   private StringBuilder text = new StringBuilder(256);
 
    @SuppressWarnings("unchecked")
    public <T extends IEntity<?>> T parse(Class<T> entityType, InputSource input) throws IOException {
@@ -65,12 +65,12 @@ public class DefaultXmlParser extends DefaultHandler {
          factory.setFeature("http://xml.org/sax/features/validation", false);
          factory.newSAXParser().parse(input, this);
 
-         m_linker.finish();
+         linker.finish();
 
-         if (entityType.isAssignableFrom(m_root.getClass())) {
-            return (T) m_root;
+         if (entityType.isAssignableFrom(root.getClass())) {
+            return (T) root;
          } else {
-            throw new IllegalArgumentException(String.format("Expected %s, but was %s", entityType, m_root.getClass()));
+            throw new IllegalArgumentException(String.format("Expected %s, but was %s", entityType, root.getClass()));
          }
       } catch (ParserConfigurationException e) {
          throw new IllegalStateException("Unable to get SAX Parser! " + e, e);
@@ -108,14 +108,14 @@ public class DefaultXmlParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         Object currentObj = m_objs.pop();
-         String currentTag = m_tags.pop();
+         Object currentObj = objs.pop();
+         String currentTag = tags.pop();
 
          if (currentObj instanceof RuntimeInfo) {
             RuntimeInfo runtime = (RuntimeInfo) currentObj;
@@ -140,209 +140,209 @@ public class DefaultXmlParser extends DefaultHandler {
          }
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForDisk(DiskInfo parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_DISK_VOLUME.equals(qName)) {
-         DiskVolumeInfo diskVolume = m_maker.buildDiskVolume(attributes);
+         DiskVolumeInfo diskVolume = maker.buildDiskVolume(attributes);
 
-         m_linker.onDiskVolume(parentObj, diskVolume);
-         m_objs.push(diskVolume);
+         linker.onDiskVolume(parentObj, diskVolume);
+         objs.push(diskVolume);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under disk!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForDiskVolume(DiskVolumeInfo parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForExtension(Extension parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_DESCRIPTION.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else if (ENTITY_EXTENSIONDETAIL.equals(qName)) {
-         ExtensionDetail extensionDetail = m_maker.buildExtensionDetail(attributes);
+         ExtensionDetail extensionDetail = maker.buildExtensionDetail(attributes);
 
-         m_linker.onExtensionDetail(parentObj, extensionDetail);
-         m_objs.push(extensionDetail);
+         linker.onExtensionDetail(parentObj, extensionDetail);
+         objs.push(extensionDetail);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under extension!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForExtensionDetail(ExtensionDetail parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForGc(GcInfo parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForMemory(MemoryInfo parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_GC.equals(qName)) {
-         GcInfo gc = m_maker.buildGc(attributes);
+         GcInfo gc = maker.buildGc(attributes);
 
-         m_linker.onGc(parentObj, gc);
-         m_objs.push(gc);
+         linker.onGc(parentObj, gc);
+         objs.push(gc);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under memory!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForMessage(MessageInfo parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForOs(OsInfo parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForRuntime(RuntimeInfo parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_USER_DIR.equals(qName) || ELEMENT_JAVA_CLASSPATH.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under runtime!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForStatus(StatusInfo parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_RUNTIME.equals(qName)) {
-         RuntimeInfo runtime = m_maker.buildRuntime(attributes);
+         RuntimeInfo runtime = maker.buildRuntime(attributes);
 
-         m_linker.onRuntime(parentObj, runtime);
-         m_objs.push(runtime);
+         linker.onRuntime(parentObj, runtime);
+         objs.push(runtime);
       } else if (ENTITY_OS.equals(qName)) {
-         OsInfo os = m_maker.buildOs(attributes);
+         OsInfo os = maker.buildOs(attributes);
 
-         m_linker.onOs(parentObj, os);
-         m_objs.push(os);
+         linker.onOs(parentObj, os);
+         objs.push(os);
       } else if (ENTITY_DISK.equals(qName)) {
-         DiskInfo disk = m_maker.buildDisk(attributes);
+         DiskInfo disk = maker.buildDisk(attributes);
 
-         m_linker.onDisk(parentObj, disk);
-         m_objs.push(disk);
+         linker.onDisk(parentObj, disk);
+         objs.push(disk);
       } else if (ENTITY_MEMORY.equals(qName)) {
-         MemoryInfo memory = m_maker.buildMemory(attributes);
+         MemoryInfo memory = maker.buildMemory(attributes);
 
-         m_linker.onMemory(parentObj, memory);
-         m_objs.push(memory);
+         linker.onMemory(parentObj, memory);
+         objs.push(memory);
       } else if (ENTITY_THREAD.equals(qName)) {
-         ThreadsInfo thread = m_maker.buildThread(attributes);
+         ThreadsInfo thread = maker.buildThread(attributes);
 
-         m_linker.onThread(parentObj, thread);
-         m_objs.push(thread);
+         linker.onThread(parentObj, thread);
+         objs.push(thread);
       } else if (ENTITY_MESSAGE.equals(qName)) {
-         MessageInfo message = m_maker.buildMessage(attributes);
+         MessageInfo message = maker.buildMessage(attributes);
 
-         m_linker.onMessage(parentObj, message);
-         m_objs.push(message);
+         linker.onMessage(parentObj, message);
+         objs.push(message);
       } else if (ENTITY_EXTENSION.equals(qName)) {
-         Extension extension = m_maker.buildExtension(attributes);
+         Extension extension = maker.buildExtension(attributes);
 
-         m_linker.onExtension(parentObj, extension);
-         m_objs.push(extension);
+         linker.onExtension(parentObj, extension);
+         objs.push(extension);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under status!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForThread(ThreadsInfo parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ELEMENT_DUMP.equals(qName)) {
-         m_objs.push(parentObj);
+         objs.push(parentObj);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under thread!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_STATUS.equals(qName)) {
-         StatusInfo status = m_maker.buildStatus(attributes);
+         StatusInfo status = maker.buildStatus(attributes);
 
-         m_root = status;
-         m_objs.push(status);
-         m_tags.push(qName);
+         root = status;
+         objs.push(status);
+         tags.push(qName);
       } else if (ENTITY_RUNTIME.equals(qName)) {
-         RuntimeInfo runtime = m_maker.buildRuntime(attributes);
+         RuntimeInfo runtime = maker.buildRuntime(attributes);
 
-         m_root = runtime;
-         m_objs.push(runtime);
-         m_tags.push(qName);
+         root = runtime;
+         objs.push(runtime);
+         tags.push(qName);
       } else if (ENTITY_OS.equals(qName)) {
-         OsInfo os = m_maker.buildOs(attributes);
+         OsInfo os = maker.buildOs(attributes);
 
-         m_root = os;
-         m_objs.push(os);
-         m_tags.push(qName);
+         root = os;
+         objs.push(os);
+         tags.push(qName);
       } else if (ENTITY_MEMORY.equals(qName)) {
-         MemoryInfo memory = m_maker.buildMemory(attributes);
+         MemoryInfo memory = maker.buildMemory(attributes);
 
-         m_root = memory;
-         m_objs.push(memory);
-         m_tags.push(qName);
+         root = memory;
+         objs.push(memory);
+         tags.push(qName);
       } else if (ENTITY_THREAD.equals(qName)) {
-         ThreadsInfo thread = m_maker.buildThread(attributes);
+         ThreadsInfo thread = maker.buildThread(attributes);
 
-         m_root = thread;
-         m_objs.push(thread);
-         m_tags.push(qName);
+         root = thread;
+         objs.push(thread);
+         tags.push(qName);
       } else if (ENTITY_DISK.equals(qName)) {
-         DiskInfo disk = m_maker.buildDisk(attributes);
+         DiskInfo disk = maker.buildDisk(attributes);
 
-         m_root = disk;
-         m_objs.push(disk);
-         m_tags.push(qName);
+         root = disk;
+         objs.push(disk);
+         tags.push(qName);
       } else if (ENTITY_DISK_VOLUME.equals(qName)) {
-         DiskVolumeInfo diskVolume = m_maker.buildDiskVolume(attributes);
+         DiskVolumeInfo diskVolume = maker.buildDiskVolume(attributes);
 
-         m_root = diskVolume;
-         m_objs.push(diskVolume);
-         m_tags.push(qName);
+         root = diskVolume;
+         objs.push(diskVolume);
+         tags.push(qName);
       } else if (ENTITY_MESSAGE.equals(qName)) {
-         MessageInfo message = m_maker.buildMessage(attributes);
+         MessageInfo message = maker.buildMessage(attributes);
 
-         m_root = message;
-         m_objs.push(message);
-         m_tags.push(qName);
+         root = message;
+         objs.push(message);
+         tags.push(qName);
       } else if (ENTITY_GC.equals(qName)) {
-         GcInfo gc = m_maker.buildGc(attributes);
+         GcInfo gc = maker.buildGc(attributes);
 
-         m_root = gc;
-         m_objs.push(gc);
-         m_tags.push(qName);
+         root = gc;
+         objs.push(gc);
+         tags.push(qName);
       } else if (ENTITY_EXTENSION.equals(qName)) {
-         Extension extension = m_maker.buildExtension(attributes);
+         Extension extension = maker.buildExtension(attributes);
 
-         m_root = extension;
-         m_objs.push(extension);
-         m_tags.push(qName);
+         root = extension;
+         objs.push(extension);
+         tags.push(qName);
       } else if (ENTITY_EXTENSIONDETAIL.equals(qName)) {
-         ExtensionDetail extensionDetail = m_maker.buildExtensionDetail(attributes);
+         ExtensionDetail extensionDetail = maker.buildExtensionDetail(attributes);
 
-         m_root = extensionDetail;
-         m_objs.push(extensionDetail);
-         m_tags.push(qName);
+         root = extensionDetail;
+         objs.push(extensionDetail);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -351,11 +351,11 @@ public class DefaultXmlParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof StatusInfo) {
                parseForStatus((StatusInfo) parent, tag, qName, attributes);
@@ -384,7 +384,7 @@ public class DefaultXmlParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

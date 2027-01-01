@@ -28,21 +28,21 @@ import com.dianping.cat.consumer.storage.model.transform.BaseVisitor;
 
 public class AllDomainMerger extends BaseVisitor {
 
-	private StorageReport m_storageReport;
+	private StorageReport storageReport;
 
-	private String m_currentMachine;
+	private String currentMachine;
 
-	private String m_currentOperation;
+	private String currentOperation;
 
-	private String m_currentDomain;
+	private String currentDomain;
 
 	public StorageReport getStorageReport() {
-		return m_storageReport;
+		return storageReport;
 	}
 
 	private void mergeOperation(Operation operation, String domain) {
-		Operation to = m_storageReport.findOrCreateMachine(m_currentMachine).findOrCreateDomain(domain)
-								.findOrCreateOperation(m_currentOperation);
+		Operation to = storageReport.findOrCreateMachine(currentMachine).findOrCreateDomain(domain)
+								.findOrCreateOperation(currentOperation);
 
 		to.setCount(to.getCount() + operation.getCount());
 		to.setLongCount(to.getLongCount() + operation.getLongCount());
@@ -52,8 +52,8 @@ public class AllDomainMerger extends BaseVisitor {
 	}
 
 	private void mergeSegment(Segment segment, String domain) {
-		Segment to = m_storageReport.findOrCreateMachine(m_currentMachine).findOrCreateDomain(domain)
-								.findOrCreateOperation(m_currentOperation).findOrCreateSegment(segment.getId());
+		Segment to = storageReport.findOrCreateMachine(currentMachine).findOrCreateDomain(domain)
+								.findOrCreateOperation(currentOperation).findOrCreateSegment(segment.getId());
 
 		to.setCount(to.getCount() + segment.getCount());
 		to.setLongCount(to.getLongCount() + segment.getLongCount());
@@ -64,42 +64,42 @@ public class AllDomainMerger extends BaseVisitor {
 
 	@Override
 	public void visitDomain(Domain domain) {
-		m_currentDomain = domain.getId();
+		currentDomain = domain.getId();
 		super.visitDomain(domain);
 	}
 
 	@Override
 	public void visitMachine(Machine machine) {
-		m_currentMachine = machine.getId();
+		currentMachine = machine.getId();
 
 		super.visitMachine(machine);
 	}
 
 	@Override
 	public void visitOperation(Operation operation) {
-		m_currentOperation = operation.getId();
+		currentOperation = operation.getId();
 
 		mergeOperation(operation, Constants.ALL);
-		mergeOperation(operation, m_currentDomain);
+		mergeOperation(operation, currentDomain);
 		super.visitOperation(operation);
 	}
 
 	@Override
 	public void visitSegment(Segment segment) {
 		mergeSegment(segment, Constants.ALL);
-		mergeSegment(segment, m_currentDomain);
+		mergeSegment(segment, currentDomain);
 		super.visitSegment(segment);
 	}
 
 	@Override
 	public void visitStorageReport(StorageReport storageReport) {
-		m_storageReport = new StorageReport(storageReport.getId());
+		this.storageReport = new StorageReport(storageReport.getId());
 
-		m_storageReport.setName(storageReport.getName()).setType(storageReport.getType())
+		this.storageReport.setName(storageReport.getName()).setType(storageReport.getType())
 								.setStartTime(storageReport.getStartTime()).setEndTime(storageReport.getEndTime());
-		m_storageReport.getIds().addAll(storageReport.getIds());
-		m_storageReport.getIps().addAll(storageReport.getIps());
-		m_storageReport.getOps().addAll(storageReport.getOps());
+		this.storageReport.getIds().addAll(storageReport.getIds());
+		this.storageReport.getIps().addAll(storageReport.getIps());
+		this.storageReport.getOps().addAll(storageReport.getOps());
 
 		super.visitStorageReport(storageReport);
 	}

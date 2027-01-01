@@ -11,22 +11,22 @@ import com.dianping.cat.configuration.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class ClientConfig extends BaseEntity<ClientConfig> {
    @Setter
-   private boolean m_enabled = true;
+   private boolean enabled = true;
 
    @Setter
-   private Host m_host;
+   private Host host;
 
    @Setter
-   private Domain m_domain;
+   private Domain domain;
 
-   private List<Server> m_servers = new ArrayList<Server>();
+   private List<Server> servers = new ArrayList<Server>();
 
-   private Map<String, Property> m_properties = new LinkedHashMap<String, Property>();
+   private Map<String, Property> properties = new LinkedHashMap<String, Property>();
 
-   private Map<String, String> m_dynamicAttributes = new LinkedHashMap<String, String>();
+   private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public ClientConfig() {
    }
@@ -37,12 +37,12 @@ public class ClientConfig extends BaseEntity<ClientConfig> {
    }
 
    public ClientConfig addProperty(Property property) {
-      m_properties.put(property.getName(), property);
+      properties.put(property.getName(), property);
       return this;
    }
 
    public ClientConfig addServer(Server server) {
-      m_servers.add(server);
+      servers.add(server);
       return this;
    }
 
@@ -71,7 +71,7 @@ public class ClientConfig extends BaseEntity<ClientConfig> {
             return false;
          }
 
-         if (!m_dynamicAttributes.equals(_o.getDynamicAttributes())) {
+         if (!dynamicAttributes.equals(_o.getDynamicAttributes())) {
             return false;
          }
 
@@ -82,11 +82,11 @@ public class ClientConfig extends BaseEntity<ClientConfig> {
    }
 
    public Property findProperty(String name) {
-      return m_properties.get(name);
+      return properties.get(name);
    }
 
    public Server findServer(String ip) {
-      for (Server server : m_servers) {
+      for (Server server : servers) {
          if (!equals(server.getIp(), ip)) {
             continue;
          }
@@ -98,15 +98,15 @@ public class ClientConfig extends BaseEntity<ClientConfig> {
    }
 
    public Property findOrCreateProperty(String name) {
-      Property property = m_properties.get(name);
+      Property property = properties.get(name);
 
       if (property == null) {
-         synchronized (m_properties) {
-            property = m_properties.get(name);
+         synchronized (properties) {
+            property = properties.get(name);
 
             if (property == null) {
                property = new Property(name);
-               m_properties.put(name, property);
+               properties.put(name, property);
             }
          }
       }
@@ -115,8 +115,8 @@ public class ClientConfig extends BaseEntity<ClientConfig> {
    }
 
    public Server findOrCreateServer(String ip) {
-      synchronized (m_servers) {
-         for (Server server : m_servers) {
+      synchronized (servers) {
+         for (Server server : servers) {
             if (!equals(server.getIp(), ip)) {
                continue;
             }
@@ -126,91 +126,91 @@ public class ClientConfig extends BaseEntity<ClientConfig> {
 
          Server server = new Server(ip);
 
-         m_servers.add(server);
+         servers.add(server);
          return server;
       }
    }
 
    public String getDynamicAttribute(String name) {
-      return m_dynamicAttributes.get(name);
+      return dynamicAttributes.get(name);
    }
 
    public Map<String, String> getDynamicAttributes() {
-      return m_dynamicAttributes;
+      return dynamicAttributes;
    }
 
    public Domain getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public boolean getEnabled() {
-      return m_enabled;
+      return enabled;
    }
 
    public Host getHost() {
-      return m_host;
+      return host;
    }
 
    public Map<String, Property> getProperties() {
-      return m_properties;
+      return properties;
    }
 
    public List<Server> getServers() {
-      return m_servers;
+      return servers;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_enabled ? 1 : 0);
-      hash = hash * 31 + (m_host == null ? 0 : m_host.hashCode());
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
-      for (Server e : m_servers) {
+      hash = hash * 31 + (enabled ? 1 : 0);
+      hash = hash * 31 + (host == null ? 0 : host.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
+      for (Server e : servers) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
-      hash = hash * 31 + (m_properties == null ? 0 : m_properties.hashCode());
-      hash = hash * 31 + m_dynamicAttributes.hashCode();
+      hash = hash * 31 + (properties == null ? 0 : properties.hashCode());
+      hash = hash * 31 + dynamicAttributes.hashCode();
 
       return hash;
    }
 
    public boolean isEnabled() {
-      return m_enabled;
+      return enabled;
    }
 
    @Override
    public void mergeAttributes(ClientConfig other) {
       for (Map.Entry<String, String> e : other.getDynamicAttributes().entrySet()) {
-         m_dynamicAttributes.put(e.getKey(), e.getValue());
+         dynamicAttributes.put(e.getKey(), e.getValue());
       }
 
-      m_enabled = other.getEnabled();
+      enabled = other.getEnabled();
    }
 
    public Property removeProperty(String name) {
-      return m_properties.remove(name);
+      return properties.remove(name);
    }
 
    public Server removeServer(String ip) {
-      int len = m_servers.size();
+      int len = servers.size();
 
       for (int i = 0; i < len; i++) {
-         Server server = m_servers.get(i);
+         Server server = servers.get(i);
 
          if (!equals(server.getIp(), ip)) {
             continue;
          }
 
-         return m_servers.remove(i);
+         return servers.remove(i);
       }
 
       return null;
    }
 
    public ClientConfig setDynamicAttribute(String name, String value) {
-      m_dynamicAttributes.put(name, value);
+      dynamicAttributes.put(name, value);
       return this;
    }
 

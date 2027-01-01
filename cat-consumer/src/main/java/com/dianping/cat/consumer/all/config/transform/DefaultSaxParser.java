@@ -30,17 +30,17 @@ import com.dianping.cat.consumer.all.config.entity.Type;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static AllConfig parse(InputStream in) throws SAXException, IOException {
       return parseEntity(AllConfig.class, new InputSource(removeBOM(in)));
@@ -143,102 +143,102 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         m_objs.pop();
-         m_tags.pop();
+         objs.pop();
+         tags.pop();
 
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForAllConfig(AllConfig parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_REPORT.equals(qName)) {
-         Report report = m_maker.buildReport(attributes);
+         Report report = maker.buildReport(attributes);
 
-         m_linker.onReport(parentObj, report);
-         m_objs.push(report);
+         linker.onReport(parentObj, report);
+         objs.push(report);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under all-config!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForName(Name parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForReport(Report parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_TYPE.equals(qName)) {
-         Type type = m_maker.buildType(attributes);
+         Type type = maker.buildType(attributes);
 
-         m_linker.onType(parentObj, type);
-         m_objs.push(type);
+         linker.onType(parentObj, type);
+         objs.push(type);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under report!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseForType(Type parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_NAME.equals(qName)) {
-         Name name = m_maker.buildName(attributes);
+         Name name = maker.buildName(attributes);
 
-         m_linker.onName(parentObj, name);
-         m_objs.push(name);
+         linker.onName(parentObj, name);
+         objs.push(name);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under type!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_ALL_CONFIG.equals(qName)) {
-         AllConfig allConfig = m_maker.buildAllConfig(attributes);
+         AllConfig allConfig = maker.buildAllConfig(attributes);
 
-         m_entity = allConfig;
-         m_objs.push(allConfig);
-         m_tags.push(qName);
+         entity = allConfig;
+         objs.push(allConfig);
+         tags.push(qName);
       } else if (ENTITY_REPORT.equals(qName)) {
-         Report report = m_maker.buildReport(attributes);
+         Report report = maker.buildReport(attributes);
 
-         m_entity = report;
-         m_objs.push(report);
-         m_tags.push(qName);
+         entity = report;
+         objs.push(report);
+         tags.push(qName);
       } else if (ENTITY_TYPE.equals(qName)) {
-         Type type = m_maker.buildType(attributes);
+         Type type = maker.buildType(attributes);
 
-         m_entity = type;
-         m_objs.push(type);
-         m_tags.push(qName);
+         entity = type;
+         objs.push(type);
+         tags.push(qName);
       } else if (ENTITY_NAME.equals(qName)) {
-         Name name = m_maker.buildName(attributes);
+         Name name = maker.buildName(attributes);
 
-         m_entity = name;
-         m_objs.push(name);
-         m_tags.push(qName);
+         entity = name;
+         objs.push(name);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -247,11 +247,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof AllConfig) {
                parseForAllConfig((AllConfig) parent, tag, qName, attributes);
@@ -266,7 +266,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

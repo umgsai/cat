@@ -14,16 +14,16 @@ import lombok.experimental.Accessors;
 
 public class Group extends BaseEntity<Group> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_id;
+   @Accessors(chain = true)
+   private String id;
 
-   private List<Server> m_servers = new ArrayList<Server>();
+   private List<Server> servers = new ArrayList<Server>();
 
    public Group() {
    }
 
    public Group(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -32,7 +32,7 @@ public class Group extends BaseEntity<Group> {
    }
 
    public Group addServer(Server server) {
-      m_servers.add(server);
+      servers.add(server);
       return this;
    }
 
@@ -52,25 +52,25 @@ public class Group extends BaseEntity<Group> {
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public List<Server> getServers() {
-      return m_servers;
+      return servers;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Group other) {
-      assertAttributeEquals(other, ENTITY_GROUP, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_GROUP, ATTR_ID, id, other.getId());
 
    }
 

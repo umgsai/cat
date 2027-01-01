@@ -14,30 +14,30 @@ import com.dianping.cat.consumer.event.model.entity.EventType;
 
 public class DefaultMerger implements IVisitor {
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private EventReport m_eventReport;
+   private EventReport eventReport;
 
    public DefaultMerger() {
    }
 
    public DefaultMerger(EventReport eventReport) {
-      m_eventReport = eventReport;
-      m_objs.push(eventReport);
+      this.eventReport = eventReport;
+      objs.push(eventReport);
    }
 
    public EventReport getEventReport() {
-      return m_eventReport;
+      return eventReport;
    }
 
    protected Stack<Object> getObjects() {
-      return m_objs;
+      return objs;
    }
 
    public <T> void merge(IEntity<T> to, IEntity<T> from) {
-      m_objs.push(to);
+      objs.push(to);
       from.accept(this);
-      m_objs.pop();
+      objs.pop();
    }
 
    protected void mergeEventReport(EventReport to, EventReport from) {
@@ -76,7 +76,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitEventReport(EventReport from) {
-      EventReport to = (EventReport) m_objs.peek();
+      EventReport to = (EventReport) objs.peek();
 
       mergeEventReport(to, from);
       visitEventReportChildren(to, from);
@@ -91,15 +91,15 @@ public class DefaultMerger implements IVisitor {
             to.addMachine(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitGraphTrend(GraphTrend from) {
-      GraphTrend to = (GraphTrend) m_objs.peek();
+      GraphTrend to = (GraphTrend) objs.peek();
 
       mergeGraphTrend(to, from);
       visitGraphTrendChildren(to, from);
@@ -110,7 +110,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitMachine(Machine from) {
-      Machine to = (Machine) m_objs.peek();
+      Machine to = (Machine) objs.peek();
 
       mergeMachine(to, from);
       visitMachineChildren(to, from);
@@ -125,15 +125,15 @@ public class DefaultMerger implements IVisitor {
             to.addType(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitName(EventName from) {
-      EventName to = (EventName) m_objs.peek();
+      EventName to = (EventName) objs.peek();
 
       mergeName(to, from);
       visitNameChildren(to, from);
@@ -148,9 +148,9 @@ public class DefaultMerger implements IVisitor {
             to.addRange(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       if (from.getGraphTrend() != null) {
@@ -163,9 +163,9 @@ public class DefaultMerger implements IVisitor {
             to.setGraphTrend(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          from.getGraphTrend().accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       for (StatusCode source : from.getStatusCodes().values()) {
@@ -176,15 +176,15 @@ public class DefaultMerger implements IVisitor {
             to.addStatusCode(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 
    @Override
    public void visitRange(Range from) {
-      Range to = (Range) m_objs.peek();
+      Range to = (Range) objs.peek();
 
       mergeRange(to, from);
       visitRangeChildren(to, from);
@@ -195,7 +195,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitStatusCode(StatusCode from) {
-      StatusCode to = (StatusCode) m_objs.peek();
+      StatusCode to = (StatusCode) objs.peek();
 
       mergeStatusCode(to, from);
       visitStatusCodeChildren(to, from);
@@ -206,7 +206,7 @@ public class DefaultMerger implements IVisitor {
 
    @Override
    public void visitType(EventType from) {
-      EventType to = (EventType) m_objs.peek();
+      EventType to = (EventType) objs.peek();
 
       mergeType(to, from);
       visitTypeChildren(to, from);
@@ -221,9 +221,9 @@ public class DefaultMerger implements IVisitor {
             to.addName(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          source.accept(this);
-         m_objs.pop();
+         objs.pop();
       }
 
       if (from.getGraphTrend() != null) {
@@ -236,9 +236,9 @@ public class DefaultMerger implements IVisitor {
             to.setGraphTrend(target);
          }
 
-         m_objs.push(target);
+         objs.push(target);
          from.getGraphTrend().accept(this);
-         m_objs.pop();
+         objs.pop();
       }
    }
 }

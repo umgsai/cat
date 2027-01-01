@@ -9,37 +9,37 @@ import com.dianping.cat.configuration.business.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class BusinessItemConfig extends BaseEntity<BusinessItemConfig> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private double m_viewOrder;
+   private double viewOrder;
 
    @Setter
-   private String m_title;
+   private String title;
 
    @Setter
-   private boolean m_showCount;
+   private boolean showCount;
 
    @Setter
-   private boolean m_showAvg;
+   private boolean showAvg;
 
    @Setter
-   private boolean m_showSum;
+   private boolean showSum;
 
    @Setter
-   private boolean m_alarm = false;
+   private boolean alarm = false;
 
    @Setter
-   private boolean m_privilege = false;
+   private boolean privilege = false;
 
    public BusinessItemConfig() {
    }
 
    public BusinessItemConfig(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -63,85 +63,85 @@ public class BusinessItemConfig extends BaseEntity<BusinessItemConfig> {
    }
 
    public boolean getAlarm() {
-      return m_alarm;
+      return alarm;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public boolean getPrivilege() {
-      return m_privilege;
+      return privilege;
    }
 
    public boolean getShowAvg() {
-      return m_showAvg;
+      return showAvg;
    }
 
    public boolean getShowCount() {
-      return m_showCount;
+      return showCount;
    }
 
    public boolean getShowSum() {
-      return m_showSum;
+      return showSum;
    }
 
    public String getTitle() {
-      return m_title;
+      return title;
    }
 
    public double getViewOrder() {
-      return m_viewOrder;
+      return viewOrder;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public boolean isAlarm() {
-      return m_alarm;
+      return alarm;
    }
 
    public boolean isPrivilege() {
-      return m_privilege;
+      return privilege;
    }
 
    public boolean isShowAvg() {
-      return m_showAvg;
+      return showAvg;
    }
 
    public boolean isShowCount() {
-      return m_showCount;
+      return showCount;
    }
 
    public boolean isShowSum() {
-      return m_showSum;
+      return showSum;
    }
 
    @Override
    public void mergeAttributes(BusinessItemConfig other) {
-      assertAttributeEquals(other, ENTITY_BUSINESS_ITEM_CONFIG, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_BUSINESS_ITEM_CONFIG, ATTR_ID, id, other.getId());
 
-      m_viewOrder = other.getViewOrder();
+      viewOrder = other.getViewOrder();
 
       if (other.getTitle() != null) {
-         m_title = other.getTitle();
+         title = other.getTitle();
       }
 
-      m_showCount = other.getShowCount();
+      showCount = other.getShowCount();
 
-      m_showAvg = other.getShowAvg();
+      showAvg = other.getShowAvg();
 
-      m_showSum = other.getShowSum();
+      showSum = other.getShowSum();
 
-      m_alarm = other.getAlarm();
+      alarm = other.getAlarm();
 
-      m_privilege = other.getPrivilege();
+      privilege = other.getPrivilege();
    }
 
 }

@@ -9,40 +9,40 @@ import com.dianping.cat.home.dependency.config.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class EdgeConfig extends BaseEntity<EdgeConfig> {
    @Setter
-   private String m_key;
+   private String key;
 
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private String m_from;
+   private String from;
 
    @Setter
-   private String m_to;
+   private String to;
 
    @Setter
-   private int m_warningThreshold;
+   private int warningThreshold;
 
    @Setter
-   private int m_errorThreshold;
+   private int errorThreshold;
 
    @Setter
-   private double m_warningResponseTime;
+   private double warningResponseTime;
 
    @Setter
-   private double m_errorResponseTime;
+   private double errorResponseTime;
 
    @Setter
-   private int m_minCountThreshold = 100;
+   private int minCountThreshold = 100;
 
    public EdgeConfig() {
    }
 
    public EdgeConfig(String key) {
-      m_key = key;
+      this.key = key;
    }
 
    @Override
@@ -66,75 +66,75 @@ public class EdgeConfig extends BaseEntity<EdgeConfig> {
    }
 
    public double getErrorResponseTime() {
-      return m_errorResponseTime;
+      return errorResponseTime;
    }
 
    public int getErrorThreshold() {
-      return m_errorThreshold;
+      return errorThreshold;
    }
 
    public String getFrom() {
-      return m_from;
+      return from;
    }
 
    public String getKey() {
-      return m_key;
+      return key;
    }
 
    public int getMinCountThreshold() {
-      return m_minCountThreshold;
+      return minCountThreshold;
    }
 
    public String getTo() {
-      return m_to;
+      return to;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    public double getWarningResponseTime() {
-      return m_warningResponseTime;
+      return warningResponseTime;
    }
 
    public int getWarningThreshold() {
-      return m_warningThreshold;
+      return warningThreshold;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_key == null ? 0 : m_key.hashCode());
+      hash = hash * 31 + (key == null ? 0 : key.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(EdgeConfig other) {
-      assertAttributeEquals(other, ENTITY_EDGE_CONFIG, ATTR_KEY, m_key, other.getKey());
+      assertAttributeEquals(other, ENTITY_EDGE_CONFIG, ATTR_KEY, key, other.getKey());
 
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
 
       if (other.getFrom() != null) {
-         m_from = other.getFrom();
+         from = other.getFrom();
       }
 
       if (other.getTo() != null) {
-         m_to = other.getTo();
+         to = other.getTo();
       }
 
-      m_warningThreshold = other.getWarningThreshold();
+      warningThreshold = other.getWarningThreshold();
 
-      m_errorThreshold = other.getErrorThreshold();
+      errorThreshold = other.getErrorThreshold();
 
-      m_warningResponseTime = other.getWarningResponseTime();
+      warningResponseTime = other.getWarningResponseTime();
 
-      m_errorResponseTime = other.getErrorResponseTime();
+      errorResponseTime = other.getErrorResponseTime();
 
-      m_minCountThreshold = other.getMinCountThreshold();
+      minCountThreshold = other.getMinCountThreshold();
    }
 
 }

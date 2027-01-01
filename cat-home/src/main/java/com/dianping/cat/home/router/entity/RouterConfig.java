@@ -12,36 +12,36 @@ import com.dianping.cat.home.router.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class RouterConfig extends BaseEntity<RouterConfig> {
    @Setter
-   private String m_backupServer;
+   private String backupServer;
 
    @Setter
-   private int m_backupServerPort;
+   private int backupServerPort;
 
-   private Map<String, DefaultServer> m_defaultServers = new LinkedHashMap<String, DefaultServer>();
+   private Map<String, DefaultServer> defaultServers = new LinkedHashMap<String, DefaultServer>();
 
-   private Map<String, NetworkPolicy> m_networkPolicies = new LinkedHashMap<String, NetworkPolicy>();
+   private Map<String, NetworkPolicy> networkPolicies = new LinkedHashMap<String, NetworkPolicy>();
 
-   private Map<String, ServerGroup> m_serverGroups = new LinkedHashMap<String, ServerGroup>();
+   private Map<String, ServerGroup> serverGroups = new LinkedHashMap<String, ServerGroup>();
 
-   private Map<String, Domain> m_domains = new LinkedHashMap<String, Domain>();
-
-   @Setter
-   private java.util.Date m_startTime;
+   private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
    @Setter
-   private String m_domain;
+   private java.util.Date startTime;
 
    @Setter
-   private java.util.Date m_endTime;
+   private String domain;
+
+   @Setter
+   private java.util.Date endTime;
 
    public RouterConfig() {
    }
 
    public RouterConfig(String domain) {
-      m_domain = domain;
+      this.domain = domain;
    }
 
    @Override
@@ -50,22 +50,22 @@ public class RouterConfig extends BaseEntity<RouterConfig> {
    }
 
    public RouterConfig addDefaultServer(DefaultServer defaultServer) {
-      m_defaultServers.put(defaultServer.getId(), defaultServer);
+      defaultServers.put(defaultServer.getId(), defaultServer);
       return this;
    }
 
    public RouterConfig addDomain(Domain domain) {
-      m_domains.put(domain.getId(), domain);
+      domains.put(domain.getId(), domain);
       return this;
    }
 
    public RouterConfig addNetworkPolicy(NetworkPolicy networkPolicy) {
-      m_networkPolicies.put(networkPolicy.getId(), networkPolicy);
+      networkPolicies.put(networkPolicy.getId(), networkPolicy);
       return this;
    }
 
    public RouterConfig addServerGroup(ServerGroup serverGroup) {
-      m_serverGroups.put(serverGroup.getId(), serverGroup);
+      serverGroups.put(serverGroup.getId(), serverGroup);
       return this;
    }
 
@@ -85,31 +85,31 @@ public class RouterConfig extends BaseEntity<RouterConfig> {
    }
 
    public DefaultServer findDefaultServer(String id) {
-      return m_defaultServers.get(id);
+      return defaultServers.get(id);
    }
 
    public Domain findDomain(String id) {
-      return m_domains.get(id);
+      return domains.get(id);
    }
 
    public NetworkPolicy findNetworkPolicy(String id) {
-      return m_networkPolicies.get(id);
+      return networkPolicies.get(id);
    }
 
    public ServerGroup findServerGroup(String id) {
-      return m_serverGroups.get(id);
+      return serverGroups.get(id);
    }
 
    public Domain findOrCreateDomain(String id) {
-      Domain domain = m_domains.get(id);
+      Domain domain = domains.get(id);
 
       if (domain == null) {
-         synchronized (m_domains) {
-            domain = m_domains.get(id);
+         synchronized (domains) {
+            domain = domains.get(id);
 
             if (domain == null) {
                domain = new Domain(id);
-               m_domains.put(id, domain);
+               domains.put(id, domain);
             }
          }
       }
@@ -118,15 +118,15 @@ public class RouterConfig extends BaseEntity<RouterConfig> {
    }
 
    public NetworkPolicy findOrCreateNetworkPolicy(String id) {
-      NetworkPolicy networkPolicy = m_networkPolicies.get(id);
+      NetworkPolicy networkPolicy = networkPolicies.get(id);
 
       if (networkPolicy == null) {
-         synchronized (m_networkPolicies) {
-            networkPolicy = m_networkPolicies.get(id);
+         synchronized (networkPolicies) {
+            networkPolicy = networkPolicies.get(id);
 
             if (networkPolicy == null) {
                networkPolicy = new NetworkPolicy(id);
-               m_networkPolicies.put(id, networkPolicy);
+               networkPolicies.put(id, networkPolicy);
             }
          }
       }
@@ -135,15 +135,15 @@ public class RouterConfig extends BaseEntity<RouterConfig> {
    }
 
    public ServerGroup findOrCreateServerGroup(String id) {
-      ServerGroup serverGroup = m_serverGroups.get(id);
+      ServerGroup serverGroup = serverGroups.get(id);
 
       if (serverGroup == null) {
-         synchronized (m_serverGroups) {
-            serverGroup = m_serverGroups.get(id);
+         synchronized (serverGroups) {
+            serverGroup = serverGroups.get(id);
 
             if (serverGroup == null) {
                serverGroup = new ServerGroup(id);
-               m_serverGroups.put(id, serverGroup);
+               serverGroups.put(id, serverGroup);
             }
          }
       }
@@ -152,83 +152,83 @@ public class RouterConfig extends BaseEntity<RouterConfig> {
    }
 
    public String getBackupServer() {
-      return m_backupServer;
+      return backupServer;
    }
 
    public int getBackupServerPort() {
-      return m_backupServerPort;
+      return backupServerPort;
    }
 
    public Map<String, DefaultServer> getDefaultServers() {
-      return m_defaultServers;
+      return defaultServers;
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public Map<String, Domain> getDomains() {
-      return m_domains;
+      return domains;
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public Map<String, NetworkPolicy> getNetworkPolicies() {
-      return m_networkPolicies;
+      return networkPolicies;
    }
 
    public Map<String, ServerGroup> getServerGroups() {
-      return m_serverGroups;
+      return serverGroups;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(RouterConfig other) {
-      assertAttributeEquals(other, ENTITY_ROUTER_CONFIG, ATTR_DOMAIN, m_domain, other.getDomain());
+      assertAttributeEquals(other, ENTITY_ROUTER_CONFIG, ATTR_DOMAIN, domain, other.getDomain());
 
       if (other.getBackupServer() != null) {
-         m_backupServer = other.getBackupServer();
+         backupServer = other.getBackupServer();
       }
 
-      m_backupServerPort = other.getBackupServerPort();
+      backupServerPort = other.getBackupServerPort();
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 
    public DefaultServer removeDefaultServer(String id) {
-      return m_defaultServers.remove(id);
+      return defaultServers.remove(id);
    }
 
    public Domain removeDomain(String id) {
-      return m_domains.remove(id);
+      return domains.remove(id);
    }
 
    public NetworkPolicy removeNetworkPolicy(String id) {
-      return m_networkPolicies.remove(id);
+      return networkPolicies.remove(id);
    }
 
    public ServerGroup removeServerGroup(String id) {
-      return m_serverGroups.remove(id);
+      return serverGroups.remove(id);
    }
 
 }

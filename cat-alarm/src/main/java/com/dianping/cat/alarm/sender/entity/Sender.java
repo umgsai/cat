@@ -12,30 +12,30 @@ import com.dianping.cat.alarm.sender.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Sender extends BaseEntity<Sender> {
    @Setter
-   private String m_id;
+   private String id;
 
    @Setter
-   private String m_url;
+   private String url;
 
    @Setter
-   private String m_type;
+   private String type;
 
    @Setter
-   private String m_successCode;
+   private String successCode;
 
    @Setter
-   private boolean m_batchSend;
+   private boolean batchSend;
 
-   private List<Par> m_pars = new ArrayList<Par>();
+   private List<Par> pars = new ArrayList<Par>();
 
    public Sender() {
    }
 
    public Sender(String id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -44,7 +44,7 @@ public class Sender extends BaseEntity<Sender> {
    }
 
    public Sender addPar(Par par) {
-      m_pars.add(par);
+      pars.add(par);
       return this;
    }
 
@@ -64,59 +64,59 @@ public class Sender extends BaseEntity<Sender> {
    }
 
    public boolean getBatchSend() {
-      return m_batchSend;
+      return batchSend;
    }
 
    public String getId() {
-      return m_id;
+      return id;
    }
 
    public List<Par> getPars() {
-      return m_pars;
+      return pars;
    }
 
    public String getSuccessCode() {
-      return m_successCode;
+      return successCode;
    }
 
    public String getType() {
-      return m_type;
+      return type;
    }
 
    public String getUrl() {
-      return m_url;
+      return url;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    public boolean isBatchSend() {
-      return m_batchSend;
+      return batchSend;
    }
 
    @Override
    public void mergeAttributes(Sender other) {
-      assertAttributeEquals(other, ENTITY_SENDER, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_SENDER, ATTR_ID, id, other.getId());
 
       if (other.getUrl() != null) {
-         m_url = other.getUrl();
+         url = other.getUrl();
       }
 
       if (other.getType() != null) {
-         m_type = other.getType();
+         type = other.getType();
       }
 
       if (other.getSuccessCode() != null) {
-         m_successCode = other.getSuccessCode();
+         successCode = other.getSuccessCode();
       }
 
-      m_batchSend = other.getBatchSend();
+      batchSend = other.getBatchSend();
    }
 
 }

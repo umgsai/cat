@@ -9,31 +9,31 @@ import com.dianping.cat.home.heavy.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class HeavyReport extends BaseEntity<HeavyReport> {
    @Setter
-   private String m_domain;
+   private String domain;
 
    @Setter
-   private java.util.Date m_startTime;
+   private java.util.Date startTime;
 
    @Setter
-   private java.util.Date m_endTime;
+   private java.util.Date endTime;
 
    @Setter
-   private HeavySql m_heavySql;
+   private HeavySql heavySql;
 
    @Setter
-   private HeavyCall m_heavyCall;
+   private HeavyCall heavyCall;
 
    @Setter
-   private HeavyCache m_heavyCache;
+   private HeavyCache heavyCache;
 
    public HeavyReport() {
    }
 
    public HeavyReport(String domain) {
-      m_domain = domain;
+      this.domain = domain;
    }
 
    @Override
@@ -57,48 +57,48 @@ public class HeavyReport extends BaseEntity<HeavyReport> {
    }
 
    public String getDomain() {
-      return m_domain;
+      return domain;
    }
 
    public java.util.Date getEndTime() {
-      return m_endTime;
+      return endTime;
    }
 
    public HeavyCache getHeavyCache() {
-      return m_heavyCache;
+      return heavyCache;
    }
 
    public HeavyCall getHeavyCall() {
-      return m_heavyCall;
+      return heavyCall;
    }
 
    public HeavySql getHeavySql() {
-      return m_heavySql;
+      return heavySql;
    }
 
    public java.util.Date getStartTime() {
-      return m_startTime;
+      return startTime;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_domain == null ? 0 : m_domain.hashCode());
+      hash = hash * 31 + (domain == null ? 0 : domain.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(HeavyReport other) {
-      assertAttributeEquals(other, ENTITY_HEAVY_REPORT, ATTR_DOMAIN, m_domain, other.getDomain());
+      assertAttributeEquals(other, ENTITY_HEAVY_REPORT, ATTR_DOMAIN, domain, other.getDomain());
 
       if (other.getStartTime() != null) {
-         m_startTime = other.getStartTime();
+         startTime = other.getStartTime();
       }
 
       if (other.getEndTime() != null) {
-         m_endTime = other.getEndTime();
+         endTime = other.getEndTime();
       }
    }
 

@@ -11,10 +11,10 @@ import lombok.experimental.Accessors;
 
 public class Link extends BaseEntity<Link> {
    @Setter
-   @Accessors(chain = true, prefix = "m_")
-   private String m_url;
+   @Accessors(chain = true)
+   private String url;
 
-   private List<String> m_pars = new ArrayList<String>();
+   private List<String> pars = new ArrayList<String>();
 
    public Link() {
    }
@@ -25,7 +25,7 @@ public class Link extends BaseEntity<Link> {
    }
 
    public Link addPar(String par) {
-      m_pars.add(par);
+      pars.add(par);
       return this;
    }
 
@@ -50,19 +50,19 @@ public class Link extends BaseEntity<Link> {
    }
 
    public List<String> getPars() {
-      return m_pars;
+      return pars;
    }
 
    public String getUrl() {
-      return m_url;
+      return url;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_url == null ? 0 : m_url.hashCode());
-      for (String e : m_pars) {
+      hash = hash * 31 + (url == null ? 0 : url.hashCode());
+      for (String e : pars) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
@@ -73,7 +73,7 @@ public class Link extends BaseEntity<Link> {
    @Override
    public void mergeAttributes(Link other) {
       if (other.getUrl() != null) {
-         m_url = other.getUrl();
+         url = other.getUrl();
       }
    }
 

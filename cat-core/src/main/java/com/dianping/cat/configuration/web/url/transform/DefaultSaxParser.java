@@ -28,17 +28,17 @@ import com.dianping.cat.configuration.web.url.entity.UrlPattern;
 
 public class DefaultSaxParser extends DefaultHandler {
 
-   private DefaultLinker m_linker = new DefaultLinker(true);
+   private DefaultLinker linker = new DefaultLinker(true);
 
-   private DefaultSaxMaker m_maker = new DefaultSaxMaker();
+   private DefaultSaxMaker maker = new DefaultSaxMaker();
 
-   private Stack<String> m_tags = new Stack<String>();
+   private Stack<String> tags = new Stack<String>();
 
-   private Stack<Object> m_objs = new Stack<Object>();
+   private Stack<Object> objs = new Stack<Object>();
 
-   private IEntity<?> m_entity;
+   private IEntity<?> entity;
 
-   private StringBuilder m_text = new StringBuilder();
+   private StringBuilder text = new StringBuilder();
 
    public static UrlPattern parse(InputStream in) throws SAXException, IOException {
       return parseEntity(UrlPattern.class, new InputSource(removeBOM(in)));
@@ -141,80 +141,80 @@ public class DefaultSaxParser extends DefaultHandler {
 
    @Override
    public void characters(char[] ch, int start, int length) throws SAXException {
-      m_text.append(ch, start, length);
+      text.append(ch, start, length);
    }
 
    @Override
    public void endDocument() throws SAXException {
-      m_linker.finish();
+      linker.finish();
    }
 
    @Override
    public void endElement(String uri, String localName, String qName) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         m_objs.pop();
-         m_tags.pop();
+         objs.pop();
+         tags.pop();
 
       }
 
-      m_text.setLength(0);
+      text.setLength(0);
    }
 
    private IEntity<?> getEntity() {
-      return m_entity;
+      return entity;
    }
 
    protected String getText() {
-      return m_text.toString();
+      return text.toString();
    }
 
    private void parseForCode(Code parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForPatternItem(PatternItem parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
-      m_objs.push(parentObj);
-      m_tags.push(qName);
+      objs.push(parentObj);
+      tags.push(qName);
    }
 
    private void parseForUrlPattern(UrlPattern parentObj, String parentTag, String qName, Attributes attributes) throws SAXException {
       if (ENTITY_PATTERN_ITEM.equals(qName)) {
-         PatternItem patternItem = m_maker.buildPatternItem(attributes);
+         PatternItem patternItem = maker.buildPatternItem(attributes);
 
-         m_linker.onPatternItem(parentObj, patternItem);
-         m_objs.push(patternItem);
+         linker.onPatternItem(parentObj, patternItem);
+         objs.push(patternItem);
       } else if (ENTITY_CODE.equals(qName)) {
-         Code code = m_maker.buildCode(attributes);
+         Code code = maker.buildCode(attributes);
 
-         m_linker.onCode(parentObj, code);
-         m_objs.push(code);
+         linker.onCode(parentObj, code);
+         objs.push(code);
       } else {
          throw new SAXException(String.format("Element(%s) is not expected under url-pattern!", qName));
       }
 
-      m_tags.push(qName);
+      tags.push(qName);
    }
 
    private void parseRoot(String qName, Attributes attributes) throws SAXException {
       if (ENTITY_URL_PATTERN.equals(qName)) {
-         UrlPattern urlPattern = m_maker.buildUrlPattern(attributes);
+         UrlPattern urlPattern = maker.buildUrlPattern(attributes);
 
-         m_entity = urlPattern;
-         m_objs.push(urlPattern);
-         m_tags.push(qName);
+         entity = urlPattern;
+         objs.push(urlPattern);
+         tags.push(qName);
       } else if (ENTITY_PATTERN_ITEM.equals(qName)) {
-         PatternItem patternItem = m_maker.buildPatternItem(attributes);
+         PatternItem patternItem = maker.buildPatternItem(attributes);
 
-         m_entity = patternItem;
-         m_objs.push(patternItem);
-         m_tags.push(qName);
+         entity = patternItem;
+         objs.push(patternItem);
+         tags.push(qName);
       } else if (ENTITY_CODE.equals(qName)) {
-         Code code = m_maker.buildCode(attributes);
+         Code code = maker.buildCode(attributes);
 
-         m_entity = code;
-         m_objs.push(code);
-         m_tags.push(qName);
+         entity = code;
+         objs.push(code);
+         tags.push(qName);
       } else {
          throw new SAXException("Unknown root element(" + qName + ") found!");
       }
@@ -223,11 +223,11 @@ public class DefaultSaxParser extends DefaultHandler {
    @Override
    public void startElement(String uri, String localName, String qName, Attributes attributes) throws SAXException {
       if (StringUtils.isEmpty(uri)) {
-         if (m_objs.isEmpty()) { // root
+         if (objs.isEmpty()) { // root
             parseRoot(qName, attributes);
          } else {
-            Object parent = m_objs.peek();
-            String tag = m_tags.peek();
+            Object parent = objs.peek();
+            String tag = tags.peek();
 
             if (parent instanceof UrlPattern) {
                parseForUrlPattern((UrlPattern) parent, tag, qName, attributes);
@@ -240,7 +240,7 @@ public class DefaultSaxParser extends DefaultHandler {
             }
          }
 
-         m_text.setLength(0);
+         text.setLength(0);
         } else {
          throw new SAXException(String.format("Namespace(%s) is not supported by %s.", uri, this.getClass().getName()));
       }

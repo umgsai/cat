@@ -9,24 +9,24 @@ import com.dianping.cat.status.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class MemoryInfo extends BaseEntity<MemoryInfo> {
    @Setter
-   private long m_max;
+   private long max;
 
    @Setter
-   private long m_total;
+   private long total;
 
    @Setter
-   private long m_free;
+   private long free;
 
    @Setter
-   private long m_heapUsage;
+   private long heapUsage;
 
    @Setter
-   private long m_nonHeapUsage;
+   private long nonHeapUsage;
 
-   private List<GcInfo> m_gcs = new ArrayList<GcInfo>();
+   private List<GcInfo> gcs = new ArrayList<GcInfo>();
 
    public MemoryInfo() {
    }
@@ -37,7 +37,7 @@ public class MemoryInfo extends BaseEntity<MemoryInfo> {
    }
 
    public MemoryInfo addGc(GcInfo gc) {
-      m_gcs.add(gc);
+      gcs.add(gc);
       return this;
    }
 
@@ -78,39 +78,39 @@ public class MemoryInfo extends BaseEntity<MemoryInfo> {
    }
 
    public long getFree() {
-      return m_free;
+      return free;
    }
 
    public List<GcInfo> getGcs() {
-      return m_gcs;
+      return gcs;
    }
 
    public long getHeapUsage() {
-      return m_heapUsage;
+      return heapUsage;
    }
 
    public long getMax() {
-      return m_max;
+      return max;
    }
 
    public long getNonHeapUsage() {
-      return m_nonHeapUsage;
+      return nonHeapUsage;
    }
 
    public long getTotal() {
-      return m_total;
+      return total;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (int) (m_max ^ (m_max >>> 32));
-      hash = hash * 31 + (int) (m_total ^ (m_total >>> 32));
-      hash = hash * 31 + (int) (m_free ^ (m_free >>> 32));
-      hash = hash * 31 + (int) (m_heapUsage ^ (m_heapUsage >>> 32));
-      hash = hash * 31 + (int) (m_nonHeapUsage ^ (m_nonHeapUsage >>> 32));
-      for (GcInfo e : m_gcs) {
+      hash = hash * 31 + (int) (max ^ (max >>> 32));
+      hash = hash * 31 + (int) (total ^ (total >>> 32));
+      hash = hash * 31 + (int) (free ^ (free >>> 32));
+      hash = hash * 31 + (int) (heapUsage ^ (heapUsage >>> 32));
+      hash = hash * 31 + (int) (nonHeapUsage ^ (nonHeapUsage >>> 32));
+      for (GcInfo e : gcs) {
          hash = hash * 31 + (e == null ? 0 :e.hashCode());
       }
 
@@ -120,15 +120,15 @@ public class MemoryInfo extends BaseEntity<MemoryInfo> {
 
    @Override
    public void mergeAttributes(MemoryInfo other) {
-      m_max = other.getMax();
+      max = other.getMax();
 
-      m_total = other.getTotal();
+      total = other.getTotal();
 
-      m_free = other.getFree();
+      free = other.getFree();
 
-      m_heapUsage = other.getHeapUsage();
+      heapUsage = other.getHeapUsage();
 
-      m_nonHeapUsage = other.getNonHeapUsage();
+      nonHeapUsage = other.getNonHeapUsage();
    }
 
 }

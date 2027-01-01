@@ -2,17 +2,40 @@ package com.dianping.cat.report;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 
 import java.util.Set;
 
 import org.junit.Test;
 
+import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.helper.JsonBuilder;
 import com.dianping.cat.report.graph.LineChart;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 public class ReportJsonTest {
+	@Test
+	public void transactionNameKeepsNestedJsonKeysAndTransientFields() {
+		TransactionName name = new TransactionName("checkout");
+		assertSame(name, name.setTotalCount(5).setLine99Value(24.5).setTotalPercent(0.5));
+		name.findOrCreateRange(7).setCount(5).setFails(1).setClearDuration(true);
+		JsonBuilder builder = new JsonBuilder();
+		String text = builder.toJson(name);
+		JsonObject json = JsonParser.parseString(text).getAsJsonObject();
+		JsonObject range = json.getAsJsonObject("ranges").getAsJsonObject("7");
+
+		assertEquals("checkout", json.get("id").getAsString());
+		assertEquals(5, json.get("totalCount").getAsLong());
+		assertEquals(24.5, json.get("line99Value").getAsDouble(), 0);
+		assertEquals(7, range.get("value").getAsInt());
+		assertEquals(1, range.get("fails").getAsInt());
+		assertFalse(json.has("totalPercent"));
+		assertFalse(range.has("clearDuration"));
+		TransactionName restored = (TransactionName) builder.parse(text, TransactionName.class);
+		assertEquals(5, restored.findRange(7).getCount());
+	}
+
 	@Test
 	public void logMessageKeepsOriginalFieldNamesAndIdLimit() {
 		LogMsg message = new LogMsg();

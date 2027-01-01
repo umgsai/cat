@@ -9,25 +9,25 @@ import com.dianping.cat.consumer.state.model.IVisitor;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
-@Accessors(chain = true, prefix = "m_")
+@Accessors(chain = true)
 public class Detail extends BaseEntity<Detail> {
    @Setter
-   private Long m_id;
+   private Long id;
 
    @Setter
-   private long m_total;
+   private long total;
 
    @Setter
-   private double m_size;
+   private double size;
 
    @Setter
-   private long m_totalLoss;
+   private long totalLoss;
 
    public Detail() {
    }
 
    public Detail(Long id) {
-      m_id = id;
+      this.id = id;
    }
 
    @Override
@@ -51,39 +51,39 @@ public class Detail extends BaseEntity<Detail> {
    }
 
    public Long getId() {
-      return m_id;
+      return id;
    }
 
    public double getSize() {
-      return m_size;
+      return size;
    }
 
    public long getTotal() {
-      return m_total;
+      return total;
    }
 
    public long getTotalLoss() {
-      return m_totalLoss;
+      return totalLoss;
    }
 
    @Override
    public int hashCode() {
       int hash = 0;
 
-      hash = hash * 31 + (m_id == null ? 0 : m_id.hashCode());
+      hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
    }
 
    @Override
    public void mergeAttributes(Detail other) {
-      assertAttributeEquals(other, ENTITY_DETAIL, ATTR_ID, m_id, other.getId());
+      assertAttributeEquals(other, ENTITY_DETAIL, ATTR_ID, id, other.getId());
 
-      m_total = other.getTotal();
+      total = other.getTotal();
 
-      m_size = other.getSize();
+      size = other.getSize();
 
-      m_totalLoss = other.getTotalLoss();
+      totalLoss = other.getTotalLoss();
    }
 
 }
