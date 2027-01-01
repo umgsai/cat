@@ -31,16 +31,16 @@ import com.dianping.cat.Constants;
 
 public class SortHelper {
 
-	private static DomainComparator s_domainComparator = new DomainComparator();
+	private static DomainComparator domainComparator = new DomainComparator();
 
-	private static IpComparator s_ipComparator = new IpComparator();
+	private static IpComparator ipComparator = new IpComparator();
 
 	public static List<String> sortDomain(Collection<String> strs) {
 		if (strs == null) {
 			return null;
 		} else {
 			List<String> result = new ArrayList<String>(strs);
-			Collections.sort(result, s_domainComparator);
+			Collections.sort(result, domainComparator);
 
 			return result;
 		}
@@ -51,7 +51,7 @@ public class SortHelper {
 			return null;
 		} else {
 			List<String> result = new ArrayList<String>(strs);
-			Collections.sort(result, s_ipComparator);
+			Collections.sort(result, ipComparator);
 
 			return result;
 		}

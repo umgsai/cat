@@ -34,26 +34,26 @@ import lombok.extern.slf4j.Slf4j;
 public class TimerSyncTask implements Task {
 	private static final long DURATION = TimeHelper.ONE_MINUTE;
 
-	private static TimerSyncTask m_instance = new TimerSyncTask();
+	private static TimerSyncTask instance = new TimerSyncTask();
 
-	private static ExecutorService s_threadPool = Threads.forPool().getFixedThreadPool("Cat-ConfigSyncTask", 3);
+	private static ExecutorService threadPool = Threads.forPool().getFixedThreadPool("Cat-ConfigSyncTask", 3);
 
-	private static boolean m_active = false;
+	private static boolean started = false;
 
-	private List<SyncHandler> m_handlers = new ArrayList<SyncHandler>();
+	private List<SyncHandler> handlers = new ArrayList<SyncHandler>();
 
 	public static TimerSyncTask getInstance() {
-		if (!m_active) {
+		if (!started) {
 			synchronized (TimerSyncTask.class) {
-				if (!m_active) {
-					Threads.forGroup("Cat").start(m_instance);
+				if (!started) {
+					Threads.forGroup("Cat").start(instance);
 
-					m_active = true;
+					started = true;
 					log.info("TimerSyncTask started.");
 				}
 			}
 		}
-		return m_instance;
+		return instance;
 	}
 
 	@Override
@@ -65,13 +65,13 @@ public class TimerSyncTask implements Task {
 		synchronized (this) {
 			String name = handler.getName();
 
-			for (int i = m_handlers.size() - 1; i >= 0; i--) {
-				if (name.equals(m_handlers.get(i).getName())) {
-					m_handlers.remove(i);
+			for (int i = handlers.size() - 1; i >= 0; i--) {
+				if (name.equals(handlers.get(i).getName())) {
+					handlers.remove(i);
 				}
 			}
-			m_handlers.add(handler);
-			log.info("Registered timer sync handler, name={}, handlerCount={}.", name, m_handlers.size());
+			handlers.add(handler);
+			log.info("Registered timer sync handler, name={}, handlerCount={}.", name, handlers.size());
 		}
 	}
 
@@ -82,8 +82,8 @@ public class TimerSyncTask implements Task {
 		while (active) {
 			long current = System.currentTimeMillis();
 
-			for (final SyncHandler handler : m_handlers) {
-				s_threadPool.submit(new Runnable() {
+			for (final SyncHandler handler : handlers) {
+				threadPool.submit(new Runnable() {
 
 					@Override
 					public void run() {

@@ -22,45 +22,43 @@ import java.util.ArrayList;
 import java.util.List;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class MessageBlock {
-	private String m_dataFile;
+	private String dataFile;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private byte[] m_data;
+	private byte[] data;
 
-	private List<Integer> m_indexes = new ArrayList<Integer>(32);
+	private List<Integer> indexes = new ArrayList<Integer>(32);
 
-	private List<Integer> m_sizes = new ArrayList<Integer>(32);
+	private List<Integer> sizes = new ArrayList<Integer>(32);
 
 	public MessageBlock(String dataFile) {
-		m_dataFile = dataFile;
+		this.dataFile = dataFile;
 	}
 
 	public void addIndex(int index, int size) {
-		m_indexes.add(index);
-		m_sizes.add(size);
+		indexes.add(index);
+		sizes.add(size);
 	}
 
 	public int getBlockSize() {
-		return m_indexes.size();
+		return indexes.size();
 	}
 
 	public byte[] getData() {
-		return m_data;
+		return data;
 	}
 
 	public String getDataFile() {
-		return m_dataFile;
+		return dataFile;
 	}
 
 	public int getIndex(int index) {
-		return m_indexes.get(index);
+		return indexes.get(index);
 	}
 
 	public int getSize(int index) {
-		return m_sizes.get(index);
+		return sizes.get(index);
 	}
 }

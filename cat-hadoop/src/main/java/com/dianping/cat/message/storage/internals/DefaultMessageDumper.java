@@ -44,36 +44,34 @@ import com.dianping.cat.message.tree.MessageId;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Accessors(prefix = "m_")
 public class DefaultMessageDumper implements MessageDumper {
 	@Setter
-	private BlockDumperManager m_blockDumperManager;
+	private BlockDumperManager blockDumperManager;
 
 	@Setter
-	private BucketManager m_bucketManager;
+	private BucketManager bucketManager;
 
 	@Setter
-	private ServerStatisticManager m_statisticManager;
+	private ServerStatisticManager statisticManager;
 
 	@Setter
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
 	@Setter
-	private MessageProcessorFactory m_messageProcessorFactory;
+	private MessageProcessorFactory messageProcessorFactory;
 
-	private List<BlockingQueue<MessageTree>> m_queues = new ArrayList<BlockingQueue<MessageTree>>();
+	private List<BlockingQueue<MessageTree>> queues = new ArrayList<BlockingQueue<MessageTree>>();
 
-	private List<MessageProcessor> m_processors = new ArrayList<MessageProcessor>();
+	private List<MessageProcessor> processors = new ArrayList<MessageProcessor>();
 
-	private AtomicInteger m_failCount = new AtomicInteger(-1);
+	private AtomicInteger failCount = new AtomicInteger(-1);
 
-	private long m_total;
+	private long total;
 
-	private int m_processThreads;
+	private int processThreads;
 
 	@Override
 	public void awaitTermination(int hour) throws InterruptedException {
@@ -85,11 +83,11 @@ public class DefaultMessageDumper implements MessageDumper {
 			log.info("Finished closing message processor, hour={}, startTime={}.", hour, date);
 
 			log.info("Starting to close dumper manager, hour={}, startTime={}.", hour, date);
-			m_blockDumperManager.close(hour);
+			blockDumperManager.close(hour);
 			log.info("Finished closing dumper manager, hour={}, startTime={}.", hour, date);
 
 			log.info("Starting to close bucket manager, hour={}, startTime={}.", hour, date);
-			m_bucketManager.closeBuckets(hour);
+			bucketManager.closeBuckets(hour);
 			log.info("Finished closing bucket manager, hour={}, startTime={}.", hour, date);
 	}
 
@@ -97,7 +95,7 @@ public class DefaultMessageDumper implements MessageDumper {
 		while (true) {
 			boolean allEmpty = true;
 
-			for (BlockingQueue<MessageTree> queue : m_queues) {
+			for (BlockingQueue<MessageTree> queue : queues) {
 				if (!queue.isEmpty()) {
 					allEmpty = false;
 					break;
@@ -111,25 +109,25 @@ public class DefaultMessageDumper implements MessageDumper {
 			}
 		}
 
-		for (MessageProcessor processor : m_processors) {
+		for (MessageProcessor processor : processors) {
 			processor.shutdown();
 		}
 	}
 
 	private int getIndex(String key) {
-		return (Math.abs(key.hashCode())) % (m_processThreads);
+		return (Math.abs(key.hashCode())) % (processThreads);
 	}
 
 	public void initialize(int hour) {
-		int processThreads = m_configManager.getMessageProcessorThreads();
-		m_processThreads = processThreads;
+		int processThreads = configManager.getMessageProcessorThreads();
+		this.processThreads = processThreads;
 
 		for (int i = 0; i < processThreads; i++) {
 			BlockingQueue<MessageTree> queue = new ArrayBlockingQueue<MessageTree>(10000);
 			MessageProcessor processor = createProcessor(hour, i, queue);
 
-			m_queues.add(queue);
-			m_processors.add(processor);
+			queues.add(queue);
+			processors.add(processor);
 
 			Threads.forGroup("Cat").start(processor);
 		}
@@ -143,31 +141,31 @@ public class DefaultMessageDumper implements MessageDumper {
 		// int index = getIndex(id.getDomain());
 		int index = getIndex(id.getIpAddressInHex());
 
-		BlockingQueue<MessageTree> queue = m_queues.get(index);
+		BlockingQueue<MessageTree> queue = queues.get(index);
 		boolean success = queue.offer(tree);
 
 		if (!success) {
-			m_statisticManager.addMessageDumpLoss(1);
+			statisticManager.addMessageDumpLoss(1);
 
-			if ((m_failCount.incrementAndGet() % 100) == 0) {
-				Cat.logError(new MessageQueueFullException("Error when adding message to queue, fails: " + m_failCount));
+			if ((failCount.incrementAndGet() % 100) == 0) {
+				Cat.logError(new MessageQueueFullException("Error when adding message to queue, fails: " + failCount));
 
-					log.info("Message tree queue is full, failCount={}, index={}.", m_failCount, index);
+					log.info("Message tree queue is full, failCount={}, index={}.", failCount, index);
 				// tree.getBuffer().release();
 			}
 		} else {
-			m_statisticManager.addMessageSize(domain, tree.getBuffer().readableBytes());
+			statisticManager.addMessageSize(domain, tree.getBuffer().readableBytes());
 
-			if ((++m_total) % CatConstants.SUCCESS_COUNT == 0) {
-				m_statisticManager.addMessageDump(CatConstants.SUCCESS_COUNT);
+			if ((++total) % CatConstants.SUCCESS_COUNT == 0) {
+				statisticManager.addMessageDump(CatConstants.SUCCESS_COUNT);
 			}
 		}
 	}
 
 	private MessageProcessor createProcessor(int hour, int index, BlockingQueue<MessageTree> queue) {
-		if (m_messageProcessorFactory == null) {
+		if (messageProcessorFactory == null) {
 			throw new IllegalStateException("MessageProcessorFactory is required.");
 		}
-		return m_messageProcessorFactory.createMessageProcessor(hour, index, queue);
+		return messageProcessorFactory.createMessageProcessor(hour, index, queue);
 	}
 }

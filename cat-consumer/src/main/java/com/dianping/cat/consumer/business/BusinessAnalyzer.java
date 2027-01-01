@@ -54,9 +54,9 @@ public class BusinessAnalyzer extends AbstractMessageAnalyzer<BusinessReport> {
 	@Override
 	public void doCheckpoint(boolean atEnd) {
 		if (atEnd && !isLocalMode()) {
-			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, m_index);
+			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, index);
 		} else {
-			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 		}
 	}
 
@@ -78,7 +78,7 @@ public class BusinessAnalyzer extends AbstractMessageAnalyzer<BusinessReport> {
 
 	@Override
 	protected void loadReports() {
-		reportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+		reportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 	}
 
 	ConfigItem parseValue(Metric metric) {

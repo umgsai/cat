@@ -37,6 +37,8 @@ import com.dianping.cat.message.storage.TokenMapping;
 import com.dianping.cat.Cat;
 import com.dianping.cat.helper.TimeHelper;
 
+import lombok.Setter;
+
 /**
 	* Supports up to 64K tokens mapping from <code>String</code> to <code>int</code>, or reverse by local file system.
 	*/
@@ -45,42 +47,44 @@ public class HdfsTokenMapping implements TokenMapping {
 
 	private static final String MAGIC_CODE = "TokenMapping"; // token mapping
 
-	protected HdfsSystemManager m_manager;
+	@Setter
+	protected HdfsSystemManager fileSystemManager;
 
-	private PathBuilder m_bulider;
+	@Setter
+	private PathBuilder pathBuilder;
 
-	private FSDataInputStream m_file;
+	private FSDataInputStream file;
 
-	private List<String> m_tokens = new ArrayList<String>(1024);
+	private List<String> tokens = new ArrayList<String>(1024);
 
-	private Map<String, Integer> m_map = new HashMap<String, Integer>(1024);
+	private Map<String, Integer> map = new HashMap<String, Integer>(1024);
 
-	private int m_block;
+	private int block;
 
-	private ByteBuf m_data;
+	private ByteBuf data;
 
-	private long m_lastAccessTime;
+	private long lastAccessTime;
 
 	@Override
 	public void close() {
 		try {
-			m_file.close();
+			file.close();
 		} catch (IOException e) {
 			Cat.logError(e);
 		}
 
-		m_tokens.clear();
-		m_map.clear();
+		tokens.clear();
+		map.clear();
 	}
 
 	@Override
 	public String find(int index) throws IOException {
-		int len = m_tokens.size();
+		int len = tokens.size();
 
 		if (index < len) {
-			m_lastAccessTime = System.currentTimeMillis();
+			lastAccessTime = System.currentTimeMillis();
 
-			return m_tokens.get(index);
+			return tokens.get(index);
 		} else {
 			return null;
 		}
@@ -88,11 +92,11 @@ public class HdfsTokenMapping implements TokenMapping {
 
 	@Override
 	public long getLastAccessTime() {
-		return m_lastAccessTime;
+		return lastAccessTime;
 	}
 
 	private void loadFrom(ByteBuf buf, int length) throws IOException {
-		int index = m_map.size();
+		int index = map.size();
 
 		buf.writerIndex(length);
 
@@ -109,8 +113,8 @@ public class HdfsTokenMapping implements TokenMapping {
 
 			String token = new String(data, 0, len, "utf-8");
 
-			m_tokens.add(token);
-			m_map.put(token, index++);
+			tokens.add(token);
+			map.put(token, index++);
 		}
 
 		buf.writerIndex(buf.readerIndex());
@@ -123,42 +127,34 @@ public class HdfsTokenMapping implements TokenMapping {
 
 	@Override
 	public void open(int hour, String ip) throws IOException {
-		String path = m_bulider.getPath(null, new Date(hour * TimeHelper.ONE_HOUR), ip, FileType.TOKEN);
-		FileSystem fs = m_manager.getFileSystem();
-		m_file = fs.open(new Path(path));
+		String path = pathBuilder.getPath(null, new Date(hour * TimeHelper.ONE_HOUR), ip, FileType.TOKEN);
+		FileSystem fs = fileSystemManager.getFileSystem();
+		file = fs.open(new Path(path));
 
-		m_data = Unpooled.buffer(BLOCK_SIZE);
-		m_block = 0;
+		data = Unpooled.buffer(BLOCK_SIZE);
+		block = 0;
 
 		while (true) {
-			m_file.seek(1L * m_block * BLOCK_SIZE);
+			file.seek(1L * block * BLOCK_SIZE);
 
-			int size = m_file.read(m_data.array());
+			int size = file.read(data.array());
 
 			if (size < 0) {
 				break;
 			}
 
-			loadFrom(m_data, size);
-			m_data.clear();
-			m_data.setZero(0, m_data.capacity());
-			m_block++;
+			loadFrom(data, size);
+			data.clear();
+			data.setZero(0, data.capacity());
+			block++;
 		}
 
-		if (m_map.isEmpty()) {
-			m_data.writeShort(MAGIC_CODE.length());
-			m_data.writeBytes(MAGIC_CODE.getBytes());
-			m_tokens.add(MAGIC_CODE);
-			m_map.put(MAGIC_CODE, 0);
+		if (map.isEmpty()) {
+			data.writeShort(MAGIC_CODE.length());
+			data.writeBytes(MAGIC_CODE.getBytes());
+			tokens.add(MAGIC_CODE);
+			map.put(MAGIC_CODE, 0);
 		}
-	}
-
-	public void setFileSystemManager(HdfsSystemManager manager) {
-		m_manager = manager;
-	}
-
-	public void setPathBuilder(PathBuilder bulider) {
-		m_bulider = bulider;
 	}
 
 }

@@ -42,40 +42,39 @@ import com.dianping.cat.message.Event;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class LocalIndex implements Index {
 	private static final int SEGMENT_SIZE = 32 * 1024;
 
-	private PathBuilder m_bulider;
+	@Setter
+	private PathBuilder pathBuilder;
 
-	private TokenMappingManager m_manager;
+	private TokenMappingManager manager;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private ByteBufCache m_bufCache;
+	private ByteBufCache bufCache;
 
-	private TokenMapping m_mapping;
+	private TokenMapping mapping;
 
-	private MessageIdCodec m_codec = new MessageIdCodec();
+	private MessageIdCodec codec = new MessageIdCodec();
 
-	private IndexHelper m_index = new IndexHelper();
+	private IndexHelper index = new IndexHelper();
 
 	@Override
 	public synchronized void close() {
-		if (m_index.isOpen()) {
-			m_index.close();
+		if (index.isOpen()) {
+			index.close();
 		}
 	}
 
 	@Override
 	public synchronized MessageId find(MessageId id) throws IOException {
-		long value = m_index.read(id);
+		long value = index.read(id);
 
 		if (value != 0) {
 			byte[] data = getBytes(value);
 
-			return m_codec.decode(data, id.getHour());
+			return codec.decode(data, id.getHour());
 		} else {
 			return null;
 		}
@@ -105,11 +104,11 @@ public class LocalIndex implements Index {
 	public void initialize(String domain, String ip, int hour) throws IOException {
 		long timestamp = hour * 3600 * 1000L;
 		Date startTime = new Date(timestamp);
-		File indexPath = new File(m_bulider.getPath(domain, startTime, ip, FileType.MAPPING));
+		File indexPath = new File(pathBuilder.getPath(domain, startTime, ip, FileType.MAPPING));
 
 		try {
-			m_index.init(indexPath);
-			m_mapping = m_manager.getTokenMapping(hour, ip);
+			index.init(indexPath);
+			mapping = manager.getTokenMapping(hour, ip);
 		} catch (IOException | RuntimeException e) {
 			close();
 			throw e;
@@ -118,9 +117,9 @@ public class LocalIndex implements Index {
 
 	@Override
 	public synchronized void map(MessageId from, MessageId to) throws IOException {
-		byte[] data = m_codec.encode(to, from.getHour());
+		byte[] data = codec.encode(to, from.getHour());
 
-		m_index.write(from, getLong(data));
+		index.write(from, getLong(data));
 	}
 
 	@Override
@@ -130,12 +129,8 @@ public class LocalIndex implements Index {
 		}
 	}
 
-	public void setPathBuilder(PathBuilder bulider) {
-		m_bulider = bulider;
-	}
-
 	public void setTokenMappingManager(TokenMappingManager manager) {
-		m_manager = manager;
+		this.manager = manager;
 	}
 
 	private class IndexHelper {
@@ -147,61 +142,61 @@ public class LocalIndex implements Index {
 
 		private static final int ENTRY_PER_SEGMENT = SEGMENT_SIZE / BYTE_PER_ENTRY;
 
-		private RandomAccessFile m_file;
+		private RandomAccessFile file;
 
-		private File m_path;
+		private File path;
 
-		private FileChannel m_indexChannel;
+		private FileChannel indexChannel;
 
-		private Header m_header = new Header();
+		private Header header = new Header();
 
-		private Map<String, SegmentCache> m_caches = new LinkedHashMap<String, SegmentCache>();
+		private Map<String, SegmentCache> caches = new LinkedHashMap<String, SegmentCache>();
 
 		private void close() {
-			if (m_header.m_segment != null) {
-				m_header.m_segment.flushAndClose();
+			if (header.segment != null) {
+				header.segment.flushAndClose();
 			}
-			for (SegmentCache cache : m_caches.values()) {
+			for (SegmentCache cache : caches.values()) {
 				cache.close();
 			}
 
 			try {
-				m_indexChannel.force(false);
-				m_indexChannel.close();
+				indexChannel.force(false);
+				indexChannel.close();
 			} catch (IOException e) {
 				Cat.logError(e);
 			}
 
 			try {
-				m_file.close();
+				file.close();
 			} catch (IOException e) {
 				Cat.logError(e);
 			}
 
-			m_file = null;
-			m_caches.clear();
+			file = null;
+			caches.clear();
 		}
 
 		private Segment getSegment(String ip, long id) throws IOException {
-			SegmentCache cache = m_caches.get(ip);
+			SegmentCache cache = caches.get(ip);
 
 			if (cache == null) {
 				cache = new SegmentCache();
-				m_caches.put(ip, cache);
+				caches.put(ip, cache);
 			}
 
 			return cache.findOrCreateNextSegment(id);
 		}
 
 		private void init(File indexPath) throws IOException {
-			m_path = indexPath;
-			m_path.getParentFile().mkdirs();
+			path = indexPath;
+			path.getParentFile().mkdirs();
 
 			// read-write without meta sync
-			m_file = new RandomAccessFile(m_path, "rwd");
-			m_indexChannel = m_file.getChannel();
+			file = new RandomAccessFile(path, "rwd");
+			indexChannel = file.getChannel();
 
-			long size = m_file.length();
+			long size = file.length();
 			int totalHeaders = (int) Math.ceil((size * 1.0 / (ENTRY_PER_SEGMENT * SEGMENT_SIZE)));
 
 			if (totalHeaders == 0) {
@@ -209,17 +204,17 @@ public class LocalIndex implements Index {
 			}
 
 			for (int i = 0; i < totalHeaders; i++) {
-				m_header.load(i);
+				header.load(i);
 			}
 		}
 
 		private boolean isOpen() {
-			return m_file != null;
+			return file != null;
 		}
 
 		private long read(MessageId id) throws IOException {
 			int index = id.getIndex();
-			long position = m_header.getOffset(id.getIpAddressValue(), index, false);
+			long position = header.getOffset(id.getIpAddressValue(), index, false);
 
 			int segmentId = (int) (position / SEGMENT_SIZE);
 			int offset = (int) (position % SEGMENT_SIZE);
@@ -234,9 +229,9 @@ public class LocalIndex implements Index {
 					// ignore it
 				}
 			} else if (position > 0) {
-				m_file.seek(position);
+				file.seek(position);
 
-				long address = m_file.readLong();
+				long address = file.readLong();
 
 				return address;
 			}
@@ -245,7 +240,7 @@ public class LocalIndex implements Index {
 		}
 
 		private void write(MessageId id, long value) throws IOException {
-			long position = m_header.getOffset(id.getIpAddressValue(), id.getIndex(), true);
+			long position = header.getOffset(id.getIpAddressValue(), id.getIndex(), true);
 			long address = position / SEGMENT_SIZE;
 			int offset = (int) (position % SEGMENT_SIZE);
 			Segment segment = getSegment(id.getIpAddressInHex(), address);
@@ -254,30 +249,30 @@ public class LocalIndex implements Index {
 				segment.writeLong(offset, value);
 			} else {
 				Cat.logEvent("Block", "Abnormal:" + id.getDomain(), Event.SUCCESS, null);
-				m_indexChannel.position(position);
+				indexChannel.position(position);
 
 				ByteBuffer buf = ByteBuffer.allocate(8);
 				buf.putLong(value);
 				buf.flip();
-				m_indexChannel.write(buf);
+				indexChannel.write(buf);
 			}
 		}
 
 		private class Header {
-			private Map<Integer, Map<Integer, Integer>> m_table = new LinkedHashMap<Integer, Map<Integer, Integer>>();
+			private Map<Integer, Map<Integer, Integer>> table = new LinkedHashMap<Integer, Map<Integer, Integer>>();
 
-			private int m_nextSegment;
+			private int nextSegment;
 
-			private Segment m_segment;
+			private Segment segment;
 
-			private int m_offset;
+			private int offset;
 
 			private Integer findSegment(int ip, int index, boolean createIfNotExists) throws IOException {
-				Map<Integer, Integer> map = m_table.get(ip);
+				Map<Integer, Integer> map = table.get(ip);
 
 				if (map == null && createIfNotExists) {
 					map = new HashMap<Integer, Integer>();
-					m_table.put(ip, map);
+					table.put(ip, map);
 				}
 
 				Integer segmentId = map == null ? null : map.get(index);
@@ -285,22 +280,22 @@ public class LocalIndex implements Index {
 				if (segmentId == null && createIfNotExists) {
 					long value = (((long) ip) << 32) + index;
 
-					segmentId = m_nextSegment;
+					segmentId = nextSegment;
 					map.put(index, segmentId);
 
-					m_segment.writeLong(m_offset, value);
-					m_offset += 8;
+					segment.writeLong(offset, value);
+					offset += 8;
 
-					m_nextSegment++;
+					nextSegment++;
 
-					if (m_nextSegment % (ENTRY_PER_SEGMENT) == 0) {
+					if (nextSegment % (ENTRY_PER_SEGMENT) == 0) {
 						// last segment is full, create new one
-						m_segment.close();
-						m_segment = new Segment(m_indexChannel, (long) m_nextSegment * SEGMENT_SIZE);
+						segment.close();
+						segment = new Segment(indexChannel, (long) nextSegment * SEGMENT_SIZE);
 
-						m_nextSegment++; // skip self head data
-						m_segment.writeLong(0, -1);
-						m_offset = 8;
+						nextSegment++; // skip self head data
+						segment.writeLong(0, -1);
+						offset = 8;
 					}
 				}
 
@@ -322,23 +317,23 @@ public class LocalIndex implements Index {
 			}
 
 			private void load(int headBlockIndex) throws IOException {
-				// Earlier headers have already been decoded into m_table. Only the last one is writable.
-				if (m_segment != null) {
-					m_segment.recycle();
+				// Earlier headers have already been decoded into the table. Only the last one is writable.
+				if (this.segment != null) {
+					this.segment.recycle();
 				}
-				Segment segment = new Segment(m_indexChannel, (long) headBlockIndex * ENTRY_PER_SEGMENT * SEGMENT_SIZE);
+				Segment segment = new Segment(indexChannel, (long) headBlockIndex * ENTRY_PER_SEGMENT * SEGMENT_SIZE);
 				long magicCode = segment.readLong();
 
 				if (magicCode == 0) {
 					segment.writeLong(0, -1);
 				} else if (magicCode != -1) {
 					segment.recycle();
-					throw new IOException("Invalid index file: " + m_path);
+					throw new IOException("Invalid index file: " + path);
 				}
 
-				m_segment = segment;
-				m_nextSegment = 1 + ENTRY_PER_SEGMENT * headBlockIndex;
-				m_offset = 8;
+				this.segment = segment;
+				nextSegment = 1 + ENTRY_PER_SEGMENT * headBlockIndex;
+				offset = 8;
 
 				int readerIndex = 1;
 
@@ -349,22 +344,22 @@ public class LocalIndex implements Index {
 					readerIndex++;
 
 					if (ip != 0) {
-						Map<Integer, Integer> map = m_table.get(ip);
+						Map<Integer, Integer> map = table.get(ip);
 
 						if (map == null) {
 							map = new HashMap<Integer, Integer>();
-							m_table.put(ip, map);
+							table.put(ip, map);
 						}
 
 						Integer segmentNo = map.get(index);
 
 						if (segmentNo == null) {
-							segmentNo = m_nextSegment++;
+							segmentNo = nextSegment++;
 
 							map.put(index, segmentNo);
 						}
 
-						m_offset += 8;
+						offset += 8;
 					} else {
 						break;
 					}
@@ -373,20 +368,20 @@ public class LocalIndex implements Index {
 		}
 
 		private class Segment {
-			private FileChannel m_segmentChannel;
+			private FileChannel segmentChannel;
 
-			private long m_address;
+			private long address;
 
-			private ByteBuffer m_buf;
+			private ByteBuffer buf;
 
 			private Segment(FileChannel channel, long address) throws IOException {
-				m_segmentChannel = channel;
-				m_address = address;
+				segmentChannel = channel;
+				this.address = address;
 
-				m_buf = m_bufCache.get();
+				buf = bufCache.get();
 				try {
-					m_segmentChannel.read(m_buf, address);
-					m_buf.rewind();
+					segmentChannel.read(buf, address);
+					buf.rewind();
 				} catch (IOException e) {
 					recycle();
 					throw e;
@@ -394,12 +389,12 @@ public class LocalIndex implements Index {
 			}
 
 			private void close() throws IOException {
-				if (m_buf != null) {
+				if (buf != null) {
 					try {
-						m_buf.rewind();
-						while (m_buf.hasRemaining()) {
-							if (m_segmentChannel.write(m_buf, m_address + m_buf.position()) == 0) {
-								throw new IOException("Unable to flush index segment: " + m_path);
+						buf.rewind();
+						while (buf.hasRemaining()) {
+							if (segmentChannel.write(buf, address + buf.position()) == 0) {
+								throw new IOException("Unable to flush index segment: " + path);
 							}
 						}
 					} finally {
@@ -417,63 +412,63 @@ public class LocalIndex implements Index {
 			}
 
 			private void recycle() {
-				m_bufCache.put(m_buf);
-				m_buf = null;
+				bufCache.put(buf);
+				buf = null;
 			}
 
 			private int readInt() throws IOException {
-				return m_buf.getInt();
+				return buf.getInt();
 			}
 
 			private long readLong() throws IOException {
-				return m_buf.getLong();
+				return buf.getLong();
 			}
 
 			private long readLong(int offset) throws IOException {
-				return m_buf.getLong(offset);
+				return buf.getLong(offset);
 			}
 
 			@Override
 			public String toString() {
-				return String.format("%s[address=%s]", getClass().getSimpleName(), m_address);
+				return String.format("%s[address=%s]", getClass().getSimpleName(), address);
 			}
 
 			private void writeLong(int offset, long value) throws IOException {
-				m_buf.putLong(offset, value);
+				buf.putLong(offset, value);
 			}
 		}
 
 		private class SegmentCache {
 			private final static int CACHE_SIZE = 2;
 
-			private long m_maxSegmentId;
+			private long maxSegmentId;
 
-			private Map<Long, Segment> m_latestSegments = new LinkedHashMap<Long, Segment>();
+			private Map<Long, Segment> latestSegments = new LinkedHashMap<Long, Segment>();
 
 			public void close() {
-				for (Segment segment : m_latestSegments.values()) {
+				for (Segment segment : latestSegments.values()) {
 					segment.flushAndClose();
 				}
-				m_latestSegments.clear();
+				latestSegments.clear();
 			}
 
 			public Segment findOrCreateNextSegment(long segmentId) throws IOException {
-				Segment segment = m_latestSegments.get(segmentId);
+				Segment segment = latestSegments.get(segmentId);
 
 				if (segment == null) {
-					if (segmentId > m_maxSegmentId) {
-						if (m_latestSegments.size() >= CACHE_SIZE) {
+					if (segmentId > maxSegmentId) {
+						if (latestSegments.size() >= CACHE_SIZE) {
 							removeOldSegment();
 						}
 
-						segment = new Segment(m_indexChannel, segmentId * SEGMENT_SIZE);
+						segment = new Segment(indexChannel, segmentId * SEGMENT_SIZE);
 
-						m_latestSegments.put(segmentId, segment);
-						m_maxSegmentId = segmentId;
+						latestSegments.put(segmentId, segment);
+						maxSegmentId = segmentId;
 					} else {
-						int duration = (int) (m_maxSegmentId - segmentId);
+						int duration = (int) (maxSegmentId - segmentId);
 						Cat.logEvent("OldSegment", String.valueOf(duration), Event.SUCCESS,
-												String.valueOf(segmentId)	+ ",max:" + String.valueOf(m_maxSegmentId));
+												String.valueOf(segmentId)	+ ",max:" + String.valueOf(maxSegmentId));
 					}
 				}
 
@@ -481,8 +476,8 @@ public class LocalIndex implements Index {
 			}
 
 			private void removeOldSegment() throws IOException {
-				Entry<Long, Segment> first = m_latestSegments.entrySet().iterator().next();
-				Segment segment = m_latestSegments.remove(first.getKey());
+				Entry<Long, Segment> first = latestSegments.entrySet().iterator().next();
+				Segment segment = latestSegments.remove(first.getKey());
 
 				segment.close();
 			}
@@ -510,8 +505,8 @@ public class LocalIndex implements Index {
 			int s1 = (value >> 17) & 0x00007FFF;
 			int s2 = (value >> 2) & 0x00007FFF;
 			int s3 = value & 0x0003;
-			String domain = m_mapping.find(s1);
-			String ipAddressInHex = m_mapping.find(s2);
+			String domain = mapping.find(s1);
+			String ipAddressInHex = mapping.find(s2);
 			int flag = (s3 >> 14) & 0x03;
 			int hour = currentHour + (flag == 3 ? -1 : flag);
 
@@ -519,8 +514,8 @@ public class LocalIndex implements Index {
 		}
 
 		private byte[] encode(MessageId id, int currentHour) throws IOException {
-			int domainIndex = m_mapping.map(id.getDomain());
-			int ipIndex = m_mapping.map(id.getIpAddressInHex());
+			int domainIndex = mapping.map(id.getDomain());
+			int ipIndex = mapping.map(id.getIpAddressInHex());
 			int hour = id.getHour() - currentHour;
 			int seq = id.getIndex();
 			int value = (domainIndex << 17) + (ipIndex << 2) + (hour);

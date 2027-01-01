@@ -55,9 +55,9 @@ public class ProblemAnalyzer extends AbstractMessageAnalyzer<ProblemReport> {
 	@Override
 	public synchronized void doCheckpoint(boolean atEnd) {
 		if (atEnd && !isLocalMode()) {
-			problemReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, m_index);
+			problemReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, index);
 		} else {
-			problemReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+			problemReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 		}
 	}
 
@@ -96,7 +96,7 @@ public class ProblemAnalyzer extends AbstractMessageAnalyzer<ProblemReport> {
 	}
 
 	protected void loadReports() {
-		problemReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+		problemReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 	}
 
 	@Override

@@ -32,24 +32,22 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class HdfsIndexManager {
 
 	@Setter
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
 	@Setter
-	private HdfsSystemManager m_fileSystemManager;
+	private HdfsSystemManager fileSystemManager;
 
 	@Setter
-	private MessageConsumerFinder m_consumerFinder;
+	private MessageConsumerFinder consumerFinder;
 
 	@Setter
-	private IndexFactory m_indexFactory;
+	private IndexFactory indexFactory;
 
-	private Map<String, HdfsIndex> m_buckets = new LinkedHashMap<String, HdfsIndex>() {
+	private Map<String, HdfsIndex> buckets = new LinkedHashMap<String, HdfsIndex>() {
 
 		private static final long serialVersionUID = 1L;
 
@@ -63,12 +61,12 @@ public class HdfsIndexManager {
 	}
 
 	public MessageId loadMessage(MessageId id) {
-		if (m_configManager.isHdfsOn()) {
+		if (configManager.isHdfsOn()) {
 			Transaction t = Cat.newTransaction("Hdfs", getClass().getSimpleName());
 			t.setStatus(Message.SUCCESS);
 
 			try {
-				Set<String> ips = m_consumerFinder.findConsumerIps(id.getDomain(), id.getHour());
+				Set<String> ips = consumerFinder.findConsumerIps(id.getDomain(), id.getHour());
 
 				t.addData(ips.toString());
 
@@ -94,15 +92,15 @@ public class HdfsIndexManager {
 			String key = domain + '-' + ip + '-' + hour;
 
 			try {
-				HdfsIndex bucket = m_buckets.get(key);
+				HdfsIndex bucket = buckets.get(key);
 
 				if (bucket == null) {
-					synchronized (m_buckets) {
-						bucket = m_buckets.get(key);
+					synchronized (buckets) {
+						bucket = buckets.get(key);
 
 						if (bucket == null) {
 							bucket = createIndex(domain, ip, hour);
-							m_buckets.put(key, bucket);
+							buckets.put(key, bucket);
 						}
 					}
 				}
@@ -122,10 +120,10 @@ public class HdfsIndexManager {
 	}
 
 	private HdfsIndex createIndex(String domain, String ip, int hour) throws Exception {
-		if (m_indexFactory == null) {
+		if (indexFactory == null) {
 			throw new IllegalStateException("IndexFactory is required for HDFS message index storage.");
 		}
-		return (HdfsIndex) m_indexFactory.createIndex(domain, ip, hour);
+		return (HdfsIndex) indexFactory.createIndex(domain, ip, hour);
 	}
 
 }

@@ -41,7 +41,6 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class HtmlMessageCodec {
 
@@ -49,20 +48,19 @@ public class HtmlMessageCodec {
 
 	private static final String VERSION = "HT2"; // HTML version 2 since Mar 20, 2013
 
-	private BufferWriter m_writer = new HtmlEncodingBufferWriter();
+	private BufferWriter writer = new HtmlEncodingBufferWriter();
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private String m_logViewPrefix = "/cat/r/m/";
+	private String logViewPrefix = "/cat/r/m/";
 
-	private BufferHelper m_bufferHelper = new BufferHelper(m_writer);
+	private BufferHelper bufferHelper = new BufferHelper(writer);
 
-	private DateHelper m_dateHelper = new DateHelper();
+	private DateHelper dateHelper = new DateHelper();
 
 	public void encode(MessageTree tree, ByteBuf buf) {
 		int count = 0;
 		int index = buf.writerIndex();
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 
 		buf.writeInt(0); // place-holder
 
@@ -83,7 +81,7 @@ public class HtmlMessageCodec {
 	}
 
 	protected int encodeHeader(MessageTree tree, ByteBuf buf) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		StringBuilder sb = new StringBuilder(1024);
 		String parentMessageId = tree.getParentMessageId();
 		String rootMessageId = tree.getRootMessageId();
@@ -110,7 +108,7 @@ public class HtmlMessageCodec {
 
 	protected int encodeLine(MessageTree tree, Message message, ByteBuf buf, char type, Policy policy, int level,
 							LineCounter counter) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		int count = 0;
 
 		if (counter != null) {
@@ -129,9 +127,9 @@ public class HtmlMessageCodec {
 		if (type == 'T' && message instanceof Transaction) {
 			long duration = ((Transaction) message).getDurationInMillis();
 
-			count += helper.write(buf, m_dateHelper.format(message.getTimestamp() + duration));
+			count += helper.write(buf, dateHelper.format(message.getTimestamp() + duration));
 		} else {
-			count += helper.write(buf, m_dateHelper.format(message.getTimestamp()));
+			count += helper.write(buf, dateHelper.format(message.getTimestamp()));
 		}
 
 		count += helper.td2(buf);
@@ -179,7 +177,7 @@ public class HtmlMessageCodec {
 	}
 
 	protected int encodeLogViewLink(MessageTree tree, Message message, ByteBuf buf, int level, LineCounter counter) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		Map<String, String> links = parseLinks(message.getData().toString());
 		int count = 0;
 
@@ -201,7 +199,7 @@ public class HtmlMessageCodec {
 			count += helper.td1(buf);
 			count += helper.nbsp(buf, level * 2); // 2 spaces per level
 			count += helper.write(buf, String.format("<a href=\"%s%s\" onclick=\"return show(this,'%s');\">[:: %s ::]</a>", //
-									m_logViewPrefix, link, link, title));
+									logViewPrefix, link, link, title));
 			count += helper.td2(buf);
 			count += helper.td(buf, "<div id=\"" + link + "\"></div>", "colspan=\"4\"");
 
@@ -258,7 +256,7 @@ public class HtmlMessageCodec {
 	}
 
 	protected int encodeRemoteLink(MessageTree tree, Message message, ByteBuf buf, int level, LineCounter counter) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		int count = 0;
 
 		if (counter != null) {
@@ -276,7 +274,7 @@ public class HtmlMessageCodec {
 		count += helper.nbsp(buf, level * 2); // 2 spaces per level
 
 		count += helper.write(buf, String.format("<a href=\"%s%s\" onclick=\"return show(this,'%s');\">[:: %s ::]</a>", //
-								m_logViewPrefix, link, link, name));
+								logViewPrefix, link, link, name));
 		count += helper.td2(buf);
 		count += helper.td(buf, "<div id=\"" + link + "\"></div>", "colspan=\"4\"");
 		count += helper.tr2(buf);
@@ -329,8 +327,8 @@ public class HtmlMessageCodec {
 	}
 
 	public void setBufferWriter(BufferWriter writer) {
-		m_writer = writer;
-		m_bufferHelper = new BufferHelper(m_writer);
+		this.writer = writer;
+		bufferHelper = new BufferHelper(this.writer);
 	}
 
 	protected static enum Policy {
@@ -357,26 +355,26 @@ public class HtmlMessageCodec {
 	}
 
 	protected static class BufferHelper {
-		private static byte[] TABLE1 = "<table class=\"logview\">".getBytes();
+		private static final byte[] TABLE1 = "<table class=\"logview\">".getBytes();
 
-		private static byte[] TABLE2 = "</table>".getBytes();
+		private static final byte[] TABLE2 = "</table>".getBytes();
 
-		private static byte[] TR1 = "<tr>".getBytes();
+		private static final byte[] TR1 = "<tr>".getBytes();
 
-		private static byte[] TR2 = "</tr>".getBytes();
+		private static final byte[] TR2 = "</tr>".getBytes();
 
-		private static byte[] TD1 = "<td>".getBytes();
+		private static final byte[] TD1 = "<td>".getBytes();
 
-		private static byte[] TD2 = "</td>".getBytes();
+		private static final byte[] TD2 = "</td>".getBytes();
 
-		private static byte[] NBSP = "&nbsp;".getBytes();
+		private static final byte[] NBSP = "&nbsp;".getBytes();
 
-		private static byte[] CRLF = "\r\n".getBytes();
+		private static final byte[] CRLF = "\r\n".getBytes();
 
-		private BufferWriter m_writer;
+		private BufferWriter writer;
 
 		public BufferHelper(BufferWriter writer) {
-			m_writer = writer;
+			this.writer = writer;
 		}
 
 		public int crlf(ByteBuf buf) {
@@ -504,7 +502,7 @@ public class HtmlMessageCodec {
 				data = str.getBytes();
 			}
 
-			return m_writer.writeTo(buf, data);
+			return writer.writeTo(buf, data);
 		}
 	}
 
@@ -514,10 +512,10 @@ public class HtmlMessageCodec {
 	protected static class DateHelper {
 		private static final String DATE_PATTERN = "HH:mm:ss.SSS";
 
-		private BlockingQueue<SimpleDateFormat> m_queue = new ArrayBlockingQueue<SimpleDateFormat>(20);
+		private BlockingQueue<SimpleDateFormat> queue = new ArrayBlockingQueue<SimpleDateFormat>(20);
 
 		public String format(long timestamp) {
-			SimpleDateFormat format = m_queue.poll();
+			SimpleDateFormat format = queue.poll();
 
 			if (format == null) {
 				format = new SimpleDateFormat(DATE_PATTERN);
@@ -527,14 +525,14 @@ public class HtmlMessageCodec {
 			try {
 				return format.format(new Date(timestamp));
 			} finally {
-				if (m_queue.remainingCapacity() > 0) {
-					m_queue.offer(format);
+				if (queue.remainingCapacity() > 0) {
+					queue.offer(format);
 				}
 			}
 		}
 
 		public long parse(String str) {
-			SimpleDateFormat format = m_queue.poll();
+			SimpleDateFormat format = queue.poll();
 
 			if (format == null) {
 				format = new SimpleDateFormat(DATE_PATTERN);
@@ -546,22 +544,22 @@ public class HtmlMessageCodec {
 			} catch (ParseException e) {
 				return -1;
 			} finally {
-				if (m_queue.remainingCapacity() > 0) {
-					m_queue.offer(format);
+				if (queue.remainingCapacity() > 0) {
+					queue.offer(format);
 				}
 			}
 		}
 	}
 
 	protected static class LineCounter {
-		private int m_count;
+		private int count;
 
 		public int getCount() {
-			return m_count;
+			return count;
 		}
 
 		public void inc() {
-			m_count++;
+			count++;
 		}
 	}
 }

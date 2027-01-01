@@ -38,31 +38,29 @@ import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Accessors(prefix = "m_")
 public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSupport implements ModelService<T> {
 	@Setter
-	private RemoteServersManager m_remoteServersManager;
+	private RemoteServersManager remoteServersManager;
 
 	@Setter
-	private ServerConfigManager m_serverConfigManager;
+	private ServerConfigManager serverConfigManager;
 
 	@Setter
-	private String m_host;
+	private String host;
 
-	private String m_name;
-
-	@Setter
-	private int m_port = 2281; // default admin port
+	private String name;
 
 	@Setter
-	private String m_serviceUri = "/cat/r/model";
+	private int port = 2281; // default admin port
+
+	@Setter
+	private String serviceUri = "/cat/r/model";
 
 	public BaseRemoteModelService(String name) {
-		m_name = name;
+		this.name = name;
 	}
 
 	protected abstract T buildModel(String xml) throws SAXException, IOException;
@@ -82,7 +80,7 @@ public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSuppo
 				}
 			}
 		}
-		String url = String.format("http://%s:%s%s/%s/%s/%s?op=xml%s", m_host, m_port, m_serviceUri, m_name,
+		String url = String.format("http://%s:%s%s/%s/%s/%s?op=xml%s", host, port, serviceUri, name,
 		      request.getDomain(), request.getPeriod(), sb.toString());
 
 		return new URL(url);
@@ -90,7 +88,7 @@ public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSuppo
 
 	@Override
 	public String getName() {
-		return m_name;
+		return name;
 	}
 
 	@Override
@@ -132,9 +130,9 @@ public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSuppo
 	public boolean isEligible(ModelRequest request) {
 		ModelPeriod period = request.getPeriod();
 
-		if (m_serverConfigManager.isRemoteServersFixed() && isServersFixed()) {
-			Set<String> servers = m_remoteServersManager.queryServers(request.getDomain(), request.getStartTime());
-			boolean validate = CollectionUtils.isEmpty(servers) || servers.contains(m_host);
+		if (serverConfigManager.isRemoteServersFixed() && isServersFixed()) {
+			Set<String> servers = remoteServersManager.queryServers(request.getDomain(), request.getStartTime());
+			boolean validate = CollectionUtils.isEmpty(servers) || servers.contains(host);
 
 			if (validate) {
 				return !period.isHistorical();
@@ -166,7 +164,7 @@ public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSuppo
 		StringBuilder sb = new StringBuilder(64);
 
 		sb.append(getClass().getSimpleName()).append('[');
-		sb.append("name=").append(m_name);
+		sb.append("name=").append(name);
 		sb.append(']');
 
 		return sb.toString();

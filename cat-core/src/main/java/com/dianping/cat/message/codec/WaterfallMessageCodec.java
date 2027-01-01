@@ -32,7 +32,6 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class WaterfallMessageCodec {
 
@@ -40,11 +39,11 @@ public class WaterfallMessageCodec {
 
 	private static final String VERSION = "WF2"; // Waterfall version 2
 
-	private BufferWriter m_writer = new HtmlEncodingBufferWriter();
+	private BufferWriter writer = new HtmlEncodingBufferWriter();
 
-	private BufferHelper m_bufferHelper = new BufferHelper(m_writer);
+	private BufferHelper bufferHelper = new BufferHelper(writer);
 
-	private String[] m_colors = { "#0066ff", "#006699", "#006633", "#0033ff", "#003399", "#003333" };
+	private String[] colors = { "#0066ff", "#006699", "#006633", "#0033ff", "#003399", "#003333" };
 
 	protected int calculateLines(Transaction t) {
 		int count = 1;
@@ -68,7 +67,7 @@ public class WaterfallMessageCodec {
 		if (message instanceof Transaction) {
 			int count = 0;
 			int index = buf.writerIndex();
-			BufferHelper helper = m_bufferHelper;
+			BufferHelper helper = bufferHelper;
 			Transaction t = (Transaction) message;
 			Locator locator = new Locator();
 			Ruler ruler = new Ruler((int) t.getDurationInMicros());
@@ -94,7 +93,7 @@ public class WaterfallMessageCodec {
 	}
 
 	protected int encodeFooter(MessageTree tree, ByteBuf buf) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		XmlBuilder b = new XmlBuilder();
 		StringBuilder sb = b.getResult();
 
@@ -106,7 +105,7 @@ public class WaterfallMessageCodec {
 	}
 
 	protected int encodeHeader(MessageTree tree, ByteBuf buf, Ruler ruler) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		XmlBuilder b = new XmlBuilder();
 		StringBuilder sb = b.getResult();
 
@@ -143,7 +142,7 @@ public class WaterfallMessageCodec {
 	}
 
 	protected int encodeRemoteCallLine(MessageTree tree, Event event, ByteBuf buf, Locator locator, Ruler ruler) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		XmlBuilder b = new XmlBuilder();
 		StringBuilder sb = b.getResult();
 		int width = 6;
@@ -161,7 +160,7 @@ public class WaterfallMessageCodec {
 	}
 
 	protected int encodeRuler(ByteBuf buf, Locator locator, Ruler ruler) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		XmlBuilder b = new XmlBuilder();
 		StringBuilder sb = b.getResult();
 		PathBuilder p = new PathBuilder();
@@ -223,7 +222,7 @@ public class WaterfallMessageCodec {
 	}
 
 	protected int encodeTransactionLine(MessageTree tree, Transaction t, ByteBuf buf, Locator locator, Ruler ruler) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		XmlBuilder b = new XmlBuilder();
 		int width = 6;
 		int height = 18;
@@ -260,7 +259,7 @@ public class WaterfallMessageCodec {
 			for (int segment : segments) {
 				int w = ruler.calcWidth(segment);
 				String durationInMillis = String.format("%.2f %s", segment / 1000.0 / 1000.0, index == 0 ? t.getName() : "");
-				String color = m_colors[index % m_colors.length];
+				String color = colors[index % colors.length];
 
 				b.tag("rect", "x", rx + 1, "y", y - 15, "width", w, "height", height - 2, "fill", color, "opacity", "0.5");
 				b.tagWithText("text", durationInMillis, "x", rx + 5, "y", y - 3, "font-size", "11", "stroke-width", "0");
@@ -349,31 +348,31 @@ public class WaterfallMessageCodec {
 	}
 
 	public void setBufferWriter(BufferWriter writer) {
-		m_writer = writer;
-		m_bufferHelper = new BufferHelper(m_writer);
+		this.writer = writer;
+		bufferHelper = new BufferHelper(this.writer);
 	}
 
 	protected static class BufferHelper {
-		private static byte[] TABLE1 = "<table class=\"logview\">".getBytes();
+		private static final byte[] TABLE1 = "<table class=\"logview\">".getBytes();
 
-		private static byte[] TABLE2 = "</table>".getBytes();
+		private static final byte[] TABLE2 = "</table>".getBytes();
 
-		private static byte[] TR1 = "<tr>".getBytes();
+		private static final byte[] TR1 = "<tr>".getBytes();
 
-		private static byte[] TR2 = "</tr>".getBytes();
+		private static final byte[] TR2 = "</tr>".getBytes();
 
-		private static byte[] TD1 = "<td>".getBytes();
+		private static final byte[] TD1 = "<td>".getBytes();
 
-		private static byte[] TD2 = "</td>".getBytes();
+		private static final byte[] TD2 = "</td>".getBytes();
 
-		private static byte[] NBSP = "&nbsp;".getBytes();
+		private static final byte[] NBSP = "&nbsp;".getBytes();
 
-		private static byte[] CRLF = "\r\n".getBytes();
+		private static final byte[] CRLF = "\r\n".getBytes();
 
-		private BufferWriter m_writer;
+		private BufferWriter writer;
 
 		public BufferHelper(BufferWriter writer) {
-			m_writer = writer;
+			this.writer = writer;
 		}
 
 		public int crlf(ByteBuf buf) {
@@ -501,33 +500,33 @@ public class WaterfallMessageCodec {
 				data = str.getBytes();
 			}
 
-			return m_writer.writeTo(buf, data);
+			return writer.writeTo(buf, data);
 		}
 	}
 
 	protected static class Locator {
-		private int m_level;
+		private int level;
 
-		private int m_line;
+		private int line;
 
-		private Stack<Boolean> m_last = new Stack<Boolean>();
+		private Stack<Boolean> last = new Stack<Boolean>();
 
-		private Stack<Integer> m_flags = new Stack<Integer>();
+		private Stack<Integer> flags = new Stack<Integer>();
 
 		public void downLevel(boolean atomic) {
-			if (m_level > 0) {
-				boolean last = m_last.peek();
+			if (level > 0) {
+				boolean last = this.last.peek();
 
-				m_flags.pop();
+				flags.pop();
 
 				if (last) {
-					m_flags.push(6); // 00110
+					flags.push(6); // 00110
 				} else {
-					m_flags.push(22); // 10110
+					flags.push(22); // 10110
 				}
 
-				for (int i = 0; i < m_level - 1; i++) {
-					Integer flag = m_flags.get(i);
+				for (int i = 0; i < level - 1; i++) {
+					Integer flag = flags.get(i);
 					int f = flag;
 
 					if (flag == 6) { // 00110
@@ -536,147 +535,146 @@ public class WaterfallMessageCodec {
 						f = 20; // 10100
 					}
 
-					m_flags.set(i, f);
+					flags.set(i, f);
 				}
 			}
 
-			boolean root = m_level == 0;
+			boolean root = level == 0;
 
 			if (atomic) {
 				if (root) {
-					m_flags.push(1); // 00001
+					flags.push(1); // 00001
 				} else {
-					m_flags.push(9); // 01001
+					flags.push(9); // 01001
 				}
 			} else {
 				if (root) {
-					m_flags.push(17); // 10001
+					flags.push(17); // 10001
 				} else {
-					m_flags.push(25); // 11001
+					flags.push(25); // 11001
 				}
 			}
 
-			m_last.push(root ? true : false);
-			m_level++;
+			this.last.push(root ? true : false);
+			level++;
 		}
 
 		public Stack<Integer> getFlags() {
-			return m_flags;
+			return flags;
 		}
 
 		public boolean getLast(int level) {
-			return m_last.get(level);
+			return last.get(level);
 		}
 
 		public int getLevel() {
-			return m_level;
+			return level;
 		}
 
 		public int getLine() {
-			return m_line;
+			return line;
 		}
 
 		public boolean isFirst() {
-			return m_level == 1;
+			return level == 1;
 		}
 
 		public boolean isLast() {
-			return m_last.peek();
+			return last.peek();
 		}
 
 		public void setLast(boolean last) {
-			m_last.pop();
-			m_last.push(last);
+			this.last.pop();
+			this.last.push(last);
 		}
 
 		public void nextLine() {
-			m_line++;
+			line++;
 		}
 
 		@Override
 		public String toString() {
-			return String.format("Locator[level=%s, line=%s, first=%s, last=%s]", m_level, m_line, isFirst(), isLast());
+			return String.format("Locator[level=%s, line=%s, first=%s, last=%s]", level, line, isFirst(), isLast());
 		}
 
 		public void upLevel() {
-			m_level--;
-			m_last.pop();
-			m_flags.pop();
+			level--;
+			last.pop();
+			flags.pop();
 		}
 	}
 
 	protected static class PathBuilder {
-		private int m_marker;
+		private int marker;
 
-		private StringBuilder m_sb = new StringBuilder(64);
+		private StringBuilder sb = new StringBuilder(64);
 
 		public String build() {
-			String result = m_sb.toString();
+			String result = sb.toString();
 
-			m_sb.setLength(0);
+			sb.setLength(0);
 			return result;
 		}
 
 		public PathBuilder h(int deltaX) {
-			m_sb.append(" h").append(deltaX);
+			sb.append(" h").append(deltaX);
 			return this;
 		}
 
 		public PathBuilder m(int deltaX, int deltaY) {
-			m_sb.append(" m").append(deltaX).append(',').append(deltaY);
+			sb.append(" m").append(deltaX).append(',').append(deltaY);
 			return this;
 		}
 
 		public PathBuilder mark() {
-			m_marker = m_sb.length();
+			marker = sb.length();
 			return this;
 		}
 
 		public PathBuilder moveTo(int x, int y) {
-			m_sb.append('M').append(x).append(',').append(y);
+			sb.append('M').append(x).append(',').append(y);
 			return this;
 		}
 
 		public PathBuilder repeat(int count) {
-			int pos = m_sb.length();
+			int pos = sb.length();
 
 			for (int i = 0; i < count; i++) {
-				m_sb.append(m_sb.subSequence(m_marker, pos));
+				sb.append(sb.subSequence(marker, pos));
 			}
 
 			return this;
 		}
 
 		public PathBuilder v(int deltaY) {
-			m_sb.append(" v").append(deltaY);
+			sb.append(" v").append(deltaY);
 			return this;
 		}
 	}
 
-	@Accessors(prefix = "m_")
 	protected static class Ruler {
 		private static final int[] UNITS = { 1, 2, 3, 5 };
 
 		@Setter
-		public int m_width;
+		public int width;
 
-		private int m_maxValue;
+		private int maxValue;
 
-		private int m_unitNum;
+		private int unitNum;
 
-		private int m_unitStep;
-
-		@Setter
-		private int m_height;
+		private int unitStep;
 
 		@Setter
-		private int m_offsetX;
+		private int height;
 
 		@Setter
-		private int m_offsetY;
+		private int offsetX;
+
+		@Setter
+		private int offsetY;
 
 		public Ruler(int maxValue) {
-			m_maxValue = maxValue;
+			this.maxValue = maxValue;
 
 			int e = 1;
 			int value = maxValue;
@@ -687,15 +685,15 @@ public class WaterfallMessageCodec {
 					e *= 10;
 				} else {
 					if (value < 6) {
-						m_unitNum = value;
-						m_unitStep = e;
+						unitNum = value;
+						unitStep = e;
 					} else {
 						for (int unit : UNITS) {
 							int num = (value + unit - 1) / unit;
 
 							if (num >= 6 && num <= 10) {
-								m_unitNum = num;
-								m_unitStep = unit * e;
+								unitNum = num;
+								unitStep = unit * e;
 								break;
 							}
 						}
@@ -707,7 +705,7 @@ public class WaterfallMessageCodec {
 		}
 
 		public int calcWidth(long timeInMicros) {
-			int w = (int) (timeInMicros * getUnit() / m_unitStep / 1000);
+			int w = (int) (timeInMicros * getUnit() / unitStep / 1000);
 
 			if (w == 0 && timeInMicros > 0) {
 				w = 1;
@@ -717,62 +715,62 @@ public class WaterfallMessageCodec {
 		}
 
 		public int calcX(long timeInMillis) {
-			int w = (int) (timeInMillis * getUnit() / m_unitStep);
+			int w = (int) (timeInMillis * getUnit() / unitStep);
 
 			if (w == 0 && timeInMillis > 0) {
 				w = 1;
 			}
 
-			return w + m_offsetX;
+			return w + offsetX;
 		}
 
 		public int getHeight() {
-			return m_height;
+			return height;
 		}
 
 		public int getMaxValue() {
-			return m_maxValue;
+			return maxValue;
 		}
 
 		public int getOffsetX() {
-			return m_offsetX;
+			return offsetX;
 		}
 
 		public int getOffsetY() {
-			return m_offsetY;
+			return offsetY;
 		}
 
 		public double getUnit() {
-			return (m_width - m_offsetX - 20) * 1.0 / m_unitNum;
+			return (width - offsetX - 20) * 1.0 / unitNum;
 		}
 
 		public int getUnitNum() {
-			return m_unitNum;
+			return unitNum;
 		}
 
 		public int getUnitStep() {
-			return m_unitStep;
+			return unitStep;
 		}
 
 		public int getWidth() {
-			return m_width;
+			return width;
 		}
 
 		@Override
 		public String toString() {
-			return String.format("[%s, %s, %s]", m_maxValue, m_unitNum, m_unitStep);
+			return String.format("[%s, %s, %s]", maxValue, unitNum, unitStep);
 		}
 	}
 
 	protected static class XmlBuilder {
-		private boolean m_compact;
+		private boolean compact;
 
-		private int m_level;
+		private int level;
 
-		private StringBuilder m_sb = new StringBuilder(8192);
+		private StringBuilder sb = new StringBuilder(8192);
 
 		public XmlBuilder add(String text) {
-			m_sb.append(text);
+			sb.append(text);
 			return this;
 		}
 
@@ -803,7 +801,7 @@ public class WaterfallMessageCodec {
 				}
 
 				if ((flag & 1) != 0) { // 00001
-					m_sb.append("<circle cx=\"").append(cx).append("\" cy=\"").append(cy).append("\" r=\"").append(r)
+					sb.append("<circle cx=\"").append(cx).append("\" cy=\"").append(cy).append("\" r=\"").append(r)
 											.append("\" stroke=\"red\" fill=\"white\"/>");
 				}
 
@@ -813,21 +811,21 @@ public class WaterfallMessageCodec {
 
 		public XmlBuilder element(String name, String value) {
 			indent();
-			m_sb.append('<').append(name).append('>');
-			m_sb.append(value);
-			m_sb.append("</").append(name).append(">");
+			sb.append('<').append(name).append('>');
+			sb.append(value);
+			sb.append("</").append(name).append(">");
 			newLine();
 			return this;
 		}
 
 		public StringBuilder getResult() {
-			return m_sb;
+			return sb;
 		}
 
 		public XmlBuilder indent() {
-			if (!m_compact) {
-				for (int i = m_level - 1; i >= 0; i--) {
-					m_sb.append("  ");
+			if (!compact) {
+				for (int i = level - 1; i >= 0; i--) {
+					sb.append("  ");
 				}
 			}
 
@@ -835,7 +833,7 @@ public class WaterfallMessageCodec {
 		}
 
 		public XmlBuilder newLine() {
-			m_sb.append("\r\n");
+			sb.append("\r\n");
 			return this;
 		}
 
@@ -846,7 +844,7 @@ public class WaterfallMessageCodec {
 		public XmlBuilder tag1(String name, Object... attributes) {
 			indent();
 
-			m_sb.append('<').append(name);
+			sb.append('<').append(name);
 
 			int len = attributes.length;
 			for (int i = 0; i < len; i += 2) {
@@ -854,20 +852,20 @@ public class WaterfallMessageCodec {
 				Object val = attributes[i + 1];
 
 				if (val != null) {
-					m_sb.append(' ').append(key).append("=\"").append(val).append('"');
+					sb.append(' ').append(key).append("=\"").append(val).append('"');
 				}
 			}
 
-			m_sb.append(">");
+			sb.append(">");
 			newLine();
-			m_level++;
+			level++;
 			return this;
 		}
 
 		public XmlBuilder tag2(String name) {
-			m_level--;
+			level--;
 			indent();
-			m_sb.append("</").append(name).append(">");
+			sb.append("</").append(name).append(">");
 			newLine();
 			return this;
 		}
@@ -875,7 +873,7 @@ public class WaterfallMessageCodec {
 		public XmlBuilder tagWithText(String name, Object text, Object... attributes) {
 			indent();
 
-			m_sb.append('<').append(name);
+			sb.append('<').append(name);
 
 			int len = attributes.length;
 			for (int i = 0; i < len; i += 2) {
@@ -883,14 +881,14 @@ public class WaterfallMessageCodec {
 				Object val = attributes[i + 1];
 
 				if (val != null) {
-					m_sb.append(' ').append(key).append("=\"").append(val).append('"');
+					sb.append(' ').append(key).append("=\"").append(val).append('"');
 				}
 			}
 
 			if (text == null) {
-				m_sb.append("/>");
+				sb.append("/>");
 			} else {
-				m_sb.append('>').append(text).append("</").append(name).append('>');
+				sb.append('>').append(text).append("</").append(name).append('>');
 			}
 
 			newLine();

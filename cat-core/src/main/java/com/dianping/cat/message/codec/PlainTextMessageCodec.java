@@ -64,11 +64,11 @@ public class PlainTextMessageCodec implements MessageCodec {
 
 	private static final byte LF = '\n'; // line feed character
 
-	private BufferWriter m_writer = new EscapingBufferWriter();
+	private BufferWriter writer = new EscapingBufferWriter();
 
-	private BufferHelper m_bufferHelper = new BufferHelper(m_writer);
+	private BufferHelper bufferHelper = new BufferHelper(writer);
 
-	private DateHelper m_dateHelper = new DateHelper();
+	private DateHelper dateHelper = new DateHelper();
 
 	public static String encodeTree(MessageTree tree) {
 		String result = "";
@@ -110,7 +110,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 	}
 
 	protected void decodeHeader(Context ctx, MessageTree tree) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		String id = helper.read(ctx, TAB);
 		String domain = helper.read(ctx, TAB);
 		String hostName = helper.read(ctx, TAB);
@@ -141,7 +141,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 
 	protected Message decodeLine(Context ctx, DefaultTransaction parent, Stack<DefaultTransaction> stack,
 	      MessageTree tree) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		byte identifier = ctx.getBuffer().readByte();
 		String timestamp = helper.read(ctx, TAB);
 		String type = helper.read(ctx, TAB);
@@ -154,7 +154,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 			tree.findOrCreateTransactions().add(transaction);
 
 			helper.read(ctx, LF); // get rid of line feed
-			transaction.setTimestamp(m_dateHelper.parse(timestamp));
+			transaction.setTimestamp(dateHelper.parse(timestamp));
 
 			if (parent != null) {
 				parent.addChild(transaction);
@@ -172,7 +172,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 			String data = helper.read(ctx, TAB);
 
 			helper.read(ctx, LF); // get rid of line feed
-			tran.setTimestamp(m_dateHelper.parse(timestamp));
+			tran.setTimestamp(dateHelper.parse(timestamp));
 			tran.setStatus(status);
 			tran.addData(data);
 			tran.setCompleted();
@@ -207,7 +207,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 			String eventData = helper.read(ctx, TAB);
 
 			helper.read(ctx, LF); // get rid of line feed
-			event.setTimestamp(m_dateHelper.parse(timestamp));
+			event.setTimestamp(dateHelper.parse(timestamp));
 			event.setStatus(eventStatus);
 			event.addData(eventData);
 			event.setCompleted();
@@ -229,7 +229,6 @@ public class PlainTextMessageCodec implements MessageCodec {
 			// String metricData = helper.read(ctx, TAB);
 
 			// helper.read(ctx, LF); // get rid of line feed
-			// metric.setTimestamp(m_dateHelper.parse(timestamp));
 			// metric.setStatus(metricStatus);
 			// metric.addData(metricData);
 
@@ -245,7 +244,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 			String traceData = helper.read(ctx, TAB);
 
 			helper.read(ctx, LF); // get rid of line feed
-			trace.setTimestamp(m_dateHelper.parse(timestamp));
+			trace.setTimestamp(dateHelper.parse(timestamp));
 			trace.setStatus(traceStatus);
 			trace.addData(traceData);
 			trace.setCompleted();
@@ -265,7 +264,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 			String heartbeatData = helper.read(ctx, TAB);
 
 			helper.read(ctx, LF); // get rid of line feed
-			heartbeat.setTimestamp(m_dateHelper.parse(timestamp));
+			heartbeat.setTimestamp(dateHelper.parse(timestamp));
 			heartbeat.setStatus(heartbeatStatus);
 			heartbeat.addData(heartbeatData);
 			heartbeat.setCompleted();
@@ -316,7 +315,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 	}
 
 	protected int encodeHeader(MessageTree tree, ByteBuf buf) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		int count = 0;
 
 		count += helper.write(buf, VERSION);
@@ -346,7 +345,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 	}
 
 	protected int encodeLine(Message message, ByteBuf buf, char type, Policy policy) {
-		BufferHelper helper = m_bufferHelper;
+		BufferHelper helper = bufferHelper;
 		int count = 0;
 
 		count += helper.write(buf, (byte) type);
@@ -354,9 +353,9 @@ public class PlainTextMessageCodec implements MessageCodec {
 		if (type == 'T' && message instanceof Transaction) {
 			long duration = ((Transaction) message).getDurationInMillis();
 
-			count += helper.write(buf, m_dateHelper.format(message.getTimestamp() + duration));
+			count += helper.write(buf, dateHelper.format(message.getTimestamp() + duration));
 		} else {
-			count += helper.write(buf, m_dateHelper.format(message.getTimestamp()));
+			count += helper.write(buf, dateHelper.format(message.getTimestamp()));
 		}
 
 		count += helper.write(buf, TAB);
@@ -427,8 +426,8 @@ public class PlainTextMessageCodec implements MessageCodec {
 	}
 
 	protected void setBufferWriter(BufferWriter writer) {
-		m_writer = writer;
-		m_bufferHelper = new BufferHelper(m_writer);
+		this.writer = writer;
+		bufferHelper = new BufferHelper(this.writer);
 	}
 
 	protected static enum Policy {
@@ -455,10 +454,10 @@ public class PlainTextMessageCodec implements MessageCodec {
 	}
 
 	protected static class BufferHelper {
-		private BufferWriter m_writer;
+		private BufferWriter writer;
 
 		public BufferHelper(BufferWriter writer) {
-			m_writer = writer;
+			this.writer = writer;
 		}
 
 		public String read(Context ctx, byte separator) {
@@ -560,27 +559,27 @@ public class PlainTextMessageCodec implements MessageCodec {
 				data = str.getBytes();
 			}
 
-			return m_writer.writeTo(buf, data);
+			return writer.writeTo(buf, data);
 		}
 	}
 
 	public static class Context {
 		@Setter
-		@Accessors(chain = true, prefix = "m_")
-		private ByteBuf m_buffer;
+		@Accessors(chain = true)
+		private ByteBuf buffer;
 
-		private char[] m_data;
+		private char[] data;
 
 		public Context() {
-			m_data = new char[1024 * 1024];
+			data = new char[1024 * 1024];
 		}
 
 		public ByteBuf getBuffer() {
-			return m_buffer;
+			return buffer;
 		}
 
 		public char[] getData() {
-			return m_data;
+			return data;
 		}
 	}
 
@@ -588,12 +587,12 @@ public class PlainTextMessageCodec implements MessageCodec {
 	 * Thread safe date helper class. DateFormat is NOT thread safe.
 	 */
 	protected static class DateHelper {
-		private BlockingQueue<SimpleDateFormat> m_formats = new ArrayBlockingQueue<SimpleDateFormat>(20);
+		private BlockingQueue<SimpleDateFormat> formats = new ArrayBlockingQueue<SimpleDateFormat>(20);
 
-		private Map<String, Long> m_map = new ConcurrentHashMap<String, Long>();
+		private Map<String, Long> map = new ConcurrentHashMap<String, Long>();
 
 		public String format(long timestamp) {
-			SimpleDateFormat format = m_formats.poll();
+			SimpleDateFormat format = formats.poll();
 
 			if (format == null) {
 				format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS");
@@ -603,8 +602,8 @@ public class PlainTextMessageCodec implements MessageCodec {
 			try {
 				return format.format(new Date(timestamp));
 			} finally {
-				if (m_formats.remainingCapacity() > 0) {
-					m_formats.offer(format);
+				if (formats.remainingCapacity() > 0) {
+					formats.offer(format);
 				}
 			}
 		}
@@ -612,7 +611,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 		public long parse(String str) {
 			int len = str.length();
 			String date = str.substring(0, 10);
-			Long baseline = m_map.get(date);
+			Long baseline = map.get(date);
 
 			if (baseline == null) {
 				try {
@@ -620,7 +619,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 
 					format.setTimeZone(TimeZone.getTimeZone("GMT+8"));
 					baseline = format.parse(date).getTime();
-					m_map.put(date, baseline);
+					map.put(date, baseline);
 				} catch (ParseException e) {
 					return -1;
 				}

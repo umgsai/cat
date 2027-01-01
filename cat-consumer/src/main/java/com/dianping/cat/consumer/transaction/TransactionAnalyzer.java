@@ -113,27 +113,27 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 		Transaction t = Cat.newTransaction("CleanUpTransactionReports", minute);
 
 		try {
-			Set<String> domains = transactionReportManager.getDomains(m_startTime);
+			Set<String> domains = transactionReportManager.getDomains(startTime);
 
-			m_computer.setMaxDurationMinute(m_serverConfigManager.getTpValueExpireMinute());
+			m_computer.setMaxDurationMinute(serverConfigManager.getTpValueExpireMinute());
 
 			for (String domain : domains) {
 				Transaction tran = Cat.newTransaction("CleanUpTransaction", minute);
 
 				tran.addData("domain", domain);
 
-				TransactionReportCountFilter visitor = new TransactionReportCountFilter(m_serverConfigManager.getMaxTypeThreshold(),
-										atomicMessageConfigManager.getMaxNameThreshold(domain), m_serverConfigManager.getTypeNameLengthLimit());
+				TransactionReportCountFilter visitor = new TransactionReportCountFilter(serverConfigManager.getMaxTypeThreshold(),
+										atomicMessageConfigManager.getMaxNameThreshold(domain), serverConfigManager.getTypeNameLengthLimit());
 
 				try {
-					TransactionReport transactionReport = transactionReportManager.getHourlyReport(m_startTime, domain, false);
+					TransactionReport transactionReport = transactionReportManager.getHourlyReport(startTime, domain, false);
 
 					m_computer.visitTransactionReport(transactionReport);
 					visitor.visitTransactionReport(transactionReport);
 					tran.success();
 				} catch (Exception e) {
 					try {
-						TransactionReport transactionReport = transactionReportManager.getHourlyReport(m_startTime, domain, false);
+						TransactionReport transactionReport = transactionReportManager.getHourlyReport(startTime, domain, false);
 
 						m_computer.visitTransactionReport(transactionReport);
 						visitor.visitTransactionReport(transactionReport);
@@ -227,9 +227,9 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 	@Override
 	public synchronized void doCheckpoint(boolean atEnd) {
 		if (atEnd && !isLocalMode()) {
-			transactionReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, m_index);
+			transactionReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, index);
 		} else {
-			transactionReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+			transactionReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 		}
 	}
 
@@ -333,7 +333,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 	public void initialize(long startTime, long duration, long extraTime) {
 		super.initialize(startTime, duration, extraTime);
 
-		m_typeCountLimit = m_serverConfigManager.getMaxTypeThreshold();
+		m_typeCountLimit = serverConfigManager.getMaxTypeThreshold();
 
 		final long current = System.currentTimeMillis();
 
@@ -353,7 +353,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 
 	@Override
 	protected void loadReports() {
-		transactionReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+		transactionReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 	}
 
 	private void mergeMap(Map<Integer, AllDuration> allDurations, Map<Integer, Integer> other) {
@@ -607,7 +607,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 
 		TransactionReport report = transactionReportManager.getHourlyReport(period, domain, false);
 
-		m_computer.setMaxDurationMinute(m_serverConfigManager.getTpValueExpireMinute());
+		m_computer.setMaxDurationMinute(serverConfigManager.getTpValueExpireMinute());
 
 		if (period == current) {
 			report.accept(m_computer.setDuration(remainder / 1000.0));

@@ -29,6 +29,18 @@ import com.dianping.cat.report.ReportManager;
 public class AbstractMessageAnalyzerTest {
 
 	@Test
+	public void initializationPreservesAnalyzerPartitionAndWindow() {
+		MockAnalyzer analyzer = new MockAnalyzer();
+		analyzer.setIndex(3);
+		analyzer.initialize(1738368000000L, 3600000L, 180000L);
+
+		Assert.assertEquals(3, analyzer.index);
+		Assert.assertEquals(1738368000000L, analyzer.getStartTime());
+		Assert.assertEquals(3600000L, analyzer.duration);
+		Assert.assertEquals(180000L, analyzer.getExtraTime());
+	}
+
+	@Test
 	public void testTimeOut() throws InterruptedException {
 		int queueSize = 1000;
 		MessageQueue queue = new DefaultMessageQueue(queueSize);

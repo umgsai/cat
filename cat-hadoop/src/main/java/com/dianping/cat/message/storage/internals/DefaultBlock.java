@@ -42,36 +42,36 @@ public class DefaultBlock implements Block {
 
 	private static final int MAX_SIZE = 256 * 1024;
 
-	private String m_domain;
+	private String domain;
 
-	private int m_hour;
+	private int hour;
 
-	private ByteBuf m_data;
+	private ByteBuf data;
 
-	private int m_offset;
+	private int offset;
 
-	private Map<MessageId, Integer> m_offsets = new LinkedHashMap<MessageId, Integer>();
+	private Map<MessageId, Integer> offsets = new LinkedHashMap<MessageId, Integer>();
 
-	private volatile OutputStream m_out;
+	private volatile OutputStream out;
 
-	private volatile boolean m_isFlush;
+	private volatile boolean isFlush;
 
 	public DefaultBlock(MessageId id, int offset, byte[] data) {
-		m_offsets.put(id, offset);
-		m_data = data == null ? null : Unpooled.wrappedBuffer(data);
+		offsets.put(id, offset);
+		this.data = data == null ? null : Unpooled.wrappedBuffer(data);
 	}
 
 	public DefaultBlock(String domain, int hour) {
-		m_domain = domain;
-		m_hour = hour;
-		m_data = Unpooled.buffer(8 * 1024);
-		m_out = createOutputSteam(m_data);
+		this.domain = domain;
+		this.hour = hour;
+		data = Unpooled.buffer(8 * 1024);
+		out = createOutputSteam(data);
 	}
 
 	@Override
 	public void clear() {
-		m_data = null;
-		m_offsets.clear();
+		data = null;
+		offsets.clear();
 	}
 
 	private InputStream createInputSteam(ByteBuf buf) {
@@ -94,14 +94,14 @@ public class DefaultBlock implements Block {
 
 	@Override
 	public ByteBuf find(MessageId id) {
-		Integer offset = m_offsets.get(id);
+		Integer offset = offsets.get(id);
 
 		if (offset != null) {
-			m_isFlush = true;
+			isFlush = true;
 
 			finish();
 
-			ByteBuf copyData = Unpooled.copiedBuffer(m_data);
+			ByteBuf copyData = Unpooled.copiedBuffer(data);
 			DataInputStream in = new DataInputStream(createInputSteam(copyData));
 
 			try {
@@ -134,11 +134,11 @@ public class DefaultBlock implements Block {
 	@Override
 	public synchronized void finish() {
 		try {
-			if (m_out != null) {
-				synchronized (m_out) {
-					m_out.flush();
-					m_out.close();
-					m_out = null;
+			if (out != null) {
+				synchronized (out) {
+					out.flush();
+					out.close();
+					out = null;
 				}
 			}
 		} catch (Exception e) {
@@ -148,37 +148,37 @@ public class DefaultBlock implements Block {
 
 	@Override
 	public ByteBuf getData() throws IOException {
-		return m_data;
+		return data;
 	}
 
 	@Override
 	public String getDomain() {
-		return m_domain;
+		return domain;
 	}
 
 	@Override
 	public int getHour() {
-		return m_hour;
+		return hour;
 	}
 
 	@Override
 	public Map<MessageId, Integer> getOffsets() {
-		return m_offsets;
+		return offsets;
 	}
 
 	@Override
 	public boolean isFull() {
-		return m_offset >= MAX_SIZE || m_isFlush;
+		return offset >= MAX_SIZE || isFlush;
 	}
 
 	@Override
 	public void pack(MessageId id, ByteBuf buf) throws IOException {
-		synchronized (m_out) {
+		synchronized (out) {
 			int len = buf.readableBytes();
 
-			buf.readBytes(m_out, len);
-			m_offsets.put(id, m_offset);
-			m_offset += len;
+			buf.readBytes(out, len);
+			offsets.put(id, offset);
+			offset += len;
 		}
 	}
 
@@ -186,12 +186,12 @@ public class DefaultBlock implements Block {
 	public ByteBuf unpack(MessageId id) throws IOException {
 		ByteBuf buf;
 
-		if (m_data == null) {
+		if (this.data == null) {
 			return null;
 		}
 
-		InputStream snappyIn = createInputSteam(m_data);
-		Integer offset = m_offsets.get(id);
+		InputStream snappyIn = createInputSteam(this.data);
+		Integer offset = offsets.get(id);
 
 		if (snappyIn == null || offset == null) {
 			return null;

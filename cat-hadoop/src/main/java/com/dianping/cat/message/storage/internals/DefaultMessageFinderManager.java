@@ -31,17 +31,17 @@ import com.dianping.cat.message.tree.MessageId;
 
 public class DefaultMessageFinderManager implements MessageFinderManager {
 
-	private Map<Integer, List<MessageFinder>> m_map = new HashMap<Integer, List<MessageFinder>>();
+	private Map<Integer, List<MessageFinder>> map = new HashMap<Integer, List<MessageFinder>>();
 
 	@Override
 	public synchronized void close(int hour) {
-		m_map.remove(hour);
+		map.remove(hour);
 	}
 
 	@Override
 	public ByteBuf find(MessageId id) {
 		int hour = id.getHour();
-		List<MessageFinder> finders = m_map.get(hour);
+		List<MessageFinder> finders = map.get(hour);
 
 		if (finders != null) {
 			for (MessageFinder finder : finders) {
@@ -58,16 +58,16 @@ public class DefaultMessageFinderManager implements MessageFinderManager {
 
 	@Override
 	public void register(int hour, MessageFinder finder) {
-		List<MessageFinder> finders = m_map.get(hour);
+		List<MessageFinder> finders = map.get(hour);
 
 		if (finders == null) {
-			synchronized (m_map) {
-				finders = m_map.get(hour);
+			synchronized (map) {
+				finders = map.get(hour);
 
 				if (finders == null) {
 					finders = new ArrayList<MessageFinder>();
 
-					m_map.put(hour, finders);
+					map.put(hour, finders);
 				}
 			}
 		}

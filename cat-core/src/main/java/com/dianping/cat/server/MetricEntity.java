@@ -24,77 +24,75 @@ import java.util.Map;
 import com.dianping.cat.Constants;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class MetricEntity {
 
 	@Setter
-	private String m_category;
+	private String category;
 
 	@Setter
-	private String m_measure;
+	private String measure;
 
 	@Setter
-	private long m_timestamp;
+	private long timestamp;
 
 	@Setter
-	private Map<String, String> m_tags = new HashMap<String, String>();
+	private Map<String, String> tags = new HashMap<String, String>();
 
 	@Setter
-	private Map<String, Object> m_fields = new HashMap<String, Object>();
+	private Map<String, Object> fields = new HashMap<String, Object>();
 
 	public MetricEntity(String category, String measure, String endPoint, long timestamp) {
-		m_category = category;
-		m_measure = measure;
-		m_timestamp = timestamp;
+		this.category = category;
+		this.measure = measure;
+		this.timestamp = timestamp;
 
-		m_tags.put(Constants.END_POINT, endPoint);
+		tags.put(Constants.END_POINT, endPoint);
 	}
 
 	public void addField(String field, Object value) {
-		m_fields.put(field, value);
+		fields.put(field, value);
 	}
 
 	public void addFields(Map<String, Object> fields) {
-		m_fields.putAll(fields);
+		this.fields.putAll(fields);
 	}
 
 	public void addTag(String tag, String value) {
-		m_tags.put(tag, value);
+		tags.put(tag, value);
 	}
 
 	public void addTags(Map<String, String> tags) {
-		m_tags.putAll(tags);
+		this.tags.putAll(tags);
 	}
 
 	public String getCategory() {
-		return m_category;
+		return category;
 	}
 
 	public String getEndPoint() {
-		return m_tags.get(Constants.END_POINT);
+		return tags.get(Constants.END_POINT);
 	}
 
 	public Map<String, Object> getFields() {
-		return m_fields;
+		return fields;
 	}
 
 	public String getMeasure() {
-		return m_measure;
+		return measure;
 	}
 
 	public Map<String, String> getTags() {
-		return m_tags;
+		return tags;
 	}
 
 	public long getTimestamp() {
-		return m_timestamp;
+		return timestamp;
 	}
 
 	@Override
 	public String toString() {
-		return "MetricEntity [m_category=" + m_category + ", m_measure=" + m_measure + ", m_timestamp=" + m_timestamp
-								+ ", m_tags=" + m_tags + ", m_fields=" + m_fields + "]";
+		return "MetricEntity [m_category=" + category + ", m_measure=" + measure + ", m_timestamp=" + timestamp
+								+ ", m_tags=" + tags + ", m_fields=" + fields + "]";
 	}
 }

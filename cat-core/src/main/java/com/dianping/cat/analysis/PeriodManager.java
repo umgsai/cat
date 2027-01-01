@@ -31,41 +31,41 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class PeriodManager implements Task {
-	public static long EXTRATIME = 3 * 60 * 1000L;
+	public static long extraTimeMillis = 3 * 60 * 1000L;
 
-	private PeriodStrategy m_strategy;
+	private PeriodStrategy strategy;
 
-	private List<Period> m_periods = new ArrayList<Period>();
+	private List<Period> periods = new ArrayList<Period>();
 
-	private boolean m_active;
+	private boolean active;
 
-	private MessageAnalyzerManager m_analyzerManager;
+	private MessageAnalyzerManager analyzerManager;
 
-	private ServerStatisticManager m_serverStateManager;
+	private ServerStatisticManager serverStateManager;
 
 	public PeriodManager(long duration, MessageAnalyzerManager analyzerManager,	ServerStatisticManager serverStateManager) {
-		m_strategy = new PeriodStrategy(duration, EXTRATIME, EXTRATIME);
-		m_active = true;
-		m_analyzerManager = analyzerManager;
-		m_serverStateManager = serverStateManager;
+		strategy = new PeriodStrategy(duration, extraTimeMillis, extraTimeMillis);
+		active = true;
+		this.analyzerManager = analyzerManager;
+		this.serverStateManager = serverStateManager;
 	}
 
 	private void endPeriod(long startTime) {
-		int len = m_periods.size();
+		int len = periods.size();
 
 		for (int i = 0; i < len; i++) {
-			Period period = m_periods.get(i);
+			Period period = periods.get(i);
 
 			if (period.isIn(startTime)) {
 				period.finish();
-				m_periods.remove(i);
+				periods.remove(i);
 				break;
 			}
 		}
 	}
 
 	public Period findPeriod(long timestamp) {
-		for (Period period : m_periods) {
+		for (Period period : periods) {
 			if (period.isIn(timestamp)) {
 				return period;
 			}
@@ -80,17 +80,17 @@ public class PeriodManager implements Task {
 	}
 
 	public void init() {
-		long startTime = m_strategy.next(System.currentTimeMillis());
+		long startTime = strategy.next(System.currentTimeMillis());
 
 		startPeriod(startTime);
 	}
 
 	@Override
 	public void run() {
-		while (m_active) {
+		while (active) {
 			try {
 				long now = System.currentTimeMillis();
-				long value = m_strategy.next(now);
+				long value = strategy.next(now);
 
 				if (value > 0) {
 					startPeriod(value);
@@ -113,23 +113,23 @@ public class PeriodManager implements Task {
 
 	@Override
 	public void shutdown() {
-		m_active = false;
+		active = false;
 	}
 
 	private void startPeriod(long startTime) {
-		long endTime = startTime + m_strategy.getDuration();
-		Period period = new Period(startTime, endTime, m_analyzerManager, m_serverStateManager);
+		long endTime = startTime + strategy.getDuration();
+		Period period = new Period(startTime, endTime, analyzerManager, serverStateManager);
 
-		m_periods.add(period);
+		periods.add(period);
 		period.start();
 	}
 
 	private class EndTaskThread implements Task {
 
-		private long m_startTime;
+		private long startTime;
 
 		public EndTaskThread(long startTime) {
-			m_startTime = startTime;
+			this.startTime = startTime;
 		}
 
 		@Override
@@ -139,7 +139,7 @@ public class PeriodManager implements Task {
 
 		@Override
 		public void run() {
-			endPeriod(m_startTime);
+			endPeriod(startTime);
 		}
 
 		@Override

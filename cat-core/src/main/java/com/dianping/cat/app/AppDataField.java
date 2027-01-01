@@ -37,13 +37,13 @@ public enum AppDataField {
 
 	CODE("code", "返回码");
 
-	private String m_name;
+	private String name;
 
-	private String m_title;
+	private String title;
 
 	AppDataField(String name, String title) {
-		m_name = name;
-		m_title = title;
+		this.name = name;
+		this.title = title;
 	}
 
 	public static AppDataField getByName(String name, AppDataField defaultField) {
@@ -69,11 +69,11 @@ public enum AppDataField {
 	}
 
 	public String getName() {
-		return m_name;
+		return name;
 	}
 
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 
 }

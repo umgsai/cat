@@ -26,16 +26,16 @@ public enum HistoryNav {
 
 	DAY("day", "-1d", "+1d");
 
-	private String m_last;
+	private String last;
 
-	private String m_next;
+	private String next;
 
-	private String m_title;
+	private String title;
 
 	private HistoryNav(String name, String last, String next) {
-		m_title = name;
-		m_last = last;
-		m_next = next;
+		title = name;
+		this.last = last;
+		this.next = next;
 	}
 
 	public static HistoryNav getByName(String name) {
@@ -48,14 +48,14 @@ public enum HistoryNav {
 	}
 
 	public String getLast() {
-		return m_last;
+		return last;
 	}
 
 	public String getNext() {
-		return m_next;
+		return next;
 	}
 
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 }

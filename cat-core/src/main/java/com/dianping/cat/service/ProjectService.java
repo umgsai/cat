@@ -320,33 +320,33 @@ public class ProjectService {
 
 	public static class Department {
 
-		private Map<String, ProjectLine> m_projectLines = new TreeMap<String, ProjectLine>();
+		private Map<String, ProjectLine> projectLines = new TreeMap<String, ProjectLine>();
 
 		public ProjectLine findOrCreateProjectLine(String projectLine) {
-			ProjectLine line = m_projectLines.get(String.valueOf(projectLine));
+			ProjectLine line = projectLines.get(String.valueOf(projectLine));
 
 			if (line == null) {
 				line = new ProjectLine();
 
-				m_projectLines.put(projectLine, line);
+				projectLines.put(projectLine, line);
 			}
 			return line;
 		}
 
 		public Map<String, ProjectLine> getProjectLines() {
-			return m_projectLines;
+			return projectLines;
 		}
 	}
 
 	public static class ProjectLine {
-		private List<String> m_lineDomains = new ArrayList<String>();
+		private List<String> lineDomains = new ArrayList<String>();
 
 		public void addDomain(String name) {
-			m_lineDomains.add(name);
+			lineDomains.add(name);
 		}
 
 		public List<String> getLineDomains() {
-			return m_lineDomains;
+			return lineDomains;
 		}
 	}
 

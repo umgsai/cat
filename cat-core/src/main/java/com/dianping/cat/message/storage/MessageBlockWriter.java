@@ -26,36 +26,35 @@ import java.nio.ByteOrder;
 import java.nio.channels.FileChannel;
 
 public class MessageBlockWriter {
-	private RandomAccessFile m_indexFile;
+	private RandomAccessFile indexFile;
 
-	private RandomAccessFile m_dataFile;
+	private RandomAccessFile dataFile;
 
-	private FileChannel m_indexChannel;
+	private FileChannel indexChannel;
 
-	private FileChannel m_dataChannel;
+	private FileChannel dataChannel;
 
-	private int m_blockAddress;
+	private int blockAddress;
 
 	public MessageBlockWriter(File dataFile) throws IOException {
 		File indexFile = new File(dataFile.getAbsolutePath() + ".idx");
 
 		dataFile.getParentFile().mkdirs();
-		m_indexFile = new RandomAccessFile(indexFile, "rw");
-		m_dataFile = new RandomAccessFile(dataFile, "rw");
-		m_indexChannel = m_indexFile.getChannel();
-		m_dataChannel = m_dataFile.getChannel();
-		m_blockAddress = (int) m_dataFile.length();
-		// m_dataFile.seek(m_blockAddress); // move to end
-		m_dataChannel.position(m_blockAddress);
+		this.indexFile = new RandomAccessFile(indexFile, "rw");
+		this.dataFile = new RandomAccessFile(dataFile, "rw");
+		indexChannel = this.indexFile.getChannel();
+		dataChannel = this.dataFile.getChannel();
+		blockAddress = (int) this.dataFile.length();
+		dataChannel.position(blockAddress);
 	}
 
 	public void close() throws IOException {
-		synchronized (m_indexFile) {
-			m_indexChannel.close();
-			m_dataChannel.close();
+		synchronized (indexFile) {
+			indexChannel.close();
+			dataChannel.close();
 
-			m_indexFile.close();
-			m_dataFile.close();
+			indexFile.close();
+			dataFile.close();
 		}
 	}
 
@@ -71,30 +70,25 @@ public class MessageBlockWriter {
 			int seq = block.getIndex(i);
 			int size = block.getSize(i);
 
-			// m_indexFile.seek(seq * 6L);
-			m_indexChannel.position(seq * 6L);
+			indexChannel.position(seq * 6L);
 
-			// m_indexFile.writeInt(m_blockAddress);
-			// m_indexFile.writeShort(blockSize);
-			buffer.putInt(m_blockAddress);
+			buffer.putInt(blockAddress);
 			buffer.putShort((short) blockSize);
 			buffer.flip();
-			m_indexChannel.write(buffer);
+			indexChannel.write(buffer);
 
 			blockSize += size;
 
 			buffer.clear();
 		}
 
-		// m_dataFile.writeInt(data.length);
-		// m_dataFile.write(data);
 		buffer = ByteBuffer.allocate(4 + data.length);
 		buffer.order(ByteOrder.BIG_ENDIAN);
 		buffer.putInt(data.length);
 		buffer.put(data);
 		buffer.flip();
-		m_dataChannel.write(buffer);
+		dataChannel.write(buffer);
 
-		m_blockAddress += data.length + 4;
+		blockAddress += data.length + 4;
 	}
 }

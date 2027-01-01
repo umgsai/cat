@@ -26,7 +26,7 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.internal.DefaultEvent;
 
 public abstract class ModelServiceWithCalSupport {
-	private Transaction m_current;
+	private Transaction current;
 
 	protected void logError(Throwable cause) {
 		String stackTrace = ExceptionUtils.getStackTrace(cause);
@@ -43,7 +43,7 @@ public abstract class ModelServiceWithCalSupport {
 	protected void logEvent(String type, String name, String status, String nameValuePairs) {
 		DefaultEvent event = new DefaultEvent(type, name);
 
-		m_current.addChild(event);
+		current.addChild(event);
 
 		if (StringUtils.isNotEmpty(nameValuePairs)) {
 			event.addData(nameValuePairs);
@@ -55,11 +55,11 @@ public abstract class ModelServiceWithCalSupport {
 	protected Transaction newTransaction(String type, String name) {
 		Transaction transaction = Cat.newTransaction(type, name);
 
-		m_current.addChild(transaction);
+		current.addChild(transaction);
 		return transaction;
 	}
 
 	protected void setParentTransaction(Transaction current) {
-		m_current = current;
+		this.current = current;
 	}
 }

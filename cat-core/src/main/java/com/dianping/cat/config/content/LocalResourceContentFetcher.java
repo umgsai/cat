@@ -30,7 +30,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @Component("contentFetcher")
 public class LocalResourceContentFetcher implements ContentFetcher {
-	private final String PATH = "/config/";
+	private static final String PATH = "/config/";
 
 	@Override
 	public String getConfigContent(String configName) {

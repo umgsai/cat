@@ -69,7 +69,7 @@ public class DumpAnalyzer extends AbstractMessageAnalyzer<Object> {
 	}
 
 	private void closeStorage() {
-		int hour = (int) TimeUnit.MILLISECONDS.toHours(m_startTime);
+		int hour = (int) TimeUnit.MILLISECONDS.toHours(startTime);
 		Transaction t = Cat.newTransaction("Dumper", "Storage" + hour);
 
 		try {

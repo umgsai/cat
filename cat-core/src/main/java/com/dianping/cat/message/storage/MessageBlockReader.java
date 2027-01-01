@@ -34,22 +34,22 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class MessageBlockReader {
-	private RandomAccessFile m_indexFile;
+	private RandomAccessFile indexFile;
 
-	private RandomAccessFile m_dataFile;
+	private RandomAccessFile dataFile;
 
 	public MessageBlockReader(File dataFile) throws IOException {
 		String idxPath= FileNameHelper.getIdxNameByDataFile(dataFile.getAbsolutePath());
 		File indexFile = new File(idxPath);
 
-		m_indexFile = new RandomAccessFile(indexFile, "r");
-		m_dataFile = new RandomAccessFile(dataFile, "r");
+		this.indexFile = new RandomAccessFile(indexFile, "r");
+		this.dataFile = new RandomAccessFile(dataFile, "r");
 	}
 
 	public void close() throws IOException {
-		synchronized (m_indexFile) {
-			m_indexFile.close();
-			m_dataFile.close();
+		synchronized (indexFile) {
+			indexFile.close();
+			dataFile.close();
 		}
 	}
 
@@ -73,13 +73,13 @@ public class MessageBlockReader {
 		int blockAddress = 0;
 		int blockOffset = 0;
 
-		m_indexFile.seek(index * 6L);
-		blockAddress = m_indexFile.readInt();
-		blockOffset = m_indexFile.readShort() & 0xFFFF;
+		indexFile.seek(index * 6L);
+		blockAddress = indexFile.readInt();
+		blockOffset = indexFile.readShort() & 0xFFFF;
 
-		m_dataFile.seek(blockAddress);
-		byte[] buf = new byte[m_dataFile.readInt()];
-		m_dataFile.readFully(buf);
+		dataFile.seek(blockAddress);
+		byte[] buf = new byte[dataFile.readInt()];
+		dataFile.readFully(buf);
 
 		DataInputStream in = createDataInputStream(buf);
 

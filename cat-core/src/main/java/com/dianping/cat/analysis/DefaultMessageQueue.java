@@ -26,26 +26,26 @@ import com.dianping.cat.message.spi.MessageTree;
 
 public class DefaultMessageQueue implements MessageQueue {
 
-	private BlockingQueue<MessageTree> m_queue;
+	private BlockingQueue<MessageTree> queue;
 
 	public DefaultMessageQueue(int size) {
-		m_queue = new ArrayBlockingQueue<MessageTree>(size);
+		queue = new ArrayBlockingQueue<MessageTree>(size);
 	}
 
 	@Override
 	public boolean offer(MessageTree tree) {
-		return m_queue.offer(tree);
+		return queue.offer(tree);
 	}
 
 	@Override
 	public MessageTree peek() {
-		return m_queue.peek();
+		return queue.peek();
 	}
 
 	@Override
 	public MessageTree poll() {
 		try {
-			return m_queue.poll(5, TimeUnit.MILLISECONDS);
+			return queue.poll(5, TimeUnit.MILLISECONDS);
 		} catch (InterruptedException e) {
 			return null;
 		}
@@ -53,6 +53,6 @@ public class DefaultMessageQueue implements MessageQueue {
 
 	@Override
 	public int size() {
-		return m_queue.size();
+		return queue.size();
 	}
 }

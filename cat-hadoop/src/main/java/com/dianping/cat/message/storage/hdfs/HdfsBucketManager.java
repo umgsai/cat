@@ -34,24 +34,22 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class HdfsBucketManager {
 
 	@Setter
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
 	@Setter
-	private HdfsSystemManager m_fileSystemManager;
+	private HdfsSystemManager fileSystemManager;
 
 	@Setter
-	private MessageConsumerFinder m_consumerFinder;
+	private MessageConsumerFinder consumerFinder;
 
 	@Setter
-	private com.dianping.cat.message.storage.BucketFactory m_bucketFactory;
+	private com.dianping.cat.message.storage.BucketFactory bucketFactory;
 
-	private Map<String, HdfsBucket> m_buckets = new LinkedHashMap<String, HdfsBucket>() {
+	private Map<String, HdfsBucket> buckets = new LinkedHashMap<String, HdfsBucket>() {
 
 		private static final long serialVersionUID = 1L;
 
@@ -65,12 +63,12 @@ public class HdfsBucketManager {
 	}
 
 	public MessageTree loadMessage(MessageId id) {
-		if (m_configManager.isHdfsOn()) {
+		if (configManager.isHdfsOn()) {
 			Transaction t = Cat.newTransaction("Hdfs", getClass().getSimpleName());
 			t.setStatus(Message.SUCCESS);
 
 			try {
-				Set<String> ips = m_consumerFinder.findConsumerIps(id.getDomain(), id.getHour());
+				Set<String> ips = consumerFinder.findConsumerIps(id.getDomain(), id.getHour());
 
 				t.addData(ips.toString());
 
@@ -96,15 +94,15 @@ public class HdfsBucketManager {
 			String key = domain + '-' + ip + '-' + hour;
 
 			try {
-				HdfsBucket bucket = m_buckets.get(key);
+				HdfsBucket bucket = buckets.get(key);
 
 				if (bucket == null) {
-					synchronized (m_buckets) {
-						bucket = m_buckets.get(key);
+					synchronized (buckets) {
+						bucket = buckets.get(key);
 
 						if (bucket == null) {
 							bucket = createBucket(domain, ip, hour);
-							m_buckets.put(key, bucket);
+							buckets.put(key, bucket);
 						}
 					}
 				}
@@ -128,10 +126,10 @@ public class HdfsBucketManager {
 	}
 
 	private HdfsBucket createBucket(String domain, String ip, int hour) throws Exception {
-		if (m_bucketFactory == null) {
+		if (bucketFactory == null) {
 			throw new IllegalStateException("BucketFactory is required for HDFS message storage.");
 		}
-		return (HdfsBucket) m_bucketFactory.createBucket(domain, ip, hour, false);
+		return (HdfsBucket) bucketFactory.createBucket(domain, ip, hour, false);
 	}
 
 }

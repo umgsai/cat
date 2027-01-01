@@ -36,55 +36,53 @@ import com.dianping.cat.message.tree.MessageId;
 import io.netty.buffer.ByteBuf;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Accessors(prefix = "m_")
 public class DefaultMessageTree implements MessageTree {
-	private ByteBuf m_buf;
+	private ByteBuf buf;
 
 	@Setter(onMethod_ = @Override)
-	private String m_domain;
+	private String domain;
 
 	@Setter(onMethod_ = @Override)
-	private String m_hostName;
+	private String hostName;
 
 	@Setter(onMethod_ = @Override)
-	private String m_ipAddress;
+	private String ipAddress;
 
 	@Setter(onMethod_ = @Override)
-	private Message m_message;
+	private Message message;
 
-	private String m_messageId;
+	private String messageId;
 
-	private String m_parentMessageId;
+	private String parentMessageId;
 
-	private String m_rootMessageId;
-
-	@Setter(onMethod_ = @Override)
-	private String m_sessionToken;
+	private String rootMessageId;
 
 	@Setter(onMethod_ = @Override)
-	private String m_threadGroupName;
+	private String sessionToken;
 
 	@Setter(onMethod_ = @Override)
-	private String m_threadId;
+	private String threadGroupName;
 
 	@Setter(onMethod_ = @Override)
-	private String m_threadName;
+	private String threadId;
+
+	@Setter(onMethod_ = @Override)
+	private String threadName;
 
 	@Setter
-	private MessageId m_formatMessageId;
+	private MessageId formatMessageId;
 
 	@Setter
-	private boolean m_discard = true;
+	private boolean discard = true;
 
 	@Setter(onMethod_ = @Override)
-	private boolean m_processLoss = false;
+	private boolean processLoss = false;
 
 	@Setter(onMethod_ = @Override)
-	private boolean m_hitSample = false;
+	private boolean hitSample = false;
 
 	private List<Event> events = new ArrayList<Event>();
 
@@ -96,26 +94,26 @@ public class DefaultMessageTree implements MessageTree {
 
 	@Override
 	public boolean canDiscard() {
-		return m_discard;
+		return discard;
 	}
 
 	@Override
 	public MessageTree copy() {
 		MessageTree tree = new DefaultMessageTree();
 
-		tree.setDomain(m_domain);
-		tree.setHostName(m_hostName);
-		tree.setIpAddress(m_ipAddress);
-		tree.setMessageId(m_messageId);
-		tree.setParentMessageId(m_parentMessageId);
-		tree.setRootMessageId(m_rootMessageId);
-		tree.setSessionToken(m_sessionToken);
-		tree.setThreadGroupName(m_threadGroupName);
-		tree.setThreadId(m_threadId);
-		tree.setThreadName(m_threadName);
-		tree.setMessage(m_message);
-		tree.setDiscardPrivate(m_discard);
-		tree.setHitSample(m_hitSample);
+		tree.setDomain(domain);
+		tree.setHostName(hostName);
+		tree.setIpAddress(ipAddress);
+		tree.setMessageId(messageId);
+		tree.setParentMessageId(parentMessageId);
+		tree.setRootMessageId(rootMessageId);
+		tree.setSessionToken(sessionToken);
+		tree.setThreadGroupName(threadGroupName);
+		tree.setThreadId(threadId);
+		tree.setThreadName(threadName);
+		tree.setMessage(message);
+		tree.setDiscardPrivate(discard);
+		tree.setHitSample(hitSample);
 		return tree;
 	}
 
@@ -156,7 +154,7 @@ public class DefaultMessageTree implements MessageTree {
 
 			return codec.decode(buf);
 		} catch (Exception ex) {
-			log.warn("Unable to copy message tree for test, domain={}, messageId={}.", m_domain, m_messageId, ex);
+			log.warn("Unable to copy message tree for test, domain={}, messageId={}.", domain, messageId, ex);
 			Cat.logError(ex);
 		} finally {
 			BufReleaseHelper.release(buf);
@@ -184,16 +182,16 @@ public class DefaultMessageTree implements MessageTree {
 	}
 
 	public ByteBuf getBuffer() {
-		return m_buf;
+		return buf;
 	}
 
 	public void setBuffer(ByteBuf buf) {
-		m_buf = buf;
+		this.buf = buf;
 	}
 
 	@Override
 	public String getDomain() {
-		return m_domain;
+		return domain;
 	}
 
 	public List<Event> getEvents() {
@@ -201,11 +199,11 @@ public class DefaultMessageTree implements MessageTree {
 	}
 
 	public MessageId getFormatMessageId() {
-		if (m_formatMessageId == null) {
-			m_formatMessageId = MessageId.parse(m_messageId);
+		if (formatMessageId == null) {
+			formatMessageId = MessageId.parse(messageId);
 		}
 
-		return m_formatMessageId;
+		return formatMessageId;
 	}
 
 	public List<Heartbeat> getHeartbeats() {
@@ -214,33 +212,33 @@ public class DefaultMessageTree implements MessageTree {
 
 	@Override
 	public String getHostName() {
-		return m_hostName;
+		return hostName;
 	}
 
 	@Override
 	public String getIpAddress() {
-		return m_ipAddress;
+		return ipAddress;
 	}
 
 	@Override
 	public String getSessionToken() {
-		return m_sessionToken;
+		return sessionToken;
 	}
 
 	@Override
 	public Message getMessage() {
-		return m_message;
+		return message;
 	}
 
 	@Override
 	public String getMessageId() {
-		return m_messageId;
+		return messageId;
 	}
 
 	@Override
 	public void setMessageId(String messageId) {
 		if (StringUtils.isNotEmpty(messageId)) {
-			m_messageId = messageId;
+			this.messageId = messageId;
 		}
 	}
 
@@ -250,41 +248,41 @@ public class DefaultMessageTree implements MessageTree {
 
 	@Override
 	public String getParentMessageId() {
-		return m_parentMessageId;
+		return parentMessageId;
 	}
 
 	@Override
 	public void setParentMessageId(String parentMessageId) {
 		if (StringUtils.isNotEmpty(parentMessageId)) {
-			m_parentMessageId = parentMessageId;
+			this.parentMessageId = parentMessageId;
 		}
 	}
 
 	@Override
 	public String getRootMessageId() {
-		return m_rootMessageId;
+		return rootMessageId;
 	}
 
 	@Override
 	public void setRootMessageId(String rootMessageId) {
 		if (StringUtils.isNotEmpty(rootMessageId)) {
-			m_rootMessageId = rootMessageId;
+			this.rootMessageId = rootMessageId;
 		}
 	}
 
 	@Override
 	public String getThreadGroupName() {
-		return m_threadGroupName;
+		return threadGroupName;
 	}
 
 	@Override
 	public String getThreadId() {
-		return m_threadId;
+		return threadId;
 	}
 
 	@Override
 	public String getThreadName() {
-		return m_threadName;
+		return threadName;
 	}
 
 	public List<Transaction> getTransactions() {
@@ -293,16 +291,16 @@ public class DefaultMessageTree implements MessageTree {
 
 	@Override
 	public boolean isProcessLoss() {
-		return m_processLoss;
+		return processLoss;
 	}
 
 	@Override
 	public boolean isHitSample() {
-		return m_hitSample;
+		return hitSample;
 	}
 
 	public void setDiscardPrivate(boolean discard) {
-		m_discard = discard;
+		this.discard = discard;
 	}
 
 	@Override
@@ -315,7 +313,7 @@ public class DefaultMessageTree implements MessageTree {
 			buf.readInt(); // get rid of length
 			result = buf.toString(Charset.forName("utf-8"));
 		} catch (Exception ex) {
-			log.warn("Unable to serialize message tree, domain={}, messageId={}.", m_domain, m_messageId, ex);
+			log.warn("Unable to serialize message tree, domain={}, messageId={}.", domain, messageId, ex);
 			Cat.logError(ex);
 		} finally {
 			if (buf != null) {

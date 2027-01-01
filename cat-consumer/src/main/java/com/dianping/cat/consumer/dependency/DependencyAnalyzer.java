@@ -66,9 +66,9 @@ public class DependencyAnalyzer extends AbstractMessageAnalyzer<DependencyReport
 	@Override
 	public synchronized void doCheckpoint(boolean atEnd) {
 		if (atEnd && !isLocalMode()) {
-			dependencyReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, m_index);
+			dependencyReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, index);
 		} else {
-			dependencyReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+			dependencyReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 		}
 	}
 
@@ -101,7 +101,7 @@ public class DependencyAnalyzer extends AbstractMessageAnalyzer<DependencyReport
 
 	@Override
 	protected void loadReports() {
-		dependencyReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+		dependencyReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 	}
 
 	private String parseDatabase(Transaction t) {

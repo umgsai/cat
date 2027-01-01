@@ -41,21 +41,19 @@ import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class LogviewProcessor implements Task {
 
 	@Setter
-	private HdfsUploader m_hdfsUploader;
+	private HdfsUploader hdfsUploader;
 
 	@Setter
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
-	private File m_baseDir;
+	private File baseDir;
 
 	private void deleteLocalFile(String path) {
-		File file = new File(m_baseDir, path);
+		File file = new File(baseDir, path);
 		File parent = file.getParentFile();
 
 		file.delete();
@@ -65,9 +63,9 @@ public class LogviewProcessor implements Task {
 
 	private void deleteOldMessages() {
 		final Set<String> paths = new HashSet<String>();
-		final Set<String> validPaths = findValidPath(m_configManager.getLogViewStroageTime());
+		final Set<String> validPaths = findValidPath(configManager.getLogViewStroageTime());
 
-		for (String path : listRelativeFiles(m_baseDir)) {
+		for (String path : listRelativeFiles(baseDir)) {
 			if (shouldDelete(path, validPaths)) {
 				paths.add(path);
 			}
@@ -81,7 +79,7 @@ public class LogviewProcessor implements Task {
 	public List<String> findOldBuckets() {
 		final Set<String> paths = new HashSet<String>();
 
-		for (String path : listRelativeFiles(m_baseDir)) {
+		for (String path : listRelativeFiles(baseDir)) {
 			if (isOldBucketFile(path)) {
 				paths.add(path);
 			}
@@ -108,7 +106,7 @@ public class LogviewProcessor implements Task {
 	}
 
 	public void initialize() {
-		m_baseDir = new File(m_configManager.getHdfsLocalBaseDir("dump"));
+		baseDir = new File(configManager.getHdfsLocalBaseDir("dump"));
 	}
 
 	private boolean isOldBucketFile(String path) {
@@ -157,8 +155,8 @@ public class LogviewProcessor implements Task {
 		t.addData("upload", String.valueOf(upload));
 
 		for (String path : paths) {
-			File file = new File(m_baseDir, path);
-			String loginfo = "path:" + m_baseDir + "/" + path + ",file size: " + file.length();
+			File file = new File(baseDir, path);
+			String loginfo = "path:" + baseDir + "/" + path + ",file size: " + file.length();
 
 			try {
 				if (upload) {
@@ -189,7 +187,7 @@ public class LogviewProcessor implements Task {
 			nextStart.set(Calendar.MINUTE, 10);
 			nextStart.add(Calendar.HOUR, 1);
 			try {
-				if (m_configManager.isHdfsOn()) {
+				if (configManager.isHdfsOn()) {
 					// make system 0-10 min is not busy
 					if (min >= 9) {
 						List<String> paths = findOldBuckets();
@@ -221,9 +219,9 @@ public class LogviewProcessor implements Task {
 	}
 
 	private void uploadFileToHdfs(String path) {
-		File file = new File(m_baseDir, path);
+		File file = new File(baseDir, path);
 
-		m_hdfsUploader.uploadLogviewFile(path, file);
+		hdfsUploader.uploadLogviewFile(path, file);
 	}
 
 	private boolean shouldDelete(String path, Set<String> validPaths) {

@@ -89,11 +89,11 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 	@Override
 	public synchronized void doCheckpoint(boolean atEnd) {
 		if (atEnd && !isLocalMode()) {
-			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, m_index);
+			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, index);
 
 			log.info("discard server logview count {}, errorAppName {}", m_discardLogs, m_errorAppName);
 		} else {
-			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+			reportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 		}
 	}
 
@@ -118,15 +118,15 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 
 	@Override
 	protected void loadReports() {
-		reportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+		reportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 	}
 
 	public CrossInfo parseCrossTransaction(Transaction t, MessageTree tree) {
 		String type = t.getType();
 
-		if (m_serverConfigManager.isRpcClient(type)) {
+		if (serverConfigManager.isRpcClient(type)) {
 			return parsePigeonClientTransaction(t, tree);
-		} else if (m_serverConfigManager.isRpcServer(type)) {
+		} else if (serverConfigManager.isRpcServer(type)) {
 			return parsePigeonServerTransaction(t, tree);
 		}
 		return null;
@@ -205,7 +205,7 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 
 			String targetDomain = crossInfo.getApp();
 
-			if (m_serverConfigManager.isRpcClient(t.getType()) && !DEFAULT.equals(targetDomain)	&& !"null"
+			if (serverConfigManager.isRpcClient(t.getType()) && !DEFAULT.equals(targetDomain)	&& !"null"
 									.equalsIgnoreCase(targetDomain)) {
 				CrossInfo serverCrossInfo = convertCrossInfo(tree.getDomain(), crossInfo);
 
@@ -222,7 +222,7 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 
 	@Resource(name = "serverConfigManager")
 	public void setServerConfigManager(ServerConfigManager serverConfigManager) {
-		m_serverConfigManager = serverConfigManager;
+		this.serverConfigManager = serverConfigManager;
 	}
 
 	private void updateCrossReport(CrossReport report, Transaction t, CrossInfo info) {

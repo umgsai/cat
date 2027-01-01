@@ -61,9 +61,9 @@ public class TopAnalyzer extends AbstractMessageAnalyzer<TopReport> {
 		long startTime = getStartTime();
 
 		if (atEnd && !isLocalMode()) {
-			topReportManager.storeHourlyReports(startTime, StoragePolicy.FILE_AND_DB, m_index);
+			topReportManager.storeHourlyReports(startTime, StoragePolicy.FILE_AND_DB, index);
 		} else {
-			topReportManager.storeHourlyReports(startTime, StoragePolicy.FILE, m_index);
+			topReportManager.storeHourlyReports(startTime, StoragePolicy.FILE, index);
 		}
 	}
 
@@ -88,7 +88,7 @@ public class TopAnalyzer extends AbstractMessageAnalyzer<TopReport> {
 
 	@Override
 	protected void loadReports() {
-		topReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+		topReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 	}
 
 	@Override

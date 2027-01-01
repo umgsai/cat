@@ -29,20 +29,18 @@ import com.dianping.cat.message.storage.BlockDumperFactory;
 import com.dianping.cat.message.storage.BlockDumperManager;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class DefaultBlockDumperManager implements BlockDumperManager {
 	@Setter
-	@Accessors(prefix = "m_")
-	private BlockDumperFactory m_blockDumperFactory;
+	private BlockDumperFactory blockDumperFactory;
 
-	private Map<Integer, BlockDumper> m_map = new LinkedHashMap<Integer, BlockDumper>();
+	private Map<Integer, BlockDumper> map = new LinkedHashMap<Integer, BlockDumper>();
 
 	@Override
 	public void close(int hour) {
-		BlockDumper dumper = m_map.remove(hour);
+		BlockDumper dumper = map.remove(hour);
 
 		if (dumper != null) {
 			try {
@@ -55,18 +53,18 @@ public class DefaultBlockDumperManager implements BlockDumperManager {
 
 	@Override
 	public BlockDumper findOrCreate(int hour) {
-		BlockDumper dumper = m_map.get(hour);
+		BlockDumper dumper = map.get(hour);
 
 		if (dumper == null) {
 			synchronized (this) {
-				dumper = m_map.get(hour);
+				dumper = map.get(hour);
 
 				if (dumper == null) {
 					SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
 					dumper = createDumper(hour);
 
-					m_map.put(hour, dumper);
+					map.put(hour, dumper);
 						log.info("Created block dumper, hour={}, startTime={}.", hour,
 								sdf.format(new Date(TimeUnit.HOURS.toMillis(hour))));
 				}
@@ -77,9 +75,9 @@ public class DefaultBlockDumperManager implements BlockDumperManager {
 	}
 
 	private BlockDumper createDumper(int hour) {
-		if (m_blockDumperFactory == null) {
+		if (blockDumperFactory == null) {
 			throw new IllegalStateException("BlockDumperFactory is required.");
 		}
-		return m_blockDumperFactory.createBlockDumper(hour);
+		return blockDumperFactory.createBlockDumper(hour);
 	}
 }

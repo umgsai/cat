@@ -31,14 +31,12 @@ import com.dianping.cat.message.storage.TokenMappingFactory;
 import com.dianping.cat.message.storage.TokenMappingManager;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class HdfsTokenMappingManager implements TokenMappingManager {
 	@Setter
-	@Accessors(prefix = "m_")
-	private TokenMappingFactory m_tokenMappingFactory;
+	private TokenMappingFactory tokenMappingFactory;
 
-	private Map<Pair<Integer, String>, TokenMapping> m_cache = new LinkedHashMap<Pair<Integer, String>, TokenMapping>() {
+	private Map<Pair<Integer, String>, TokenMapping> cache = new LinkedHashMap<Pair<Integer, String>, TokenMapping>() {
 
 		private static final long serialVersionUID = 1L;
 
@@ -53,7 +51,7 @@ public class HdfsTokenMappingManager implements TokenMappingManager {
 	public void close(int hour) {
 		Set<Pair<Integer, String>> removes = new HashSet<Pair<Integer, String>>();
 
-		for (Entry<Pair<Integer, String>, TokenMapping> entry : m_cache.entrySet()) {
+		for (Entry<Pair<Integer, String>, TokenMapping> entry : cache.entrySet()) {
 			Pair<Integer, String> entryKey = entry.getKey();
 			Integer key = entryKey.getKey();
 
@@ -66,7 +64,7 @@ public class HdfsTokenMappingManager implements TokenMappingManager {
 			TokenMapping mapping = null;
 
 			synchronized (this) {
-				mapping = m_cache.remove(pair);
+				mapping = cache.remove(pair);
 			}
 
 			if (mapping != null) {
@@ -78,15 +76,15 @@ public class HdfsTokenMappingManager implements TokenMappingManager {
 	@Override
 	public TokenMapping getTokenMapping(int hour, String ip) throws IOException {
 		Pair<Integer, String> pair = Pair.of(hour, ip);
-		TokenMapping mapping = m_cache.get(pair);
+		TokenMapping mapping = cache.get(pair);
 
 		if (mapping == null) {
 			synchronized (this) {
-				mapping = m_cache.get(pair);
+				mapping = cache.get(pair);
 
 				if (mapping == null) {
 					mapping = createTokenMapping(hour, ip);
-					m_cache.put(pair, mapping);
+					cache.put(pair, mapping);
 				}
 			}
 		}
@@ -95,10 +93,10 @@ public class HdfsTokenMappingManager implements TokenMappingManager {
 	}
 
 	private TokenMapping createTokenMapping(int hour, String ip) throws IOException {
-		if (m_tokenMappingFactory == null) {
+		if (tokenMappingFactory == null) {
 			throw new IllegalStateException("TokenMappingFactory is required for HDFS token mapping storage.");
 		}
-		return m_tokenMappingFactory.createTokenMapping(hour, ip);
+		return tokenMappingFactory.createTokenMapping(hour, ip);
 	}
 
 }

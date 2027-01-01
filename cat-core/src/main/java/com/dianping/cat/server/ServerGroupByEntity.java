@@ -23,28 +23,28 @@ import java.util.Map;
 
 public class ServerGroupByEntity {
 
-	private String m_measurement;
+	private String measurement;
 
-	private String m_endPoint;
+	private String endPoint;
 
-	private Map<Long, Double> m_values = new LinkedHashMap<Long, Double>();
+	private Map<Long, Double> values = new LinkedHashMap<Long, Double>();
 
 	public ServerGroupByEntity(String measurement, String endPoint, Map<Long, Double> values) {
-		m_measurement = measurement;
-		m_endPoint = endPoint;
-		m_values = values;
+		this.measurement = measurement;
+		this.endPoint = endPoint;
+		this.values = values;
 	}
 
 	public String getEndPoint() {
-		return m_endPoint;
+		return endPoint;
 	}
 
 	public String getMeasurement() {
-		return m_measurement;
+		return measurement;
 	}
 
 	public Map<Long, Double> getValues() {
-		return m_values;
+		return values;
 	}
 
 }

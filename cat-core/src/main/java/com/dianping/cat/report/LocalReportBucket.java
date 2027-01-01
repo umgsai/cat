@@ -38,75 +38,73 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.PathBuilder;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Accessors(prefix = "m_")
 public class LocalReportBucket implements ReportBucket {
 	@Setter
-	private PathBuilder m_pathBuilder;
+	private PathBuilder pathBuilder;
 
 	@Setter
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
-	private File m_baseDir = new File("target/bucket/report");
+	private File baseDir = new File("target/bucket/report");
 
 	// key => offset of record
-	private Map<String, Long> m_idToOffsets = new HashMap<String, Long>();
+	private Map<String, Long> idToOffsets = new HashMap<String, Long>();
 
 	// tag => list of ids
-	private Map<String, List<String>> m_tagToIds = new HashMap<String, List<String>>();
+	private Map<String, List<String>> tagToIds = new HashMap<String, List<String>>();
 
-	private ReentrantLock m_readLock;
+	private ReentrantLock readLock;
 
-	private RandomAccessFile m_readDataFile;
+	private RandomAccessFile readDataFile;
 
-	private ReentrantLock m_writeLock;
+	private ReentrantLock writeLock;
 
-	private long m_writeDataFileLength;
+	private long writeDataFileLength;
 
-	private OutputStream m_writeDataFile;
+	private OutputStream writeDataFile;
 
-	private OutputStream m_writeIndexFile;
+	private OutputStream writeIndexFile;
 
-	private String m_logicalPath;
+	private String logicalPath;
 
 	@Override
 	public void close() throws IOException {
-		m_writeLock.lock();
+		writeLock.lock();
 
 		try {
-			m_idToOffsets.clear();
-			m_tagToIds.clear();
-			m_writeDataFile.close();
-			m_writeIndexFile.close();
-			m_readDataFile.close();
+			idToOffsets.clear();
+			tagToIds.clear();
+			writeDataFile.close();
+			writeIndexFile.close();
+			readDataFile.close();
 		} finally {
-			m_writeLock.unlock();
+			writeLock.unlock();
 		}
 	}
 
 	@Override
 	public String findById(String id) throws IOException {
-		Long offset = m_idToOffsets.get(id);
+		Long offset = idToOffsets.get(id);
 
 		if (offset != null) {
-			m_readLock.lock();
+			readLock.lock();
 
 			try {
-				m_readDataFile.seek(offset);
+				readDataFile.seek(offset);
 
-				int num = Integer.parseInt(m_readDataFile.readLine());
+				int num = Integer.parseInt(readDataFile.readLine());
 				byte[] bytes = new byte[num];
 
-				m_readDataFile.readFully(bytes);
+				readDataFile.readFully(bytes);
 
 				return new String(bytes, "utf-8");
 			} catch (Exception e) {
-				log.error("Error when reading report bucket file, file={}.", m_readDataFile, e);
+				log.error("Error when reading report bucket file, file={}.", readDataFile, e);
 			} finally {
-				m_readLock.unlock();
+				readLock.unlock();
 			}
 		}
 
@@ -115,39 +113,39 @@ public class LocalReportBucket implements ReportBucket {
 
 	@Override
 	public void flush() throws IOException {
-		m_writeLock.lock();
+		writeLock.lock();
 
 		try {
-			m_writeDataFile.flush();
-			m_writeIndexFile.flush();
+			writeDataFile.flush();
+			writeIndexFile.flush();
 		} finally {
-			m_writeLock.unlock();
+			writeLock.unlock();
 		}
 	}
 
 	public File getBaseDir() {
-		return m_baseDir;
+		return baseDir;
 	}
 
 	@Override
 	public Collection<String> getIds() {
-		return m_idToOffsets.keySet();
+		return idToOffsets.keySet();
 	}
 
 	public String getLogicalPath() {
-		return m_logicalPath;
+		return logicalPath;
 	}
 
 	@Override
 	public void initialize(String name, Date timestamp, int index) throws IOException {
-		m_baseDir = new File(Cat.getCatHome(), "bucket/report");
-		m_writeLock = new ReentrantLock();
-		m_readLock = new ReentrantLock();
+		baseDir = new File(Cat.getCatHome(), "bucket/report");
+		writeLock = new ReentrantLock();
+		readLock = new ReentrantLock();
 
-		String logicalPath = m_pathBuilder.getReportPath(name, timestamp, index);
+		String logicalPath = pathBuilder.getReportPath(name, timestamp, index);
 
-		File dataFile = new File(m_baseDir, logicalPath);
-		File indexFile = new File(m_baseDir, logicalPath + ".idx");
+		File dataFile = new File(baseDir, logicalPath);
+		File indexFile = new File(baseDir, logicalPath + ".idx");
 
 		if (indexFile.exists()) {
 			loadIndexes(indexFile);
@@ -159,16 +157,16 @@ public class LocalReportBucket implements ReportBucket {
 			throw new IOException(String.format("Fail to create directory(%s)!", dir));
 		}
 
-		m_logicalPath = logicalPath;
-		m_writeDataFile = new BufferedOutputStream(new FileOutputStream(dataFile, true), 8192);
-		m_writeIndexFile = new BufferedOutputStream(new FileOutputStream(indexFile, true), 8192);
-		m_writeDataFileLength = dataFile.length();
-		m_readDataFile = new RandomAccessFile(dataFile, "r");
+		this.logicalPath = logicalPath;
+		writeDataFile = new BufferedOutputStream(new FileOutputStream(dataFile, true), 8192);
+		writeIndexFile = new BufferedOutputStream(new FileOutputStream(indexFile, true), 8192);
+		writeDataFileLength = dataFile.length();
+		readDataFile = new RandomAccessFile(dataFile, "r");
 	}
 
 	protected void loadIndexes(File indexFile) throws IOException {
 		BufferedReader reader = null;
-		m_writeLock.lock();
+		writeLock.lock();
 		try {
 			reader = new BufferedReader(new FileReader(indexFile));
 
@@ -186,14 +184,14 @@ public class LocalReportBucket implements ReportBucket {
 					String offset = parts[1];
 
 					try {
-						m_idToOffsets.put(id, Long.parseLong(offset));
+						idToOffsets.put(id, Long.parseLong(offset));
 					} catch (NumberFormatException e) {
 						// ignore it
 					}
 				}
 			}
 		} finally {
-			m_writeLock.unlock();
+			writeLock.unlock();
 			if (reader != null) {
 				reader.close();
 			}
@@ -206,26 +204,26 @@ public class LocalReportBucket implements ReportBucket {
 		int length = content.length;
 		byte[] num = String.valueOf(length).getBytes("utf-8");
 
-		m_writeLock.lock();
+		writeLock.lock();
 
 		try {
-			m_writeDataFile.write(num);
-			m_writeDataFile.write('\n');
-			m_writeDataFile.write(content);
-			m_writeDataFile.write('\n');
-			m_writeDataFile.flush();
+			writeDataFile.write(num);
+			writeDataFile.write('\n');
+			writeDataFile.write(content);
+			writeDataFile.write('\n');
+			writeDataFile.flush();
 
-			long offset = m_writeDataFileLength;
+			long offset = writeDataFileLength;
 			String line = id + '\t' + offset + '\n';
 			byte[] data = line.getBytes("utf-8");
 
-			m_writeDataFileLength += num.length + 1 + length + 1;
-			m_writeIndexFile.write(data);
-			m_writeIndexFile.flush();
-			m_idToOffsets.put(id, offset);
+			writeDataFileLength += num.length + 1 + length + 1;
+			writeIndexFile.write(data);
+			writeIndexFile.flush();
+			idToOffsets.put(id, offset);
 			return true;
 		} finally {
-			m_writeLock.unlock();
+			writeLock.unlock();
 		}
 	}
 

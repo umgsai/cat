@@ -41,21 +41,21 @@ import com.dianping.cat.helper.TimeHelper;
 
 public class HarConnectionPool {
 
-	private ServerConfigManager m_serverConfigManager;
+	private ServerConfigManager serverConfigManager;
 
-	private MessageFormat m_format = new MessageFormat("{0}/{1}/{2,date,yyyyMMdd}/{2,date,HH}.har");
+	private MessageFormat format = new MessageFormat("{0}/{1}/{2,date,yyyyMMdd}/{2,date,HH}.har");
 
-	private Map<String, Pair<HarFileSystem, Long>> m_hars = new ConcurrentHashMap<String, Pair<HarFileSystem, Long>>();
+	private Map<String, Pair<HarFileSystem, Long>> hars = new ConcurrentHashMap<String, Pair<HarFileSystem, Long>>();
 
 	public HarConnectionPool(ServerConfigManager manager) {
-		m_serverConfigManager = manager;
+		serverConfigManager = manager;
 	}
 
 	private void closeIdleHarfs() throws IOException {
 		long now = System.currentTimeMillis();
 		Set<String> closed = new HashSet<String>();
 
-		for (Entry<String, Pair<HarFileSystem, Long>> entry : m_hars.entrySet()) {
+		for (Entry<String, Pair<HarFileSystem, Long>> entry : hars.entrySet()) {
 			Pair<HarFileSystem, Long> pair = entry.getValue();
 
 			if (now - pair.getValue() >= TimeHelper.ONE_HOUR) {
@@ -67,16 +67,16 @@ public class HarConnectionPool {
 			}
 		}
 		for (String close : closed) {
-			m_hars.remove(close);
+			hars.remove(close);
 			Cat.logEvent("HarConnClose", close);
 		}
 	}
 
 	public HarFileSystem getHarfsConnection(String id, Date date, FileSystem fs) throws IOException {
-		String serverUri = m_serverConfigManager.getHarfsServerUri(id);
-		String baseUri = m_serverConfigManager.getHarfsBaseDir(id);
-		String harUri = m_format.format(new Object[] { serverUri, baseUri, date });
-		Pair<HarFileSystem, Long> har = m_hars.get(harUri);
+		String serverUri = serverConfigManager.getHarfsServerUri(id);
+		String baseUri = serverConfigManager.getHarfsBaseDir(id);
+		String harUri = format.format(new Object[] { serverUri, baseUri, date });
+		Pair<HarFileSystem, Long> har = hars.get(harUri);
 		long current = System.currentTimeMillis();
 
 		if (har == null) {
@@ -90,7 +90,7 @@ public class HarConnectionPool {
 						harfs.initialize(uri, harfs.getConf());
 						har = MutablePair.of(harfs, current);
 
-						m_hars.put(harUri, har);
+						hars.put(harUri, har);
 					} catch (IOException e) {
 						// ignore
 					}

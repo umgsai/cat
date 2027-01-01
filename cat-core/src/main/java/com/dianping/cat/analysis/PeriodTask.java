@@ -29,41 +29,39 @@ import com.dianping.cat.CatConstants;
 import com.dianping.cat.message.spi.MessageTree;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class PeriodTask implements Task {
-	private MessageAnalyzer m_analyzer;
+	private MessageAnalyzer analyzer;
 
-	private MessageQueue m_queue;
+	private MessageQueue queue;
 
-	private long m_startTime;
+	private long startTime;
 
-	private int m_queueOverflow;
+	private int queueOverflow;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private int m_index;
+	private int index;
 
 	public PeriodTask(MessageAnalyzer analyzer, MessageQueue queue, long startTime) {
-		m_analyzer = analyzer;
-		m_queue = queue;
-		m_startTime = startTime;
+		this.analyzer = analyzer;
+		this.queue = queue;
+		this.startTime = startTime;
 	}
 
 	public boolean enqueue(MessageTree tree) {
-		if (m_analyzer.isEligible(tree)) {
-			boolean result = m_queue.offer(tree);
+		if (analyzer.isEligible(tree)) {
+			boolean result = queue.offer(tree);
 
 			if (!result) { // trace queue overflow
-				m_queueOverflow++;
+				queueOverflow++;
 
-				if (m_queueOverflow % (10 * CatConstants.ERROR_COUNT) == 0) {
-					String date = new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date(m_analyzer.getStartTime()));
+				if (queueOverflow % (10 * CatConstants.ERROR_COUNT) == 0) {
+					String date = new SimpleDateFormat("yyyy-MM-dd HH:mm").format(new Date(analyzer.getStartTime()));
 
-					log.warn("{} queue overflow number {} analyzer time:{}", m_analyzer.getClass().getSimpleName(),
-					      m_queueOverflow, date);
+					log.warn("{} queue overflow number {} analyzer time:{}", analyzer.getClass().getSimpleName(),
+					      queueOverflow, date);
 				}
 			}
 			return result;
@@ -74,42 +72,42 @@ public class PeriodTask implements Task {
 
 	public void finish() {
 		try {
-			m_analyzer.doCheckpoint(true);
-			m_analyzer.destroy();
+			analyzer.doCheckpoint(true);
+			analyzer.destroy();
 		} catch (Exception e) {
 			log.error("Failed to finish period task, analyzer={}, startTime={}, index={}.",
-			      m_analyzer.getClass().getSimpleName(), m_startTime, m_index, e);
+			      analyzer.getClass().getSimpleName(), startTime, index, e);
 			Cat.logError(e);
 		}
 	}
 
 	public MessageAnalyzer getAnalyzer() {
-		return m_analyzer;
+		return analyzer;
 	}
 
 	@Override
 	public String getName() {
 		Calendar cal = Calendar.getInstance();
 
-		cal.setTimeInMillis(m_startTime);
-		return m_analyzer.getClass().getSimpleName() + "-" + cal.get(Calendar.HOUR_OF_DAY) + "-" + m_index;
+		cal.setTimeInMillis(startTime);
+		return analyzer.getClass().getSimpleName() + "-" + cal.get(Calendar.HOUR_OF_DAY) + "-" + index;
 	}
 
 	@Override
 	public void run() {
 		try {
-			m_analyzer.analyze(m_queue);
+			analyzer.analyze(queue);
 		} catch (Exception e) {
 			log.error("Period task failed, analyzer={}, startTime={}, index={}.",
-			      m_analyzer.getClass().getSimpleName(), m_startTime, m_index, e);
+			      analyzer.getClass().getSimpleName(), startTime, index, e);
 			Cat.logError(e);
 		}
 	}
 
 	@Override
 	public void shutdown() {
-		if (m_analyzer instanceof AbstractMessageAnalyzer) {
-			((AbstractMessageAnalyzer<?>) m_analyzer).shutdown();
+		if (analyzer instanceof AbstractMessageAnalyzer) {
+			((AbstractMessageAnalyzer<?>) analyzer).shutdown();
 		}
 	}
 }

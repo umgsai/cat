@@ -25,16 +25,16 @@ import com.dianping.cat.message.storage.StorageConfiguration;
 import com.dianping.cat.Cat;
 
 public class DefaultStorageConfiguration implements StorageConfiguration {
-	private String m_baseDataDir;
+	private String baseDataDir;
 
 	@Override
 	public String getBaseDataDir() {
-		return m_baseDataDir;
+		return baseDataDir;
 	}
 
 	@Override
 	public void setBaseDataDir(String baseDataDir) {
-		m_baseDataDir = baseDataDir;
+		this.baseDataDir = baseDataDir;
 	}
 
 	public void initialize() {
@@ -48,6 +48,6 @@ public class DefaultStorageConfiguration implements StorageConfiguration {
 
 	@Override
 	public void setBaseDataDir(File baseDataDir) {
-		m_baseDataDir = baseDataDir.getAbsolutePath() + '/';
+		this.baseDataDir = baseDataDir.getAbsolutePath() + '/';
 	}
 }

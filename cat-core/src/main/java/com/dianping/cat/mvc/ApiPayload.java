@@ -19,114 +19,112 @@
 package com.dianping.cat.mvc;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class ApiPayload {
 
 	@Setter
-	private String m_ipAddress;
+	private String ipAddress;
 
 	@Setter
-	private String m_messageId;
+	private String messageId;
 
 	@Setter
-	private boolean m_waterfall;
+	private boolean waterfall;
 
 	@Setter
-	private String m_name;
+	private String name;
 
 	@Setter
-	private String m_city;
+	private String city;
 
 	@Setter
-	private String m_channel;
+	private String channel;
 
 	@Setter
-	private String m_threadId;
+	private String threadId;
 
 	@Setter
-	private String m_type;
+	private String type;
 
 	@Setter
-	private String m_metricType;
+	private String metricType;
 
 	@Setter
-	private String m_database;
+	private String database;
 
 	@Setter
-	private String m_province;
+	private String province;
 
 	@Setter
-	private String m_queryType;
+	private String queryType;
 
 	@Setter
-	private int m_min = -1;
+	private int min = -1;
 
 	@Setter
-	private int m_max = -1;
+	private int max = -1;
 
 	@Setter
-	private String m_cdn = "ALL";
+	private String cdn = "ALL";
 
 	public String getCdn() {
-		return m_cdn;
+		return cdn;
 	}
 
 	public String getChannel() {
-		return m_channel;
+		return channel;
 	}
 
 	public String getCity() {
-		return m_city;
+		return city;
 	}
 
 	public String getDatabase() {
-		return m_database;
+		return database;
 	}
 
 	public String getIpAddress() {
-		return m_ipAddress;
+		return ipAddress;
 	}
 
 	public int getMax() {
-		return m_max;
+		return max;
 	}
 
 	public String getMessageId() {
-		return m_messageId;
+		return messageId;
 	}
 
 	public String getMetricType() {
-		return m_metricType;
+		return metricType;
 	}
 
 	public int getMin() {
-		return m_min;
+		return min;
 	}
 
 	public String getName() {
-		return m_name;
+		return name;
 	}
 
 	public String getProvince() {
-		return m_province;
+		return province;
 	}
 
 	public String getQueryType() {
-		return m_queryType;
+		return queryType;
 	}
 
 	public String getThreadId() {
-		return m_threadId;
+		return threadId;
 	}
 
 	public String getType() {
-		return m_type;
+		return type;
 	}
 
 	public boolean isWaterfall() {
-		return m_waterfall;
+		return waterfall;
 	}
 
 	public void setMeticType(String metricType) {

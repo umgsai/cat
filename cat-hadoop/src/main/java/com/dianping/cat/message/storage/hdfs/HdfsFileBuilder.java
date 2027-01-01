@@ -25,13 +25,11 @@ import com.dianping.cat.message.storage.FileType;
 import com.dianping.cat.message.storage.PathBuilder;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class HdfsFileBuilder implements PathBuilder {
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private HdfsSystemManager m_fileSystemManager;
+	private HdfsSystemManager fileSystemManager;
 
 	@Override
 	public String getPath(String domain, Date startTime, String consumerId, FileType type) {
@@ -49,6 +47,6 @@ public class HdfsFileBuilder implements PathBuilder {
 			break;
 		}
 
-		return m_fileSystemManager.getBaseDir() + path;
+		return fileSystemManager.getBaseDir() + path;
 	}
 }

@@ -34,23 +34,22 @@ import com.dianping.cat.message.storage.MessageBucket;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public abstract class AbstractHdfsMessageBucket implements MessageBucket {
 
-	protected FileSystemManager m_manager;
+	@Setter
+	protected FileSystemManager fileSystemManager;
 
-	protected MessageBlockReader m_reader;
+	protected MessageBlockReader reader;
 
-	protected long m_lastAccessTime;
+	protected long lastAccessTime;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	protected String m_id = ServerConfigManager.DUMP_DIR;
+	protected String id = ServerConfigManager.DUMP_DIR;
 
 	@Override
 	public void close() throws IOException {
-		m_reader.close();
+		reader.close();
 	}
 
 	@Override
@@ -58,7 +57,7 @@ public abstract class AbstractHdfsMessageBucket implements MessageBucket {
 		int index = MessageId.parse(messageId).getIndex();
 
 		try {
-			byte[] data = m_reader.readMessage(index);
+			byte[] data = reader.readMessage(index);
 
 			if (data != null) {
 				ByteBuf buf = ByteBufAllocator.DEFAULT.buffer(data.length);
@@ -67,7 +66,7 @@ public abstract class AbstractHdfsMessageBucket implements MessageBucket {
 
 				MessageTree tree = CodecHandler.decode(buf);
 
-				m_lastAccessTime = System.currentTimeMillis();
+				lastAccessTime = System.currentTimeMillis();
 				return tree;
 			} else {
 				return null;
@@ -78,16 +77,12 @@ public abstract class AbstractHdfsMessageBucket implements MessageBucket {
 	}
 
 	public String getId() {
-		return m_id;
-	}
-
-	public void setFileSystemManager(FileSystemManager manager) {
-		m_manager = manager;
+		return id;
 	}
 
 	@Override
 	public long getLastAccessTime() {
-		return m_lastAccessTime;
+		return lastAccessTime;
 	}
 
 	public abstract void initialize(String dataFile) throws IOException;

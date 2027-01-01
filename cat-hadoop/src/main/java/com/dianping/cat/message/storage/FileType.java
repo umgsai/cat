@@ -27,13 +27,13 @@ public enum FileType {
 
 	DATA("dat");
 
-	private String m_extension;
+	private String extension;
 
 	private FileType(String extension) {
-		m_extension = extension;
+		this.extension = extension;
 	}
 
 	public String getExtension() {
-		return m_extension;
+		return extension;
 	}
 }

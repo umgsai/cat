@@ -56,15 +56,15 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public abstract class AbstractReportService<T> implements ReportService<T> {
-	public static final int s_hourly = 1;
+	public static final int QUERY_TYPE_HOURLY = 1;
 
-	public static final int s_daily = 2;
+	public static final int QUERY_TYPE_DAILY = 2;
 
-	public static final int s_weekly = 3;
+	public static final int QUERY_TYPE_WEEKLY = 3;
 
-	public static final int s_monthly = 4;
+	public static final int QUERY_TYPE_MONTHLY = 4;
 
-	public static final int s_customer = 5;
+	public static final int QUERY_TYPE_CUSTOM = 5;
 
 	@Resource
 	protected HourlyReportRepository hourlyReportRepository;
@@ -104,24 +104,24 @@ public abstract class AbstractReportService<T> implements ReportService<T> {
 		long duration = end.getTime() - start.getTime();
 
 		if (duration == TimeHelper.ONE_HOUR) {
-			return s_hourly;
+			return QUERY_TYPE_HOURLY;
 		}
 		if (duration == TimeHelper.ONE_DAY) {
-			return s_daily;
+			return QUERY_TYPE_DAILY;
 		}
 		Calendar startCal = Calendar.getInstance();
 		startCal.setTime(start);
 
 		if (duration == TimeHelper.ONE_WEEK && startCal.get(Calendar.DAY_OF_WEEK) == 7) {
-			return s_weekly;
+			return QUERY_TYPE_WEEKLY;
 		}
 		Calendar endCal = Calendar.getInstance();
 		endCal.setTime(end);
 
 		if (startCal.get(Calendar.DAY_OF_MONTH) == 1 && endCal.get(Calendar.DAY_OF_MONTH) == 1) {
-			return s_monthly;
+			return QUERY_TYPE_MONTHLY;
 		}
-		return s_customer;
+		return QUERY_TYPE_CUSTOM;
 	}
 
 	@Override
@@ -299,13 +299,13 @@ public abstract class AbstractReportService<T> implements ReportService<T> {
 		int type = computeQueryType(start, end);
 		T report = null;
 
-		if (type == s_hourly) {
+		if (type == QUERY_TYPE_HOURLY) {
 			report = queryHourlyReport(domain, start, end);
-		} else if (type == s_daily) {
+		} else if (type == QUERY_TYPE_DAILY) {
 			report = queryDailyReport(domain, start, end);
-		} else if (type == s_weekly) {
+		} else if (type == QUERY_TYPE_WEEKLY) {
 			report = queryWeeklyReport(domain, start);
-		} else if (type == s_monthly) {
+		} else if (type == QUERY_TYPE_MONTHLY) {
 			report = queryMonthlyReport(domain, start);
 		} else {
 			report = queryDailyReport(domain, start, end);

@@ -38,38 +38,38 @@ import lombok.extern.slf4j.Slf4j;
 public class Period {
 	private static final int QUEUE_SIZE = 30000;
 
-	private long m_startTime;
+	private long startTime;
 
-	private long m_endTime;
+	private long endTime;
 
-	private Map<String, List<PeriodTask>> m_tasks;
+	private Map<String, List<PeriodTask>> tasks;
 
-	private MessageAnalyzerManager m_analyzerManager;
+	private MessageAnalyzerManager analyzerManager;
 
-	private ServerStatisticManager m_serverStateManager;
+	private ServerStatisticManager serverStateManager;
 
 	public Period(long startTime, long endTime, MessageAnalyzerManager analyzerManager,
 							ServerStatisticManager serverStateManager) {
-		m_startTime = startTime;
-		m_endTime = endTime;
-		m_analyzerManager = analyzerManager;
-		m_serverStateManager = serverStateManager;
+		this.startTime = startTime;
+		this.endTime = endTime;
+		this.analyzerManager = analyzerManager;
+		this.serverStateManager = serverStateManager;
 
-		List<String> names = m_analyzerManager.getAnalyzerNames();
+		List<String> names = this.analyzerManager.getAnalyzerNames();
 
-		m_tasks = new HashMap<String, List<PeriodTask>>();
+		tasks = new HashMap<String, List<PeriodTask>>();
 		for (String name : names) {
-			List<MessageAnalyzer> messageAnalyzers = m_analyzerManager.getAnalyzer(name, startTime);
+			List<MessageAnalyzer> messageAnalyzers = this.analyzerManager.getAnalyzer(name, startTime);
 
 			for (MessageAnalyzer analyzer : messageAnalyzers) {
 				MessageQueue queue = new DefaultMessageQueue(QUEUE_SIZE);
 				PeriodTask task = new PeriodTask(analyzer, queue, startTime);
 
-				List<PeriodTask> analyzerTasks = m_tasks.get(name);
+				List<PeriodTask> analyzerTasks = tasks.get(name);
 
 				if (analyzerTasks == null) {
 					analyzerTasks = new ArrayList<PeriodTask>();
-					m_tasks.put(name, analyzerTasks);
+					tasks.put(name, analyzerTasks);
 				}
 				analyzerTasks.add(task);
 			}
@@ -77,11 +77,11 @@ public class Period {
 	}
 
 	public void distribute(MessageTree tree) {
-		m_serverStateManager.addMessageTotal(tree.getDomain(), 1);
+		serverStateManager.addMessageTotal(tree.getDomain(), 1);
 		boolean success = true;
 		String domain = tree.getDomain();
 
-		for (Entry<String, List<PeriodTask>> entry : m_tasks.entrySet()) {
+		for (Entry<String, List<PeriodTask>> entry : this.tasks.entrySet()) {
 			List<PeriodTask> tasks = entry.getValue();
 			int length = tasks.size();
 			int index = 0;
@@ -108,7 +108,7 @@ public class Period {
 		}
 
 		if ((!success) && (!tree.isProcessLoss())) {
-			m_serverStateManager.addMessageTotalLoss(tree.getDomain(), 1);
+			serverStateManager.addMessageTotalLoss(tree.getDomain(), 1);
 
 			tree.setProcessLoss(true);
 		}
@@ -116,29 +116,29 @@ public class Period {
 
 	public void finish() {
 		SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-		Date startDate = new Date(m_startTime);
-		Date endDate = new Date(m_endTime - 1);
+		Date startDate = new Date(startTime);
+		Date endDate = new Date(endTime - 1);
 
-		log.info("Finishing {} tasks in period [{}, {}]", m_tasks.size(), df.format(startDate), df.format(endDate));
+		log.info("Finishing {} tasks in period [{}, {}]", this.tasks.size(), df.format(startDate), df.format(endDate));
 
 		try {
-			for (Entry<String, List<PeriodTask>> tasks : m_tasks.entrySet()) {
+			for (Entry<String, List<PeriodTask>> tasks : this.tasks.entrySet()) {
 				for (PeriodTask task : tasks.getValue()) {
 					task.finish();
 				}
 			}
 		} catch (Throwable e) {
-			log.error("Failed to finish period tasks, taskCount={}, startTime={}, endTime={}.", m_tasks.size(),
+			log.error("Failed to finish period tasks, taskCount={}, startTime={}, endTime={}.", this.tasks.size(),
 			      df.format(startDate), df.format(endDate), e);
 			Cat.logError(e);
 		} finally {
-			log.info("Finished {} tasks in period [{}, {}]", m_tasks.size(), df.format(startDate), df.format(endDate));
+			log.info("Finished {} tasks in period [{}, {}]", this.tasks.size(), df.format(startDate), df.format(endDate));
 		}
 	}
 
 	public List<MessageAnalyzer> getAnalyzer(String name) {
 		List<MessageAnalyzer> analyzers = new ArrayList<MessageAnalyzer>();
-		List<PeriodTask> tasks = m_tasks.get(name);
+		List<PeriodTask> tasks = this.tasks.get(name);
 
 		if (tasks != null) {
 			for (PeriodTask task : tasks) {
@@ -149,9 +149,9 @@ public class Period {
 	}
 
 	public List<MessageAnalyzer> getAnalyzers() {
-		List<MessageAnalyzer> analyzers = new ArrayList<MessageAnalyzer>(m_tasks.size());
+		List<MessageAnalyzer> analyzers = new ArrayList<MessageAnalyzer>(this.tasks.size());
 
-		for (Entry<String, List<PeriodTask>> tasks : m_tasks.entrySet()) {
+		for (Entry<String, List<PeriodTask>> tasks : this.tasks.entrySet()) {
 			for (PeriodTask task : tasks.getValue()) {
 				analyzers.add(task.getAnalyzer());
 			}
@@ -161,20 +161,20 @@ public class Period {
 	}
 
 	public long getStartTime() {
-		return m_startTime;
+		return startTime;
 	}
 
 	public boolean isIn(long timestamp) {
-		return timestamp >= m_startTime && timestamp < m_endTime;
+		return timestamp >= startTime && timestamp < endTime;
 	}
 
 	public void start() {
 		SimpleDateFormat df = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
-		log.info("Starting {} tasks in period [{}, {}]", m_tasks.size(), df.format(new Date(m_startTime)),
-		      df.format(new Date(m_endTime - 1)));
+		log.info("Starting {} tasks in period [{}, {}]", this.tasks.size(), df.format(new Date(startTime)),
+		      df.format(new Date(endTime - 1)));
 
-		for (Entry<String, List<PeriodTask>> tasks : m_tasks.entrySet()) {
+		for (Entry<String, List<PeriodTask>> tasks : this.tasks.entrySet()) {
 			List<PeriodTask> taskList = tasks.getValue();
 
 			for (int i = 0; i < taskList.size(); i++) {

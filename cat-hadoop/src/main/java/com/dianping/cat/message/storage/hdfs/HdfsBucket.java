@@ -39,32 +39,32 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class HdfsBucket implements Bucket {
 	public static final String ID = "hdfs";
 
 	private static final int SEGMENT_SIZE = 32 * 1024;
 
-	protected HdfsSystemManager m_manager;
+	@Setter
+	protected HdfsSystemManager fileSystemManager;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private ServerConfigManager m_serverConfigManager;
+	private ServerConfigManager serverConfigManager;
 
-	private PathBuilder m_bulider;
+	@Setter
+	private PathBuilder pathBuilder;
 
-	private DataHelper m_data = new DataHelper();
+	private DataHelper data = new DataHelper();
 
-	private IndexHelper m_index = new IndexHelper();
+	private IndexHelper index = new IndexHelper();
 
-	private long m_lastAccessTime;
+	private long lastAccessTime;
 
 	@Override
 	public void close() {
-		if (m_index.isOpen()) {
-			m_index.close();
-			m_data.close();
+		if (index.isOpen()) {
+			index.close();
+			data.close();
 		}
 	}
 
@@ -74,8 +74,8 @@ public class HdfsBucket implements Bucket {
 
 	@Override
 	public ByteBuf get(MessageId id) throws IOException {
-		m_lastAccessTime = System.currentTimeMillis();
-		long address = m_index.read(id);
+		lastAccessTime = System.currentTimeMillis();
+		long address = index.read(id);
 
 		if (address <= 0) {
 			try {
@@ -89,7 +89,7 @@ public class HdfsBucket implements Bucket {
 		} else {
 			int segmentOffset = (int) (address & 0xFFFFFFL);
 			long dataOffset = address >> 24;
-			byte[] data = m_data.read(dataOffset);
+			byte[] data = this.data.read(dataOffset);
 			DefaultBlock block = new DefaultBlock(id, segmentOffset, data);
 
 			return block.unpack(id);
@@ -97,15 +97,15 @@ public class HdfsBucket implements Bucket {
 	}
 
 	public long getLastAccessTime() {
-		return m_lastAccessTime;
+		return lastAccessTime;
 	}
 
 	public boolean initialize(String domain, String ip, int hour) throws IOException {
 		long timestamp = hour * 3600 * 1000L;
 		Date startTime = new Date(timestamp);
-		FileSystem fs = m_manager.getFileSystem();
-		String dataPath = m_bulider.getPath(domain, startTime, ip, FileType.DATA);
-		String indexPath = m_bulider.getPath(domain, startTime, ip, FileType.INDEX);
+		FileSystem fs = fileSystemManager.getFileSystem();
+		String dataPath = pathBuilder.getPath(domain, startTime, ip, FileType.DATA);
+		String indexPath = pathBuilder.getPath(domain, startTime, ip, FileType.INDEX);
 
 		final Path hdfsDataPath = new Path(dataPath);
 		final Path hdfsIndexPath = new Path(indexPath);
@@ -114,8 +114,8 @@ public class HdfsBucket implements Bucket {
 			FSDataInputStream dataStream = fs.open(new Path(dataPath));
 			FSDataInputStream indexStream = fs.open(new Path(indexPath));
 
-			m_data.init(dataStream);
-			m_index.init(indexStream);
+			data.init(dataStream);
+			index.init(indexStream);
 			return true;
 		} else {
 			return false;
@@ -132,37 +132,29 @@ public class HdfsBucket implements Bucket {
 		return initialize(domain, ip, hour);
 	}
 
-	public void setFileSystemManager(HdfsSystemManager manager) {
-		m_manager = manager;
-	}
-
-	public void setPathBuilder(PathBuilder bulider) {
-		m_bulider = bulider;
-	}
-
 	private class DataHelper {
 
-		private FSDataInputStream m_dataStream;
+		private FSDataInputStream dataStream;
 
 		public void close() {
 			try {
-				m_dataStream.close();
+				dataStream.close();
 			} catch (IOException e) {
 				Cat.logError(e);
 			}
 		}
 
 		public void init(FSDataInputStream dataStream) throws IOException {
-			m_dataStream = dataStream;
+			this.dataStream = dataStream;
 		}
 
 		public byte[] read(long dataOffset) throws IOException {
-			m_dataStream.seek(dataOffset);
+			dataStream.seek(dataOffset);
 
-			int len = m_dataStream.readInt();
+			int len = dataStream.readInt();
 			byte[] data = new byte[len];
 
-			m_dataStream.readFully(data);
+			dataStream.readFully(data);
 
 			return data;
 		}
@@ -177,15 +169,15 @@ public class HdfsBucket implements Bucket {
 
 		private static final int ENTRY_PER_SEGMENT = SEGMENT_SIZE / BYTE_PER_ENTRY;
 
-		private Header m_header = new Header();
+		private Header header = new Header();
 
-		private FSDataInputStream m_indexSteam;
+		private FSDataInputStream indexStream;
 
 		public void close() {
 		}
 
 		public void init(FSDataInputStream indexStream) throws IOException {
-			m_indexSteam = indexStream;
+			this.indexStream = indexStream;
 			int size = indexStream.available();
 			int totalHeaders = (int) Math.ceil((size * 1.0 / (ENTRY_PER_SEGMENT * SEGMENT_SIZE)));
 
@@ -194,22 +186,22 @@ public class HdfsBucket implements Bucket {
 			}
 
 			for (int i = 0; i < totalHeaders; i++) {
-				m_header.load(i);
+				header.load(i);
 			}
 		}
 
 		public boolean isOpen() {
-			return m_indexSteam != null;
+			return indexStream != null;
 		}
 
 		public long read(MessageId id) throws IOException {
 			int index = id.getIndex();
-			long position = m_header.getOffset(id.getIpAddressValue(), index);
+			long position = header.getOffset(id.getIpAddressValue(), index);
 
 			if (position > 0) {
-				m_indexSteam.seek(position);
+				indexStream.seek(position);
 
-				long address = m_indexSteam.readLong();
+				long address = indexStream.readLong();
 
 				return address;
 			}
@@ -217,12 +209,12 @@ public class HdfsBucket implements Bucket {
 		}
 
 		private class Header {
-			private Map<Integer, Map<Integer, Integer>> m_table = new LinkedHashMap<Integer, Map<Integer, Integer>>();
+			private Map<Integer, Map<Integer, Integer>> table = new LinkedHashMap<Integer, Map<Integer, Integer>>();
 
-			private int m_nextSegment;
+			private int nextSegment;
 
 			private Integer findSegment(int ip, int index) throws IOException {
-				Map<Integer, Integer> map = m_table.get(ip);
+				Map<Integer, Integer> map = table.get(ip);
 
 				if (map != null) {
 					return map.get(index);
@@ -245,14 +237,14 @@ public class HdfsBucket implements Bucket {
 			}
 
 			public void load(int headBlockIndex) throws IOException {
-				Segment segment = new Segment(m_indexSteam, headBlockIndex * ENTRY_PER_SEGMENT * SEGMENT_SIZE);
+				Segment segment = new Segment(indexStream, headBlockIndex * ENTRY_PER_SEGMENT * SEGMENT_SIZE);
 				long magicCode = segment.readLong();
 
 				if (magicCode != -1) {
-					throw new IOException("Invalid index file: " + m_indexSteam);
+					throw new IOException("Invalid index file: " + indexStream);
 				}
 
-				m_nextSegment = 1 + ENTRY_PER_SEGMENT * headBlockIndex;
+				nextSegment = 1 + ENTRY_PER_SEGMENT * headBlockIndex;
 
 				int readerIndex = 1;
 
@@ -263,17 +255,17 @@ public class HdfsBucket implements Bucket {
 					readerIndex++;
 
 					if (ip != 0) {
-						Map<Integer, Integer> map = m_table.get(ip);
+						Map<Integer, Integer> map = table.get(ip);
 
 						if (map == null) {
 							map = new HashMap<Integer, Integer>();
-							m_table.put(ip, map);
+							table.put(ip, map);
 						}
 
 						Integer segmentNo = map.get(index);
 
 						if (segmentNo == null) {
-							segmentNo = m_nextSegment++;
+							segmentNo = nextSegment++;
 
 							map.put(index, segmentNo);
 						}
@@ -286,29 +278,29 @@ public class HdfsBucket implements Bucket {
 
 		private class Segment {
 
-			private long m_address;
+			private long address;
 
-			private ByteBuffer m_buf;
+			private ByteBuffer buf;
 
 			private Segment(FSDataInputStream channel, long address) throws IOException {
-				m_address = address;
+				this.address = address;
 				byte[] b = new byte[SEGMENT_SIZE];
 
 				channel.readFully(b);
-				m_buf = ByteBuffer.wrap(b);
+				buf = ByteBuffer.wrap(b);
 			}
 
 			public int readInt() throws IOException {
-				return m_buf.getInt();
+				return buf.getInt();
 			}
 
 			public long readLong() throws IOException {
-				return m_buf.getLong();
+				return buf.getLong();
 			}
 
 			@Override
 			public String toString() {
-				return String.format("%s[address=%s]", getClass().getSimpleName(), m_address);
+				return String.format("%s[address=%s]", getClass().getSimpleName(), address);
 			}
 		}
 	}

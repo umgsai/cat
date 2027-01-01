@@ -31,12 +31,12 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class DefaultByteBufCache implements ByteBufCache {
-	private BlockingQueue<ByteBuffer> m_bufs = new ArrayBlockingQueue<ByteBuffer>(8000);
+	private BlockingQueue<ByteBuffer> bufs = new ArrayBlockingQueue<ByteBuffer>(8000);
 
-	private AtomicInteger m_count = new AtomicInteger();
+	private AtomicInteger count = new AtomicInteger();
 
 	public ByteBuffer get() {
-		ByteBuffer buf = m_bufs.poll();
+		ByteBuffer buf = bufs.poll();
 
 		if (buf == null) {
 			buf = ByteBuffer.allocate(32 * 1024);
@@ -57,7 +57,7 @@ public class DefaultByteBufCache implements ByteBufCache {
 
 		buf.clear();
 
-		boolean result = m_bufs.offer(buf);
+		boolean result = bufs.offer(buf);
 
 		if (!result) {
 			try {
@@ -66,7 +66,7 @@ public class DefaultByteBufCache implements ByteBufCache {
 				Cat.logError(e);
 			}
 
-			if (m_count.incrementAndGet() % 100 == 0) {
+			if (count.incrementAndGet() % 100 == 0) {
 				log.info("error when put back buf");
 			}
 		}

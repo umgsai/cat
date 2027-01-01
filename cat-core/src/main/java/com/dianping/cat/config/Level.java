@@ -22,26 +22,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public enum Level {
 	ERROR(3, "ERROR"),
 	WARN(2, "WARN"),
 	INFO(1, "INFO"),
 	DEV(0, "DEV");
 
-	private static List<String> m_levels;
+	private static List<String> levels;
 
 	@Setter
-	private int m_code;
+	private int code;
 
 	@Setter
-	private String m_name;
+	private String name;
 
 	private Level(int code, String name) {
-		m_code = code;
-		m_name = name;
+		this.code = code;
+		this.name = name;
 	}
 
 	public static int getCodeByName(String name) {
@@ -63,22 +61,22 @@ public enum Level {
 	}
 
 	public static List<String> getLevels() {
-		if (m_levels == null) {
-			m_levels = new ArrayList<String>();
+		if (levels == null) {
+			levels = new ArrayList<String>();
 
 			for (Level level : Level.values()) {
-				m_levels.add(level.getName());
+				levels.add(level.getName());
 			}
 		}
-		return m_levels;
+		return levels;
 	}
 
 	public int getCode() {
-		return m_code;
+		return code;
 	}
 
 	public String getName() {
-		return m_name;
+		return name;
 	}
 
 }

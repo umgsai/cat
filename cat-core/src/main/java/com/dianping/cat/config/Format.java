@@ -21,16 +21,14 @@ package com.dianping.cat.config;
 import java.text.ParseException;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public abstract class Format {
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private String m_pattern;
+	private String pattern;
 
 	public String getPattern() {
-		return m_pattern;
+		return pattern;
 	}
 
 	public abstract String parse(String input) throws ParseException;

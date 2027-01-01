@@ -74,10 +74,10 @@ public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 	@Override
 	public synchronized void doCheckpoint(boolean atEnd) {
 		if (atEnd && !isLocalMode()) {
-			storageReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, m_index);
+			storageReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, index);
 			databaseParser.showErrorCon();
 		} else {
-			storageReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+			storageReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 		}
 	}
 
@@ -167,7 +167,7 @@ public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 
 	@Override
 	protected void loadReports() {
-		storageReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+		storageReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 	}
 
 	@Override

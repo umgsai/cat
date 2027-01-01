@@ -36,49 +36,47 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class DefaultBlockWriter implements BlockWriter {
 
 	@Setter
-	private BucketManager m_bucketManager;
+	private BucketManager bucketManager;
 
 	@Setter
-	private ServerStatisticManager m_statisticManager;
+	private ServerStatisticManager statisticManager;
 
-	private int m_index;
+	private int index;
 
-	private BlockingQueue<Block> m_queue;
+	private BlockingQueue<Block> queue;
 
-	private long m_hour;
+	private long hour;
 
-	private int m_count;
+	private int count;
 
-	private AtomicBoolean m_enabled;
+	private AtomicBoolean enabled;
 
-	private CountDownLatch m_latch;
+	private CountDownLatch latch;
 
 	@Override
 	public String getName() {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
-		return getClass().getSimpleName() + " " + sdf.format(new Date(TimeUnit.HOURS.toMillis(m_hour))) + "-" + m_index;
+		return getClass().getSimpleName() + " " + sdf.format(new Date(TimeUnit.HOURS.toMillis(hour))) + "-" + index;
 	}
 
 	@Override
 	public void initialize(int hour, int index, BlockingQueue<Block> queue) {
-		m_hour = hour;
-		m_index = index;
-		m_queue = queue;
-		m_enabled = new AtomicBoolean(true);
-		m_latch = new CountDownLatch(1);
+		this.hour = hour;
+		this.index = index;
+		this.queue = queue;
+		enabled = new AtomicBoolean(true);
+		latch = new CountDownLatch(1);
 	}
 
 	private void processBlock(String ip, Block block) {
 		try {
-			Bucket bucket = m_bucketManager.getBucket(block.getDomain(), ip, block.getHour(), true);
-			boolean monitor = (++m_count) % 1000 == 0;
+			Bucket bucket = bucketManager.getBucket(block.getDomain(), ip, block.getHour(), true);
+			boolean monitor = (++count) % 1000 == 0;
 
 			if (monitor) {
 				Transaction t = Cat.newTransaction("Block", block.getDomain());
@@ -113,35 +111,35 @@ public class DefaultBlockWriter implements BlockWriter {
 		String ip = NetworkInterfaceManager.INSTANCE.getLocalHostAddress();
 
 		try {
-			while (m_enabled.get() || !m_queue.isEmpty()) {
-				Block block = m_queue.poll(5, TimeUnit.MILLISECONDS);
+			while (enabled.get() || !queue.isEmpty()) {
+				Block block = queue.poll(5, TimeUnit.MILLISECONDS);
 
 				if (block != null) {
 					long time = System.currentTimeMillis();
 					processBlock(ip, block);
 					long duration = System.currentTimeMillis() - time;
 
-					m_statisticManager.addBlockTime(duration);
+					statisticManager.addBlockTime(duration);
 				}
 			}
 		} catch (InterruptedException e) {
 			// ignore it
 		}
 
-		m_latch.countDown();
+		latch.countDown();
 	}
 
 	@Override
 	public void shutdown() {
-		m_enabled.set(false);
+		enabled.set(false);
 
 		try {
-			m_latch.await();
+			latch.await();
 		} catch (InterruptedException e) {
 			// ignore it
 		}
 		while (true) {
-			Block block = m_queue.poll();
+			Block block = queue.poll();
 
 			if (block != null) {
 				processBlock(NetworkInterfaceManager.INSTANCE.getLocalHostAddress(), block);

@@ -34,9 +34,9 @@ public class HdfsMessageBucket extends AbstractHdfsMessageBucket {
 	@Override
 	public void initialize(String dataFile) throws IOException {
 		StringBuilder sb = new StringBuilder();
-		FileSystem fs = m_manager.getFileSystem(m_id, sb);
+		FileSystem fs = fileSystemManager.getFileSystem(id, sb);
 		Path basePath = new Path(sb.toString());
-		m_reader = new MessageBlockReader(fs, basePath, dataFile);
+		reader = new MessageBlockReader(fs, basePath, dataFile);
 	}
 
 	@Override

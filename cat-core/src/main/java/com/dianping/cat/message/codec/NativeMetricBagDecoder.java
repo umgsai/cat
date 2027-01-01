@@ -1,6 +1,6 @@
 package com.dianping.cat.message.codec;
 
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 
 import com.dianping.cat.message.Metric;
 import com.dianping.cat.message.MetricBag;
@@ -55,12 +55,10 @@ public class NativeMetricBagDecoder implements MetricBagDecoder {
 	}
 
 	private static class Context {
-		private static Charset UTF_8 = Charset.forName("UTF-8");
-
-		private ByteBuf m_buf;
+		private ByteBuf buf;
 
 		public Context(ByteBuf buf) {
-			m_buf = buf;
+			this.buf = buf;
 		}
 
 		public int readInt() {
@@ -72,13 +70,13 @@ public class NativeMetricBagDecoder implements MetricBagDecoder {
 		}
 
 		public String readString() {
-			int readerIndex = m_buf.readerIndex();
-			byte b = m_buf.getByte(readerIndex);
+			int readerIndex = buf.readerIndex();
+			byte b = buf.getByte(readerIndex);
 
 			if (b == -1) {
 				return null;
 			} else {
-				m_buf.readerIndex(readerIndex);
+				buf.readerIndex(readerIndex);
 			}
 
 			int len = (int) readVarint(32);
@@ -89,8 +87,8 @@ public class NativeMetricBagDecoder implements MetricBagDecoder {
 
 			byte[] data = new byte[len];
 
-			m_buf.readBytes(data, 0, len);
-			return new String(data, 0, len, UTF_8);
+			buf.readBytes(data, 0, len);
+			return new String(data, 0, len, StandardCharsets.UTF_8);
 		}
 
 		private long readVarint(int length) {
@@ -98,7 +96,7 @@ public class NativeMetricBagDecoder implements MetricBagDecoder {
 			long result = 0;
 
 			while (shift < length) {
-				final byte b = m_buf.readByte();
+				final byte b = buf.readByte();
 				result |= (long) (b & 0x7F) << shift;
 				if ((b & 0x80) == 0) {
 					return result;
@@ -112,7 +110,7 @@ public class NativeMetricBagDecoder implements MetricBagDecoder {
 		public String readVersion() {
 			byte[] bytes = new byte[3];
 
-			m_buf.readBytes(bytes);
+			buf.readBytes(bytes);
 
 			return new String(bytes);
 		}

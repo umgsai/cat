@@ -41,9 +41,7 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class HdfsMessageBucketManager implements MessageBucketManager {
 
 	public static final String ID = "hdfs";
@@ -52,18 +50,18 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 
 	public static final String HARFS_BUCKET = "HarfsMessageBucket";
 
-	private FileSystemManager m_manager;
+	private FileSystemManager fileSystemManager;
 
 	@Setter
-	private PathBuilder m_pathBuilder;
+	private PathBuilder pathBuilder;
 
 	@Setter
-	private ServerConfigManager m_serverConfigManager;
+	private ServerConfigManager serverConfigManager;
 
 	@Setter
-	private HdfsMessageBucketFactory m_bucketFactory;
+	private HdfsMessageBucketFactory bucketFactory;
 
-	private Map<String, MessageBucket> m_buckets = new ConcurrentHashMap<String, MessageBucket>();
+	private Map<String, MessageBucket> buckets = new ConcurrentHashMap<String, MessageBucket>();
 
 	@Override
 	public void archive(long startTime) {
@@ -75,7 +73,7 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 		long hour = 3600 * 1000L;
 		Set<String> closed = new HashSet<String>();
 
-		for (Map.Entry<String, MessageBucket> entry : m_buckets.entrySet()) {
+		for (Map.Entry<String, MessageBucket> entry : buckets.entrySet()) {
 			MessageBucket bucket = entry.getValue();
 
 			if (now - bucket.getLastAccessTime() >= hour) {
@@ -88,7 +86,7 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 			}
 		}
 		for (String close : closed) {
-			m_buckets.remove(close);
+			buckets.remove(close);
 		}
 	}
 
@@ -119,13 +117,13 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 	}
 
 	public void initialize() {
-		if (m_serverConfigManager.isHdfsOn()) {
+		if (serverConfigManager.isHdfsOn()) {
 			Threads.forGroup("cat").start(new IdleChecker());
 		}
 	}
 
 	private Pair<List<String>, String> loadFileFromHar(MessageId id, Date date) throws IOException {
-		FileSystem fs = m_manager.getHarFileSystem(ServerConfigManager.DUMP_DIR, date);
+		FileSystem fs = fileSystemManager.getHarFileSystem(ServerConfigManager.DUMP_DIR, date);
 		List<String> paths = filterFiles(fs, id, ".", "");
 
 		return Pair.of(paths, HARFS_BUCKET);
@@ -133,8 +131,8 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 
 	private Pair<List<String>, String> loadFileFromHdfs(MessageId id, Date date) throws IOException {
 		StringBuilder sb = new StringBuilder();
-		String p = m_pathBuilder.getLogviewPath(date, "");
-		FileSystem fs = m_manager.getFileSystem(ServerConfigManager.DUMP_DIR, sb);
+		String p = pathBuilder.getLogviewPath(date, "");
+		FileSystem fs = fileSystemManager.getFileSystem(ServerConfigManager.DUMP_DIR, sb);
 
 		List<String> paths = filterFiles(fs, id, sb.toString(), p);
 
@@ -143,7 +141,7 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 
 	@Override
 	public MessageTree loadMessage(String messageId) {
-		if (!m_serverConfigManager.isHdfsOn()) {
+		if (!serverConfigManager.isHdfsOn()) {
 			return null;
 		}
 
@@ -155,7 +153,7 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 			Date date = new Date(id.getTimestamp());
 			Pair<List<String>, String> pair = null;
 
-			if (m_serverConfigManager.isHarMode()) {
+			if (serverConfigManager.isHarMode()) {
 				pair = loadFileFromHar(id, date);
 			}
 
@@ -190,11 +188,11 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 				String bKey = sb.toString();
 
 				Cat.logEvent(type, bKey);
-				MessageBucket bucket = m_buckets.get(bKey);
+				MessageBucket bucket = buckets.get(bKey);
 
 				if (bucket == null) {
 					bucket = createBucket(type, dataFile, date);
-					m_buckets.put(bKey, bucket);
+					buckets.put(bKey, bucket);
 				}
 
 				MessageTree tree = bucket.findById(messageId);
@@ -212,14 +210,14 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 	}
 
 	private MessageBucket createBucket(String type, String dataFile, Date date) throws IOException {
-		if (m_bucketFactory == null) {
+		if (bucketFactory == null) {
 			throw new IllegalStateException("HdfsMessageBucketFactory is required for HDFS logview storage.");
 		}
-		return m_bucketFactory.createBucket(type, dataFile, date);
+		return bucketFactory.createBucket(type, dataFile, date);
 	}
 
 	public void setFileSystemManager(FileSystemManager manager) {
-		m_manager = manager;
+		fileSystemManager = manager;
 	}
 
 	@Override

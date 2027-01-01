@@ -34,14 +34,14 @@ public enum Status {
 
 	FAILED(4); // 反混淆失败
 
-	private int m_status;
+	private int status;
 
 	private Status(int status) {
-		m_status = status;
+		this.status = status;
 	}
 
 	public int getStatus() {
-		return m_status;
+		return status;
 	}
 
 }

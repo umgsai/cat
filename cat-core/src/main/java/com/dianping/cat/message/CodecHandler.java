@@ -30,25 +30,25 @@ import io.netty.buffer.ByteBuf;
 
 public class CodecHandler {
 
-	private static MessageCodec m_plainTextCodec = new PlainTextMessageCodec();
+	private static MessageCodec plainTextCodec = new PlainTextMessageCodec();
 
-	private static MessageCodec m_nativeCodec = new NativeMessageCodec();
+	private static MessageCodec nativeCodec = new NativeMessageCodec();
 
-	private static MetricBagDecoder m_metricBagDecoder = new NativeMetricBagDecoder();
+	private static MetricBagDecoder metricBagDecoder = new NativeMetricBagDecoder();
 
 	public static MessageTree decode(ByteBuf buf) {
 		byte[] data = new byte[3];
 		MessageTree tree;
 
-		buf.getBytes(4, data);
+		buf.getBytes(buf.readerIndex(), data);
 		String hint = new String(data);
 
 		if ("PT1".equals(hint)) {
-			tree = m_plainTextCodec.decode(buf);
+			tree = plainTextCodec.decode(buf);
 		} else if ("NT1".equals(hint)) {
-			tree = m_nativeCodec.decode(buf);
+			tree = nativeCodec.decode(buf);
 		} else if ("NM1".equals(hint)) {
-			MetricBag bag = m_metricBagDecoder.decode(buf);
+			MetricBag bag = metricBagDecoder.decode(buf);
 
 			tree = new DefaultMessageTree();
 			tree.setDomain(bag.getDomain());

@@ -24,193 +24,193 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 public class ServerStatistic {
-	private Map<Long, Statistic> m_statistics = new ConcurrentHashMap<Long, Statistic>(100);
+	private Map<Long, Statistic> statistics = new ConcurrentHashMap<Long, Statistic>(100);
 
 	public synchronized Statistic findOrCreate(Long time) {
-		Statistic state = m_statistics.get(time);
+		Statistic state = statistics.get(time);
 
 		if (state == null) {
 			state = new Statistic();
-			m_statistics.put(time, state);
+			statistics.put(time, state);
 		}
 		return state;
 	}
 
 	public void remove(long time) {
-		m_statistics.remove(time);
+		statistics.remove(time);
 	}
 
 	public static class Statistic {
 
-		private long m_messageTotal;
+		private long messageTotal;
 
-		private long m_messageTotalLoss;
+		private long messageTotalLoss;
 
-		private long m_messageSize;
+		private long messageSize;
 
-		private long m_messageDump;
+		private long messageDump;
 
-		private long m_messageDumpLoss;
+		private long messageDumpLoss;
 
-		private ConcurrentMap<String, AtomicLong> m_messageTotals = new ConcurrentHashMap<String, AtomicLong>(256);
+		private ConcurrentMap<String, AtomicLong> messageTotals = new ConcurrentHashMap<String, AtomicLong>(256);
 
-		private ConcurrentMap<String, AtomicLong> m_messageTotalLosses = new ConcurrentHashMap<String, AtomicLong>(256);
+		private ConcurrentMap<String, AtomicLong> messageTotalLosses = new ConcurrentHashMap<String, AtomicLong>(256);
 
-		private ConcurrentMap<String, AtomicLong> m_messageSizes = new ConcurrentHashMap<String, AtomicLong>(256);
+		private ConcurrentMap<String, AtomicLong> messageSizes = new ConcurrentHashMap<String, AtomicLong>(256);
 
-		private double m_processDelaySum;
+		private double processDelaySum;
 
-		private int m_processDelayCount;
+		private int processDelayCount;
 
-		private long m_blockTotal;
+		private long blockTotal;
 
-		private long m_blockLoss;
+		private long blockLoss;
 
-		private long m_blockTime;
+		private long blockTime;
 
-		private long m_pigeonTimeError;
+		private long pigeonTimeError;
 
-		private long m_networkTimeError;
+		private long networkTimeError;
 
 		public void addBlockLoss(long blockLoss) {
-			m_blockLoss += blockLoss;
+			this.blockLoss += blockLoss;
 		}
 
 		public void addBlockTime(long blockTime) {
-			m_blockTime += blockTime;
+			this.blockTime += blockTime;
 		}
 
 		public void addBlockTotal(long block) {
-			m_blockTotal += block;
+			blockTotal += block;
 		}
 
 		public void addMessageDump(long messageDump) {
-			m_messageDump += messageDump;
+			this.messageDump += messageDump;
 		}
 
 		public void addMessageDumpLoss(long messageDumpLoss) {
-			m_messageDumpLoss += messageDumpLoss;
+			this.messageDumpLoss += messageDumpLoss;
 		}
 
 		public void addMessageSize(String domain, int size) {
-			m_messageSize += size;
+			messageSize += size;
 
-			AtomicLong value = m_messageSizes.get(domain);
+			AtomicLong value = messageSizes.get(domain);
 
 			if (value != null) {
 				value.addAndGet(size);
 			} else {
-				m_messageSizes.put(domain, new AtomicLong(size));
+				messageSizes.put(domain, new AtomicLong(size));
 			}
 		}
 
 		public void addMessageTotal(long messageTotal) {
-			m_messageTotal += messageTotal;
+			this.messageTotal += messageTotal;
 		}
 
 		public void addMessageTotal(String domain, long messageTotal) {
-			AtomicLong value = m_messageTotals.get(domain);
+			AtomicLong value = messageTotals.get(domain);
 
 			if (value != null) {
 				value.addAndGet(messageTotal);
 			} else {
-				m_messageTotals.put(domain, new AtomicLong(messageTotal));
+				messageTotals.put(domain, new AtomicLong(messageTotal));
 			}
 		}
 
 		public void addMessageTotalLoss(long messageTotalLoss) {
-			m_messageTotalLoss += messageTotalLoss;
+			this.messageTotalLoss += messageTotalLoss;
 		}
 
 		public void addMessageTotalLoss(String domain, long messageTotalLoss) {
-			m_messageTotalLoss += messageTotalLoss;
+			this.messageTotalLoss += messageTotalLoss;
 
-			AtomicLong value = m_messageTotalLosses.get(domain);
+			AtomicLong value = messageTotalLosses.get(domain);
 			if (value != null) {
 				value.addAndGet(messageTotalLoss);
 			} else {
-				m_messageTotalLosses.put(domain, new AtomicLong(messageTotalLoss));
+				messageTotalLosses.put(domain, new AtomicLong(messageTotalLoss));
 			}
 		}
 
 		public void addNetworkTimeError(long networkTimeError) {
-			m_networkTimeError += networkTimeError;
+			this.networkTimeError += networkTimeError;
 		}
 
 		public void addPigeonTimeError(long pigeonTimeError) {
-			m_pigeonTimeError += pigeonTimeError;
+			this.pigeonTimeError += pigeonTimeError;
 		}
 
 		public void addProcessDelay(double processDelay) {
-			m_processDelaySum += processDelay;
-			m_processDelayCount++;
+			processDelaySum += processDelay;
+			processDelayCount++;
 		}
 
 		public double getAvgProcessDelay() {
-			if (m_processDelayCount > 0) {
-				return m_processDelaySum / m_processDelayCount;
+			if (processDelayCount > 0) {
+				return processDelaySum / processDelayCount;
 			}
 			return 0;
 		}
 
 		public long getBlockLoss() {
-			return m_blockLoss;
+			return blockLoss;
 		}
 
 		public long getBlockTime() {
-			return m_blockTime;
+			return blockTime;
 		}
 
 		public long getBlockTotal() {
-			return m_blockTotal;
+			return blockTotal;
 		}
 
 		public long getMessageDump() {
-			return m_messageDump;
+			return messageDump;
 		}
 
 		public long getMessageDumpLoss() {
-			return m_messageDumpLoss;
+			return messageDumpLoss;
 		}
 
 		public long getMessageSize() {
-			return m_messageSize;
+			return messageSize;
 		}
 
 		public Map<String, AtomicLong> getMessageSizes() {
-			return m_messageSizes;
+			return messageSizes;
 		}
 
 		public long getMessageTotal() {
-			return m_messageTotal;
+			return messageTotal;
 		}
 
 		public long getMessageTotalLoss() {
-			return m_messageTotalLoss;
+			return messageTotalLoss;
 		}
 
 		public Map<String, AtomicLong> getMessageTotalLosses() {
-			return m_messageTotalLosses;
+			return messageTotalLosses;
 		}
 
 		public Map<String, AtomicLong> getMessageTotals() {
-			return m_messageTotals;
+			return messageTotals;
 		}
 
 		public long getNetworkTimeError() {
-			return m_networkTimeError;
+			return networkTimeError;
 		}
 
 		public long getPigeonTimeError() {
-			return m_pigeonTimeError;
+			return pigeonTimeError;
 		}
 
 		public int getProcessDelayCount() {
-			return m_processDelayCount;
+			return processDelayCount;
 		}
 
 		public double getProcessDelaySum() {
-			return m_processDelaySum;
+			return processDelaySum;
 		}
 	}
 

@@ -26,15 +26,15 @@ import com.dianping.cat.configuration.server.transform.BaseVisitor;
 
 public class ServerConfigVisitor extends BaseVisitor {
 
-	private Server m_specificServer;
+	private Server specificServer;
 
 	public ServerConfigVisitor(Server server) {
-		m_specificServer = server;
+		specificServer = server;
 	}
 
 	@Override
 	public void visitConsumer(ConsumerConfig consumer) {
-		ConsumerConfig c = m_specificServer.getConsumer();
+		ConsumerConfig c = specificServer.getConsumer();
 		LongConfig l = null;
 
 		if (c != null && (l = c.getLongConfig()) != null) {
@@ -49,13 +49,13 @@ public class ServerConfigVisitor extends BaseVisitor {
 
 	@Override
 	public void visitServer(Server server) {
-		server.getProperties().putAll(m_specificServer.getProperties());
+		server.getProperties().putAll(specificServer.getProperties());
 		super.visitServer(server);
 	}
 
 	@Override
 	public void visitStorage(StorageConfig storage) {
-		StorageConfig s = m_specificServer.getStorage();
+		StorageConfig s = specificServer.getStorage();
 
 		if (s != null) {
 			storage.setHarMode(s.getHarMode()).setLocalBaseDir(s.getLocalBaseDir())

@@ -38,24 +38,22 @@ import com.dianping.cat.message.Event;
 import com.dianping.cat.message.Transaction;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Accessors(prefix = "m_")
 public class DefaultReportBucketManager implements ReportBucketManager {
 	@Setter
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
 	@Setter
-	private ReportBucketFactory m_bucketFactory;
+	private ReportBucketFactory bucketFactory;
 
-	private Set<ReportBucket> m_factoryBuckets = Collections.synchronizedSet(
+	private Set<ReportBucket> factoryBuckets = Collections.synchronizedSet(
 	      Collections.newSetFromMap(new IdentityHashMap<ReportBucket, Boolean>()));
 
-	private File m_reportBaseDir;
+	private File reportBaseDir;
 
-	private volatile boolean m_initialized;
+	private volatile boolean initialized;
 
 	@Override
 	public void clearOldReports() {
@@ -64,23 +62,23 @@ public class DefaultReportBucketManager implements ReportBucketManager {
 		Transaction t = Cat.newTransaction("System", "DeleteReport");
 		try {
 			final List<String> toRemovePaths = new ArrayList<String>();
-			final Set<String> validPaths = queryValidPath(m_configManager.getLocalReportStroageTime());
+			final Set<String> validPaths = queryValidPath(configManager.getLocalReportStroageTime());
 
-			for (String path : listRelativeFiles(m_reportBaseDir)) {
+			for (String path : listRelativeFiles(reportBaseDir)) {
 				if (shouldDeleteReport(path, validPaths)) {
 					toRemovePaths.add(path);
 				}
 			}
 			for (String path : toRemovePaths) {
-				File file = new File(m_reportBaseDir, path);
+				File file = new File(reportBaseDir, path);
 
 				file.delete();
 				Cat.logEvent("System", "DeleteReport", Event.SUCCESS, file.getAbsolutePath());
 			}
-			removeEmptyDir(m_reportBaseDir);
+			removeEmptyDir(reportBaseDir);
 			t.setStatus(Transaction.SUCCESS);
 		} catch (Exception e) {
-			log.error("Unable to clear old report buckets, baseDir={}.", m_reportBaseDir, e);
+			log.error("Unable to clear old report buckets, baseDir={}.", reportBaseDir, e);
 			Cat.logError(e);
 			t.setStatus(e);
 		} finally {
@@ -95,7 +93,7 @@ public class DefaultReportBucketManager implements ReportBucketManager {
 		} catch (Exception e) {
 			log.warn("Unable to close report bucket, bucket={}.", bucket, e);
 		} finally {
-			if (m_factoryBuckets.remove(bucket)) {
+			if (factoryBuckets.remove(bucket)) {
 				log.debug("Closed Spring-created report bucket, bucket={}.", bucket);
 			} else {
 				log.debug("Closed externally-created report bucket, bucket={}.", bucket);
@@ -109,27 +107,27 @@ public class DefaultReportBucketManager implements ReportBucketManager {
 
 		Date date = new Date(timestamp);
 
-		if (m_bucketFactory == null) {
+		if (bucketFactory == null) {
 			throw new IllegalStateException("ReportBucketFactory is required for report storage.");
 		}
-		ReportBucket bucket = m_bucketFactory.createReportBucket(name, date, index);
+		ReportBucket bucket = bucketFactory.createReportBucket(name, date, index);
 
-		m_factoryBuckets.add(bucket);
+		factoryBuckets.add(bucket);
 		return bucket;
 	}
 
 	public synchronized void initialize() {
-		if (!m_initialized) {
-			if (m_configManager == null) {
+		if (!initialized) {
+			if (configManager == null) {
 				throw new IllegalStateException("ServerConfigManager is required for report bucket manager.");
 			}
-			if (m_bucketFactory == null) {
+			if (bucketFactory == null) {
 				throw new IllegalStateException("ReportBucketFactory is required for report bucket manager.");
 			}
-			m_reportBaseDir = new File(Cat.getCatHome(), "bucket/report");
+			reportBaseDir = new File(Cat.getCatHome(), "bucket/report");
 			log.info("Initialized report bucket manager, baseDir={}, springBucketFactoryConfigured={}.",
-			      m_reportBaseDir.getAbsolutePath(), m_bucketFactory != null);
-			m_initialized = true;
+			      reportBaseDir.getAbsolutePath(), bucketFactory != null);
+			initialized = true;
 		}
 	}
 

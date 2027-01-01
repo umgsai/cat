@@ -29,27 +29,27 @@ import java.util.List;
 	*/
 public class CompositeFormat extends Format {
 
-	private AggregationMessageFormat m_aggregationMessageFormat;
+	private AggregationMessageFormat aggregationMessageFormat;
 
 	public CompositeFormat(AggregationMessageFormat amf) {
-		m_aggregationMessageFormat = amf;
+		aggregationMessageFormat = amf;
 	}
 
 	public AggregationMessageFormat getAmf() {
-		return m_aggregationMessageFormat;
+		return aggregationMessageFormat;
 	}
 
 	public void setAmf(AggregationMessageFormat amf) {
-		m_aggregationMessageFormat = amf;
+		aggregationMessageFormat = amf;
 	}
 
 	@Override
 	public String parse(String input) throws ParseException {
-		Object[] tokens = m_aggregationMessageFormat.getMessageFormat().parse(input);
+		Object[] tokens = aggregationMessageFormat.getMessageFormat().parse(input);
 		List<String> items = new ArrayList<String>();
 		int index = 0;
 
-		for (String pattern : m_aggregationMessageFormat.getFormatTokens()) {
+		for (String pattern : aggregationMessageFormat.getFormatTokens()) {
 			Format format = new DefaultFormat();
 			format.setPattern(pattern);
 			String output = format.parse(tokens[index].toString());
@@ -57,6 +57,6 @@ public class CompositeFormat extends Format {
 			items.add(output);
 			index++;
 		}
-		return m_aggregationMessageFormat.getMessageFormat().format(items.toArray()).toString();
+		return aggregationMessageFormat.getMessageFormat().format(items.toArray()).toString();
 	}
 }

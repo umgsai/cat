@@ -32,17 +32,17 @@ import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class IpService2 {
-	private int m_offset;
+	private int offset;
 
-	private int[] m_index = new int[65536];
+	private int[] index = new int[65536];
 
-	private ByteBuffer m_dataBuffer;
+	private ByteBuffer dataBuffer;
 
-	private ByteBuffer m_indexBuffer;
+	private ByteBuffer indexBuffer;
 
-	private ReentrantLock m_lock = new ReentrantLock();
+	private ReentrantLock lock = new ReentrantLock();
 
-	private volatile boolean m_initialized;
+	private volatile boolean initialized;
 
 	private long bytesToLong(byte a, byte b, byte c, byte d) {
 		return int2long((((a & 0xff) << 24) | ((b & 0xff) << 16) | ((c & 0xff) << 8) | (d & 0xff)));
@@ -52,33 +52,33 @@ public class IpService2 {
 		String[] ips = ip.split("\\.");
 		int prefix_value = (Integer.valueOf(ips[0]) * 256 + Integer.valueOf(ips[1]));
 		long ip2long_value = ip2long(ip);
-		int start = m_index[prefix_value];
-		int max_comp_len = m_offset - 262144 - 4;
+		int start = index[prefix_value];
+		int max_comp_len = offset - 262144 - 4;
 		long tmpInt;
 		long index_offset = -1;
 		int index_length = -1;
 		byte b = 0;
 
 		for (start = start * 9 + 262144; start < max_comp_len; start += 9) {
-			tmpInt = int2long(m_indexBuffer.getInt(start));
+			tmpInt = int2long(indexBuffer.getInt(start));
 			if (tmpInt >= ip2long_value) {
-				index_offset = bytesToLong(b, m_indexBuffer.get(start + 6), m_indexBuffer.get(start + 5),
-										m_indexBuffer.get(start + 4));
-				index_length = (0xFF & m_indexBuffer.get(start + 7) << 8) + (0xFF & m_indexBuffer.get(start + 8));
+				index_offset = bytesToLong(b, indexBuffer.get(start + 6), indexBuffer.get(start + 5),
+										indexBuffer.get(start + 4));
+				index_length = (0xFF & indexBuffer.get(start + 7) << 8) + (0xFF & indexBuffer.get(start + 8));
 				break;
 			}
 		}
 
 		byte[] areaBytes;
 
-		m_lock.lock();
+		lock.lock();
 
 		try {
-			m_dataBuffer.position(m_offset + (int) index_offset - 262144);
+			dataBuffer.position(offset + (int) index_offset - 262144);
 			areaBytes = new byte[index_length];
-			m_dataBuffer.get(areaBytes, 0, index_length);
+			dataBuffer.get(areaBytes, 0, index_length);
 		} finally {
-			m_lock.unlock();
+			lock.unlock();
 		}
 
 		return new String(areaBytes, Charset.forName("UTF-8")).split("\t", -1);
@@ -106,18 +106,18 @@ public class IpService2 {
 	}
 
 	private void ensureInitialized() {
-		if (!m_initialized) {
+		if (!initialized) {
 			initialize();
 		}
 	}
 
 	public synchronized void initialize() {
-		if (m_initialized) {
+		if (initialized) {
 			return;
 		}
 
 		load("ip/ipdata.datx");
-		m_initialized = true;
+		initialized = true;
 	}
 
 	private long int2long(int i) {
@@ -133,28 +133,28 @@ public class IpService2 {
 	}
 
 	private void load(String filename) {
-		m_lock.lock();
+		lock.lock();
 
 		try (InputStream is = IpService.class.getClassLoader().getResourceAsStream(filename)) {
-			m_dataBuffer = ByteBuffer.wrap(is.readAllBytes());
-			m_dataBuffer.position(0);
-			m_offset = m_dataBuffer.getInt(); // indexLength
-			byte[] indexBytes = new byte[m_offset];
-			m_dataBuffer.get(indexBytes, 0, m_offset - 4);
-			m_indexBuffer = ByteBuffer.wrap(indexBytes);
-			m_indexBuffer.order(ByteOrder.LITTLE_ENDIAN);
+			dataBuffer = ByteBuffer.wrap(is.readAllBytes());
+			dataBuffer.position(0);
+			offset = dataBuffer.getInt(); // indexLength
+			byte[] indexBytes = new byte[offset];
+			dataBuffer.get(indexBytes, 0, offset - 4);
+			indexBuffer = ByteBuffer.wrap(indexBytes);
+			indexBuffer.order(ByteOrder.LITTLE_ENDIAN);
 
 			for (int i = 0; i < 256; i++) {
 				for (int j = 0; j < 256; j++) {
-					m_index[i * 256 + j] = m_indexBuffer.getInt();
+					index[i * 256 + j] = indexBuffer.getInt();
 				}
 			}
-			m_indexBuffer.order(ByteOrder.BIG_ENDIAN);
+			indexBuffer.order(ByteOrder.BIG_ENDIAN);
 		} catch (Exception e) {
 			log.error("Unable to load ip data, filename={}.", filename, e);
 			Cat.logError(e);
 		} finally {
-			m_lock.unlock();
+			lock.unlock();
 		}
 	}
 

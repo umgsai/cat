@@ -23,36 +23,36 @@ import java.util.Map;
 
 public class ModelRequest {
 
-	private String m_domain;
+	private String domain;
 
-	private long m_startTime;
+	private long startTime;
 
-	private ModelPeriod m_period;
+	private ModelPeriod period;
 
-	private Map<String, String> m_properties = new LinkedHashMap<String, String>();
+	private Map<String, String> properties = new LinkedHashMap<String, String>();
 
 	public ModelRequest(String domain, long startTime) {
-		m_domain = domain;
-		m_startTime = startTime;
-		m_period = ModelPeriod.getByTime(startTime);
+		this.domain = domain;
+		this.startTime = startTime;
+		period = ModelPeriod.getByTime(startTime);
 	}
 
 	public ModelRequest(String domain, ModelPeriod period) {
-		m_domain = domain;
-		m_period = period;
-		m_startTime = period.getStartTime();
+		this.domain = domain;
+		this.period = period;
+		startTime = period.getStartTime();
 	}
 
 	public String getDomain() {
-		return m_domain;
+		return domain;
 	}
 
 	public ModelPeriod getPeriod() {
-		return m_period;
+		return period;
 	}
 
 	public Map<String, String> getProperties() {
-		return m_properties;
+		return properties;
 	}
 
 	public String getProperty(String name) {
@@ -60,24 +60,24 @@ public class ModelRequest {
 	}
 
 	public String getProperty(String name, String defaultValue) {
-		if (m_properties.containsKey(name)) {
-			return m_properties.get(name);
+		if (properties.containsKey(name)) {
+			return properties.get(name);
 		} else {
 			return defaultValue;
 		}
 	}
 
 	public long getStartTime() {
-		return m_startTime;
+		return startTime;
 	}
 
 	public ModelRequest setProperty(String name, String value) {
-		m_properties.put(name, value);
+		properties.put(name, value);
 		return this;
 	}
 
 	@Override
 	public String toString() {
-		return String.format("ModelRequest[domain=%s, period=%s, properties=%s]", m_domain, m_period, m_properties);
+		return String.format("ModelRequest[domain=%s, period=%s, properties=%s]", domain, period, properties);
 	}
 }

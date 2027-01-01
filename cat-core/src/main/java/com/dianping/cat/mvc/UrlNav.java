@@ -31,20 +31,20 @@ public enum UrlNav {
 
 	SEVEN_DAY_LATER("+7d", 24 * 7);
 
-	private int m_hours;
+	private int hours;
 
-	private String m_title;
+	private String title;
 
 	private UrlNav(String title, int hours) {
-		m_title = title;
-		m_hours = hours;
+		this.title = title;
+		this.hours = hours;
 	}
 
 	public int getHours() {
-		return m_hours;
+		return hours;
 	}
 
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 }

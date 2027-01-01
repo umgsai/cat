@@ -26,12 +26,10 @@ import com.dianping.cat.message.storage.PathBuilder;
 import com.dianping.cat.message.storage.StorageConfiguration;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class LocalFileBuilder implements PathBuilder {
 	@Setter
-	@Accessors(prefix = "m_")
-	private StorageConfiguration m_config;
+	private StorageConfiguration config;
 
 	@Override
 	public String getPath(String domain, Date startTime, String consumerId, FileType type) {
@@ -49,7 +47,7 @@ public class LocalFileBuilder implements PathBuilder {
 			break;
 		}
 
-		String baseDir = m_config.getBaseDataDir();
+		String baseDir = config.getBaseDataDir();
 
 		return baseDir + path;
 	}

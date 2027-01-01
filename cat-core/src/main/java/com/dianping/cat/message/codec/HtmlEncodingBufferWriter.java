@@ -23,13 +23,13 @@ import io.netty.buffer.ByteBuf;
 public class HtmlEncodingBufferWriter implements BufferWriter {
 	public static final String ID = "html";
 
-	private static byte[] AMP = "&amp;".getBytes();
+	private static final byte[] AMP = "&amp;".getBytes();
 
-	private static byte[] LT = "&lt;".getBytes();
+	private static final byte[] LT = "&lt;".getBytes();
 
-	private static byte[] GT = "&gt;".getBytes();
+	private static final byte[] GT = "&gt;".getBytes();
 
-	private static byte[] BR = "<br>".getBytes();
+	private static final byte[] BR = "<br>".getBytes();
 
 	@Override
 	public int writeTo(ByteBuf buffer, byte[] data) {

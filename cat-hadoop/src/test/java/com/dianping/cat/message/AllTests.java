@@ -21,6 +21,7 @@ package com.dianping.cat.message;
 import org.junit.runner.RunWith;
 import org.junit.runners.Suite;
 import org.junit.runners.Suite.SuiteClasses;
+import com.dianping.cat.hadoop.hdfs.bucket.HdfsMessageBucketTest;
 import com.dianping.cat.message.storage.IndexManagerTest;
 import com.dianping.cat.message.storage.IndexTest;
 import com.dianping.cat.message.storage.TokenMappingTest;
@@ -29,6 +30,8 @@ import com.dianping.cat.message.storage.TokenMappingTest;
 @SuiteClasses({
 
 						MessageIdTest.class,
+
+						HdfsMessageBucketTest.class,
 
 						BenchmarkTest.class,
 

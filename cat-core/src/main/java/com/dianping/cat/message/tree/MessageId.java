@@ -21,19 +21,19 @@ package com.dianping.cat.message.tree;
 import org.apache.commons.lang3.StringUtils;
 
 public class MessageId {
-	private String m_domain;
+	private String domain;
 
-	private String m_ipAddressInHex;
+	private String ipAddressInHex;
 
-	private int m_hour;
+	private int hour;
 
-	private int m_index;
+	private int index;
 
 	public MessageId(String domain, String ipAddressInHex, int hour, int index) {
-		m_domain = domain;
-		m_ipAddressInHex = ipAddressInHex;
-		m_hour = hour;
-		m_index = index;
+		this.domain = domain;
+		this.ipAddressInHex = ipAddressInHex;
+		this.hour = hour;
+		this.index = index;
 	}
 
 	public static MessageId parse(String messageId) {
@@ -83,19 +83,19 @@ public class MessageId {
 		if (obj instanceof MessageId) {
 			MessageId o = (MessageId) obj;
 
-			if (!m_domain.equals(o.m_domain)) {
+			if (!domain.equals(o.domain)) {
 				return false;
 			}
 
-			if (!m_ipAddressInHex.equals(o.m_ipAddressInHex)) {
+			if (!ipAddressInHex.equals(o.ipAddressInHex)) {
 				return false;
 			}
 
-			if (m_hour != o.m_hour) {
+			if (hour != o.hour) {
 				return false;
 			}
 
-			if (m_index != o.m_index) {
+			if (index != o.index) {
 				return false;
 			}
 
@@ -106,20 +106,20 @@ public class MessageId {
 	}
 
 	public String getDomain() {
-		return m_domain;
+		return domain;
 	}
 
 	public int getHour() {
-		return m_hour;
+		return hour;
 	}
 
 	public int getIndex() {
-		return m_index;
+		return index;
 	}
 
 	public String getIpAddress() {
 		StringBuilder sb = new StringBuilder();
-		String local = m_ipAddressInHex;
+		String local = ipAddressInHex;
 		int index = local.lastIndexOf(".");
 
 		if (index > 0) {
@@ -156,21 +156,21 @@ public class MessageId {
 	}
 
 	public String getIpAddressInHex() {
-		return m_ipAddressInHex;
+		return ipAddressInHex;
 	}
 
 	public int getIpAddressValue() {
-		String local = m_ipAddressInHex;
+		String local = ipAddressInHex;
 		int length = local.length();
 
 		if (length > 8) {
-			int index = m_ipAddressInHex.lastIndexOf(".");
+			int index = ipAddressInHex.lastIndexOf(".");
 
 			if (index < 0) {
 				return getIpHexValue(local);
 			} else {
-				local = m_ipAddressInHex.substring(0, index);
-				String pidStr = m_ipAddressInHex.substring(index + 1);
+				local = ipAddressInHex.substring(0, index);
+				String pidStr = ipAddressInHex.substring(index + 1);
 
 				if (StringUtils.isEmpty(pidStr)) {
 					return getIpHexValue(local);
@@ -216,32 +216,32 @@ public class MessageId {
 	}
 
 	public long getTimestamp() {
-		return m_hour * 3600 * 1000L;
+		return hour * 3600 * 1000L;
 	}
 
 	@Override
 	public int hashCode() {
 		int result = 1;
 
-		result = 31 * result + ((m_domain == null) ? 0 : m_domain.hashCode());
-		result = 31 * result + ((m_ipAddressInHex == null) ? 0 : m_ipAddressInHex.hashCode());
-		result = 31 * result + m_hour;
-		result = 31 * result + m_index;
+		result = 31 * result + ((domain == null) ? 0 : domain.hashCode());
+		result = 31 * result + ((ipAddressInHex == null) ? 0 : ipAddressInHex.hashCode());
+		result = 31 * result + hour;
+		result = 31 * result + index;
 
 		return result;
 	}
 
 	@Override
 	public String toString() {
-		StringBuilder sb = new StringBuilder(m_domain.length() + 30);
+		StringBuilder sb = new StringBuilder(domain.length() + 30);
 
-		sb.append(m_domain);
+		sb.append(domain);
 		sb.append('-');
-		sb.append(m_ipAddressInHex);
+		sb.append(ipAddressInHex);
 		sb.append('-');
-		sb.append(m_hour);
+		sb.append(hour);
 		sb.append('-');
-		sb.append(m_index);
+		sb.append(index);
 
 		return sb.toString();
 	}

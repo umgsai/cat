@@ -67,9 +67,9 @@ public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
 	@Override
 	public synchronized void doCheckpoint(boolean atEnd) {
 		if (atEnd && !isLocalMode()) {
-			eventReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, m_index);
+			eventReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, index);
 		} else {
-			eventReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+			eventReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 		}
 	}
 
@@ -144,24 +144,24 @@ public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
 		Transaction t = Cat.newTransaction("CleanUpEventReports", minute);
 
 		try {
-			Set<String> domains = eventReportManager.getDomains(m_startTime);
+			Set<String> domains = eventReportManager.getDomains(startTime);
 
 			for (String domain : domains) {
 				Transaction tran = Cat.newTransaction("CleanUpEvent", minute);
 
 				tran.addData("domain", domain);
 
-				EventReportCountFilter visitor = new EventReportCountFilter(m_serverConfigManager.getMaxTypeThreshold(),
-										atomicMessageConfigManager.getMaxNameThreshold(domain), m_serverConfigManager.getTypeNameLengthLimit());
+				EventReportCountFilter visitor = new EventReportCountFilter(serverConfigManager.getMaxTypeThreshold(),
+										atomicMessageConfigManager.getMaxNameThreshold(domain), serverConfigManager.getTypeNameLengthLimit());
 
 				try {
-					EventReport report = eventReportManager.getHourlyReport(m_startTime, domain, false);
+					EventReport report = eventReportManager.getHourlyReport(startTime, domain, false);
 
 					visitor.visitEventReport(report);
 					tran.success();
 				} catch (Exception e) {
 					try {
-						EventReport report = eventReportManager.getHourlyReport(m_startTime, domain, false);
+						EventReport report = eventReportManager.getHourlyReport(startTime, domain, false);
 
 						visitor.visitEventReport(report);
 						tran.success();
@@ -208,7 +208,7 @@ public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
 	public void initialize(long startTime, long duration, long extraTime) {
 		super.initialize(startTime, duration, extraTime);
 
-		typeCountLimit = m_serverConfigManager.getMaxTypeThreshold();
+		typeCountLimit = serverConfigManager.getMaxTypeThreshold();
 
 		final long current = System.currentTimeMillis();
 
@@ -232,7 +232,7 @@ public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
 
 	@Override
 	protected void loadReports() {
-		eventReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+		eventReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 	}
 
 	@Override

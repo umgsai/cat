@@ -38,46 +38,46 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class HdfsIndex implements Index {
 	public static final String ID = "hdfs";
 
 	private static final int SEGMENT_SIZE = 32 * 1024;
 
-	protected HdfsSystemManager m_manager;
+	@Setter
+	protected HdfsSystemManager fileSystemManager;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private ServerConfigManager m_serverConfigManager;
+	private ServerConfigManager serverConfigManager;
 
-	private PathBuilder m_bulider;
+	@Setter
+	private PathBuilder pathBuilder;
 
-	private TokenMappingManager m_hdfsTokenManager;
+	private TokenMappingManager hdfsTokenManager;
 
-	private TokenMapping m_mapping;
+	private TokenMapping mapping;
 
-	private MessageIdCodec m_codec = new MessageIdCodec();
+	private MessageIdCodec codec = new MessageIdCodec();
 
-	private IndexHelper m_index = new IndexHelper();
+	private IndexHelper index = new IndexHelper();
 
-	private long m_lastAccessTime;
+	private long lastAccessTime;
 
 	@Override
 	public void close() {
-		if (m_index.isOpen()) {
-			m_index.close();
+		if (index.isOpen()) {
+			index.close();
 		}
 	}
 
 	@Override
 	public MessageId find(MessageId id) throws IOException {
-		long value = m_index.read(id);
+		long value = index.read(id);
 
 		if (value != 0) {
 			byte[] data = getBytes(value);
 
-			return m_codec.decode(data, id.getHour());
+			return codec.decode(data, id.getHour());
 		} else {
 			return null;
 		}
@@ -101,19 +101,19 @@ public class HdfsIndex implements Index {
 	}
 
 	public long getLastAccessTime() {
-		return m_lastAccessTime;
+		return lastAccessTime;
 	}
 
 	@Override
 	public void initialize(String domain, String ip, int hour) throws IOException {
 		long timestamp = hour * 3600 * 1000L;
 		Date startTime = new Date(timestamp);
-		FileSystem fs = m_manager.getFileSystem();
-		String dataPath = m_bulider.getPath(domain, startTime, ip, FileType.MAPPING);
+		FileSystem fs = fileSystemManager.getFileSystem();
+		String dataPath = pathBuilder.getPath(domain, startTime, ip, FileType.MAPPING);
 		FSDataInputStream indexStream = fs.open(new Path(dataPath));
 
-		m_index.init(indexStream);
-		m_mapping = m_hdfsTokenManager.getTokenMapping(hour, ip);
+		index.init(indexStream);
+		mapping = hdfsTokenManager.getTokenMapping(hour, ip);
 	}
 
 	@Override
@@ -126,16 +126,8 @@ public class HdfsIndex implements Index {
 		throw new RuntimeException("unsupport operation");
 	}
 
-	public void setFileSystemManager(HdfsSystemManager manager) {
-		m_manager = manager;
-	}
-
-	public void setPathBuilder(PathBuilder bulider) {
-		m_bulider = bulider;
-	}
-
 	public void setTokenMappingManager(TokenMappingManager hdfsTokenManager) {
-		m_hdfsTokenManager = hdfsTokenManager;
+		this.hdfsTokenManager = hdfsTokenManager;
 	}
 
 	private class IndexHelper {
@@ -147,15 +139,15 @@ public class HdfsIndex implements Index {
 
 		private static final int ENTRY_PER_SEGMENT = SEGMENT_SIZE / BYTE_PER_ENTRY;
 
-		private Header m_header = new Header();
+		private Header header = new Header();
 
-		private FSDataInputStream m_indexSteam;
+		private FSDataInputStream indexStream;
 
 		public void close() {
 		}
 
 		public void init(FSDataInputStream indexStream) throws IOException {
-			m_indexSteam = indexStream;
+			this.indexStream = indexStream;
 			int size = indexStream.available();
 			int totalHeaders = (int) Math.ceil((size * 1.0 / (ENTRY_PER_SEGMENT * SEGMENT_SIZE)));
 
@@ -164,22 +156,22 @@ public class HdfsIndex implements Index {
 			}
 
 			for (int i = 0; i < totalHeaders; i++) {
-				m_header.load(i);
+				header.load(i);
 			}
 		}
 
 		public boolean isOpen() {
-			return m_indexSteam != null;
+			return indexStream != null;
 		}
 
 		public long read(MessageId id) throws IOException {
 			int index = id.getIndex();
-			long position = m_header.getOffset(id.getIpAddressValue(), index);
+			long position = header.getOffset(id.getIpAddressValue(), index);
 
 			if (position > 0) {
-				m_indexSteam.seek(position);
+				indexStream.seek(position);
 
-				long address = m_indexSteam.readLong();
+				long address = indexStream.readLong();
 
 				return address;
 			}
@@ -187,12 +179,12 @@ public class HdfsIndex implements Index {
 		}
 
 		private class Header {
-			private Map<Integer, Map<Integer, Integer>> m_table = new LinkedHashMap<Integer, Map<Integer, Integer>>();
+			private Map<Integer, Map<Integer, Integer>> table = new LinkedHashMap<Integer, Map<Integer, Integer>>();
 
-			private int m_nextSegment;
+			private int nextSegment;
 
 			private Integer findSegment(int ip, int index) throws IOException {
-				Map<Integer, Integer> map = m_table.get(ip);
+				Map<Integer, Integer> map = table.get(ip);
 
 				if (map != null) {
 					return map.get(index);
@@ -215,14 +207,14 @@ public class HdfsIndex implements Index {
 			}
 
 			public void load(int headBlockIndex) throws IOException {
-				Segment segment = new Segment(m_indexSteam, headBlockIndex * ENTRY_PER_SEGMENT * SEGMENT_SIZE);
+				Segment segment = new Segment(indexStream, headBlockIndex * ENTRY_PER_SEGMENT * SEGMENT_SIZE);
 				long magicCode = segment.readLong();
 
 				if (magicCode != -1) {
-					throw new IOException("Invalid index file: " + m_indexSteam);
+					throw new IOException("Invalid index file: " + indexStream);
 				}
 
-				m_nextSegment = 1 + ENTRY_PER_SEGMENT * headBlockIndex;
+				nextSegment = 1 + ENTRY_PER_SEGMENT * headBlockIndex;
 
 				int readerIndex = 1;
 
@@ -233,17 +225,17 @@ public class HdfsIndex implements Index {
 					readerIndex++;
 
 					if (ip != 0) {
-						Map<Integer, Integer> map = m_table.get(ip);
+						Map<Integer, Integer> map = table.get(ip);
 
 						if (map == null) {
 							map = new HashMap<Integer, Integer>();
-							m_table.put(ip, map);
+							table.put(ip, map);
 						}
 
 						Integer segmentNo = map.get(index);
 
 						if (segmentNo == null) {
-							segmentNo = m_nextSegment++;
+							segmentNo = nextSegment++;
 
 							map.put(index, segmentNo);
 						}
@@ -256,29 +248,29 @@ public class HdfsIndex implements Index {
 
 		private class Segment {
 
-			private long m_address;
+			private long address;
 
-			private ByteBuffer m_buf;
+			private ByteBuffer buf;
 
 			private Segment(FSDataInputStream channel, long address) throws IOException {
-				m_address = address;
+				this.address = address;
 				byte[] b = new byte[SEGMENT_SIZE];
 
 				channel.readFully(b);
-				m_buf = ByteBuffer.wrap(b);
+				buf = ByteBuffer.wrap(b);
 			}
 
 			public int readInt() throws IOException {
-				return m_buf.getInt();
+				return buf.getInt();
 			}
 
 			public long readLong() throws IOException {
-				return m_buf.getLong();
+				return buf.getLong();
 			}
 
 			@Override
 			public String toString() {
-				return String.format("%s[address=%s]", getClass().getSimpleName(), m_address);
+				return String.format("%s[address=%s]", getClass().getSimpleName(), address);
 			}
 		}
 	}
@@ -298,8 +290,8 @@ public class HdfsIndex implements Index {
 			int s1 = (value >> 17) & 0x00007FFF;
 			int s2 = (value >> 2) & 0x00007FFF;
 			int s3 = value & 0x0003;
-			String domain = m_mapping.find(s1);
-			String ipAddressInHex = m_mapping.find(s2);
+			String domain = mapping.find(s1);
+			String ipAddressInHex = mapping.find(s2);
 			int flag = (s3 >> 14) & 0x03;
 			int hour = currentHour + (flag == 3 ? -1 : flag);
 

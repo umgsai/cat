@@ -36,6 +36,8 @@ import com.dianping.cat.message.storage.TokenMapping;
 import com.dianping.cat.Cat;
 import com.dianping.cat.helper.TimeHelper;
 
+import lombok.Setter;
+
 /**
 	* Supports up to 64K tokens mapping from <code>String</code> to <code>int</code>, or reverse by local file system.
 	*/
@@ -44,27 +46,28 @@ public class LocalTokenMapping implements TokenMapping {
 
 	private static final String MAGIC_CODE = "TokenMapping"; // token mapping
 
-	private PathBuilder m_bulider;
+	@Setter
+	private PathBuilder pathBuilder;
 
-	private RandomAccessFile m_file;
+	private RandomAccessFile file;
 
-	private File m_path;
+	private File path;
 
-	private List<String> m_tokens = new ArrayList<String>(1024);
+	private List<String> tokens = new ArrayList<String>(1024);
 
-	private Map<String, Integer> m_map = new HashMap<String, Integer>(1024);
+	private Map<String, Integer> map = new HashMap<String, Integer>(1024);
 
-	private int m_block;
+	private int block;
 
-	private ByteBuf m_data;
+	private ByteBuf data;
 
-	private long m_lastAccessTime;
+	private long lastAccessTime;
 
-	private boolean m_dirty;
+	private boolean dirty;
 
 	@Override
 	public synchronized void close() {
-		if (m_data == null) {
+		if (data == null) {
 			return;
 		}
 		try {
@@ -74,45 +77,45 @@ public class LocalTokenMapping implements TokenMapping {
 		}
 
 		try {
-			m_file.close();
+			file.close();
 		} catch (IOException e) {
 			Cat.logError(e);
 		}
 
-		m_data.release();
-		m_data = null;
-		m_tokens.clear();
-		m_map.clear();
+		data.release();
+		data = null;
+		tokens.clear();
+		map.clear();
 	}
 
 	@Override
 	public String find(int index) throws IOException {
-		int len = m_tokens.size();
+		int len = tokens.size();
 
 		if (index < len) {
-			m_lastAccessTime = System.currentTimeMillis();
+			lastAccessTime = System.currentTimeMillis();
 
-			return m_tokens.get(index);
+			return tokens.get(index);
 		} else {
 			return null;
 		}
 	}
 
 	private void flush() throws IOException {
-		if (m_dirty) {
-			m_file.seek(1L * m_block * BLOCK_SIZE);
-			m_file.write(m_data.array());
-			m_dirty = false;
+		if (dirty) {
+			file.seek(1L * block * BLOCK_SIZE);
+			file.write(data.array());
+			dirty = false;
 		}
 	}
 
 	@Override
 	public long getLastAccessTime() {
-		return m_lastAccessTime;
+		return lastAccessTime;
 	}
 
 	private void loadFrom(ByteBuf buf, int length) throws IOException {
-		int index = m_map.size();
+		int index = map.size();
 
 		buf.writerIndex(length);
 
@@ -129,8 +132,8 @@ public class LocalTokenMapping implements TokenMapping {
 
 			String token = new String(data, 0, len, "utf-8");
 
-			m_tokens.add(token);
-			m_map.put(token, index++);
+			tokens.add(token);
+			map.put(token, index++);
 		}
 
 		buf.writerIndex(buf.readerIndex());
@@ -138,31 +141,31 @@ public class LocalTokenMapping implements TokenMapping {
 
 	@Override
 	public int map(String token) throws IOException {
-		Integer index = m_map.get(token);
+		Integer index = map.get(token);
 
 		if (index == null) {
-			synchronized (m_map) {
-				index = m_map.get(token);
+			synchronized (map) {
+				index = map.get(token);
 
 				if (index == null) {
 					byte[] ba = token.getBytes("utf-8");
 					int len = ba.length;
 
-					if (!m_data.isWritable(2 + len)) { // no enough space
+					if (!data.isWritable(2 + len)) { // no enough space
 						flush();
-						m_data.clear();
-						m_data.setZero(0, m_data.capacity());
-						m_block++;
+						data.clear();
+						data.setZero(0, data.capacity());
+						block++;
 					}
 
-					index = m_tokens.size();
+					index = tokens.size();
 
-					m_data.writeShort(len);
-					m_data.writeBytes(ba);
-					m_tokens.add(token);
-					m_map.put(token, index);
-					m_dirty = true;
-					m_lastAccessTime = System.currentTimeMillis();
+					data.writeShort(len);
+					data.writeBytes(ba);
+					tokens.add(token);
+					map.put(token, index);
+					dirty = true;
+					lastAccessTime = System.currentTimeMillis();
 				}
 			}
 		}
@@ -171,12 +174,12 @@ public class LocalTokenMapping implements TokenMapping {
 
 	@Override
 	public void open(int hour, String ip) throws IOException {
-		m_path = new File(m_bulider.getPath(null, new Date(hour * TimeHelper.ONE_HOUR), ip, FileType.TOKEN));
-		m_path.getParentFile().mkdirs();
-		m_file = new RandomAccessFile(m_path, "rwd"); // read-write without meta sync
-		m_data = Unpooled.buffer(BLOCK_SIZE);
-		m_block = 0;
-		m_dirty = false;
+		path = new File(pathBuilder.getPath(null, new Date(hour * TimeHelper.ONE_HOUR), ip, FileType.TOKEN));
+		path.getParentFile().mkdirs();
+		file = new RandomAccessFile(path, "rwd"); // read-write without meta sync
+		data = Unpooled.buffer(BLOCK_SIZE);
+		block = 0;
+		dirty = false;
 		try {
 			loadBlocks();
 		} catch (IOException | RuntimeException e) {
@@ -188,29 +191,25 @@ public class LocalTokenMapping implements TokenMapping {
 	private void loadBlocks() throws IOException {
 
 		while (true) {
-			m_file.seek(1L * m_block * BLOCK_SIZE);
+			file.seek(1L * block * BLOCK_SIZE);
 
-			int size = m_file.read(m_data.array());
+			int size = file.read(data.array());
 
 			if (size < 0) {
 				break;
 			}
 
-			loadFrom(m_data, size);
-			m_data.clear();
-			m_data.setZero(0, m_data.capacity());
-			m_block++;
+			loadFrom(data, size);
+			data.clear();
+			data.setZero(0, data.capacity());
+			block++;
 		}
 
-		if (m_map.isEmpty()) {
-			m_data.writeShort(MAGIC_CODE.length());
-			m_data.writeBytes(MAGIC_CODE.getBytes());
-			m_tokens.add(MAGIC_CODE);
-			m_map.put(MAGIC_CODE, 0);
+		if (map.isEmpty()) {
+			data.writeShort(MAGIC_CODE.length());
+			data.writeBytes(MAGIC_CODE.getBytes());
+			tokens.add(MAGIC_CODE);
+			map.put(MAGIC_CODE, 0);
 		}
-	}
-
-	public void setPathBuilder(PathBuilder bulider) {
-		m_bulider = bulider;
 	}
 }

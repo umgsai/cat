@@ -19,47 +19,47 @@
 package com.dianping.cat.analysis;
 
 public class PeriodStrategy {
-	private long m_duration;
+	private long duration;
 
-	private long m_extraTime;
+	private long extraTime;
 
-	private long m_aheadTime;
+	private long aheadTime;
 
-	private long m_lastStartTime;
+	private long lastStartTime;
 
-	private long m_lastEndTime;
+	private long lastEndTime;
 
 	public PeriodStrategy(long duration, long extraTime, long aheadTime) {
-		m_duration = duration;
-		m_extraTime = extraTime;
-		m_aheadTime = aheadTime;
-		m_lastStartTime = -1;
-		m_lastEndTime = 0;
+		this.duration = duration;
+		this.extraTime = extraTime;
+		this.aheadTime = aheadTime;
+		lastStartTime = -1;
+		lastEndTime = 0;
 	}
 
 	public long getDuration() {
-		return m_duration;
+		return duration;
 	}
 
 	public long next(long now) {
-		long startTime = now - now % m_duration;
+		long startTime = now - now % duration;
 
 		// for current period
-		if (startTime > m_lastStartTime) {
-			m_lastStartTime = startTime;
+		if (startTime > lastStartTime) {
+			lastStartTime = startTime;
 			return startTime;
 		}
 
 		// prepare next period ahead
-		if (now - m_lastStartTime >= m_duration - m_aheadTime) {
-			m_lastStartTime = startTime + m_duration;
-			return startTime + m_duration;
+		if (now - lastStartTime >= duration - aheadTime) {
+			lastStartTime = startTime + duration;
+			return startTime + duration;
 		}
 
 		// last period is over
-		if (now - m_lastEndTime >= m_duration + m_extraTime) {
-			long lastEndTime = m_lastEndTime;
-			m_lastEndTime = startTime;
+		if (now - this.lastEndTime >= duration + extraTime) {
+			long lastEndTime = this.lastEndTime;
+			this.lastEndTime = startTime;
 			return -lastEndTime;
 		}
 

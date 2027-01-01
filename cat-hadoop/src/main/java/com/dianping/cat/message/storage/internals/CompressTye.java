@@ -26,10 +26,10 @@ public enum CompressTye {
 
 	SNAPPY("snappy");
 
-	private String m_name;
+	private String name;
 
 	private CompressTye(String name) {
-		m_name = name;
+		this.name = name;
 	}
 
 	public static CompressTye getCompressTye(String name) {
@@ -42,7 +42,7 @@ public enum CompressTye {
 	}
 
 	public String getName() {
-		return m_name;
+		return name;
 	}
 
 }

@@ -28,63 +28,62 @@ import lombok.experimental.Accessors;
 public class QueryParameter {
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_category;
+	@Accessors(chain = true)
+	private String category;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_measurement;
+	@Accessors(chain = true)
+	private String measurement;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_tags;
+	@Accessors(chain = true)
+	private String tags;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private MetricType m_type;
+	@Accessors(chain = true)
+	private MetricType type;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_interval;
+	@Accessors(chain = true)
+	private String interval;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private Date m_start;
+	@Accessors(chain = true)
+	private Date start;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private Date m_end;
+	@Accessors(chain = true)
+	private Date end;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private String m_groupBy;
+	private String groupBy;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_fillValue = "0";
+	@Accessors(chain = true)
+	private String fillValue = "0";
 
 	public String getCategory() {
-		return m_category;
+		return category;
 	}
 
 	public Date getEnd() {
-		return m_end;
+		return end;
 	}
 
 	public String getFillValue() {
-		return m_fillValue;
+		return fillValue;
 	}
 
 	public String getGroupBy() {
-		return m_groupBy;
+		return groupBy;
 	}
 
 	public String getInterval() {
-		return m_interval;
+		return interval;
 	}
 
 	public String getMeasurement() {
-		return m_measurement;
+		return measurement;
 	}
 
 	public String getSqlTags() {
@@ -101,8 +100,8 @@ public class QueryParameter {
 	private List<String> splitTags() {
 		List<String> tags = new LinkedList<String>();
 
-		if (m_tags != null) {
-			for (String item : m_tags.split(";")) {
+		if (this.tags != null) {
+			for (String item : this.tags.split(";")) {
 				if (item.length() > 0) {
 					tags.add(item);
 				}
@@ -113,14 +112,14 @@ public class QueryParameter {
 	}
 
 	public Date getStart() {
-		return m_start;
+		return start;
 	}
 
 	public String getTags() {
-		return m_tags;
+		return tags;
 	}
 
 	public MetricType getType() {
-		return m_type;
+		return type;
 	}
 }

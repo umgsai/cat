@@ -34,34 +34,32 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class FileSystemManager {
 	@Setter
-	@Accessors(prefix = "m_")
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
-	private String m_defaultBaseDir;
+	private String defaultBaseDir;
 
-	private Map<String, FileSystem> m_fileSystems = new HashMap<String, FileSystem>();
+	private Map<String, FileSystem> fileSystems = new HashMap<String, FileSystem>();
 
-	private Map<String, HarConnectionPool> m_harConnPools = new HashMap<String, HarConnectionPool>();
+	private Map<String, HarConnectionPool> harConnPools = new HashMap<String, HarConnectionPool>();
 
-	private Configuration m_config;
+	private Configuration config;
 
 	public FileSystem getFileSystem(String id, StringBuilder basePath) throws IOException {
-		String serverUri = m_configManager.getHdfsServerUri(id);
-		String baseDir = m_configManager.getHdfsBaseDir(id);
-		FileSystem fs = m_fileSystems.get(id);
+		String serverUri = configManager.getHdfsServerUri(id);
+		String baseDir = configManager.getHdfsBaseDir(id);
+		FileSystem fs = fileSystems.get(id);
 
 		if (serverUri == null || !serverUri.startsWith("hdfs:")) {
 			// no config found, use local HDFS
 			if (fs == null) {
-				fs = FileSystem.getLocal(m_config);
-				m_fileSystems.put(id, fs);
+				fs = FileSystem.getLocal(config);
+				fileSystems.put(id, fs);
 			}
 
-			basePath.append(m_defaultBaseDir).append("/");
+			basePath.append(defaultBaseDir).append("/");
 
 			if (baseDir == null) {
 				basePath.append(id);
@@ -71,8 +69,8 @@ public class FileSystemManager {
 		} else {
 			if (fs == null) {
 				URI uri = URI.create(serverUri);
-				fs = FileSystem.get(uri, m_config);
-				m_fileSystems.put(id, fs);
+				fs = FileSystem.get(uri, config);
+				fileSystems.put(id, fs);
 			}
 
 			if (baseDir == null) {
@@ -88,13 +86,13 @@ public class FileSystemManager {
 
 	public HarFileSystem getHarFileSystem(String id, Date date) throws IOException {
 		FileSystem fs = getFileSystem(id, new StringBuilder());
-		HarConnectionPool harPool = m_harConnPools.get(id);
+		HarConnectionPool harPool = harConnPools.get(id);
 
 		if (harPool == null) {
-			harPool = new HarConnectionPool(m_configManager);
+			harPool = new HarConnectionPool(configManager);
 
 			harPool.initialize();
-			m_harConnPools.put(id, harPool);
+			harConnPools.put(id, harPool);
 		}
 
 		return harPool.getHarfsConnection(id, date, fs);
@@ -107,7 +105,7 @@ public class FileSystemManager {
 	// be an ip address
 	private Configuration getHdfsConfiguration() throws IOException {
 		Configuration config = new Configuration();
-		Map<String, String> properties = m_configManager.getHdfsProperties();
+		Map<String, String> properties = configManager.getHdfsProperties();
 		String authentication = properties.get("hadoop.security.authentication");
 
 		config.setInt("io.file.buffer.size", 8192);
@@ -141,21 +139,21 @@ public class FileSystemManager {
 	}
 
 	public void initialize() {
-		m_defaultBaseDir = m_configManager.getHdfsLocalBaseDir("hdfs");
+		defaultBaseDir = configManager.getHdfsLocalBaseDir("hdfs");
 
-		if (m_configManager.isHdfsOn()) {
+		if (configManager.isHdfsOn()) {
 			try {
-				m_config = getHdfsConfiguration();
-				SecurityUtil.login(m_config, "dfs.cat.keytab.file", "dfs.cat.kerberos.principal");
+				config = getHdfsConfiguration();
+				SecurityUtil.login(config, "dfs.cat.keytab.file", "dfs.cat.kerberos.principal");
 			} catch (IOException e) {
 				Cat.logError(e);
 			}
 		} else {
-			m_config = new Configuration();
+			config = new Configuration();
 		}
 	}
 
 	public Configuration getConfig() {
-		return m_config;
+		return config;
 	}
 }

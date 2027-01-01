@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 public class ContainerMessageAnalyzerFactory implements MessageAnalyzerFactory, ApplicationContextAware {
 	public static final String ANALYZER_BEAN_PREFIX = "messageAnalyzer.";
 
-	private ApplicationContext m_context;
+	private ApplicationContext context;
 
 	@Override
 	public MessageAnalyzer createAnalyzer(String name) {
@@ -42,14 +42,14 @@ public class ContainerMessageAnalyzerFactory implements MessageAnalyzerFactory, 
 	}
 
 	private ApplicationContext getContext() {
-		if (m_context == null) {
+		if (context == null) {
 			throw new IllegalStateException("Spring application context is required for message analyzer factory.");
 		}
-		return m_context;
+		return context;
 	}
 
 	@Override
 	public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
-		m_context = applicationContext;
+		context = applicationContext;
 	}
 }

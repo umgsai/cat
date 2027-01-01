@@ -24,13 +24,13 @@ public enum LogLevel {
 
 	ERROR(2, "error");
 
-	private int m_id;
+	private int id;
 
-	private String m_level;
+	private String level;
 
 	private LogLevel(int id, String level) {
-		m_id = id;
-		m_level = level;
+		this.id = id;
+		this.level = level;
 	}
 
 	public static String getName(int id) {
@@ -54,10 +54,10 @@ public enum LogLevel {
 	}
 
 	public int getId() {
-		return m_id;
+		return id;
 	}
 
 	public String getLevel() {
-		return m_level;
+		return level;
 	}
 }

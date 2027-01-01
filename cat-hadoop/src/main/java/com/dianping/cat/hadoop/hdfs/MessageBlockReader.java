@@ -32,26 +32,26 @@ import org.xerial.snappy.SnappyInputStream;
 import com.dianping.cat.Cat;
 
 public class MessageBlockReader {
-	private FSDataInputStream m_indexFile;
+	private FSDataInputStream indexFile;
 
-	private FSDataInputStream m_dataFile;
+	private FSDataInputStream dataFile;
 
 	public MessageBlockReader(FileSystem fs, Path basePath, String dataFile) throws IOException {
 		String idxPath = FileNameHelper.getIdxNameByDataFile(dataFile);
-		m_indexFile = fs.open(new Path(basePath, idxPath));
-		m_dataFile = fs.open(new Path(basePath, dataFile));
+		indexFile = fs.open(new Path(basePath, idxPath));
+		this.dataFile = fs.open(new Path(basePath, dataFile));
 	}
 
 	public MessageBlockReader(FileSystem fs, String dataFile) throws IOException {
 		String idxPath = FileNameHelper.getIdxNameByDataFile(dataFile);
-		m_indexFile = fs.open(new Path(idxPath));
-		m_dataFile = fs.open(new Path(dataFile));
+		indexFile = fs.open(new Path(idxPath));
+		this.dataFile = fs.open(new Path(dataFile));
 	}
 
 	public void close() throws IOException {
-		synchronized (m_indexFile) {
-			m_indexFile.close();
-			m_dataFile.close();
+		synchronized (indexFile) {
+			indexFile.close();
+			dataFile.close();
 		}
 	}
 
@@ -75,16 +75,16 @@ public class MessageBlockReader {
 		int blockOffset;
 		byte[] buf;
 
-		synchronized (m_indexFile) {
-			m_indexFile.seek(index * 6L);
-			blockAddress = m_indexFile.readInt();
-			blockOffset = m_indexFile.readShort() & 0xFFFF;
+		synchronized (indexFile) {
+			indexFile.seek(index * 6L);
+			blockAddress = indexFile.readInt();
+			blockOffset = indexFile.readShort() & 0xFFFF;
 		}
 
-		synchronized (m_dataFile) {
-			m_dataFile.seek(blockAddress);
-			buf = new byte[m_dataFile.readInt()];
-			m_dataFile.readFully(buf);
+		synchronized (dataFile) {
+			dataFile.seek(blockAddress);
+			buf = new byte[dataFile.readInt()];
+			dataFile.readFully(buf);
 		}
 
 		DataInputStream in = createDataInputStream(buf);

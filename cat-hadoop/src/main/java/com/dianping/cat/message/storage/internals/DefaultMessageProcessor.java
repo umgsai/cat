@@ -43,38 +43,37 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class DefaultMessageProcessor implements MessageProcessor, MessageFinder {
 	@Setter
-	private BlockDumperManager m_blockDumperManager;
+	private BlockDumperManager blockDumperManager;
 
 	@Setter
-	private MessageFinderManager m_finderManager;
+	private MessageFinderManager finderManager;
 
-	private ServerConfigManager m_configManger;
+	@Setter
+	private ServerConfigManager configManager;
 
-	private BlockDumper m_dumper;
+	private BlockDumper dumper;
 
-	private int m_index;
+	private int index;
 
-	private BlockingQueue<MessageTree> m_queue;
+	private BlockingQueue<MessageTree> queue;
 
-	private ConcurrentHashMap<String, Block> m_blocks = new ConcurrentHashMap<String, Block>();
+	private ConcurrentHashMap<String, Block> blocks = new ConcurrentHashMap<String, Block>();
 
-	private int m_hour;
+	private int hour;
 
-	private AtomicBoolean m_enabled;
+	private AtomicBoolean enabled;
 
-	private CountDownLatch m_latch;
+	private CountDownLatch latch;
 
-	private int m_count;
+	private int count;
 
 	@Override
 	public ByteBuf find(MessageId id) {
 		String domain = id.getDomain();
-		Block block = m_blocks.get(domain);
+		Block block = blocks.get(domain);
 
 		if (block != null) {
 			return block.find(id);
@@ -87,37 +86,37 @@ public class DefaultMessageProcessor implements MessageProcessor, MessageFinder 
 	public String getName() {
 		SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
 
-		return getClass().getSimpleName() + " " + sdf.format(new Date(TimeUnit.HOURS.toMillis(m_hour))) + "-" + m_index;
+		return getClass().getSimpleName() + " " + sdf.format(new Date(TimeUnit.HOURS.toMillis(hour))) + "-" + index;
 	}
 
 	@Override
 	public void initialize(int hour, int index, BlockingQueue<MessageTree> queue) {
-		m_index = index;
-		m_queue = queue;
-		m_enabled = new AtomicBoolean(true);
-		m_dumper = m_blockDumperManager.findOrCreate(hour);
-		m_hour = hour;
-		m_latch = new CountDownLatch(1);
-		m_finderManager.register(hour, this);
+		this.index = index;
+		this.queue = queue;
+		enabled = new AtomicBoolean(true);
+		dumper = blockDumperManager.findOrCreate(hour);
+		this.hour = hour;
+		latch = new CountDownLatch(1);
+		finderManager.register(hour, this);
 	}
 
 	private boolean isMonitor() {
-		return (++m_count) % 100000 == 0;
+		return (++count) % 100000 == 0;
 	}
 
 	private MessageTree pollMessage() throws InterruptedException {
-		return m_queue.poll(5, TimeUnit.MILLISECONDS);
+		return queue.poll(5, TimeUnit.MILLISECONDS);
 	}
 
 	private void processMessage(MessageTree tree) {
 		MessageId id = tree.getFormatMessageId();
 		String domain = id.getDomain();
 		int hour = id.getHour();
-		Block block = m_blocks.get(domain);
+		Block block = blocks.get(domain);
 
 		if (block == null) {
 			block = new DefaultBlock(domain, hour);
-			m_blocks.put(domain, block);
+			blocks.put(domain, block);
 		}
 
 		ByteBuf buffer = tree.getBuffer();
@@ -126,10 +125,10 @@ public class DefaultMessageProcessor implements MessageProcessor, MessageFinder 
 			if (block.isFull()) {
 				block.finish();
 
-				m_dumper.dump(block);
+				dumper.dump(block);
 
 				block = new DefaultBlock(domain, hour);
-				m_blocks.put(domain, block);
+				blocks.put(domain, block);
 			}
 
 			block.pack(id, buffer);
@@ -145,12 +144,12 @@ public class DefaultMessageProcessor implements MessageProcessor, MessageFinder 
 		MessageTree tree;
 
 		try {
-			while (m_enabled.get() || !m_queue.isEmpty()) {
+			while (enabled.get() || !queue.isEmpty()) {
 				tree = pollMessage();
 
 				if (tree != null) {
 					if (isMonitor()) {
-						Transaction t = Cat.newTransaction("Processor", "index-" + m_index);
+						Transaction t = Cat.newTransaction("Processor", "index-" + index);
 
 						processMessage(tree);
 						t.setStatus(Transaction.SUCCESS);
@@ -164,35 +163,29 @@ public class DefaultMessageProcessor implements MessageProcessor, MessageFinder 
 			// ignore it
 		}
 
-		// Cat.logEvent("BlockSize", String.valueOf(m_blocks.size()),
-		// Event.SUCCESS, m_blocks.keySet().toString());
 
-		for (Block block : m_blocks.values()) {
+		for (Block block : blocks.values()) {
 			try {
 				block.finish();
 
-				m_dumper.dump(block);
+				dumper.dump(block);
 			} catch (IOException e) {
 				// ignore it
 			}
 		}
 
-		m_blocks.clear();
-		m_latch.countDown();
+		blocks.clear();
+		latch.countDown();
 	}
 
 	@Override
 	public void shutdown() {
-		m_enabled.set(false);
+		enabled.set(false);
 
 		try {
-			m_latch.await();
+			latch.await();
 		} catch (InterruptedException e) {
 			// ignore it
 		}
-	}
-
-	public void setConfigManager(ServerConfigManager configManger) {
-		m_configManger = configManger;
 	}
 }

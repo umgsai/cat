@@ -26,34 +26,34 @@ public class TrieTreeNode {
 	/**
 		* tree index
 		*/
-	private Map<TrieTreeKey, TrieTreeNode> m_childMap = new HashMap<TrieTreeKey, TrieTreeNode>();
+	private Map<TrieTreeKey, TrieTreeNode> childMap = new HashMap<TrieTreeKey, TrieTreeNode>();
 
 	/**
 		* data of node
 		*/
-	private Map<String, AggregationMessageFormat> m_formatMap = new HashMap<String, AggregationMessageFormat>();
+	private Map<String, AggregationMessageFormat> formatMap = new HashMap<String, AggregationMessageFormat>();
 
 	public void addFormat(String key, AggregationMessageFormat format) {
-		m_formatMap.put(key, format);
+		formatMap.put(key, format);
 	}
 
 	public void addTreeNode(char ch, boolean isPrefix, TrieTreeNode node) {
 		TrieTreeKey key = new TrieTreeKey(ch, isPrefix);
-		m_childMap.put(key, node);
+		childMap.put(key, node);
 	}
 
 	public TrieTreeNode getChildNode(char ch, boolean isPrefix) {
 		TrieTreeKey key = new TrieTreeKey(ch, isPrefix);
-		return m_childMap.get(key);
+		return childMap.get(key);
 	}
 
 	public Map<String, AggregationMessageFormat> getFormatMap() {
-		return m_formatMap;
+		return formatMap;
 	}
 
 	@Override
 	public String toString() {
-		return "TrieTreeNode [m_childMap=" + m_childMap + ", m_formatList=" + m_formatMap + "]";
+		return "TrieTreeNode [m_childMap=" + childMap + ", m_formatList=" + formatMap + "]";
 	}
 
 	/**
@@ -65,17 +65,17 @@ public class TrieTreeNode {
 		/**
 			* character index
 			*/
-		char m_ch;
+		char ch;
 
 		/**
 			* true when the character is prefix false when the character is suffix
 			*/
-		boolean m_isPrefix;
+		boolean isPrefix;
 
 		public TrieTreeKey(char ch, boolean isPrefix) {
 			super();
-			this.m_ch = ch;
-			this.m_isPrefix = isPrefix;
+			this.ch = ch;
+			this.isPrefix = isPrefix;
 		}
 
 		@Override
@@ -93,10 +93,10 @@ public class TrieTreeNode {
 			if (!getOuterType().equals(other.getOuterType())) {
 				return false;
 			}
-			if (m_ch != other.m_ch) {
+			if (ch != other.ch) {
 				return false;
 			}
-			if (m_isPrefix != other.m_isPrefix) {
+			if (isPrefix != other.isPrefix) {
 				return false;
 			}
 			return true;
@@ -111,14 +111,14 @@ public class TrieTreeNode {
 			final int prime = 31;
 			int result = 1;
 			result = prime * result + getOuterType().hashCode();
-			result = prime * result + m_ch;
-			result = prime * result + (m_isPrefix ? 1231 : 1237);
+			result = prime * result + ch;
+			result = prime * result + (isPrefix ? 1231 : 1237);
 			return result;
 		}
 
 		@Override
 		public String toString() {
-			return "TrieTreeKey [m_ch=" + m_ch + ", m_isPrefix=" + m_isPrefix + "]";
+			return "TrieTreeKey [m_ch=" + ch + ", m_isPrefix=" + isPrefix + "]";
 		}
 	}
 

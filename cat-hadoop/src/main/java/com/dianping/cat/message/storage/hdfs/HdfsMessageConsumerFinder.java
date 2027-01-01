@@ -34,28 +34,26 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.helper.TimeHelper;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class HdfsMessageConsumerFinder implements MessageConsumerFinder {
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private HdfsSystemManager m_fileSystemManager;
+	private HdfsSystemManager fileSystemManager;
 
-	private Map<String, Set<String>> m_caches = new HashMap<String, Set<String>>();
+	private Map<String, Set<String>> caches = new HashMap<String, Set<String>>();
 
 	@Override
 	public Set<String> findConsumerIps(final String domain, int hour) {
 		String key = domain + '-' + hour;
-		Set<String> ips = m_caches.get(key);
+		Set<String> ips = caches.get(key);
 
 		if (ips == null) {
-			synchronized (m_caches) {
-				ips = m_caches.get(key);
+			synchronized (caches) {
+				ips = caches.get(key);
 
 				if (ips == null) {
 					ips = findfromHdfs(domain, hour);
-					m_caches.put(key, ips);
+					caches.put(key, ips);
 				}
 			}
 		}
@@ -66,12 +64,12 @@ public class HdfsMessageConsumerFinder implements MessageConsumerFinder {
 	private Set<String> findfromHdfs(final String domain, int hour) {
 		Date start = new Date(hour * TimeHelper.ONE_HOUR);
 		MessageFormat format = new MessageFormat("/{0,date,yyyyMMdd}/{0,date,HH}");
-		String parent = m_fileSystemManager.getBaseDir() + format.format(new Object[] { start });
+		String parent = fileSystemManager.getBaseDir() + format.format(new Object[] { start });
 
 		FileSystem fs;
 
 		try {
-			fs = m_fileSystemManager.getFileSystem();
+			fs = fileSystemManager.getFileSystem();
 		} catch (IOException e) {
 			Cat.logError(e);
 			return null;

@@ -23,54 +23,54 @@ import lombok.experimental.Accessors;
 
 public class ConfigItem {
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private int m_count;
+	@Accessors(chain = true)
+	private int count;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private double m_value;
+	@Accessors(chain = true)
+	private double value;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private boolean m_showCount = false;
+	@Accessors(chain = true)
+	private boolean showCount = false;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private boolean m_showAvg = false;
+	@Accessors(chain = true)
+	private boolean showAvg = false;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private boolean m_showSum = false;
+	@Accessors(chain = true)
+	private boolean showSum = false;
 
 	@Setter
-	@Accessors(chain = true, prefix = "m_")
-	private String m_title;
+	@Accessors(chain = true)
+	private String title;
 
 	@Setter
 	private double viewOrder = 1;
 
 	public int getCount() {
-		return m_count;
+		return count;
 	}
 
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 
 	public double getValue() {
-		return m_value;
+		return value;
 	}
 
 	public boolean isShowAvg() {
-		return m_showAvg;
+		return showAvg;
 	}
 
 	public boolean isShowCount() {
-		return m_showCount;
+		return showCount;
 	}
 
 	public boolean isShowSum() {
-		return m_showSum;
+		return showSum;
 	}
 
 	public double getViewOrder() {

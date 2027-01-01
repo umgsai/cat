@@ -35,7 +35,6 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class LocalMessageBucket implements MessageBucket {
 	public static final String ID = "local";
@@ -43,35 +42,34 @@ public class LocalMessageBucket implements MessageBucket {
 	private static final int MAX_BLOCK_SIZE = 1 << 16; // 64K
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private File m_baseDir = new File(".");
+	private File baseDir = new File(".");
 
-	private MessageBlockWriter m_writer;
+	private MessageBlockWriter writer;
 
-	private AtomicBoolean m_dirty = new AtomicBoolean();
+	private AtomicBoolean dirty = new AtomicBoolean();
 
-	private String m_dataFile;
+	private String dataFile;
 
-	private long m_lastAccessTime;
+	private long lastAccessTime;
 
-	private OutputStream m_out;
+	private OutputStream out;
 
-	private ByteArrayOutputStream m_buf;
+	private ByteArrayOutputStream buf;
 
-	private MessageBlock m_block;
+	private MessageBlock block;
 
-	private int m_blockSize;
+	private int blockSize;
 
 	@Override
 	public void close() throws IOException {
 		synchronized (this) {
-			if (m_writer != null) {
-				m_writer.close();
-				m_out.close();
-				m_buf.close();
-				m_out = null;
-				m_buf = null;
-				m_writer = null;
+			if (writer != null) {
+				writer.close();
+				out.close();
+				buf.close();
+				out = null;
+				buf = null;
+				writer = null;
 			}
 		}
 	}
@@ -84,11 +82,11 @@ public class LocalMessageBucket implements MessageBucket {
 	}
 
 	public MessageTree findByIndex(int index) throws IOException {
-		File file = new File(m_baseDir, m_dataFile);
+		File file = new File(baseDir, dataFile);
 		MessageBlockReader reader = new MessageBlockReader(file);
 
 		try {
-			m_lastAccessTime = System.currentTimeMillis();
+			lastAccessTime = System.currentTimeMillis();
 
 			byte[] data = reader.readMessage(index);
 
@@ -108,21 +106,21 @@ public class LocalMessageBucket implements MessageBucket {
 	}
 
 	public MessageBlock flushBlock() throws IOException {
-		if (m_dirty.get()) {
+		if (dirty.get()) {
 			synchronized (this) {
-				m_out.close();
-				byte[] data = m_buf.toByteArray();
+				out.close();
+				byte[] data = buf.toByteArray();
 
 				try {
-					m_block.setData(data);
-					m_blockSize = 0;
-					m_buf.reset();
-					m_out = new SnappyOutputStream(m_buf);
-					m_dirty.set(false);
+					block.setData(data);
+					blockSize = 0;
+					buf.reset();
+					out = new SnappyOutputStream(buf);
+					dirty.set(false);
 
-					return m_block;
+					return block;
 				} finally {
-					m_block = new MessageBlock(m_dataFile);
+					block = new MessageBlock(dataFile);
 				}
 			}
 		}
@@ -131,23 +129,23 @@ public class LocalMessageBucket implements MessageBucket {
 
 	@Override
 	public long getLastAccessTime() {
-		return m_lastAccessTime;
+		return lastAccessTime;
 	}
 
 	public MessageBlockWriter getWriter() {
-		return m_writer;
+		return writer;
 	}
 
 	@Override
 	public void initialize(String dataFile) throws IOException {
-		m_dataFile = dataFile;
+		this.dataFile = dataFile;
 
-		File file = new File(m_baseDir, dataFile);
+		File file = new File(baseDir, dataFile);
 
-		m_writer = new MessageBlockWriter(file);
-		m_block = new MessageBlock(m_dataFile);
-		m_buf = new ByteArrayOutputStream(16384);
-		m_out = new SnappyOutputStream(m_buf);
+		writer = new MessageBlockWriter(file);
+		block = new MessageBlock(this.dataFile);
+		buf = new ByteArrayOutputStream(16384);
+		out = new SnappyOutputStream(buf);
 	}
 
 	public MessageBlock storeMessage(final ByteBuf buf, final MessageId id) throws IOException {
@@ -155,13 +153,13 @@ public class LocalMessageBucket implements MessageBucket {
 			try {
 				int size = buf.readableBytes();
 
-				m_dirty.set(true);
-				m_lastAccessTime = System.currentTimeMillis();
-				m_blockSize += size;
-				m_block.addIndex(id.getIndex(), size);
-				buf.getBytes(0, m_out, size); // write buffer and compress it
+				dirty.set(true);
+				lastAccessTime = System.currentTimeMillis();
+				blockSize += size;
+				block.addIndex(id.getIndex(), size);
+				buf.getBytes(0, out, size); // write buffer and compress it
 
-				if (m_blockSize >= MAX_BLOCK_SIZE) {
+				if (blockSize >= MAX_BLOCK_SIZE) {
 					return flushBlock();
 				} else {
 					return null;

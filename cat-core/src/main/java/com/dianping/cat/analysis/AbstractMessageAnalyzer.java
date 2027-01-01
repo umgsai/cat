@@ -26,11 +26,9 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.report.ReportManager;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Accessors(prefix = "m_")
 public abstract class AbstractMessageAnalyzer<R> implements MessageAnalyzer {
 	public static final long MINUTE = 60 * 1000L;
 
@@ -39,20 +37,20 @@ public abstract class AbstractMessageAnalyzer<R> implements MessageAnalyzer {
 	public static final long ONE_DAY = 24 * ONE_HOUR;
 
 	@Setter
-	protected ServerConfigManager m_serverConfigManager;
+	protected ServerConfigManager serverConfigManager;
 
-	protected long m_startTime;
+	protected long startTime;
 
-	protected long m_duration;
+	protected long duration;
 
 	@Setter
-	protected int m_index;
+	protected int index;
 
-	private long m_extraTime;
+	private long extraTime;
 
-	private long m_errors = 0;
+	private long errors = 0;
 
-	private AtomicBoolean m_active = new AtomicBoolean(true);
+	private AtomicBoolean active = new AtomicBoolean(true);
 
 	@Override
 	public void analyze(MessageQueue queue) {
@@ -63,11 +61,11 @@ public abstract class AbstractMessageAnalyzer<R> implements MessageAnalyzer {
 				try {
 					process(tree);
 				} catch (Throwable e) {
-					m_errors++;
+					errors++;
 
-					if (m_errors == 1 || m_errors % 10000 == 0) {
+					if (errors == 1 || errors % 10000 == 0) {
 						log.error("Failed to process message tree, analyzer={}, domain={}, messageId={}, errors={}.",
-						      getClass().getSimpleName(), tree.getDomain(), tree.getMessageId(), m_errors, e);
+						      getClass().getSimpleName(), tree.getDomain(), tree.getMessageId(), errors, e);
 						Cat.logError(e);
 					}
 				}
@@ -81,11 +79,11 @@ public abstract class AbstractMessageAnalyzer<R> implements MessageAnalyzer {
 				try {
 					process(tree);
 				} catch (Throwable e) {
-					m_errors++;
+					errors++;
 
-					if (m_errors == 1 || m_errors % 10000 == 0) {
+					if (errors == 1 || errors % 10000 == 0) {
 						log.error("Failed to process remaining message tree, analyzer={}, domain={}, messageId={}, errors={}.",
-						      getClass().getSimpleName(), tree.getDomain(), tree.getMessageId(), m_errors, e);
+						      getClass().getSimpleName(), tree.getDomain(), tree.getMessageId(), errors, e);
 						Cat.logError(e);
 					}
 				}
@@ -109,31 +107,31 @@ public abstract class AbstractMessageAnalyzer<R> implements MessageAnalyzer {
 
 	@Override
 	public int getAnalyzerCount(String name) {
-		return m_serverConfigManager.getThreadsOfRealtimeAnalyzer(name);
+		return serverConfigManager.getThreadsOfRealtimeAnalyzer(name);
 	}
 
 	protected long getExtraTime() {
-		return m_extraTime;
+		return extraTime;
 	}
 
 	public abstract R getReport(String domain);
 
 	@Override
 	public long getStartTime() {
-		return m_startTime;
+		return startTime;
 	}
 
 	@Override
 	public void initialize(long startTime, long duration, long extraTime) {
-		m_extraTime = extraTime;
-		m_startTime = startTime;
-		m_duration = duration;
+		this.extraTime = extraTime;
+		this.startTime = startTime;
+		this.duration = duration;
 
 		loadReports();
 	}
 
 	protected boolean isActive() {
-		return m_active.get();
+		return active.get();
 	}
 
 	@Override
@@ -142,12 +140,12 @@ public abstract class AbstractMessageAnalyzer<R> implements MessageAnalyzer {
 	}
 
 	protected boolean isLocalMode() {
-		return m_serverConfigManager.isLocalMode();
+		return serverConfigManager.isLocalMode();
 	}
 
 	protected boolean isTimeout() {
 		long currentTime = System.currentTimeMillis();
-		long endTime = m_startTime + m_duration + m_extraTime;
+		long endTime = startTime + duration + extraTime;
 
 		return currentTime > endTime;
 	}
@@ -157,7 +155,7 @@ public abstract class AbstractMessageAnalyzer<R> implements MessageAnalyzer {
 	protected abstract void process(MessageTree tree);
 
 	public void shutdown() {
-		m_active.set(false);
+		active.set(false);
 	}
 
 }

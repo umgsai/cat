@@ -19,9 +19,7 @@
 package com.dianping.cat.server;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public enum MetricType {
 
 	AVG("mean", "平均值"),
@@ -35,14 +33,14 @@ public enum MetricType {
 	COUNT("count", "个数");
 
 	@Setter
-	private String m_name;
+	private String name;
 
 	@Setter
-	private String m_title;
+	private String title;
 
 	private MetricType(String name, String title) {
-		m_name = name;
-		m_title = title;
+		this.name = name;
+		this.title = title;
 	}
 
 	public static MetricType getByName(String name, MetricType defaultType) {
@@ -56,11 +54,11 @@ public enum MetricType {
 	}
 
 	public String getName() {
-		return m_name;
+		return name;
 	}
 
 	public String getTitle() {
-		return m_title;
+		return title;
 	}
 
 }

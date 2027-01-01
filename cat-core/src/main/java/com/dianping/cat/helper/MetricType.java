@@ -25,13 +25,13 @@ public enum MetricType {
 
 	SUM("SUM", "(总和)");
 
-	private String m_name;
+	private String name;
 
-	private String m_desc;
+	private String desc;
 
 	MetricType(String name, String desc) {
-		m_name = name;
-		m_desc = desc;
+		this.name = name;
+		this.desc = desc;
 	}
 
 	public static MetricType getTypeByName(String name) {
@@ -53,10 +53,10 @@ public enum MetricType {
 	}
 
 	public String getName() {
-		return m_name;
+		return name;
 	}
 
 	public String getDesc() {
-		return m_desc;
+		return desc;
 	}
 };

@@ -38,27 +38,25 @@ import com.dianping.cat.message.storage.PathBuilder;
 import com.dianping.cat.Cat;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class LocalBucketManager implements BucketManager {
-	private PathBuilder m_builder;
+	private PathBuilder builder;
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private BucketFactory m_bucketFactory;
+	private BucketFactory bucketFactory;
 
-	private Set<Bucket> m_factoryBuckets = Collections.synchronizedSet(
+	private Set<Bucket> factoryBuckets = Collections.synchronizedSet(
 	      Collections.newSetFromMap(new IdentityHashMap<Bucket, Boolean>()));
 
-	private Map<Integer, Map<String, Bucket>> m_buckets = new LinkedHashMap<Integer, Map<String, Bucket>>();
+	private Map<Integer, Map<String, Bucket>> buckets = new LinkedHashMap<Integer, Map<String, Bucket>>();
 
 	private boolean bucketFilesExists(String domain, String ip, int hour) {
 		long timestamp = hour * 3600 * 1000L;
 		Date startTime = new Date(timestamp);
-		File dataPath = new File(m_builder.getPath(domain, startTime, ip, FileType.DATA));
-		File indexPath = new File(m_builder.getPath(domain, startTime, ip, FileType.INDEX));
+		File dataPath = new File(builder.getPath(domain, startTime, ip, FileType.DATA));
+		File indexPath = new File(builder.getPath(domain, startTime, ip, FileType.INDEX));
 
 		return dataPath.exists() && indexPath.exists();
 	}
@@ -67,7 +65,7 @@ public class LocalBucketManager implements BucketManager {
 	public synchronized void closeBuckets(int hour) {
 		Set<Integer> removed = new HashSet<Integer>();
 
-		for (Entry<Integer, Map<String, Bucket>> e : m_buckets.entrySet()) {
+		for (Entry<Integer, Map<String, Bucket>> e : this.buckets.entrySet()) {
 			int h = e.getKey();
 
 			if (h <= hour) {
@@ -76,7 +74,7 @@ public class LocalBucketManager implements BucketManager {
 		}
 
 		for (Integer h : removed) {
-			Map<String, Bucket> buckets = m_buckets.get(h);
+			Map<String, Bucket> buckets = this.buckets.get(h);
 
 			if (buckets != null) {
 				for (Bucket bucket : buckets.values()) {
@@ -92,7 +90,7 @@ public class LocalBucketManager implements BucketManager {
 		}
 
 		for (Integer h : removed) {
-			m_buckets.remove(h);
+			this.buckets.remove(h);
 		}
 
 	}
@@ -116,7 +114,7 @@ public class LocalBucketManager implements BucketManager {
 
 	@Override
 	public Bucket getBucket(String domain, String ip, int hour, boolean createIfNotExists) throws IOException {
-		Map<String, Bucket> map = findOrCreateMap(m_buckets, hour);
+		Map<String, Bucket> map = findOrCreateMap(buckets, hour);
 		Bucket bucket = map.get(domain);
 
 		if (bucket == null) {
@@ -139,17 +137,17 @@ public class LocalBucketManager implements BucketManager {
 	}
 
 	private Bucket createBucket(String domain, String ip, int hour, boolean createIfNotExists) throws IOException {
-		if (m_bucketFactory == null) {
+		if (bucketFactory == null) {
 			throw new IllegalStateException("BucketFactory is required for local message storage.");
 		}
-		Bucket bucket = m_bucketFactory.createBucket(domain, ip, hour, createIfNotExists);
+		Bucket bucket = bucketFactory.createBucket(domain, ip, hour, createIfNotExists);
 
-		m_factoryBuckets.add(bucket);
+		factoryBuckets.add(bucket);
 		return bucket;
 	}
 
 	private void releaseBucket(Bucket bucket) {
-		if (m_factoryBuckets.remove(bucket)) {
+		if (factoryBuckets.remove(bucket)) {
 			log.debug("Closed Spring-created local message bucket, bucket={}.", bucket);
 		} else {
 			log.debug("Closed externally-created local message bucket, bucket={}.", bucket);
@@ -157,7 +155,7 @@ public class LocalBucketManager implements BucketManager {
 	}
 
 	public void setPathBuilder(PathBuilder builder) {
-		m_builder = builder;
+		this.builder = builder;
 	}
 
 }

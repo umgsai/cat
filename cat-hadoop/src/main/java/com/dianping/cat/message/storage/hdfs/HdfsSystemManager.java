@@ -31,41 +31,39 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class HdfsSystemManager {
 	public static final String DUMP = "dump";
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
-	private FileSystem m_fileSystem;
+	private FileSystem fileSystem;
 
-	private Configuration m_config;
+	private Configuration config;
 
 	public String getBaseDir() {
-		return m_configManager.getHdfsBaseDir(DUMP);
+		return configManager.getHdfsBaseDir(DUMP);
 	}
 
 	public Configuration getConfig() {
-		return m_config;
+		return config;
 	}
 
 	public FileSystem getFileSystem() throws IOException {
-		String serverUri = m_configManager.getHdfsServerUri(DUMP);
+		String serverUri = configManager.getHdfsServerUri(DUMP);
 
-		if (m_fileSystem == null) {
+		if (fileSystem == null) {
 			synchronized (this) {
 
-				if (m_fileSystem == null) {
+				if (fileSystem == null) {
 					URI uri = URI.create(serverUri);
-					m_fileSystem = FileSystem.get(uri, m_config);
+					fileSystem = FileSystem.get(uri, config);
 				}
 			}
 		}
 
-		return m_fileSystem;
+		return fileSystem;
 	}
 
 	// prepare file /etc/krb5.conf
@@ -75,7 +73,7 @@ public class HdfsSystemManager {
 	// be an ip address
 	private Configuration getHdfsConfiguration() throws IOException {
 		Configuration config = new Configuration();
-		Map<String, String> properties = m_configManager.getHdfsProperties();
+		Map<String, String> properties = configManager.getHdfsProperties();
 		String authentication = properties.get("hadoop.security.authentication");
 
 		config.setInt("io.file.buffer.size", 8192);
@@ -109,15 +107,15 @@ public class HdfsSystemManager {
 	}
 
 	public void initialize() {
-		if (m_configManager.isHdfsOn()) {
+		if (configManager.isHdfsOn()) {
 			try {
-				m_config = getHdfsConfiguration();
-				SecurityUtil.login(m_config, "dfs.cat.keytab.file", "dfs.cat.kerberos.principal");
+				config = getHdfsConfiguration();
+				SecurityUtil.login(config, "dfs.cat.keytab.file", "dfs.cat.kerberos.principal");
 			} catch (IOException e) {
 				Cat.logError(e);
 			}
 		} else {
-			m_config = new Configuration();
+			config = new Configuration();
 		}
 	}
 

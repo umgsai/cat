@@ -19,27 +19,25 @@
 package com.dianping.cat.report.service;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
-@Accessors(prefix = "m_")
 public class ModelResponse<M> {
 	@Setter
-	private Exception m_exception;
+	private Exception exception;
 
 	@Setter
-	private M m_model;
+	private M model;
 
 	public Exception getException() {
-		return m_exception;
+		return exception;
 	}
 
 	public M getModel() {
-		return m_model;
+		return model;
 	}
 
 	@Override
 	public String toString() {
-		return String.format("ModelResponse[model=%s, exception=%s]", m_model, m_exception);
+		return String.format("ModelResponse[model=%s, exception=%s]", model, exception);
 	}
 
 }

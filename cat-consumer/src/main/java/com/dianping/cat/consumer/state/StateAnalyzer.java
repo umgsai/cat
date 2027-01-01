@@ -69,8 +69,8 @@ public class StateAnalyzer extends AbstractMessageAnalyzer<StateReport> {
 
 	private Machine buildStateInfo(Machine machine) {
 		long minute = 1000 * 60;
-		long start = m_startTime;
-		long end = m_startTime + minute * 60;
+		long start = startTime;
+		long end = startTime + minute * 60;
 		double maxTps = 0;
 		long current = System.currentTimeMillis();
 		int size = 0;
@@ -174,14 +174,14 @@ public class StateAnalyzer extends AbstractMessageAnalyzer<StateReport> {
 
 		reports.put(Constants.CAT, stateReport);
 		if (atEnd && !isLocalMode()) {
-			stateReportManager.storeHourlyReports(startTime, StoragePolicy.FILE_AND_DB, m_index);
+			stateReportManager.storeHourlyReports(startTime, StoragePolicy.FILE_AND_DB, index);
 		} else {
-			stateReportManager.storeHourlyReports(startTime, StoragePolicy.FILE, m_index);
+			stateReportManager.storeHourlyReports(startTime, StoragePolicy.FILE, index);
 		}
 		if (atEnd) {
 			long minute = 1000 * 60;
-			long start = m_startTime - minute * 60 * 2;
-			long end = m_startTime - minute * 60;
+			long start = this.startTime - minute * 60 * 2;
+			long end = this.startTime - minute * 60;
 
 			for (; start < end; start += minute) {
 				serverStatisticManager.removeState(start);
@@ -193,8 +193,8 @@ public class StateAnalyzer extends AbstractMessageAnalyzer<StateReport> {
 	public StateReport getReport(String domain) {
 		StateReport report = new StateReport(Constants.CAT);
 
-		report.setStartTime(new Date(m_startTime));
-		report.setEndTime(new Date(m_startTime + MINUTE * 60 - 1));
+		report.setStartTime(new Date(startTime));
+		report.setEndTime(new Date(startTime + MINUTE * 60 - 1));
 
 		Machine machine = buildStateInfo(report.findOrCreateMachine(ip));
 		StateReport stateReport = stateReportManager.getHourlyReport(getStartTime(), Constants.CAT, true);

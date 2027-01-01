@@ -37,26 +37,24 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Accessors(prefix = "m_")
 public class DefaultBlockDumper implements BlockDumper {
 	@Setter
-	private ServerStatisticManager m_statisticManager;
+	private ServerStatisticManager statisticManager;
 
 	@Setter
-	private ServerConfigManager m_configManager;
+	private ServerConfigManager configManager;
 
 	@Setter
-	private BlockWriterFactory m_blockWriterFactory;
+	private BlockWriterFactory blockWriterFactory;
 
-	private List<BlockingQueue<Block>> m_queues = new ArrayList<BlockingQueue<Block>>();
+	private List<BlockingQueue<Block>> queues = new ArrayList<BlockingQueue<Block>>();
 
-	private List<BlockWriter> m_writers = new ArrayList<BlockWriter>();
+	private List<BlockWriter> writers = new ArrayList<BlockWriter>();
 
-	private int m_failCount = -1;
+	private int failCount = -1;
 
 	@Override
 	public void awaitTermination() throws InterruptedException {
@@ -65,7 +63,7 @@ public class DefaultBlockDumper implements BlockDumper {
 		while (index < 100) {
 			boolean allEmpty = true;
 
-			for (BlockingQueue<Block> queue : m_queues) {
+			for (BlockingQueue<Block> queue : queues) {
 				if (!queue.isEmpty()) {
 					allEmpty = false;
 					break;
@@ -81,7 +79,7 @@ public class DefaultBlockDumper implements BlockDumper {
 			index++;
 		}
 
-		for (final BlockWriter writer : m_writers) {
+		for (final BlockWriter writer : writers) {
 			writer.shutdown();
 		}
 	}
@@ -90,41 +88,41 @@ public class DefaultBlockDumper implements BlockDumper {
 	public void dump(Block block) throws IOException {
 		String domain = block.getDomain();
 		int hash = Math.abs(domain.hashCode());
-		int index = hash % m_writers.size();
-		BlockingQueue<Block> queue = m_queues.get(index);
+		int index = hash % writers.size();
+		BlockingQueue<Block> queue = queues.get(index);
 		boolean success = queue.offer(block);
 
 		if (!success) {
-			m_statisticManager.addBlockLoss(1);
+			statisticManager.addBlockLoss(1);
 
-			if ((++m_failCount % 100) == 0) {
-				Cat.logError(new BlockQueueFullException("Error when adding block to queue, fails: " + m_failCount));
-					log.info("Block dump queue is full, failCount={}, index={}.", m_failCount, index);
+			if ((++failCount % 100) == 0) {
+				Cat.logError(new BlockQueueFullException("Error when adding block to queue, fails: " + failCount));
+					log.info("Block dump queue is full, failCount={}, index={}.", failCount, index);
 			}
 		} else {
-			m_statisticManager.addBlockTotal(1);
+			statisticManager.addBlockTotal(1);
 		}
 	}
 
 	@Override
 	public void initialize(int hour) {
-		int threads = m_configManager.getMessageDumpThreads();
+		int threads = configManager.getMessageDumpThreads();
 
 		for (int i = 0; i < threads; i++) {
 			BlockingQueue<Block> queue = new ArrayBlockingQueue<Block>(10000);
 			BlockWriter writer = createWriter(hour, i, queue);
 
-			m_queues.add(queue);
-			m_writers.add(writer);
+			queues.add(queue);
+			writers.add(writer);
 
 			Threads.forGroup("Cat").start(writer);
 		}
 	}
 
 	private BlockWriter createWriter(int hour, int index, BlockingQueue<Block> queue) {
-		if (m_blockWriterFactory == null) {
+		if (blockWriterFactory == null) {
 			throw new IllegalStateException("BlockWriterFactory is required.");
 		}
-		return m_blockWriterFactory.createBlockWriter(hour, index, queue);
+		return blockWriterFactory.createBlockWriter(hour, index, queue);
 	}
 }

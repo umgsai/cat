@@ -43,24 +43,22 @@ import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-@Accessors(prefix = "m_")
 public class HdfsUploader {
 	@Setter
-	private HdfsSystemManager m_fileSystemManager;
+	private HdfsSystemManager fileSystemManager;
 
 	@Setter
-	private ServerConfigManager m_serverConfigManager;
+	private ServerConfigManager serverConfigManager;
 
-	private ThreadPoolExecutor m_executors;
+	private ThreadPoolExecutor executors;
 
-	private File m_localBaseDir;
+	private File localBaseDir;
 
 	private void deleteFile(String path) {
-		File file = new File(m_localBaseDir, path);
+		File file = new File(localBaseDir, path);
 		File parent = file.getParentFile();
 
 		file.delete();
@@ -69,10 +67,10 @@ public class HdfsUploader {
 	}
 
 	public void initialize() {
-		int thread = m_serverConfigManager.getHdfsUploadThreadsCount();
+		int thread = serverConfigManager.getHdfsUploadThreadsCount();
 
-		m_localBaseDir = new File(m_serverConfigManager.getHdfsLocalBaseDir(HdfsSystemManager.DUMP));
-		m_executors = new ThreadPoolExecutor(thread, thread, 10, TimeUnit.SECONDS,	new ArrayBlockingQueue<Runnable>(5000),
+		localBaseDir = new File(serverConfigManager.getHdfsLocalBaseDir(HdfsSystemManager.DUMP));
+		executors = new ThreadPoolExecutor(thread, thread, 10, TimeUnit.SECONDS,	new ArrayBlockingQueue<Runnable>(5000),
 								new ThreadPoolExecutor.CallerRunsPolicy());
 	}
 
@@ -118,8 +116,8 @@ public class HdfsUploader {
 	}
 
 	private FSDataOutputStream makeHdfsOutputStream(String path) throws IOException {
-		FileSystem fs = m_fileSystemManager.getFileSystem();
-		String baseDir = m_fileSystemManager.getBaseDir();
+		FileSystem fs = fileSystemManager.getFileSystem();
+		String baseDir = fileSystemManager.getBaseDir();
 		Path file = new Path(baseDir, path);
 		FSDataOutputStream out;
 
@@ -186,7 +184,7 @@ public class HdfsUploader {
 
 	public void uploadLogviewFile(String path, File file) {
 		try {
-			m_executors.submit(new Uploader(path, file));
+			executors.submit(new Uploader(path, file));
 		} catch (Exception e) {
 			Cat.logError(e);
 		}
@@ -194,13 +192,13 @@ public class HdfsUploader {
 
 	public class Uploader implements Task {
 
-		private String m_path;
+		private String path;
 
-		private File m_file;
+		private File file;
 
 		public Uploader(String path, File file) {
-			m_path = path;
-			m_file = file;
+			this.path = path;
+			this.file = file;
 		}
 
 		@Override
@@ -210,7 +208,7 @@ public class HdfsUploader {
 
 		@Override
 		public void run() {
-			upload(m_path, m_file);
+			upload(path, file);
 		}
 
 		@Override

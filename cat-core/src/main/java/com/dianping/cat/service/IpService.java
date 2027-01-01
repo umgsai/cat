@@ -28,38 +28,37 @@ import java.util.Map;
 import com.dianping.cat.Cat;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class IpService {
 	private static final String OTHER = "其他";
 
-	private int[] m_areaIds;
+	private int[] areaIds;
 
-	private Map<Integer, Area> m_areas;
+	private Map<Integer, Area> areas;
 
-	private int[] m_corpIds;
+	private int[] corpIds;
 
-	private Map<Integer, Corporation> m_corps;
+	private Map<Integer, Corporation> corps;
 
-	private long[] m_ends;
+	private long[] ends;
 
-	private long[] m_starts;
+	private long[] starts;
 
-	private int[] m_foreignAreaIds;
+	private int[] foreignAreaIds;
 
-	private Map<Integer, Area> m_foreignAreas;
+	private Map<Integer, Area> foreignAreas;
 
-	private long[] m_foreignEnds;
+	private long[] foreignEnds;
 
-	private long[] m_foreignStarts;
+	private long[] foreignStarts;
 
-	private volatile boolean m_initialized;
+	private volatile boolean initialized;
 
-	private String FOREIGN_OTHER = "国外其他";
+	private static final String FOREIGN_OTHER = "国外其他";
 
-	private String FOREIGN = "国外";
+	private static final String FOREIGN = "国外";
 
 	private IpInfo buildDefaultIpInfo(String nation, String other) {
 		IpInfo ipInfo = new IpInfo();
@@ -72,14 +71,14 @@ public class IpService {
 	}
 
 	private IpInfo findChinaIp(long ip) {
-		int low = 0, high = m_starts.length - 1, mid;
+		int low = 0, high = starts.length - 1, mid;
 
 		while (low <= high) {
 			mid = (low + high) / 2;
-			if (ip >= m_starts[mid] && ip <= m_ends[mid]) {
+			if (ip >= starts[mid] && ip <= ends[mid]) {
 				IpInfo ipInfo = new IpInfo();
 
-				Area area = m_areas.get(m_areaIds[mid]);
+				Area area = areas.get(areaIds[mid]);
 
 				if (area != null) {
 					ipInfo.setNation(area.getNation());
@@ -91,7 +90,7 @@ public class IpService {
 					ipInfo.setCity(OTHER);
 				}
 
-				Corporation corp = m_corps.get(m_corpIds[mid]);
+				Corporation corp = corps.get(corpIds[mid]);
 
 				if (corp != null) {
 					ipInfo.setChannel(corp.getName());
@@ -99,7 +98,7 @@ public class IpService {
 					ipInfo.setChannel(OTHER);
 				}
 				return ipInfo;
-			} else if (ip < m_starts[mid]) {
+			} else if (ip < starts[mid]) {
 				high = mid - 1;
 			} else {
 				low = mid + 1;
@@ -109,13 +108,13 @@ public class IpService {
 	}
 
 	private IpInfo findForeignIp(long ip) {
-		int low = 0, high = m_foreignStarts.length - 1, mid;
+		int low = 0, high = foreignStarts.length - 1, mid;
 
 		while (low <= high) {
 			mid = (low + high) / 2;
-			if (ip >= m_foreignStarts[mid] && ip <= m_foreignEnds[mid]) {
+			if (ip >= foreignStarts[mid] && ip <= foreignEnds[mid]) {
 				IpInfo ipInfo = new IpInfo();
-				Area area = m_foreignAreas.get(m_foreignAreaIds[mid]);
+				Area area = foreignAreas.get(foreignAreaIds[mid]);
 
 				if (area != null) {
 					ipInfo.setNation(area.getNation());
@@ -128,7 +127,7 @@ public class IpService {
 				}
 				ipInfo.setChannel(FOREIGN_OTHER);
 				return ipInfo;
-			} else if (ip < m_foreignStarts[mid]) {
+			} else if (ip < foreignStarts[mid]) {
 				high = mid - 1;
 			} else {
 				low = mid + 1;
@@ -168,7 +167,7 @@ public class IpService {
 	}
 
 	private void ensureInitialized() {
-		if (!m_initialized) {
+		if (!initialized) {
 			initialize();
 		}
 	}
@@ -179,7 +178,7 @@ public class IpService {
 			String line;
 			String[] strs;
 			int id;
-			m_areas = new LinkedHashMap<Integer, Area>();
+			areas = new LinkedHashMap<Integer, Area>();
 
 			while ((line = areaReader.readLine()) != null) {
 				strs = line.split(":");
@@ -191,7 +190,7 @@ public class IpService {
 				area.setNation(areaStr[0]);
 				area.setProvince(areaStr[1]);
 				area.setCity(areaStr[2]);
-				m_areas.put(id, area);
+				areas.put(id, area);
 			}
 			areaReader.close();
 		} catch (Exception e) {
@@ -206,7 +205,7 @@ public class IpService {
 			String line;
 			String[] strs;
 			int id;
-			m_corps = new LinkedHashMap<Integer, Corporation>();
+			corps = new LinkedHashMap<Integer, Corporation>();
 
 			while ((line = corpReader.readLine()) != null) {
 				strs = line.split(":");
@@ -215,7 +214,7 @@ public class IpService {
 				id = Integer.parseInt(strs[1]);
 				corp.setCorporationId(id);
 				corp.setName(strs[0]);
-				m_corps.put(id, corp);
+				corps.put(id, corp);
 			}
 			corpReader.close();
 		} catch (Exception e) {
@@ -230,7 +229,7 @@ public class IpService {
 			String line;
 			String[] strs;
 			String[] ids;
-			m_foreignAreas = new LinkedHashMap<Integer, Area>();
+			foreignAreas = new LinkedHashMap<Integer, Area>();
 
 			while ((line = areaReader.readLine()) != null) {
 				strs = line.split(":");
@@ -241,7 +240,7 @@ public class IpService {
 				area.setCity(strs[0]);
 
 				for (String id : ids) {
-					m_foreignAreas.put(Integer.valueOf(id), area);
+					foreignAreas.put(Integer.valueOf(id), area);
 				}
 			}
 			areaReader.close();
@@ -260,15 +259,15 @@ public class IpService {
 			String line;
 			String[] strs;
 
-			m_foreignStarts = new long[size];
-			m_foreignEnds = new long[size];
-			m_foreignAreaIds = new int[size];
+			foreignStarts = new long[size];
+			foreignEnds = new long[size];
+			foreignAreaIds = new int[size];
 			for (int i = 0; i < size; i++) {
 				line = reader.readLine();
 				strs = line.split(":");
-				m_foreignStarts[i] = Long.parseLong(strs[0]);
-				m_foreignEnds[i] = Long.parseLong(strs[1]);
-				m_foreignAreaIds[i] = Integer.parseInt(strs[2]);
+				foreignStarts[i] = Long.parseLong(strs[0]);
+				foreignEnds[i] = Long.parseLong(strs[1]);
+				foreignAreaIds[i] = Integer.parseInt(strs[2]);
 			}
 
 		} catch (IOException e) {
@@ -287,7 +286,7 @@ public class IpService {
 	}
 
 	public synchronized void initialize() {
-		if (m_initialized) {
+		if (initialized) {
 			return;
 		}
 
@@ -304,7 +303,7 @@ public class IpService {
 
 		initForeignAreaMap(foreignAreaFile);
 		initForeignIpTable(foreignIpFile);
-		m_initialized = true;
+		initialized = true;
 		log.info("IpService initialized.");
 	}
 
@@ -317,17 +316,17 @@ public class IpService {
 			String line;
 			String[] strs;
 
-			m_starts = new long[size];
-			m_ends = new long[size];
-			m_areaIds = new int[size];
-			m_corpIds = new int[size];
+			starts = new long[size];
+			ends = new long[size];
+			areaIds = new int[size];
+			corpIds = new int[size];
 			for (int i = 0; i < size; i++) {
 				line = reader.readLine();
 				strs = line.split(":");
-				m_starts[i] = Long.parseLong(strs[0]);
-				m_ends[i] = Long.parseLong(strs[1]);
-				m_areaIds[i] = Integer.parseInt(strs[2]);
-				m_corpIds[i] = Integer.parseInt(strs[3]);
+				starts[i] = Long.parseLong(strs[0]);
+				ends[i] = Long.parseLong(strs[1]);
+				areaIds[i] = Integer.parseInt(strs[2]);
+				corpIds[i] = Integer.parseInt(strs[3]);
 			}
 
 		} catch (IOException e) {
@@ -345,98 +344,95 @@ public class IpService {
 		}
 	}
 
-	@Accessors(prefix = "m_")
 	public static class Area {
 		@Setter
-		private Integer m_areaId;
+		private Integer areaId;
 
 		@Setter
-		private String m_city;
+		private String city;
 
 		@Setter
-		private String m_nation;
+		private String nation;
 
 		@Setter
-		private String m_province;
+		private String province;
 
 		public Integer getAreaId() {
-			return m_areaId;
+			return areaId;
 		}
 
 		public String getCity() {
-			return m_city;
+			return city;
 		}
 
 		public String getNation() {
-			return m_nation;
+			return nation;
 		}
 
 		public String getProvince() {
-			return m_province;
+			return province;
 		}
 
 	}
 
-	@Accessors(prefix = "m_")
 	public static class Corporation {
 		@Setter
-		private Integer m_corporationId;
+		private Integer corporationId;
 
 		@Setter
-		private String m_name;
+		private String name;
 
 		public Integer getCorporationId() {
-			return m_corporationId;
+			return corporationId;
 		}
 
 		public String getName() {
-			return m_name;
+			return name;
 		}
 
 	}
 
-	@Accessors(prefix = "m_")
 	public static class IpInfo {
 		@Setter
-		private String m_channel;
+		private String channel;
 
 		@Setter
-		private String m_city;
+		private String city;
 
 		@Setter
-		private String m_nation;
+		private String nation;
 
 		@Setter
-		private String m_province;
+		private String province;
 
 		@Setter
-		private String m_longitude;
+		private String longitude;
 
 		@Setter
-		private String m_latitude;
+		private String latitude;
 
 		public String getChannel() {
-			return m_channel;
+			return channel;
 		}
 
 		public String getCity() {
-			return m_city;
+			return city;
 		}
 
 		public String getNation() {
-			return m_nation;
+			return nation;
 		}
 
 		public String getProvince() {
-			return m_province;
+			return province;
 		}
 
 		public String getLongitude() {
-			return m_longitude;
+			return longitude;
 		}
 
 		public String getLatitude() {
-			return m_latitude;
+			return latitude;
 		}
 
 	}

@@ -5,27 +5,27 @@ import org.apache.commons.lang3.StringUtils;
 import com.dianping.cat.message.Metric;
 
 public final class DecodedMetric implements Metric {
-	private final long m_timestamp;
+	private final long timestamp;
 
-	private final String m_name;
+	private final String name;
 
-	private final Kind m_kind;
+	private final Kind kind;
 
-	private final int m_count;
+	private final int count;
 
-	private final double m_sum;
+	private final double sum;
 
-	private final long m_duration;
+	private final long duration;
 
 	private final String tags;
 
 	DecodedMetric(long timestamp, String name, Kind kind, int count, double sum, long duration, String tags) {
-		m_timestamp = timestamp;
-		m_name = name;
-		m_kind = kind;
-		m_count = count;
-		m_sum = sum;
-		m_duration = duration;
+		this.timestamp = timestamp;
+		this.name = name;
+		this.kind = kind;
+		this.count = count;
+		this.sum = sum;
+		this.duration = duration;
 		this.tags = tags;
 	}
 
@@ -77,32 +77,32 @@ public final class DecodedMetric implements Metric {
 
 	@Override
 	public int getCount() {
-		return m_count;
+		return count;
 	}
 
 	@Override
 	public long getDuration() {
-		return m_duration;
+		return duration;
 	}
 
 	@Override
 	public Kind getKind() {
-		return m_kind;
+		return kind;
 	}
 
 	@Override
 	public String getName() {
-		return m_name;
+		return name;
 	}
 
 	@Override
 	public double getSum() {
-		return m_sum;
+		return sum;
 	}
 
 	@Override
 	public long getTimestamp() {
-		return m_timestamp;
+		return timestamp;
 	}
 
 	@Override

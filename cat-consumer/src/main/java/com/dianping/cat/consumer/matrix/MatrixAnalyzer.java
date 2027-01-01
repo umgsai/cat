@@ -50,9 +50,9 @@ public class MatrixAnalyzer extends AbstractMessageAnalyzer<MatrixReport> {
 	@Override
 	public synchronized void doCheckpoint(boolean atEnd) {
 		if (atEnd && !isLocalMode()) {
-			matrixReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, m_index);
+			matrixReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE_AND_DB, index);
 		} else {
-			matrixReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+			matrixReportManager.storeHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 		}
 	}
 
@@ -68,7 +68,7 @@ public class MatrixAnalyzer extends AbstractMessageAnalyzer<MatrixReport> {
 
 	@Override
 	protected void loadReports() {
-		matrixReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, m_index);
+		matrixReportManager.loadHourlyReports(getStartTime(), StoragePolicy.FILE, index);
 	}
 
 	@Override
@@ -133,7 +133,7 @@ public class MatrixAnalyzer extends AbstractMessageAnalyzer<MatrixReport> {
 		String type = t.getType();
 		Ratio ratio = null;
 
-		if (m_serverConfigManager.isRpcClient(type)) {
+		if (serverConfigManager.isRpcClient(type)) {
 			ratio = ratios.get("Call");
 		} else if (type.equals("SQL")) {
 			ratio = ratios.get("SQL");

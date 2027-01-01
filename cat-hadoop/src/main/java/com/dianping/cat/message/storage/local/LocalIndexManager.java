@@ -34,21 +34,20 @@ import com.dianping.cat.message.storage.IndexManager;
 import com.dianping.cat.message.storage.PathBuilder;
 
 import lombok.Setter;
-import lombok.experimental.Accessors;
 
 public class LocalIndexManager implements IndexManager {
-	private Map<Integer, Map<String, Index>> m_indexes = new LinkedHashMap<Integer, Map<String, Index>>();
-
-	private PathBuilder m_bulider;
+	private Map<Integer, Map<String, Index>> indexes = new LinkedHashMap<Integer, Map<String, Index>>();
 
 	@Setter
-	@Accessors(prefix = "m_")
-	private IndexFactory m_indexFactory;
+	private PathBuilder pathBuilder;
+
+	@Setter
+	private IndexFactory indexFactory;
 
 	private boolean bucketFilesExsits(String domain, String ip, int hour) {
 		long timestamp = hour * 3600 * 1000L;
 		Date startTime = new Date(timestamp);
-		File indexPath = new File(m_bulider.getPath(domain, startTime, ip, FileType.MAPPING));
+		File indexPath = new File(pathBuilder.getPath(domain, startTime, ip, FileType.MAPPING));
 
 		return indexPath.exists();
 	}
@@ -57,7 +56,7 @@ public class LocalIndexManager implements IndexManager {
 	public void close(int hour) {
 		Set<Integer> removed = new HashSet<Integer>();
 
-		for (Entry<Integer, Map<String, Index>> entry : m_indexes.entrySet()) {
+		for (Entry<Integer, Map<String, Index>> entry : indexes.entrySet()) {
 			Integer key = entry.getKey();
 
 			if (key <= hour) {
@@ -65,9 +64,9 @@ public class LocalIndexManager implements IndexManager {
 			}
 		}
 
-		synchronized (m_indexes) {
+		synchronized (indexes) {
 			for (Integer i : removed) {
-				Map<String, Index> value = m_indexes.remove(i);
+				Map<String, Index> value = indexes.remove(i);
 
 				for (Index index : value.values()) {
 					index.close();
@@ -95,7 +94,7 @@ public class LocalIndexManager implements IndexManager {
 
 	@Override
 	public Index getIndex(String domain, String ip, int hour, boolean createIfNotExists) throws IOException {
-		Map<String, Index> map = findOrCreateMap(m_indexes, hour);
+		Map<String, Index> map = findOrCreateMap(indexes, hour);
 		Index index = map == null ? null : map.get(domain);
 		boolean shouldCreate =
 								(createIfNotExists && index == null)	|| (!createIfNotExists && bucketFilesExsits(domain, ip, hour));
@@ -115,13 +114,9 @@ public class LocalIndexManager implements IndexManager {
 	}
 
 	private Index createIndex(String domain, String ip, int hour) throws IOException {
-		if (m_indexFactory == null) {
+		if (indexFactory == null) {
 			throw new IllegalStateException("IndexFactory is required for local message index storage.");
 		}
-		return m_indexFactory.createIndex(domain, ip, hour);
-	}
-
-	public void setPathBuilder(PathBuilder bulider) {
-		m_bulider = bulider;
+		return indexFactory.createIndex(domain, ip, hour);
 	}
 }
