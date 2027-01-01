@@ -168,7 +168,7 @@ public class ExceptionAlert implements Task {
 					Thread.sleep(DURATION - duration);
 				}
 			} catch (InterruptedException e) {
-				log.warn("Exception alert task interrupted.");
+				log.warn("Exception alert task interrupted.", e);
 				active = false;
 			}
 		}

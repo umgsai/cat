@@ -34,7 +34,9 @@ import com.dianping.cat.message.storage.MessageBucket;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public abstract class AbstractHdfsMessageBucket implements MessageBucket {
 
 	@Setter
@@ -72,6 +74,7 @@ public abstract class AbstractHdfsMessageBucket implements MessageBucket {
 				return null;
 			}
 		} catch (EOFException e) {
+			log.warn("End of input in AbstractHdfsMessageBucket.findById.", e);
 			return null;
 		}
 	}

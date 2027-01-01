@@ -100,6 +100,7 @@ public class HeartbeatAnalyzer extends AbstractMessageAnalyzer<HeartbeatReport> 
 			}
 			return period;
 		} catch (Exception e) {
+			log.warn("HeartbeatAnalyzer.buildHeartBeatInfo failed.", e);
 			Cat.logError(e);
 			return null;
 		}
@@ -212,8 +213,9 @@ public class HeartbeatAnalyzer extends AbstractMessageAnalyzer<HeartbeatReport> 
 					disk.findOrCreateExtensionDetail(vinfo.getId() + " Free").setValue(vinfo.getFree());
 				}
 			}
-		} catch (Exception ignored) {
+		} catch (Exception failure) {
 			// support new java client
+			log.warn("HeartbeatAnalyzer.translateHeartbeat failed.", failure);
 		}
 
 		for (Extension ex : info.getExtensions().values()) {
@@ -225,6 +227,7 @@ public class HeartbeatAnalyzer extends AbstractMessageAnalyzer<HeartbeatReport> 
 
 					ex.findOrCreateExtensionDetail(entry.getKey()).setValue(value);
 				} catch (Exception e) {
+					log.warn("HeartbeatAnalyzer.translateHeartbeat failed.", e);
 					Cat.logError("StatusExtension can only be double type", e);
 				}
 			}

@@ -10,6 +10,8 @@ import java.util.concurrent.TimeUnit;
 
 import static org.junit.Assert.*;
 
+import com.dianping.cat.log.CatLogger;
+
 public class SlowConfigurationTest {
     @Test(timeout = 30000)
     public void businessCompletesBeforeLaunchRespondsAndQueuedTransactionReachesRouterTarget() throws Exception {
@@ -24,6 +26,7 @@ public class SlowConfigurationTest {
                 try {
                     allowResponse.await(5, TimeUnit.SECONDS);
                 } catch (InterruptedException e) {
+                    CatLogger.getInstance().warn("SlowConfigurationTest.businessCompletesBeforeLaunchRespondsAndQueuedTransactionReachesRouterTarget interrupted.", e);
                     Thread.currentThread().interrupt();
                 }
                 CatServer.respond(exchange, """

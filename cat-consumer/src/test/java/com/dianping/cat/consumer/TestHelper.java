@@ -201,8 +201,10 @@ public class TestHelper {
 			}
 
 		} catch (RuntimeException ex) {
+			log.warn("TestHelper.isEquals failed.", ex);
 			throw ex;
 		} catch (Exception ex) {
+			log.warn("TestHelper.isEquals failed.", ex);
 			throw new RuntimeException(ex);
 		}
 		return true;

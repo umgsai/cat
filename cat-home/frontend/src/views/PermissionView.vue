@@ -147,6 +147,7 @@ async function loadPermission() {
     report.value = data
     xmlEditorContent.value = data.content || ''
   } catch (error) {
+    console.warn('Unable to load PermissionView data.', error)
     loadError.value = `权限配置加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     loading.value = false

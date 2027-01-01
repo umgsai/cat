@@ -12,7 +12,10 @@ import com.dianping.cat.message.MetricBag;
 
 import io.netty.buffer.ByteBuf;
 
+import lombok.extern.slf4j.Slf4j;
+
 // Component
+@Slf4j
 public class PlainTextMetricBagEncoder implements MetricBagEncoder {
 	public static final String ID = "PB1"; // plain text metric bag version 1
 
@@ -118,6 +121,7 @@ public class PlainTextMetricBagEncoder implements MetricBagEncoder {
 			try {
 				data = str.getBytes("utf-8");
 			} catch (UnsupportedEncodingException e) {
+				log.warn("BufferHelper.writeRaw failed.", e);
 				data = str.getBytes();
 			}
 

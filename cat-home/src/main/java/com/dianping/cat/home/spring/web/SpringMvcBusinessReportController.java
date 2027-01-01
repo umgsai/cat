@@ -31,6 +31,9 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Controller
 public class SpringMvcBusinessReportController {
 	private final SimpleDateFormat minuteFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
@@ -166,6 +169,7 @@ public class SpringMvcBusinessReportController {
 			try {
 				end = minuteFormat.parse(value);
 			} catch (ParseException e) {
+				log.warn("SpringMvcBusinessReportController.endDate failed.", e);
 				end = null;
 			}
 		}
@@ -182,6 +186,7 @@ public class SpringMvcBusinessReportController {
 			try {
 				start = minuteFormat.parse(value);
 			} catch (ParseException e) {
+				log.warn("SpringMvcBusinessReportController.startDate failed.", e);
 				start = null;
 			}
 		}
@@ -205,6 +210,7 @@ public class SpringMvcBusinessReportController {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
+				log.warn("Invalid integer parameter, using the default value.", e);
 				return defaultValue;
 			}
 		}

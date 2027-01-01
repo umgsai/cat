@@ -20,6 +20,9 @@ package com.dianping.cat.config;
 
 import java.text.ParseException;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultFormat extends Format {
 
 	public static void main(String[] str) {
@@ -41,6 +44,7 @@ public class DefaultFormat extends Format {
 			try {
 				length = Integer.parseInt(describe);
 			} catch (NumberFormatException e) {
+				log.warn("parseInt failed in DefaultFormat.parse.", e);
 				throw new ParseException(pattern + "is illegal", 0);
 			}
 			if (input.length() != length) {

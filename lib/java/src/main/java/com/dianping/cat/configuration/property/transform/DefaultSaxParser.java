@@ -18,6 +18,8 @@ import java.io.Reader;
 import java.io.StringReader;
 import java.util.Stack;
 
+import com.dianping.cat.log.CatLogger;
+
 public class DefaultSaxParser extends DefaultHandler {
     private DefaultLinker linker = new DefaultLinker(true);
     private DefaultSaxMaker maker = new DefaultSaxMaker();
@@ -59,6 +61,7 @@ public class DefaultSaxParser extends DefaultHandler {
             factory.newSAXParser().parse(is, handler);
             return (T) handler.getEntity();
         } catch (ParserConfigurationException e) {
+            CatLogger.getInstance().warn("Unable to configure the XML parser.", e);
             throw new IllegalStateException("Unable to get SAX parser instance!", e);
         }
     }

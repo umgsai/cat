@@ -27,6 +27,9 @@ import com.dianping.cat.SpringCatHomeTestSupport;
 import com.dianping.cat.home.dependency.graph.entity.TopologyGraph;
 import com.dianping.cat.report.page.dependency.graph.TopologyGraphManager;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TopologyGraphTest extends SpringCatHomeTestSupport {
 
 	@Test
@@ -60,6 +63,7 @@ public class TopologyGraphTest extends SpringCatHomeTestSupport {
 				System.err.println(date + " is null1");
 			}
 		} catch (Exception e) {
+			log.warn("TopologyGraphTest.build failed.", e);
 			System.err.println(date + " is null1");
 		}
 	}

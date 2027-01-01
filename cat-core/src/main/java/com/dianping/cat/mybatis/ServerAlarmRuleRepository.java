@@ -30,6 +30,7 @@ public class ServerAlarmRuleRepository extends SpringBackedRepositorySupport<Ser
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
+			log.warn("ServerAlarmRuleRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for ServerAlarmRule.", e);
 		}
 	}
@@ -41,6 +42,7 @@ public class ServerAlarmRuleRepository extends SpringBackedRepositorySupport<Ser
 		try {
 			return mapper.findAll(record);
 		} catch (Exception e) {
+			log.warn("ServerAlarmRuleRepository.findAll failed.", e);
 			throw new IllegalStateException("Error when executing findAll for ServerAlarmRule.", e);
 		}
 	}
@@ -55,8 +57,10 @@ public class ServerAlarmRuleRepository extends SpringBackedRepositorySupport<Ser
 		try {
 			return requireFound(mapper.findByPrimaryKey(keyId), "primary key", String.valueOf(keyId));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in ServerAlarmRuleRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("ServerAlarmRuleRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for ServerAlarmRule.", e);
 		}
 	}
@@ -69,6 +73,7 @@ public class ServerAlarmRuleRepository extends SpringBackedRepositorySupport<Ser
 
 			return count;
 		} catch (Exception e) {
+			log.warn("ServerAlarmRuleRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for ServerAlarmRule.", e);
 		}
 	}
@@ -79,6 +84,7 @@ public class ServerAlarmRuleRepository extends SpringBackedRepositorySupport<Ser
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("ServerAlarmRuleRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for ServerAlarmRule.", e);
 		}
 	}

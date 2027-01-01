@@ -39,7 +39,9 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class HdfsBucket implements Bucket {
 	public static final String ID = "hdfs";
 
@@ -83,7 +85,7 @@ public class HdfsBucket implements Bucket {
 					Cat.logEvent("IDNotFound",id.toString());
 				}
 			} catch (Exception e) {
-				// nothing
+				log.warn("HdfsBucket.get failed.", e);
 			}
 			return null;
 		} else {
@@ -140,6 +142,7 @@ public class HdfsBucket implements Bucket {
 			try {
 				dataStream.close();
 			} catch (IOException e) {
+				log.warn("Failed to close a resource in DataHelper.", e);
 				Cat.logError(e);
 			}
 		}

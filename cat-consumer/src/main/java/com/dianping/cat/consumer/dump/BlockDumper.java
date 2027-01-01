@@ -23,6 +23,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 import com.dianping.cat.support.Threads.Task;
 
@@ -32,8 +33,11 @@ import com.dianping.cat.message.storage.LocalMessageBucket;
 import com.dianping.cat.message.storage.MessageBlock;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class BlockDumper implements Task {
-	private int errors;
+	private final AtomicLong errors = new AtomicLong();
 
 	private ConcurrentHashMap<String, LocalMessageBucket> buckets;
 
@@ -70,7 +74,7 @@ public class BlockDumper implements Task {
 				}
 			}
 		} catch (InterruptedException e) {
-			// ignore it
+			log.warn("BlockDumper.run interrupted.", e);
 		}
 	}
 
@@ -82,9 +86,10 @@ public class BlockDumper implements Task {
 		try {
 			bucket.getWriter().writeBlock(block);
 		} catch (Throwable e) {
-			errors++;
+			long count = errors.incrementAndGet();
 
-			if (errors == 1 || errors % 100 == 0) {
+			if (count == 1 || count % 100 == 0) {
+				log.warn("Failed to dump block, dataFile={}, errors={}.", dataFile, count, e);
 				Cat.logError(new RuntimeException("Error when dumping for bucket: " + dataFile + ".", e));
 			}
 		}

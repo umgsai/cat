@@ -268,6 +268,7 @@ async function loadReport() {
     report.value = data
     domainInput.value = data.domain || ''
   } catch (error) {
+    console.warn('Unable to load HeartbeatView data.', error)
     loadError.value = `Heartbeat 数据加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     loading.value = false

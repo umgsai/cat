@@ -113,7 +113,7 @@ public abstract class BaseRuleConfigManager {
 				monitorRules = DefaultSaxParser.parse(content);
 			} catch (EmptyResultDataAccessException e) {
 				log.warn("Alert rule config not found in repository, loading default content, configName={}.",
-				      getConfigName());
+				      getConfigName(), e);
 				try {
 					String content = contentFetcher.getConfigContent(getConfigName());
 					ConfigDO config = configRepository.createLocal();

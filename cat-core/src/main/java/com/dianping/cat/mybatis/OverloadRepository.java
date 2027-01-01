@@ -28,6 +28,7 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
+			log.warn("OverloadRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for Overload.", e);
 		}
 	}
@@ -41,6 +42,7 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 		try {
 			return mapper.findIdAndSizeByDuration(record);
 		} catch (Exception e) {
+			log.warn("OverloadRepository.findIdAndSizeByDuration failed.", e);
 			throw new IllegalStateException("Error when executing findIdAndSizeByDuration for Overload.", e);
 		}
 	}
@@ -55,8 +57,10 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in OverloadRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("OverloadRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for Overload.", e);
 		}
 	}
@@ -71,8 +75,10 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 
 			return requireFound(result, "findMaxIdByType", record.toString());
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in OverloadRepository.findMaxIdByType.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("OverloadRepository.findMaxIdByType failed.", e);
 			throw new IllegalStateException("Error when executing findMaxIdByType for Overload.", e);
 		}
 	}
@@ -86,8 +92,10 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 
 			return requireFound(result, "findCount", record.toString());
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in OverloadRepository.findCount.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("OverloadRepository.findCount failed.", e);
 			throw new IllegalStateException("Error when executing findCount for Overload.", e);
 		}
 	}
@@ -98,6 +106,7 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
+			log.warn("OverloadRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for Overload.", e);
 		}
 	}
@@ -108,6 +117,7 @@ public class OverloadRepository extends SpringBackedRepositorySupport<OverloadMa
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("OverloadRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for Overload.", e);
 		}
 	}

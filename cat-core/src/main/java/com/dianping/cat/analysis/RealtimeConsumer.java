@@ -96,7 +96,7 @@ public class RealtimeConsumer implements MessageConsumer {
 				// wait dump analyzer store completed
 				Thread.sleep(10 * 1000);
 			} catch (InterruptedException e) {
-				// ignore
+				log.warn("RealtimeConsumer.doCheckpoint interrupted.", e);
 			}
 			t.setStatus(Message.SUCCESS);
 		} catch (RuntimeException e) {

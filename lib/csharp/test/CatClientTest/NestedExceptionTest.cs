@@ -24,6 +24,7 @@ namespace CatClientTest
             }
             catch (Exception ex)
             {
+                System.Console.Error.WriteLine("[WARN] NestedExceptionTest failed: {0}", ex);
                 var wrapperException = new Exception("Exception caught in Test()", ex);
                 Console.WriteLine("Exception happens. [{0}]", wrapperException);
                 Cat.LogError("Some message happens.", wrapperException);
@@ -45,6 +46,7 @@ namespace CatClientTest
             }
             catch (ApplicationException ae)
             {
+                System.Console.Error.WriteLine("[WARN] NestedExceptionTest failed: {0}", ae);
                 throw new CustomException("Custom exception thrown by Foo()", ae);
             }
         }
@@ -58,6 +60,7 @@ namespace CatClientTest
             }
             catch (Exception ex)
             {
+                System.Console.Error.WriteLine("[WARN] NestedExceptionTest failed: {0}", ex);
                 throw new ApplicationException("Application exception thrown by Bar()", ex);
             }
         }

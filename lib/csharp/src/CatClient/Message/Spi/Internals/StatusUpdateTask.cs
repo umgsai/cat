@@ -66,7 +66,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                 perfMetricProvider.Initialize();
 #endif
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public void Run(object o)
@@ -80,7 +80,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                 Console.WriteLine("Heartbeat initial sleep: " + initialSleep + " ms");
                 Thread.Sleep(initialSleep);
             }
-            catch (Exception ex) { Cat.lastException = ex; return; }
+            catch (Exception ex) { Cat.RecordException(ex); return; }
 
             // In Java, try to avoid send heartbeat at 59-01 second, which is missing here in .NET
 
@@ -122,7 +122,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                     }
                     catch (Exception ex)
                     {
-                        Cat.lastException = ex;
+                        Cat.RecordException(ex);
                         h.SetStatus(ex);
                         Cat.LogError(ex);
                     }
@@ -159,76 +159,76 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                     Thread.Sleep(sleepInSeconds * 1000);
                 }
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         private string BuildStatusData(bool needSendVersions = false) 
         {
-            try { perfMetricProvider.UpdateMetrics(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { perfMetricProvider.UpdateMetrics(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             /****** Step 1: collect (most) platform / hardware info ******/
             float gen0CollectionsDelta = 0;
-            try { gen0CollectionsDelta = perfMetricProvider.GetGen0Collections(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { gen0CollectionsDelta = perfMetricProvider.GetGen0Collections(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float gen1CollectionsDelta = 0;
-            try { gen1CollectionsDelta = perfMetricProvider.GetGen1Collections(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { gen1CollectionsDelta = perfMetricProvider.GetGen1Collections(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float gen2CollectionsDelta = 0;
-            try { gen2CollectionsDelta = perfMetricProvider.GetGen2Collections(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { gen2CollectionsDelta = perfMetricProvider.GetGen2Collections(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             long upTime = 0;
-            try { upTime = perfMetricProvider.GetUpTime(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { upTime = perfMetricProvider.GetUpTime(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             long totalProcessorTimeDelta = 0;
-            try { totalProcessorTimeDelta = perfMetricProvider.GetTotalProcessorTime(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { totalProcessorTimeDelta = perfMetricProvider.GetTotalProcessorTime(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             long workingSetSize = 0;
-            try { workingSetSize = perfMetricProvider.GetWorkingSetSize(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { workingSetSize = perfMetricProvider.GetWorkingSetSize(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             long privateMemorySize = 0;
-            try { privateMemorySize = perfMetricProvider.GetPrivateMemorySize(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { privateMemorySize = perfMetricProvider.GetPrivateMemorySize(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             long heapTotalMemory = 0;
-            try { heapTotalMemory = perfMetricProvider.GetTotalMemory(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { heapTotalMemory = perfMetricProvider.GetTotalMemory(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             int threadCount = 0;
-            try { threadCount = perfMetricProvider.GetCurrentThreadCount(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { threadCount = perfMetricProvider.GetCurrentThreadCount(); } catch (Exception ex) { Cat.RecordException(ex); }
             
             int startedCount = 0;
-            try { startedCount = perfMetricProvider.GetStartedThreadCount(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { startedCount = perfMetricProvider.GetStartedThreadCount(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float systemLoadAverage = 0;
-            try { systemLoadAverage = perfMetricProvider.GetSystemLoadAverage(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { systemLoadAverage = perfMetricProvider.GetSystemLoadAverage(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float gen0HeapSize = 0;
-            try { gen0HeapSize = perfMetricProvider.GetGen0HeapSize(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { gen0HeapSize = perfMetricProvider.GetGen0HeapSize(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float gen1HeapSize = 0;
-            try { gen1HeapSize = perfMetricProvider.GetGen1HeapSize(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { gen1HeapSize = perfMetricProvider.GetGen1HeapSize(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float gen2HeapSize = 0;
-            try { gen2HeapSize = perfMetricProvider.GetGen2HeapSize(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { gen2HeapSize = perfMetricProvider.GetGen2HeapSize(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float lohHeapSize = 0;
-            try { lohHeapSize = perfMetricProvider.GetLohHeapSize(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { lohHeapSize = perfMetricProvider.GetLohHeapSize(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float nAssemblies = 0;
-            try { nAssemblies = perfMetricProvider.GetNumAssemblies(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { nAssemblies = perfMetricProvider.GetNumAssemblies(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float nClasses = 0;
-            try { nClasses = perfMetricProvider.GetNumClasses(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { nClasses = perfMetricProvider.GetNumClasses(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float totalContentionsDelta = 0;
-            try { totalContentionsDelta = perfMetricProvider.GetTotalContentions(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { totalContentionsDelta = perfMetricProvider.GetTotalContentions(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float currentQueueLength = 0;
-            try { currentQueueLength = perfMetricProvider.GetCurrentQueueLength(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { currentQueueLength = perfMetricProvider.GetCurrentQueueLength(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float nPhysicalThreads = 0;
-            try { nPhysicalThreads = perfMetricProvider.GetNumPhysicalThreads(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { nPhysicalThreads = perfMetricProvider.GetNumPhysicalThreads(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             float nExceptionsDelta = 0;
-            try { nExceptionsDelta = perfMetricProvider.GetNumExceptions(); } catch (Exception ex) { Cat.lastException = ex; }
+            try { nExceptionsDelta = perfMetricProvider.GetNumExceptions(); } catch (Exception ex) { Cat.RecordException(ex); }
 
             // TODO: thread dump is not available
 
@@ -290,15 +290,13 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                          new Pair<string, string>("usable", (drive.TotalSize - drive.TotalFreeSpace).ToString()));
                         disk.AppendChild(diskVolume);
                     }
-                    catch (Exception) {
-                        // We do not keep this exception,
-                        // in order to avoid too many error message: System.Cat.LastException 设备未就绪。 at System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath) 
+                    catch (Exception exception) {
+                        Util.Logger.WarnException(exception);
                     }   
                 }
             }
-            catch (Exception) {
-                // We do not keep this exception,
-                // in order to avoid too many error message: System.Cat.LastException 设备未就绪。 at System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath) 
+            catch (Exception exception) {
+                Util.Logger.WarnException(exception);
             }
 
             var memory = createXmlElement(xml, "memory",new Pair<string, string>("private-memory-size", privateMemorySize.ToString()),
@@ -349,9 +347,8 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                 var diskExtension = createExtension(xml, "Disk", pairArray);
                 root.AppendChild(diskExtension);
             }
-            catch (Exception) {
-                // We do not keep this exception,
-                // in order to avoid too many error message: System.Cat.LastException 设备未就绪。 at System.IO.__Error.WinIOError(Int32 errorCode, String maybeFullPath) 
+            catch (Exception exception) {
+                Util.Logger.WarnException(exception);
             }
 
             var catUsageExtension = createExtension(xml, "CatUsage", new Pair<string, float>("Produced", _mStatistics.Produced),
@@ -396,7 +393,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                 string xmlString = sr.ReadToEnd();
                 return xmlString;
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
             finally
             {
                 if (sr != null)
@@ -405,14 +402,14 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                     {
                         sr.Close();
                     }
-                    catch (Exception ex) { Cat.lastException = ex; }
+                    catch (Exception ex) { Cat.RecordException(ex); }
                 }
                 try
                 {
                     sr.Close();
                     stream.Close();
                 }
-                catch (Exception ex) { Cat.lastException = ex; }
+                catch (Exception ex) { Cat.RecordException(ex); }
             }
             return "no data";
         }
@@ -444,7 +441,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                     }
                     catch (Exception ex)
                     {
-                        Cat.lastException = ex;
+                        Cat.RecordException(ex);
                         return 0;
                     }
                 }
@@ -531,6 +528,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                     }
                     catch (Exception ex1)
                     {
+                        Util.Logger.WarnException(ex1);
                         try
                         {
                             Cat.lastException = ex1;
@@ -538,7 +536,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                         }
                         catch (Exception ex2)
                         {
-                            Cat.lastException = ex2;
+                            Cat.RecordException(ex2);
                             return 0;
                         }
                     }
@@ -573,7 +571,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                         md5base.Append(NEW_LINE);
                     }
                 } catch (Exception ex) {
-                    Cat.lastException = ex;
+                    Cat.RecordException(ex);
                 }
             };
             componentVersions = sb.ToString();
@@ -583,7 +581,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
             }
             catch (Exception ex)
             {
-                Cat.lastException = ex;
+                Cat.RecordException(ex);
             }
         }
 

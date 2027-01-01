@@ -21,6 +21,9 @@ package com.dianping.cat.helper;
 import java.util.Calendar;
 import java.util.Date;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TimeHelper {
 
 	public static final long ONE_SECOND = 1000L;
@@ -202,6 +205,7 @@ public class TimeHelper {
 			Thread.sleep(ONE_MINUTE - current % ONE_MINUTE + 500);
 			return true;
 		} catch (InterruptedException e) {
+			log.warn("TimeHelper.sleepToNextMinute interrupted.", e);
 			return false;
 		}
 	}
@@ -213,6 +217,7 @@ public class TimeHelper {
 			Thread.sleep(ONE_MINUTE - current % ONE_MINUTE + overTime);
 			return true;
 		} catch (InterruptedException e) {
+			log.warn("TimeHelper.sleepToNextMinute interrupted.", e);
 			return false;
 		}
 	}

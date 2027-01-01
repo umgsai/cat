@@ -150,6 +150,7 @@ function parseChart(value?: BarChartData | string) {
   try {
     return JSON.parse(value) as BarChartData
   } catch (error) {
+    console.warn('Unable to parse BarChartPanel data.', error)
     return null
   }
 }

@@ -147,7 +147,7 @@ public class RouterConfigManager {
 			modifyTime = config.getUpdateTime().getTime();
 		} catch (EmptyResultDataAccessException e) {
 			log.warn("Router config not found in repository, loading default content, configName={}.",
-			      CONFIG_NAME);
+			      CONFIG_NAME, e);
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
 				ConfigDO config = configRepository.createLocal();
@@ -271,7 +271,7 @@ public class RouterConfigManager {
 						return group;
 					}
 				} catch (Exception e) {
-					// ignore
+					log.warn("RouterConfigManager.queryGroupBySubnet failed.", e);
 				}
 			}
 		}
@@ -406,13 +406,13 @@ public class RouterConfigManager {
 
 					routerConfigs.put(time, Pair.of(routerConfig, modifyTime));
 					Cat.logEvent("ReloadConfig", "router");
-				} catch (EmptyResultDataAccessException ignored) {
+				} catch (EmptyResultDataAccessException failure) {
 					log.warn("Router report content not found while refreshing report cache, reportId={}.",
-					      report.getId());
+					      report.getId(), failure);
 				}
 			}
-		} catch (EmptyResultDataAccessException ignored) {
-			log.warn("Router daily report not found while refreshing report cache, period={}.", period);
+		} catch (EmptyResultDataAccessException failure) {
+			log.warn("Router daily report not found while refreshing report cache, period={}.", period, failure);
 		}
 	}
 

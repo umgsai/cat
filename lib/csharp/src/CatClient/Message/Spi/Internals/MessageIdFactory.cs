@@ -60,7 +60,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                     memoryMappedViewAccessor.Dispose();
                 }
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         protected internal long Timestamp
@@ -180,7 +180,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
             }
             catch (Exception ex)
             { 
-                Cat.lastException = ex; 
+                Cat.RecordException(ex);
             }
         }
 
@@ -201,8 +201,9 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
             {
                 mmf = MemoryMappedFile.OpenExisting(mmfName, MemoryMappedFileRights.ReadWrite, HandleInheritability.Inheritable);
             }
-            catch (System.IO.FileNotFoundException)
+            catch (System.IO.FileNotFoundException exception)
             {
+                Util.Logger.WarnException(exception);
                 var stream = File.Open(filePath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
 #if NETFULL
                 MemoryMappedFileSecurity security = new MemoryMappedFileSecurity();
@@ -238,7 +239,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                     {
                         if (isFirst)
                         {
-                            Cat.lastException = ex;
+                            Cat.RecordException(ex);
                         }
                     }
                 }
@@ -254,7 +255,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                     mmf = MemoryMappedFile.CreateOrOpen(mmfName, CatConstants.ID_MARK_FILE_SIZE, MemoryMappedFileAccess.ReadWrite);
                 }
                 catch (Exception ex)
-                { Cat.lastException = ex; }
+                { Cat.RecordException(ex); }
             }
 
             if (mmf != null)

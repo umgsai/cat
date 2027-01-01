@@ -27,6 +27,9 @@ import org.junit.Test;
 
 import com.dianping.cat.mybatis.data.TaskDO;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TaskConsumerTest {
 
 	/**
@@ -263,7 +266,7 @@ public class TaskConsumerTest {
 			try {
 				Thread.sleep(10);
 			} catch (InterruptedException e) {
-
+				log.warn("TaskConsumerWrap.taskNotFoundDuration interrupted.", e);
 			}
 			replayer.add(4);
 			this.stop();

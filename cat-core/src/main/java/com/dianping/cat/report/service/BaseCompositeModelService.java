@@ -34,7 +34,9 @@ import com.dianping.cat.report.server.RemoteServersManager;
 import jakarta.annotation.Resource;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public abstract class BaseCompositeModelService<T> extends ModelServiceWithCalSupport
 						implements ModelService<T> {
 
@@ -168,6 +170,7 @@ public abstract class BaseCompositeModelService<T> extends ModelServiceWithCalSu
 							responses.add(response);
 						}
 					} catch (Exception e) {
+						log.warn("invoke failed in BaseCompositeModelService.run.", e);
 						logError(e);
 						t.setStatus(e);
 					} finally {
@@ -182,7 +185,7 @@ public abstract class BaseCompositeModelService<T> extends ModelServiceWithCalSu
 		try {
 			semaphore.tryAcquire(count, 10000, TimeUnit.MILLISECONDS); // 10 seconds timeout
 		} catch (InterruptedException e) {
-			// ignore it
+			log.warn("BaseCompositeModelService.invoke interrupted.", e);
 			t.setStatus(e);
 		} finally {
 			t.complete();

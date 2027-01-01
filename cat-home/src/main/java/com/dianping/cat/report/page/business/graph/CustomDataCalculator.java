@@ -111,7 +111,7 @@ public class CustomDataCalculator {
 
 				result[i] = calculate(expression);
 			} catch (JexlException ex) {
-				log.debug("Unable to calculate business custom expression, index={}, pattern={}.", i, pattern, ex);
+				log.warn("Unable to calculate business custom expression, index={}, pattern={}.", i, pattern, ex);
 			} catch (Exception e) {
 				log.warn("Unable to calculate business custom data, index={}, pattern={}.", i, pattern, e);
 				Cat.logError(e);

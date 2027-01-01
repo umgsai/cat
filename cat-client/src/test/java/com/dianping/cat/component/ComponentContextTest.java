@@ -13,6 +13,9 @@ import com.dianping.cat.component.factory.ComponentFactory;
 import com.dianping.cat.component.factory.RoleHintedComponentFactory;
 import com.dianping.cat.component.lifecycle.Logger;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class ComponentContextTest {
 	@Test
 	public void testCustomFactory() {
@@ -22,7 +25,7 @@ public class ComponentContextTest {
 			ctx.lookup(First.class);
 			Assert.fail("Component should not be found!");
 		} catch (Exception e) {
-			// expected
+			log.warn("Expected exception in ComponentContextTest.testCustomFactory.", e);
 		}
 
 		ctx.registerFactory(new MyComponentFactory());
@@ -97,7 +100,7 @@ public class ComponentContextTest {
 			ctx.lookup(Object.class);
 			Assert.fail("Component should not be found!");
 		} catch (Exception e) {
-			// expected
+			log.warn("Expected exception in ComponentContextTest.testOverrideFactory.", e);
 		}
 
 		ctx.registerComponent(Integer.class, Integer.valueOf(123));

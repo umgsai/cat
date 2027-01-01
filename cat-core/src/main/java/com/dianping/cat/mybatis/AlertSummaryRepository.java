@@ -28,6 +28,7 @@ public class AlertSummaryRepository extends SpringBackedRepositorySupport<AlertS
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
+			log.warn("AlertSummaryRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for AlertSummary.", e);
 		}
 	}
@@ -42,8 +43,10 @@ public class AlertSummaryRepository extends SpringBackedRepositorySupport<AlertS
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in AlertSummaryRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("AlertSummaryRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for AlertSummary.", e);
 		}
 	}
@@ -54,6 +57,7 @@ public class AlertSummaryRepository extends SpringBackedRepositorySupport<AlertS
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
+			log.warn("AlertSummaryRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for AlertSummary.", e);
 		}
 	}
@@ -64,6 +68,7 @@ public class AlertSummaryRepository extends SpringBackedRepositorySupport<AlertS
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("AlertSummaryRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for AlertSummary.", e);
 		}
 	}

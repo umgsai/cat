@@ -186,6 +186,7 @@ public class MessageIdFactory implements Initializable {
 				markFile = new RandomAccessFile(file, "rw");
 				byteBuffer = markFile.getChannel().map(MapMode.READ_WRITE, 0, 20);
 			} catch (Throwable e) {
+				log.warn("Failed to initialize Builder.", e);
 				throw new IllegalStateException(String.format("Unable to access mark file(%s)!", file), e);
 			}
 		}
@@ -209,7 +210,7 @@ public class MessageIdFactory implements Initializable {
 			try {
 				markFile.close();
 			} catch (Exception e) {
-				// ignore it
+				log.warn("Failed to close a resource in Builder.", e);
 			}
 		}
 
@@ -244,7 +245,7 @@ public class MessageIdFactory implements Initializable {
 						markFile.getChannel().force(false);
 					}
 				} catch (InterruptedException e) {
-					// ignore it
+					log.warn("Builder.getIndex interrupted.", e);
 				} catch (Throwable e) {
 					log.error("Unable to update CAT message id mark file for domain({}).", domain, e);
 				} finally {
@@ -252,7 +253,7 @@ public class MessageIdFactory implements Initializable {
 						try {
 							lock.release();
 						} catch (Exception e) {
-							// ignore it
+							log.warn("Builder.getIndex failed.", e);
 						}
 					}
 				}
@@ -268,6 +269,7 @@ public class MessageIdFactory implements Initializable {
 				try {
 					lock = markFile.getChannel().tryLock();
 				} catch (ClosedChannelException e) {
+					log.warn("Builder.lock failed.", e);
 					return null;
 				} catch (Exception e) {
 					log.warn("Unable to lock CAT message id mark file for domain({}).", domain, e);

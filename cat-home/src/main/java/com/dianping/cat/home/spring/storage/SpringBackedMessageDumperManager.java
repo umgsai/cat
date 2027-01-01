@@ -56,6 +56,7 @@ public class SpringBackedMessageDumperManager implements MessageDumperManager {
 			try {
 				dumper.awaitTermination(hour);
 			} catch (InterruptedException e) {
+				log.warn("SpringBackedMessageDumperManager.close interrupted.", e);
 				Thread.currentThread().interrupt();
 			}
 		}

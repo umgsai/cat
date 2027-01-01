@@ -120,6 +120,7 @@ public class CatHomeRuntimeBootstrap {
 			Runtime.getRuntime().removeShutdownHook(hook);
 		} catch (IllegalStateException e) {
 			// JVM is already shutting down, so the hook no longer needs removal.
+			log.warn("CatHomeRuntimeBootstrap.removeShutdownHook failed.", e);
 		}
 	}
 }

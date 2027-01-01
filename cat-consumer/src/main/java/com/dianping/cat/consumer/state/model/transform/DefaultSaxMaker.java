@@ -33,6 +33,9 @@ import com.dianping.cat.consumer.state.model.entity.Message;
 import com.dianping.cat.consumer.state.model.entity.ProcessDomain;
 import com.dianping.cat.consumer.state.model.entity.StateReport;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @Override
@@ -300,6 +303,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
       try {
          return new java.text.SimpleDateFormat(format).parse(str);
       } catch (java.text.ParseException e) {
+         log.warn("Unable to parse the date.", e);
          throw new RuntimeException(String.format("Unable to parse date(%s) in format(%s)!", str, format), e);
       }
    }
@@ -312,6 +316,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
       try {
          return new java.text.DecimalFormat(format).parse(str);
       } catch (java.text.ParseException e) {
+         log.warn("Unable to parse the number.", e);
          throw new RuntimeException(String.format("Unable to parse number(%s) in format(%s)!", str, format), e);
       }
    }

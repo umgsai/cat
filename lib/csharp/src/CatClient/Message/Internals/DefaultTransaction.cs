@@ -67,7 +67,7 @@ namespace Com.Dianping.Cat.Message.Internals
                 }
                 catch (Exception ex)
                 {
-                    Cat.lastException = ex;
+                    Cat.RecordException(ex);
                     return _mDurationInMicro;
                 }
             }
@@ -98,7 +98,7 @@ namespace Com.Dianping.Cat.Message.Internals
                 }
                 catch (Exception ex)
                 {
-                    Cat.lastException = ex;
+                    Cat.RecordException(ex);
                     return this;
                 }
             }
@@ -130,7 +130,7 @@ namespace Com.Dianping.Cat.Message.Internals
             }
             catch (Exception ex)
             {
-                Cat.lastException = ex;
+                Cat.RecordException(ex);
             }
         }
 

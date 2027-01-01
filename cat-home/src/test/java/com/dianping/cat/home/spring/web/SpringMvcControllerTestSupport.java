@@ -35,6 +35,9 @@ import javax.servlet.ServletResponse;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 final class SpringMvcControllerTestSupport {
 
 	private SpringMvcControllerTestSupport() {
@@ -176,8 +179,10 @@ final class SpringMvcControllerTestSupport {
 				field.set(target, value);
 				return;
 			} catch (NoSuchFieldException e) {
+				log.warn("SpringMvcControllerTestSupport.inject failed.", e);
 				type = type.getSuperclass();
 			} catch (Exception e) {
+				log.warn("SpringMvcControllerTestSupport.inject failed.", e);
 				throw new AssertionError("Unable to inject field " + fieldName, e);
 			}
 		}

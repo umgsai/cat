@@ -120,7 +120,7 @@ public class SpringMvcAlertController {
 				return minuteFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			log.warn("Unable to parse alertTime, value={}. Use current time.", value);
+			log.warn("Unable to parse alertTime, value={}. Use current time.", value, e);
 			return new Date();
 		}
 	}
@@ -167,7 +167,7 @@ public class SpringMvcAlertController {
 				return minuteFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			log.warn("Unable to parse alert endTime, value={}. Use current time.", value);
+			log.warn("Unable to parse alert endTime, value={}. Use current time.", value, e);
 			return new Date();
 		}
 	}
@@ -198,6 +198,7 @@ public class SpringMvcAlertController {
 
 				return result == 0 ? defaultValue : result;
 			} catch (NumberFormatException e) {
+				log.warn("Invalid integer parameter, using the default value.", e);
 				return defaultValue;
 			}
 		}
@@ -293,7 +294,7 @@ public class SpringMvcAlertController {
 				return minuteFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			log.warn("Unable to parse alert startTime, value={}. Use default 15 minutes ago.", value);
+			log.warn("Unable to parse alert startTime, value={}. Use default 15 minutes ago.", value, e);
 			return new Date(System.currentTimeMillis() - 15 * TimeHelper.ONE_MINUTE);
 		}
 	}

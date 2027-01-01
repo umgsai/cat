@@ -195,6 +195,7 @@ function parseChart(value?: PieChartData | string) {
   try {
     return JSON.parse(value) as PieChartData
   } catch (error) {
+    console.warn('Unable to parse PieChartPanel data.', error)
     return null
   }
 }

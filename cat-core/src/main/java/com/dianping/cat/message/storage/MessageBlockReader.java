@@ -59,6 +59,7 @@ public class MessageBlockReader {
 		try {
 			in = new DataInputStream(new SnappyInputStream(new ByteArrayInputStream(buf)));
 		} catch (IOException e) {
+			log.warn("MessageBlockReader.createDataInputStream failed.", e);
 			try {
 				in = new DataInputStream(new GZIPInputStream(new ByteArrayInputStream(buf)));
 			} catch (IOException ioe) {
@@ -96,7 +97,7 @@ public class MessageBlockReader {
 				try {
 					in.close();
 				} catch (Exception e) {
-					// ignore it
+					log.warn("Failed to close a resource in MessageBlockReader.", e);
 				}
 			}
 		} else {

@@ -24,6 +24,9 @@ import com.dianping.cat.system.page.router.config.RouterConfigHandler;
 import com.dianping.cat.system.page.router.config.RouterConfigManager;
 import com.dianping.cat.system.page.router.service.CachedRouterConfigService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class SpringMvcRouterControllerTest {
 	@Test
 	public void shouldLaunchWithEnabledServersInConfiguredOrder() throws Exception {
@@ -126,6 +129,7 @@ public class SpringMvcRouterControllerTest {
 			declaredField.setAccessible(true);
 			declaredField.set(target, value);
 		} catch (Exception e) {
+			log.warn("SpringMvcRouterControllerTest.inject failed.", e);
 			throw new AssertionError(e);
 		}
 	}

@@ -39,6 +39,9 @@ import com.dianping.cat.message.spi.DefaultMessageTree;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.report.ReportDelegate;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TransactionAnalyzerTest {
 	private long timestamp;
 
@@ -56,7 +59,7 @@ public class TransactionAnalyzerTest {
 		}
 		
 		}catch(Throwable  ex) {
-			ex.printStackTrace();
+			log.warn("TransactionAnalyzerTest.main failed.", ex);
 		}
 	}
 

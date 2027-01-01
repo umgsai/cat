@@ -25,6 +25,8 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
 
+import com.dianping.cat.log.CatLogger;
+
 public class PriorityMessageQueue implements MessageQueue {
     private BlockingQueue<MessageTree> highQueue;
     private BlockingQueue<MessageTree> normalQueue;
@@ -61,6 +63,7 @@ public class PriorityMessageQueue implements MessageQueue {
             try {
                 tree = normalQueue.poll(5, TimeUnit.MILLISECONDS);
             } catch (InterruptedException e) {
+                CatLogger.getInstance().warn("PriorityMessageQueue.poll interrupted.", e);
                 return null;
             }
         }

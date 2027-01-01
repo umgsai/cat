@@ -105,6 +105,7 @@ public abstract class LocalModelService<T> {
 		try {
 			return buildReport(request, period, domain, payload);
 		} catch (ConcurrentModificationException e) {
+			log.warn("LocalModelService.getReport failed.", e);
 			return buildReport(request, period, domain, payload);
 		}
 	}

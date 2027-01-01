@@ -23,6 +23,8 @@ public class CatLogbackAppender extends AppenderBase<ILoggingEvent> {
 				logTrace(event);
 			}
 		} catch (Exception ex) {
+			System.err.println("[ERROR] Failed to append a CAT log event.");
+			ex.printStackTrace(System.err);
 			throw new LogbackException(event.getFormattedMessage(), ex);
 		}
 	}

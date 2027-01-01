@@ -58,6 +58,9 @@ import com.github.netty.StartupServer;
 import com.github.netty.protocol.HttpServletProtocol;
 import com.github.netty.protocol.servlet.ServletContext;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class CatFilterTest extends CatClientTestSupport {
 	private HttpServer server;
 
@@ -81,6 +84,7 @@ public class CatFilterTest extends CatClientTestSupport {
 		try (ServerSocket socket = new ServerSocket(0)) {
 			port = socket.getLocalPort();
 		} catch (IOException e) {
+			log.warn("CatFilterTest.before failed.", e);
 			throw new IllegalStateException("Unable to allocate a free port", e);
 		}
 

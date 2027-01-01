@@ -26,6 +26,9 @@ import org.junit.Test;
 import com.dianping.cat.alarm.rule.entity.Rule;
 import com.dianping.cat.alarm.rule.transform.DefaultJsonParser;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class FrontEndJsonTest {
 
 	String jsonPath = "rule.json";
@@ -38,6 +41,7 @@ public class FrontEndJsonTest {
 
 			Assert.assertNotNull(rule);
 		} catch (Exception e) {
+			log.warn("FrontEndJsonTest.testJson failed.", e);
 			Assert.assertNotNull(null);
 		}
 	}

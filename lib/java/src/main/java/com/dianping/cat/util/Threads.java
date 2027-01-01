@@ -546,7 +546,7 @@ public class Threads {
 
                     allTerminated = true;
                 } catch (InterruptedException e) {
-                    // ignore it
+                    logger.warn("ThreadPoolManager.shutdownAll interrupted.", e);
                 }
             }
         }

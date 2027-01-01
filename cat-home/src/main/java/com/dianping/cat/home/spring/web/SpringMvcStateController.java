@@ -41,6 +41,9 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Controller
 public class SpringMvcStateController {
 	private final SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd");
@@ -305,6 +308,7 @@ public class SpringMvcStateController {
 				result = value.length() == 10 ? hourlyFormat.parse(value).getTime()
 						: new SimpleDateFormat("yyyyMMdd").parse(value).getTime();
 			} catch (ParseException e) {
+				log.warn("SpringMvcStateController.date failed.", e);
 				result = currentHour;
 			}
 		}
@@ -321,7 +325,7 @@ public class SpringMvcStateController {
 			try {
 				return value.length() == 10 ? hourlyFormat.parse(value) : dayFormat.parse(value);
 			} catch (ParseException e) {
-				// ignore invalid date and fall back to the same default as old MVC.
+				log.warn("SpringMvcStateController.dateParameter failed.", e);
 			}
 		}
 		return TimeHelper.getCurrentDay(-1);
@@ -385,6 +389,7 @@ public class SpringMvcStateController {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
+				log.warn("Invalid integer parameter, using the default value.", e);
 				return defaultValue;
 			}
 		}
@@ -476,7 +481,7 @@ public class SpringMvcStateController {
 					return dayFormat.parse(value);
 				}
 			} catch (ParseException e) {
-				// ignore invalid custom date.
+				log.warn("SpringMvcStateController.parseCustomDate failed.", e);
 			}
 		}
 		return null;

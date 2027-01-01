@@ -24,6 +24,9 @@ import com.dianping.cat.message.Transaction;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public abstract class BaseHistoricalModelService<T> extends ModelServiceWithCalSupport
 						implements ModelService<T> {
 
@@ -80,6 +83,7 @@ public abstract class BaseHistoricalModelService<T> extends ModelServiceWithCalS
 			response.setModel(model);
 			t.setStatus(Message.SUCCESS);
 		} catch (Exception e) {
+			log.warn("buildModel failed in BaseHistoricalModelService.invoke.", e);
 			logError(e);
 			t.setStatus(e);
 			response.setException(e);

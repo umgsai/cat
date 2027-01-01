@@ -39,6 +39,9 @@ import com.dianping.cat.report.ReportBucket;
 import com.dianping.cat.report.ReportBucketFactory;
 import com.dianping.cat.report.ReportBucketManager;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @RunWith(JUnit4.class)
 @Ignore
 public class BucketConcurrentTest {
@@ -74,6 +77,7 @@ public class BucketConcurrentTest {
 							}
 						}
 					} catch (IOException e) {
+						log.warn("storeById failed in BucketConcurrentTest.run.", e);
 						Assert.fail(e.getMessage());
 					}
 				}
@@ -100,6 +104,7 @@ public class BucketConcurrentTest {
 							Assert.assertEquals("Unable to find data after stored it.", t1, t2);
 						}
 					} catch (IOException e) {
+						log.warn("findById failed in BucketConcurrentTest.run.", e);
 						Assert.fail(e.getMessage());
 					}
 				}

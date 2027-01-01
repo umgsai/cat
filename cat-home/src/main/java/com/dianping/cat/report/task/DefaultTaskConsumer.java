@@ -107,7 +107,7 @@ public class DefaultTaskConsumer extends TaskConsumer {
 		try {
 			Thread.sleep(2 * 60 * 1000);
 		} catch (InterruptedException e) {
-			// Ignore
+			log.warn("DefaultTaskConsumer.taskNotFoundDuration interrupted.", e);
 		}
 	}
 

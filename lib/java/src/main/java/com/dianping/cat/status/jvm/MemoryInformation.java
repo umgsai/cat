@@ -24,6 +24,8 @@ import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryUsage;
 
+import com.dianping.cat.log.CatLogger;
+
 public class MemoryInformation {
     private final long usedMemory;
     private final long maxMemory;
@@ -211,6 +213,7 @@ public class MemoryInformation {
             ObjectName directPool = new ObjectName(DIRECT_BUFFER_MBEAN);
             directBufferSize = (Long) mbeanServer.getAttribute(directPool, "MemoryUsed");
         } catch (Exception e) {
+            CatLogger.getInstance().warn("MemoryInformation.getUsedDirectBufferSize failed.", e);
         }
         return directBufferSize;
     }
@@ -232,6 +235,7 @@ public class MemoryInformation {
             ObjectName directPool = new ObjectName(MAPPED_BUFFER_MBEAN);
             mappedBufferSize = (Long) mbeanServer.getAttribute(directPool, "MemoryUsed");
         } catch (Exception e) {
+            CatLogger.getInstance().warn("MemoryInformation.getUsedMappedSize failed.", e);
         }
         return mappedBufferSize;
     }

@@ -38,7 +38,9 @@ import com.dianping.cat.helper.SortHelper;
 
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Accessors(chain = true)
 public class DetailStatistics extends BaseVisitor {
 
@@ -146,6 +148,7 @@ public class DetailStatistics extends BaseVisitor {
 			try {
 				return URLEncoder.encode(status, "utf-8");
 			} catch (Exception e) {
+				log.warn("StatusStatistics.getEncodeStatus failed.", e);
 				return status;
 			}
 		}

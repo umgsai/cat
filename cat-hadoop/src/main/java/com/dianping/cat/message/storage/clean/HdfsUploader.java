@@ -124,10 +124,12 @@ public class HdfsUploader {
 		try {
 			out = fs.create(file, true);
 		} catch (RemoteException re) {
+			log.warn("HdfsUploader.makeHdfsOutputStream failed.", re);
 			fs.delete(file, false);
 
 			out = fs.create(file);
 		} catch (AlreadyBeingCreatedException e) {
+			log.warn("HdfsUploader.makeHdfsOutputStream failed.", e);
 			fs.delete(file, false);
 
 			out = fs.create(file);
@@ -186,6 +188,7 @@ public class HdfsUploader {
 		try {
 			executors.submit(new Uploader(path, file));
 		} catch (Exception e) {
+			log.warn("HdfsUploader.uploadLogviewFile failed.", e);
 			Cat.logError(e);
 		}
 	}

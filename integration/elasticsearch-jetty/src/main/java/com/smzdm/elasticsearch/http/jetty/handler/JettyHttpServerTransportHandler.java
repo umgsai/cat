@@ -19,6 +19,8 @@ import javax.servlet.ServletException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * @author zhengwen.zhu
@@ -63,9 +65,11 @@ public class JettyHttpServerTransportHandler extends AbstractHandler {
 
             t.setStatus(Transaction.SUCCESS);
         } catch (InterruptedException e) {
+            Logger.getLogger(JettyHttpServerTransportHandler.class.getName()).log(Level.WARNING, "JettyHttpServerTransportHandler.handle interrupted.", e);
             t.setStatus(e);
             throw new ServletException("failed to dispatch request", e);
         } catch (Exception e) {
+            Logger.getLogger(JettyHttpServerTransportHandler.class.getName()).log(Level.WARNING, "dispatchRequest failed in JettyHttpServerTransportHandler.handle.", e);
             t.setStatus(e);
             throw new IOException("failed to dispatch request", e);
         } finally {

@@ -23,6 +23,9 @@ import org.xml.sax.SAXException;
 import com.dianping.cat.alarm.receiver.entity.AlertConfig;
 import com.dianping.cat.alarm.receiver.entity.Receiver;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultDomParser implements IParser<Node> {
 
    protected Node getChildTagNode(Node parent, String name) {
@@ -71,6 +74,7 @@ public class DefaultDomParser implements IParser<Node> {
 
          return db.parse(new InputSource(new StringReader(xml)));
       } catch (Exception x) {
+         log.warn("DefaultDomParser.getDocument failed.", x);
          throw new RuntimeException(x);
       }
    }

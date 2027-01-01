@@ -112,6 +112,7 @@ public class DefaultBaselineService implements BaselineService {
 				baseline = baselineRepository.findByReportNameKeyTime(reportPeriod, reportName, key);
 				has = true;
 			} catch (EmptyResultDataAccessException e) {
+				log.warn("No matching record in DefaultBaselineService.hasDailyBaseline.", e);
 			} catch (Exception e) {
 				log.warn("Unable to check daily baseline, reportName={}, key={}, reportPeriod={}.", reportName, key,
 				      reportPeriod, e);
@@ -211,6 +212,7 @@ public class DefaultBaselineService implements BaselineService {
 					return null;
 				}
 			} catch (EmptyResultDataAccessException e) {
+				log.warn("No matching record in DefaultBaselineService.queryDailyBaseline.", e);
 				getEmpties().put(baselineKey, baselineKey);
 				return null;
 			} catch (Exception e) {

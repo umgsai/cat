@@ -38,6 +38,9 @@ import org.xerial.snappy.SnappyOutputStream;
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultBlock implements Block {
 
 	private static final int MAX_SIZE = 256 * 1024;
@@ -81,7 +84,7 @@ public class DefaultBlock implements Block {
 		try {
 			in = new SnappyInputStream(os);
 		} catch (IOException e) {
-			// ignore
+			log.warn("DefaultBlock.createInputSteam failed.", e);
 		}
 		return in;
 	}
@@ -118,12 +121,13 @@ public class DefaultBlock implements Block {
 
 				return buf;
 			} catch (IOException e) {
+				log.warn("DefaultBlock.find failed.", e);
 				Cat.logError(e);
 			} finally {
 				try {
 					in.close();
 				} catch (Exception e) {
-					// ignore
+					log.warn("Failed to close a resource in DefaultBlock.", e);
 				}
 			}
 		}
@@ -142,6 +146,7 @@ public class DefaultBlock implements Block {
 				}
 			}
 		} catch (Exception e) {
+			log.warn("DefaultBlock.finish failed.", e);
 			Cat.logError(e);
 		}
 	}

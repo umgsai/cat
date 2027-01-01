@@ -46,6 +46,7 @@ public class DefaultMessageDumperManager implements MessageDumperManager {
 			try {
 				dumper.awaitTermination(hour);
 			} catch (InterruptedException e) {
+				log.warn("DefaultMessageDumperManager.close interrupted.", e);
 				Thread.currentThread().interrupt();
 			}
 		}

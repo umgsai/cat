@@ -30,10 +30,13 @@ import org.h2.tools.RunScript;
 import org.junit.Assert;
 import org.junit.Before;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * Runs the real MyBatis mapper XMLs (cat-core/src/main/resources/mybatis/mapper) against an in-memory H2 database
  * in MySQL compatibility mode, using the production schema (script/CatApplication.sql).
  */
+@Slf4j
 public abstract class MyBatisSqlTestSupport {
 	protected static final String JDBC_URL = "jdbc:h2:mem:cat_mapper_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1";
 
@@ -110,6 +113,7 @@ public abstract class MyBatisSqlTestSupport {
 
 				builder.parse();
 			} catch (IOException e) {
+				log.warn("MyBatisSqlTestSupport.createSqlSessionFactory failed.", e);
 				throw new IllegalStateException("Unable to load mapper resource " + resource, e);
 			}
 		}
@@ -192,6 +196,7 @@ public abstract class MyBatisSqlTestSupport {
 		try (InputStream in = Resources.getResourceAsStream(resource)) {
 			return new String(in.readAllBytes(), StandardCharsets.UTF_8);
 		} catch (IOException e) {
+			log.warn("MyBatisSqlTestSupport.readMapperXml failed.", e);
 			throw new IllegalStateException("Unable to read resource " + resource, e);
 		}
 	}
@@ -200,6 +205,7 @@ public abstract class MyBatisSqlTestSupport {
 		try {
 			return type.getDeclaredConstructor().newInstance();
 		} catch (Exception e) {
+			log.warn("MyBatisSqlTestSupport.newInstance failed.", e);
 			throw new IllegalStateException("Unable to instantiate " + type.getName(), e);
 		}
 	}
@@ -212,6 +218,7 @@ public abstract class MyBatisSqlTestSupport {
 		try {
 			return findField(bean.getClass(), property).get(bean);
 		} catch (Exception e) {
+			log.warn("MyBatisSqlTestSupport.get failed.", e);
 			throw new IllegalStateException("Unable to read " + property, e);
 		}
 	}
@@ -222,6 +229,7 @@ public abstract class MyBatisSqlTestSupport {
 		try {
 			field.set(bean, value);
 		} catch (Exception e) {
+			log.warn("MyBatisSqlTestSupport.set failed.", e);
 			throw new IllegalStateException("Unable to set " + property, e);
 		}
 	}
@@ -235,6 +243,7 @@ public abstract class MyBatisSqlTestSupport {
 				return field;
 			} catch (NoSuchFieldException e) {
 				// check super class
+				log.warn("MyBatisSqlTestSupport.findField failed.", e);
 			}
 		}
 

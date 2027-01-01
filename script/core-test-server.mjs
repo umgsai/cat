@@ -34,6 +34,7 @@ export async function eventually(check, timeout = 15000) {
         try {
             return await check();
         } catch (error) {
+            console.warn('CAT regression check failed during polling.', error);
             if (Date.now() >= deadline) throw error;
             await delay(250);
         }

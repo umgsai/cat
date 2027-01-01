@@ -52,6 +52,9 @@ import com.dianping.cat.status.model.entity.StatusInfo;
 import com.dianping.cat.status.model.entity.ThreadsInfo;
 import com.dianping.cat.support.StringUtils;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultXmlMaker {
 
    public DiskInfo buildDisk(Attributes attributes) {
@@ -373,6 +376,7 @@ public class DefaultXmlMaker {
       try {
          return new java.text.SimpleDateFormat(format).parse(str);
       } catch (java.text.ParseException e) {
+         log.warn("Unable to parse the date.", e);
          throw new RuntimeException(String.format("Unable to parse date(%s) in format(%s)!", str, format), e);
       }
    }

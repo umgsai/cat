@@ -22,6 +22,9 @@ import com.dianping.cat.consumer.transaction.model.transform.DefaultSaxParser;
 
 import org.junit.Assert;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TestHelper {
 
 	public static <T> void assertEquals(String expectedXml, T input) throws SAXException, IOException {
@@ -166,8 +169,10 @@ public class TestHelper {
 			}
 
 		} catch (RuntimeException ex) {
+			log.warn("TestHelper.isEquals failed.", ex);
 			throw ex;
 		} catch (Exception ex) {
+			log.warn("TestHelper.isEquals failed.", ex);
 			throw new RuntimeException(ex);
 		}
 		return true;

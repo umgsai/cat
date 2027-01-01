@@ -32,7 +32,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class WaterfallMessageCodec {
 
 	public static final String ID = "waterfall";
@@ -298,7 +300,7 @@ public class WaterfallMessageCodec {
 				try {
 					segments[i] = Integer.parseInt(part) * 1000;
 				} catch (Exception e) {
-					// ignore it
+					log.warn("WaterfallMessageCodec.getTransactionDurationSegments failed.", e);
 				}
 			}
 
@@ -323,7 +325,7 @@ public class WaterfallMessageCodec {
 				try {
 					segments[i] = Integer.parseInt(part);
 				} catch (Exception e) {
-					// ignore it
+					log.warn("WaterfallMessageCodec.getTransactionDurationSegments failed.", e);
 				}
 			}
 
@@ -497,6 +499,7 @@ public class WaterfallMessageCodec {
 			try {
 				data = str.getBytes("utf-8");
 			} catch (UnsupportedEncodingException e) {
+				log.warn("BufferHelper.writeRaw failed.", e);
 				data = str.getBytes();
 			}
 

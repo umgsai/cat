@@ -10,6 +10,8 @@ import com.dianping.cat.message.Transaction;
 import javax.servlet.*;
 import javax.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * http协议传输，远程调用链目标端接收context的filter，
@@ -53,6 +55,7 @@ public class CatContextServletFilter implements Filter {
 
             filterTransaction.setSuccessStatus();
         }catch (Exception e){
+            Logger.getLogger(CatContextServletFilter.class.getName()).log(Level.WARNING, "CatContextServletFilter.doFilter failed.", e);
             filterTransaction.setStatus(e);
             Cat.logError(e);
         }finally {

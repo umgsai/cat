@@ -27,6 +27,9 @@ import org.junit.Test;
 
 import com.dianping.cat.report.alert.spi.config.BaseRuleConfigManager;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class MetricIdAndRuleMappingTest {
 
 	private String filePath = "/config/test-network.xml";
@@ -47,6 +50,7 @@ public class MetricIdAndRuleMappingTest {
 			String content = new String(this.getClass().getResourceAsStream(path).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 			return Arrays.asList(content.split("[\r\n]+"));
 		} catch (IOException e) {
+			log.warn("MetricIdAndRuleMappingTest.buildPatternList failed.", e);
 			return null;
 		}
 	}

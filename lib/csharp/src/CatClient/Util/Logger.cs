@@ -45,6 +45,11 @@ namespace Com.Dianping.Cat.Util
             Log("WARN", pattern, args);
         }
 
+        internal static void WarnException(Exception exception)
+        {
+            Warn("CAT client operation failed: {0}", exception);
+        }
+
         public static void Error(string pattern, params object[] args)
         {
             Log("ERROR", pattern, args);
@@ -82,6 +87,14 @@ namespace Com.Dianping.Cat.Util
                 }
                 catch (Exception e)
                 {
+                    Console.Error.WriteLine("[ERROR] Failed to write the CAT log: {0}", e);
+                    foreach (object argument in args ?? new object[0])
+                    {
+                        if (argument is Exception)
+                        {
+                            Console.Error.WriteLine("[ERROR] Original CAT exception: {0}", argument);
+                        }
+                    }
                     Cat.lastException = e;
                 }
             }
@@ -100,7 +113,7 @@ namespace Com.Dianping.Cat.Util
                     }
                     catch (Exception e)
                     {
-                        Console.WriteLine(e.Message);
+                        Console.Error.WriteLine("[WARN] Failed to close the CAT log: {0}", e);
                         Cat.lastException = e;
                     }
                 }
@@ -122,7 +135,7 @@ namespace Com.Dianping.Cat.Util
                 }
                 catch (Exception e)
                 {
-                    Console.WriteLine("Error when openning log file: " + e.Message + " " + e.StackTrace + ".");
+                    Console.Error.WriteLine("[ERROR] Failed to open the CAT log: {0}", e);
                     Cat.lastException = e;
                 }
             }

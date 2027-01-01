@@ -305,7 +305,7 @@ public class DefaultClientConfigService implements ClientConfigService {
                             try {
                                 thresholds.add(Integer.parseInt(valueStr));
                             } catch (Exception e) {
-                                // ignore
+                                LOGGER.warn("DefaultClientConfigService.refreshInnerConfig failed.", e);
                             }
                         }
                         if (!thresholds.isEmpty()) {
@@ -361,7 +361,7 @@ public class DefaultClientConfigService implements ClientConfigService {
             int httpPort = URI.create(url).getPort();
             ApplicationEnvironment.storeServers(routers, httpPort);
         } catch (Exception e) {
-            // ignore
+            LOGGER.warn("DefaultClientConfigService.storeServersByUrl failed.", e);
         }
     }
 

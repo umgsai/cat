@@ -48,7 +48,7 @@ namespace Com.Dianping.Cat.Message.Spi.IO
                     _mActiveChannel = null;
                 }
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         #region IMessageSender Members
@@ -141,7 +141,7 @@ namespace Com.Dianping.Cat.Message.Spi.IO
                 }
                 return false;
             }
-            catch (Exception ex) { Cat.lastException = ex; return false; }
+            catch (Exception ex) { Cat.RecordException(ex); return false; }
         }
 
         private bool isAtomicMessage(IMessageTree tree) {
@@ -237,7 +237,7 @@ namespace Com.Dianping.Cat.Message.Spi.IO
                     _mActiveChannel.Close();
                 }
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         #endregion
@@ -308,7 +308,7 @@ namespace Com.Dianping.Cat.Message.Spi.IO
                         }
                     }
                 }
-                catch (Exception ex) { Cat.lastException = ex; }
+                catch (Exception ex) { Cat.RecordException(ex); }
                 finally { count++; }
                 Thread.Sleep(CatConstants.TCP_RECONNECT_INTERVAL);
             }
@@ -340,14 +340,14 @@ namespace Com.Dianping.Cat.Message.Spi.IO
                             };
                         }
                         catch (Exception ex) { 
-                            Cat.lastException = ex; 
+                            Cat.RecordException(ex);
                         }
                     } else {
                         Thread.Sleep(CatConstants.TCP_CHECK_INTERVAL);
                     }
                 }
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
 
@@ -410,17 +410,12 @@ namespace Com.Dianping.Cat.Message.Spi.IO
             }
             catch (Exception e)
             {
-                Logger.Error(
-                    "Failed to connect to server({0}:{1}). Error: {2}.",
-                    ip,
-                    port,
-                    e.Message
-                    );
+                Logger.Error("Failed to connect to CAT server {0}:{1}: {2}", ip, port, e);
                 Cat.lastException = e;
                 if (null != socket)
                 {
                     try { socket.Close(); }
-                    catch (Exception ex) { Cat.lastException = ex; };
+                    catch (Exception ex) { Cat.RecordException(ex); };
                 }
             }
 
@@ -480,7 +475,7 @@ namespace Com.Dianping.Cat.Message.Spi.IO
                 }
                 catch (Exception ex)
                 {
-                    Cat.lastException = ex;
+                    Cat.RecordException(ex);
                     Thread.Sleep(200);
                 }
             }

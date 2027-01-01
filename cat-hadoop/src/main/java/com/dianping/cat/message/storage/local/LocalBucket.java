@@ -46,7 +46,9 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class LocalBucket implements Bucket {
 
 	private PathBuilder builder;
@@ -85,6 +87,7 @@ public class LocalBucket implements Bucket {
 		try {
 			data.out.flush();
 		} catch (Exception e) {
+			log.warn("LocalBucket.flush failed.", e);
 			Cat.logError(e);
 		}
 	}
@@ -162,12 +165,14 @@ public class LocalBucket implements Bucket {
 					out.close();
 				}
 			} catch (IOException e) {
+				log.warn("Failed to close a resource in DataHelper.", e);
 				Cat.logError(e);
 			}
 
 			try {
 				file.close();
 			} catch (IOException e) {
+				log.warn("Failed to close a resource in DataHelper.", e);
 				Cat.logError(e);
 			}
 
@@ -239,6 +244,7 @@ public class LocalBucket implements Bucket {
 				indexChannel.close();
 				file.close();
 			} catch (IOException e) {
+				log.warn("Failed to close a resource in IndexHelper.", e);
 				Cat.logError(e);
 			}
 			file = null;
@@ -253,6 +259,7 @@ public class LocalBucket implements Bucket {
 					cache.flushAndClose();
 				}
 			} catch (IOException e) {
+				log.warn("IndexHelper.flushAndClose failed.", e);
 				Cat.logError(e);
 			}
 
@@ -261,6 +268,7 @@ public class LocalBucket implements Bucket {
 					indexChannel.force(false);
 					indexChannel.close();
 				} catch (IOException e) {
+					log.warn("IndexHelper.flushAndClose failed.", e);
 					Cat.logError(e);
 				}
 			}
@@ -268,6 +276,7 @@ public class LocalBucket implements Bucket {
 			try {
 				file.close();
 			} catch (IOException e) {
+				log.warn("Failed to close a resource in IndexHelper.", e);
 				Cat.logError(e);
 			}
 
@@ -322,7 +331,7 @@ public class LocalBucket implements Bucket {
 				try {
 					return segment.readLong(offset);
 				} catch (EOFException e) {
-					// ignore it
+					log.warn("End of input in IndexHelper.read.", e);
 				}
 			} else if (position > 0) {
 				file.seek(position);

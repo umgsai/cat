@@ -32,7 +32,9 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class TestApi {
 
 	private String build711Url(int id) {
@@ -83,6 +85,7 @@ public class TestApi {
 				items.add(item);
 				System.out.print(item.toString());
 			} catch (Exception e) {
+				log.warn("TestApi.test failed.", e);
 			}
 		}
 	}

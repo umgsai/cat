@@ -28,6 +28,9 @@ import com.dianping.cat.report.page.transaction.task.TransactionReportBuilder;
 import com.dianping.cat.report.task.SpringTaskTestSupport;
 import com.dianping.cat.report.task.TaskBuilder;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TransactionReportBuilderTest extends SpringTaskTestSupport {
 
 	@Test
@@ -38,7 +41,7 @@ public class TransactionReportBuilderTest extends SpringTaskTestSupport {
 			builder.buildDailyTask(TransactionReportBuilder.ID, Constants.CAT,
 									new SimpleDateFormat("yyyy-MM-dd").parse("2016-01-26"));
 		} catch (ParseException e) {
-			e.printStackTrace();
+			log.warn("TransactionReportBuilderTest.testDailyTask failed.", e);
 		}
 	}
 
@@ -50,7 +53,7 @@ public class TransactionReportBuilderTest extends SpringTaskTestSupport {
 			builder.buildWeeklyTask(TransactionReportBuilder.ID, Constants.CAT,
 									new SimpleDateFormat("yyyy-MM-dd").parse("2016-02-13"));
 		} catch (ParseException e) {
-			e.printStackTrace();
+			log.warn("TransactionReportBuilderTest.testWeeklyTask failed.", e);
 		}
 	}
 
@@ -62,7 +65,7 @@ public class TransactionReportBuilderTest extends SpringTaskTestSupport {
 			builder.buildMonthlyTask(TransactionReportBuilder.ID, Constants.CAT,
 									new SimpleDateFormat("yyyy-MM-dd").parse("2016-01-01"));
 		} catch (ParseException e) {
-			e.printStackTrace();
+			log.warn("TransactionReportBuilderTest.testMonthlyTask failed.", e);
 		}
 	}
 }

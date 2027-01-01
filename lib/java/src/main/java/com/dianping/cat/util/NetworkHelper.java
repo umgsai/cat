@@ -32,6 +32,7 @@ public class NetworkHelper {
 
             return Files.forIO().readFrom(input, "utf-8");
         } catch (Exception e) {
+            CatLogger.getInstance().warn("NetworkHelper.readFromUrlWithRetry failed.", e);
             if (Thread.currentThread().isInterrupted()) {
                 throw e;
             }
@@ -40,7 +41,7 @@ public class NetworkHelper {
 
                 return Files.forIO().readFrom(in, "utf-8");
             } catch (Exception retryException) {
-                CatLogger.getInstance().error("error when read url:" + url + ",exception is " + retryException.getMessage());
+                CatLogger.getInstance().error("Failed to read the URL after retry.", retryException);
 
                 throw retryException;
             }

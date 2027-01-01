@@ -36,7 +36,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class DefaultBlockWriter implements BlockWriter {
 
 	@Setter
@@ -84,6 +86,7 @@ public class DefaultBlockWriter implements BlockWriter {
 				try {
 					bucket.puts(block.getData(), block.getOffsets());
 				} catch (Exception e) {
+					log.warn("DefaultBlockWriter.processBlock failed.", e);
 					Cat.logError(ip, e);
 					t.setStatus(Transaction.SUCCESS);
 				}
@@ -94,12 +97,15 @@ public class DefaultBlockWriter implements BlockWriter {
 				try {
 					bucket.puts(block.getData(), block.getOffsets());
 				} catch (Exception e) {
+					log.warn("DefaultBlockWriter.processBlock failed.", e);
 					Cat.logError(ip, e);
 				}
 			}
 		} catch (Exception e) {
+			log.warn("DefaultBlockWriter.processBlock failed.", e);
 			Cat.logError(ip, e);
 		} catch (Error e) {
+			log.warn("DefaultBlockWriter.processBlock failed.", e);
 			Cat.logError(ip, e);
 		} finally {
 			block.clear();
@@ -123,7 +129,7 @@ public class DefaultBlockWriter implements BlockWriter {
 				}
 			}
 		} catch (InterruptedException e) {
-			// ignore it
+			log.warn("DefaultBlockWriter.run interrupted.", e);
 		}
 
 		latch.countDown();
@@ -136,7 +142,7 @@ public class DefaultBlockWriter implements BlockWriter {
 		try {
 			latch.await();
 		} catch (InterruptedException e) {
-			// ignore it
+			log.warn("DefaultBlockWriter.shutdown interrupted.", e);
 		}
 		while (true) {
 			Block block = queue.poll();

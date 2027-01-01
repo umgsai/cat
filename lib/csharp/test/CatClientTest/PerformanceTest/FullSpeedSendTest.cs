@@ -35,7 +35,7 @@ namespace CatClientTest.PerformanceTest
             }
             catch (Exception ex)
             {
-                PerfTestUtil.WriteLine("Exception occurred in full speed send test:\n " + ex);
+                System.Console.Error.WriteLine("[WARN] FullSpeedSendTest failed: {0}", ex);
                 throw ex;
             }
         }

@@ -25,6 +25,9 @@ import java.net.URLConnection;
 
 import org.junit.Test;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class MetricMonitorTest {
 
 	@Test
@@ -64,14 +67,14 @@ public class MetricMonitorTest {
 				result += line;
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.warn("MetricMonitorTest.sendGet failed.", e);
 		} finally {
 			try {
 				if (in != null) {
 					in.close();
 				}
 			} catch (Exception e2) {
-				e2.printStackTrace();
+				log.warn("Failed to close a resource in MetricMonitorTest.", e2);
 			}
 		}
 		return result;

@@ -184,7 +184,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
             }
             catch (Exception ex)
             {
-                Cat.lastException = ex;
+                Cat.RecordException(ex);
             }
         }
 
@@ -224,7 +224,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
             }
             catch (Exception ex)
             {
-                Cat.lastException = ex;
+                Cat.RecordException(ex);
                 return new NullTransaction();
             }
         }
@@ -254,7 +254,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
             }
             catch (Exception ex)
             {
-                Cat.lastException = ex;
+                Cat.RecordException(ex);
             }
         }
 

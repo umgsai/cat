@@ -18,6 +18,7 @@
 #!/usr/bin/env python
 # -*- coding: utf-8 -*-
 
+import logging
 import socket
 import os.path
 
@@ -82,6 +83,7 @@ def __get_local_ip():
         fqdn = socket.getfqdn(socket.gethostname())
         return socket.gethostbyname(fqdn)
     except Exception as e:
+        logging.getLogger(__name__).warning("Could not resolve the heartbeat IP address", exc_info=True)
         log_exception(e)
         return "10.10.10.2"
 

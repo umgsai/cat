@@ -20,13 +20,57 @@ package com.dianping.cat.analysis;
 
 import org.junit.Assert;
 import org.junit.Test;
-import com.dianping.cat.support.Threads;
+import org.slf4j.LoggerFactory;
 
 import com.dianping.cat.message.spi.DefaultMessageTree;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.report.ReportManager;
+import com.dianping.cat.support.Threads;
 
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class AbstractMessageAnalyzerTest {
+	@Test
+	public void samplesFailuresAcrossActiveProcessingAndQueueDrain() {
+		Logger logger = (Logger) LoggerFactory.getLogger(AbstractMessageAnalyzer.class);
+		ListAppender<ILoggingEvent> events = new ListAppender<>();
+		MockAnalyzer analyzer = new MockAnalyzer() {
+			@Override
+			protected boolean isTimeout() {
+				return count >= 2;
+			}
+		};
+		int failures = 10_001;
+		MessageQueue queue = new DefaultMessageQueue(failures);
+
+		for (int i = 0; i < failures; i++) {
+			queue.offer(new DefaultMessageTree());
+		}
+
+		events.start();
+		logger.addAppender(events);
+		try {
+			analyzer.analyze(queue);
+		} finally {
+			logger.detachAppender(events);
+			events.stop();
+		}
+
+		Assert.assertEquals(failures, analyzer.count);
+		Assert.assertEquals(2, events.list.size());
+		Assert.assertTrue(events.list.get(0).getFormattedMessage().endsWith("errors=1."));
+		Assert.assertTrue(events.list.get(1).getFormattedMessage().endsWith("errors=10000."));
+		for (ILoggingEvent event : events.list) {
+			Assert.assertEquals(Level.ERROR, event.getLevel());
+			Assert.assertEquals(RuntimeException.class.getName(), event.getThrowableProxy().getClassName());
+			Assert.assertTrue(event.getThrowableProxy().getStackTraceElementProxyArray().length > 0);
+		}
+	}
 
 	@Test
 	public void initializationPreservesAnalyzerPartitionAndWindow() {
@@ -109,6 +153,7 @@ public class AbstractMessageAnalyzerTest {
 			try {
 				Thread.sleep(1000);
 			} catch (InterruptedException e) {
+				log.warn("ShutDown.run interrupted.", e);
 			}
 			analyzer.shutdown();
 			Assert.assertEquals(true, analyzer.isActive());

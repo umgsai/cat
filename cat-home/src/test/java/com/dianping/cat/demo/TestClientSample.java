@@ -22,6 +22,9 @@ import org.junit.Test;
 
 import com.dianping.cat.Cat;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TestClientSample {
 
 	public void testException() {
@@ -32,7 +35,7 @@ public class TestClientSample {
 			try {
 				Thread.sleep(10000);
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+				log.warn("TestClientSample.testException interrupted.", e);
 			}
 		}
 	}
@@ -46,7 +49,7 @@ public class TestClientSample {
 			try {
 				Thread.sleep(10000);
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+				log.warn("TestClientSample.testMetric interrupted.", e);
 			}
 		}
 	}

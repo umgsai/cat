@@ -21,6 +21,9 @@ import com.dianping.cat.message.pipeline.MessageHandler;
 import com.dianping.cat.message.pipeline.MessageHandlerAdaptor;
 import com.dianping.cat.message.pipeline.MessageHandlerContext;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class MessageContextTest extends CatClientTestSupport {
 	@Before
 	public void interceptMessages() {
@@ -58,6 +61,7 @@ public class MessageContextTest extends CatClientTestSupport {
 
 			t.success();
 		} catch (Exception e) {
+			log.warn("MessageContextTest.testInstrument failed.", e);
 			t.setStatus(e);
 		} finally {
 			t.complete();

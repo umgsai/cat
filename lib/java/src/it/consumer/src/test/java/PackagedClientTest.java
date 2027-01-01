@@ -58,7 +58,8 @@ public class PackagedClientTest {
         String runtime = Files.readString(Path.of("target/runtime.txt")).trim();
         String java = Path.of(System.getProperty("java.home"), "bin", "java").toString();
         Path log = Path.of("target/client-probe.log");
-        Process probe = new ProcessBuilder(java, "-cp", "target/classes" + File.pathSeparator + runtime, "ClientProbe")
+        Process probe = new ProcessBuilder(java, "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
+                "-cp", "target/classes" + File.pathSeparator + runtime, "ClientProbe")
                 .redirectErrorStream(true).redirectOutput(log.toFile()).start();
         try {
             assertTrue("Client probe timed out", probe.waitFor(30, TimeUnit.SECONDS));

@@ -226,6 +226,7 @@ async function loadReport() {
     startTimeInput.value = data.startTime
     endTimeInput.value = data.endTime
   } catch (error) {
+    console.warn('Unable to load BusinessView data.', error)
     loadError.value = `Business 数据加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     loading.value = false

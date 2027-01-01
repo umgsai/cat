@@ -83,7 +83,7 @@ namespace Com.Dianping.Cat.Message.Internals
             }
             catch (Exception ex)
             {
-                Cat.lastException = ex;
+                Cat.RecordException(ex);
             }
         }
 
@@ -104,7 +104,7 @@ namespace Com.Dianping.Cat.Message.Internals
             }
             catch (Exception ex)
             {
-                Cat.lastException = ex;
+                Cat.RecordException(ex);
             }
         }
 
@@ -152,7 +152,7 @@ namespace Com.Dianping.Cat.Message.Internals
             }
             catch (Exception ex)
             {
-                Cat.lastException = ex;
+                Cat.RecordException(ex);
                 return "";
             }
         }

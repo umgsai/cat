@@ -10,6 +10,9 @@ import org.aspectj.lang.reflect.MethodSignature;
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.Transaction;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 @Aspect
 public class CatAopService {
 
@@ -25,6 +28,7 @@ public class CatAopService {
 			t.setSuccessStatus();
 			return res;
 		} catch (Throwable e) {
+			Logger.getLogger(CatAopService.class.getName()).log(Level.WARNING, "CatAopService.aroundMethod failed.", e);
 			t.setStatus(e);
 			Cat.logError(e);
 			throw e;

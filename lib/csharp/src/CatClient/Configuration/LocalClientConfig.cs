@@ -114,7 +114,7 @@ namespace Com.Dianping.Cat.Configuration
                 }
             }
             catch (Exception ex)
-            { Cat.lastException = ex; }
+            { Cat.RecordException(ex); }
             return DEFAULT_MAX_QUEUE_SIZE;
         }
 
@@ -133,7 +133,7 @@ namespace Com.Dianping.Cat.Configuration
                 }
             }
             catch (Exception ex)
-            { Cat.lastException = ex; }
+            { Cat.RecordException(ex); }
             return DEFAULT_MAX_QUEUE_BYTE_SIZE;
         }
 

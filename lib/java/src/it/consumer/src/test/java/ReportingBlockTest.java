@@ -12,6 +12,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.Assert.*;
 
+import com.dianping.cat.log.CatLogger;
+
 public class ReportingBlockTest {
     @Test(timeout = 30000)
     public void blockDiscardsQueuedTransactionsAndAllowsFreshOnesAfterUnblock() throws Exception {
@@ -23,6 +25,7 @@ public class ReportingBlockTest {
                 try {
                     queued.await(5, TimeUnit.SECONDS);
                 } catch (InterruptedException e) {
+                    CatLogger.getInstance().warn("ReportingBlockTest.blockDiscardsQueuedTransactionsAndAllowsFreshOnesAfterUnblock interrupted.", e);
                     Thread.currentThread().interrupt();
                 }
                 CatServer.respond(exchange, "{routers=127.0.0.1:" + tcp.getLocalPort()

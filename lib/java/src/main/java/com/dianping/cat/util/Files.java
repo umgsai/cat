@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
+import com.dianping.cat.log.CatLogger;
+
 public class Files {
     public static Dir forDir() {
         return Dir.INSTANCE;
@@ -49,7 +51,7 @@ public class Files {
                     try {
                         is.close();
                     } catch (IOException e) {
-                        // ignore it
+                        CatLogger.getInstance().warn("Failed to close a resource in AutoClose.", e);
                     }
                 }
             }
@@ -61,7 +63,7 @@ public class Files {
                     try {
                         os.close();
                     } catch (IOException e) {
-                        // ignore it
+                        CatLogger.getInstance().warn("Failed to close a resource in AutoClose.", e);
                     }
                 }
             }
@@ -200,7 +202,7 @@ public class Files {
                 try {
                     fos.close();
                 } catch (IOException e) {
-                    // ignore it
+                    CatLogger.getInstance().warn("Failed to close a resource in IO.", e);
                 }
             }
         }

@@ -1804,6 +1804,7 @@ async function loadConfig() {
     initAlertRuleEditor(data)
     initHeartbeatRuleEditor(data)
   } catch (error) {
+    console.warn('Unable to load ConfigView data.', error)
     loadError.value = `项目配置加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     loading.value = false
@@ -2063,6 +2064,7 @@ function submitAlertRule() {
   try {
     configs = alertRuleConfigJson()
   } catch (error) {
+    console.warn('Unable to serialize the alert rule.', error)
     window.alert(error instanceof Error ? error.message : String(error))
     return
   }
@@ -2091,6 +2093,7 @@ function submitHeartbeatRule() {
   try {
     configs = alertRuleConfigJson()
   } catch (error) {
+    console.warn('Unable to serialize the alert rule.', error)
     window.alert(error instanceof Error ? error.message : String(error))
     return
   }

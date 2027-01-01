@@ -8,7 +8,7 @@
 <c:set var="reportType" value="${empty reportType ? 'day' : reportType}" />
 <div id="sidebar" class="sidebar responsive">
 	<script type="text/javascript">
-		try { ace.settings.check('sidebar', 'fixed'); } catch(e) {}
+		try { ace.settings.check('sidebar', 'fixed'); } catch (e) { console.warn('Failed to restore sidebar fixed setting.', e); }
 	</script>
 	<ul class="nav nav-list" style="top: 0px;">
 		<li id="Dashboard_report" class="${activeReport eq 'Dashboard' ? 'active open' : ''}">
@@ -72,6 +72,6 @@
 		<i class="ace-icon fa fa-angle-double-left" data-icon1="ace-icon fa fa-angle-double-left" data-icon2="ace-icon fa fa-angle-double-right"></i>
 	</div>
 	<script type="text/javascript">
-		try { ace.settings.check('sidebar', 'collapsed'); } catch(e) {}
+		try { ace.settings.check('sidebar', 'collapsed'); } catch (e) { console.warn('Failed to restore sidebar collapsed setting.', e); }
 	</script>
 </div>

@@ -25,6 +25,8 @@ import com.dianping.cat.status.datasource.DatabaseParserHelper;
 import javax.management.ObjectName;
 import java.util.*;
 
+import com.dianping.cat.log.CatLogger;
+
 public class DruidInfoCollector extends DataSourceCollector {
 
     private final static String PREFIX_KEY = "druid";
@@ -166,7 +168,7 @@ public class DruidInfoCollector extends DataSourceCollector {
                 dataSourceInfoMap.put(key, info);
             }
         } catch (Exception e) {
-            // ignore
+            CatLogger.getInstance().warn("DruidInfoCollector.getDruidMonitorInfoMap failed.", e);
         }
         return dataSourceInfoMap;
     }

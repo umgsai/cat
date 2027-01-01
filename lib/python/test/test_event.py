@@ -5,6 +5,7 @@
 # Email: <stdrickforce@gmail.com> <fantengyuan@meituan.com>
 
 import cat
+import logging
 import traceback
 
 
@@ -24,6 +25,7 @@ def test2():
     try:
         raise Exception("I'm a exception")
     except Exception as e:
+        logging.warning("Test exception event", exc_info=True)
         cat.log_exception(e)
 
 
@@ -31,6 +33,7 @@ def test3():
     try:
         1 / 0
     except Exception as e:
+        logging.warning("Test exception event with a custom stack trace", exc_info=True)
         cat.log_exception(e, traceback.format_exc())
 
 
@@ -42,6 +45,7 @@ def test5():
     try:
         1 / 0
     except Exception:
+        logging.warning("Test error event", exc_info=True)
         cat.log_error("e2", traceback.format_exc())
 
 

@@ -39,6 +39,9 @@ import com.google.gson.JsonParser;
 import org.junit.Assert;
 import org.junit.Test;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class SpringMvcProblemControllerTest {
 	@Test
 	public void shouldBuildGroupThreadAndDetailModels() {
@@ -205,6 +208,7 @@ public class SpringMvcProblemControllerTest {
 			declaredField.setAccessible(true);
 			declaredField.set(target, value);
 		} catch (Exception e) {
+			log.warn("SpringMvcProblemControllerTest.setField failed.", e);
 			throw new AssertionError(e);
 		}
 	}

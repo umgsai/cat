@@ -26,6 +26,12 @@ namespace Com.Dianping.Cat
 
         public static Exception lastException = null;
 
+        internal static void RecordException(Exception exception)
+        {
+            lastException = exception;
+            Logger.WarnException(exception);
+        }
+
         public static string lastMessage = null;
 
         static Cat() {
@@ -58,7 +64,7 @@ namespace Com.Dianping.Cat
             }
             catch (Exception ex)
             {
-                Cat.lastException = ex;
+                Cat.RecordException(ex);
                 return new NullMessageManager();
             }
         }
@@ -72,7 +78,7 @@ namespace Com.Dianping.Cat
             }
             catch (Exception ex)
             {
-                Cat.lastException = ex;
+                Cat.RecordException(ex);
                 return new NullMessageProducer();
             }
         }
@@ -112,7 +118,7 @@ namespace Com.Dianping.Cat
             catch (Exception ex) {
                 Instance._mProducer = new NullMessageProducer();
                 Instance._mManager = new NullMessageManager();
-                Cat.lastException = ex;
+                Cat.RecordException(ex);
                 Instance._mInitialized = true;
             }
         }
@@ -120,7 +126,7 @@ namespace Com.Dianping.Cat
         public static bool IsInitialized()
         {
             try { return Instance._mInitialized; }
-            catch (Exception ex) { Cat.lastException = ex; return false; }
+            catch (Exception ex) { Cat.RecordException(ex); return false; }
         }
 
         public static ITransaction NewTransaction(string type, string name)
@@ -131,25 +137,25 @@ namespace Com.Dianping.Cat
 
                 return trans;
             }
-            catch (Exception ex) { Cat.lastException = ex; return new NullTransaction(); }
+            catch (Exception ex) { Cat.RecordException(ex); return new NullTransaction(); }
         }
 
         public static void Complete(object transaction)
         {
             try { if (null != transaction && transaction is ITransaction) ((ITransaction)transaction).Complete(); }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogError(string message, Exception cause)
         {
             try {   Cat.GetProducer().LogError(message, cause); }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogError(Exception cause)
         {
             try { Cat.GetProducer().LogError(null, cause); }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogSizeEvent(string name, long size)
@@ -158,7 +164,7 @@ namespace Com.Dianping.Cat
                 string scale = SizeUtils.GetSizeScale(size);
                 Cat.GetProducer().LogEvent(name, scale, CatConstants.SUCCESS, "size=" + size);
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static IForkedTransaction NewForkedTransaction(String type, String name)
@@ -168,25 +174,25 @@ namespace Com.Dianping.Cat
                 forkTran.Fork();
                 return forkTran;
             }
-            catch (Exception ex) { Cat.lastException = ex; return new NullTransaction(); }
+            catch (Exception ex) { Cat.RecordException(ex); return new NullTransaction(); }
         }
 
         public static ITaggedTransaction NewTaggedTransaction(String type, String name, String tag)
         {
             try { return Cat.GetProducer().NewTaggedTransaction(type, name, tag); }
-            catch (Exception ex) { Cat.lastException = ex; return new NullTransaction(); }
+            catch (Exception ex) { Cat.RecordException(ex); return new NullTransaction(); }
         }
 
         public static void Bind(string tag, string title)
         {
             try { Cat.GetManager().Bind(tag, title); }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogHeartbeat(String type, String name, String status, String nameValuePairs)
         {
             try { Cat.GetProducer().LogHeartbeat(type, name, status, nameValuePairs); }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogMetricForCount(string name)
@@ -195,7 +201,7 @@ namespace Com.Dianping.Cat
             {
                 Cat.GetProducer().LogMetric(name, "C", "1");
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogMetricForCount(string name, int quantity)
@@ -204,7 +210,7 @@ namespace Com.Dianping.Cat
             {
                 Cat.GetProducer().LogMetric(name, "C", quantity.ToString());
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogMetricForDuration(string name, long durationInMillis)
@@ -213,7 +219,7 @@ namespace Com.Dianping.Cat
             {
                 Cat.GetProducer().LogMetric(name, "T", durationInMillis.ToString());
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogMetricForSum(string name, double value)
@@ -223,7 +229,7 @@ namespace Com.Dianping.Cat
                 // "{0:F2}" is consistent with String.format("%.2f", value) in Java
                 Cat.GetProducer().LogMetric(name, "S", String.Format(CultureInfo.InvariantCulture, "{0:F2}",value));
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogMetricForSum(string name, double sum, int quantity)
@@ -233,7 +239,7 @@ namespace Com.Dianping.Cat
                 // "{0},{1:F2}" is consistent with String.format("%s,%.2f", quantity, sum) in Java
                 Cat.GetProducer().LogMetric(name, "S,C", String.Format(CultureInfo.InvariantCulture, "{0},{1:F2}", quantity, sum));
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogEvent(string type, string name, string status, IDictionary<string, string> nameValuePairs)
@@ -256,50 +262,50 @@ namespace Com.Dianping.Cat
                     Cat.GetProducer().LogEvent(type, name, status, null);
                 }
             }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
 
         }
 
         public static void LogEvent(string type, string name, string status, string nameValuePairs)
         {
             try { Cat.GetProducer().LogEvent(type, name, status, nameValuePairs); }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogEvent(string type, string name, string status)
         {
             try { Cat.GetProducer().LogEvent(type, name, status, null); }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void LogEvent(string type, string name)
         {
             try { Cat.GetProducer().LogEvent(type, name, CatConstants.SUCCESS, null); }
-            catch (Exception ex) { Cat.lastException = ex; }
+            catch (Exception ex) { Cat.RecordException(ex); }
         }
 
         public static void Setup()
         {
             try { Cat.GetManager().Setup(); }
-            catch (Exception ex) { Cat.lastException = ex; };
+            catch (Exception ex) { Cat.RecordException(ex); };
         }
 
         public static String CreateMessageId()
         {
             try { return Cat.GetManager().CreateMessageId(); }
-            catch (Exception ex) { Cat.lastException = ex; return NullMessageTree.UNKNOWN_MESSAGE_ID; }
+            catch (Exception ex) { Cat.RecordException(ex); return NullMessageTree.UNKNOWN_MESSAGE_ID; }
         }
 
         public static IMessageTree GetThreadLocalMessageTree() 
         {
             try { return Cat.GetManager().ThreadLocalMessageTree; }
-            catch (Exception ex) { Cat.lastException = ex; return new NullMessageTree(); }
+            catch (Exception ex) { Cat.RecordException(ex); return new NullMessageTree(); }
         }
 
         public static IHeartbeat NewHeartbeat(string type, string name)
         {
             try { return Cat.GetProducer().NewHeartbeat(type, name, null); }
-            catch (Exception ex) { Cat.lastException = ex; return new NullHeartbeat(); }
+            catch (Exception ex) { Cat.RecordException(ex); return new NullHeartbeat(); }
         }
 
         public static string ToText()
@@ -315,7 +321,7 @@ namespace Com.Dianping.Cat
                 }
                 return ret;
             }
-            catch (Exception ex) { Cat.lastException = ex; return ""; }
+            catch (Exception ex) { Cat.RecordException(ex); return ""; }
         }
     }
 }

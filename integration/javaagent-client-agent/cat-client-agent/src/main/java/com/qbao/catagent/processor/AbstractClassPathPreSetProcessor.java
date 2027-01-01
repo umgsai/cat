@@ -30,6 +30,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import com.qbao.catagent.ClassPathPreSetProcessor;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 /**
  * 负责在进行类加载前加载指定
  * 
@@ -88,8 +91,10 @@ public abstract class AbstractClassPathPreSetProcessor implements ClassPathPreSe
 		try {
 			defaultMethod = new Object().getClass().getMethod("toString");
 		} catch (NoSuchMethodException e) {
+			Logger.getLogger(AbstractClassPathPreSetProcessor.class.getName()).log(Level.WARNING, "getMethod failed in AbstractClassPathPreSetProcessor.initialize.", e);
 			enable = false;
 		} catch (SecurityException e) {
+			Logger.getLogger(AbstractClassPathPreSetProcessor.class.getName()).log(Level.WARNING, "getMethod failed in AbstractClassPathPreSetProcessor.initialize.", e);
 			enable = false;
 		}
 
@@ -156,6 +161,7 @@ public abstract class AbstractClassPathPreSetProcessor implements ClassPathPreSe
 							try {
 								method = classLoader.getClass().getDeclaredMethod("addURL", new Class[] { URL.class });
 							} catch (Throwable t) {
+								Logger.getLogger(AbstractClassPathPreSetProcessor.class.getName()).log(Level.WARNING, "AbstractClassPathPreSetProcessor.loadPluginJars failed.", t);
 								method = classLoader.getClass().getSuperclass().getDeclaredMethod("addURL",
 										new Class[] { URL.class });
 							}
@@ -179,7 +185,7 @@ public abstract class AbstractClassPathPreSetProcessor implements ClassPathPreSe
 					}
 				}
 			} catch (Exception e) {
-				System.err.println("init ClassLoader path occured error");
+				Logger.getLogger(AbstractClassPathPreSetProcessor.class.getName()).log(Level.WARNING, "AbstractClassPathPreSetProcessor.loadPluginJars failed.", e);
 			}
 		}
 	}

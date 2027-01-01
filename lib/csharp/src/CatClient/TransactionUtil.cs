@@ -23,6 +23,7 @@ namespace Com.Dianping.Cat
             }
             catch (Exception ex)
             {
+                Util.Logger.WarnException(ex);
                 forkedTran?.SetStatus(ex);
                 throw;
             }
@@ -48,6 +49,7 @@ namespace Com.Dianping.Cat
             }
             catch (Exception ex)
             {
+                Util.Logger.WarnException(ex);
                 forkedTran?.SetStatus(ex);
                 throw;
             }

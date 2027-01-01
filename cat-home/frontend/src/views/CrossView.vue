@@ -354,6 +354,7 @@ async function loadReport() {
     domainInput.value = data.domain || ''
     methodInput.value = data.method || ''
   } catch (error) {
+    console.warn('Unable to load CrossView data.', error)
     loadError.value = `Cross 数据加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     loading.value = false

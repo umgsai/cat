@@ -16,6 +16,9 @@ import com.dianping.cat.home.router.entity.RouterConfig;
 import com.dianping.cat.home.router.entity.Server;
 import com.dianping.cat.home.router.entity.ServerGroup;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultNativeBuilder implements IVisitor {
 
    private IVisitor visitor;
@@ -261,6 +264,7 @@ public class DefaultNativeBuilder implements IVisitor {
       try {
          out.writeByte(value ? 1 : 0);
       } catch (IOException e) {
+         log.warn("Unable to write boolean in the binary model.", e);
          throw new RuntimeException(e);
       }
    }
@@ -269,6 +273,7 @@ public class DefaultNativeBuilder implements IVisitor {
       try {
          writeVarint(value.getTime());
       } catch (IOException e) {
+         log.warn("Unable to write date in the binary model.", e);
          throw new RuntimeException(e);
       }
    }
@@ -277,6 +282,7 @@ public class DefaultNativeBuilder implements IVisitor {
       try {
          writeVarint(Double.doubleToLongBits(value));
       } catch (IOException e) {
+         log.warn("Unable to write double in the binary model.", e);
          throw new RuntimeException(e);
       }
    }
@@ -285,6 +291,7 @@ public class DefaultNativeBuilder implements IVisitor {
       try {
          writeVarint(value & 0xFFFFFFFFL);
       } catch (IOException e) {
+         log.warn("Unable to write int in the binary model.", e);
          throw new RuntimeException(e);
       }
    }
@@ -293,6 +300,7 @@ public class DefaultNativeBuilder implements IVisitor {
       try {
          out.writeUTF(value);
       } catch (IOException e) {
+         log.warn("Unable to write string in the binary model.", e);
          throw new RuntimeException(e);
       }
    }
@@ -301,6 +309,7 @@ public class DefaultNativeBuilder implements IVisitor {
       try {
          out.writeByte((field << 2) + type);
       } catch (IOException e) {
+         log.warn("Unable to write tag in the binary model.", e);
          throw new RuntimeException(e);
       }
    }

@@ -39,6 +39,9 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.helper.TimeHelper;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class HarConnectionPool {
 
 	private ServerConfigManager serverConfigManager;
@@ -62,6 +65,7 @@ public class HarConnectionPool {
 				try {
 					closed.add(entry.getKey());
 				} catch (Exception e) {
+					log.warn("HarConnectionPool.closeIdleHarfs failed.", e);
 					Cat.logError(e);
 				}
 			}
@@ -92,7 +96,7 @@ public class HarConnectionPool {
 
 						hars.put(harUri, har);
 					} catch (IOException e) {
-						// ignore
+						log.warn("HarConnectionPool.getHarfsConnection failed.", e);
 					}
 				}
 			}
@@ -125,11 +129,12 @@ public class HarConnectionPool {
 					try {
 						closeIdleHarfs();
 					} catch (IOException e) {
+						log.warn("closeIdleHarfs failed in IdleChecker.run.", e);
 						Cat.logError(e);
 					}
 				}
 			} catch (InterruptedException e) {
-				// ignore it
+				log.warn("IdleChecker.run interrupted.", e);
 			}
 		}
 

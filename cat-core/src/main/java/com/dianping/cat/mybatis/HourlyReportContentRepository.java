@@ -39,6 +39,7 @@ public class HourlyReportContentRepository {
 		try {
 			return transactionTemplate.execute(status -> springMapper().deleteByPrimaryKey(proto.getReportId()));
 		} catch (Exception e) {
+			log.warn("HourlyReportContentRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for HourlyReportContent.", e);
 		}
 	}
@@ -51,6 +52,7 @@ public class HourlyReportContentRepository {
 		try {
 			return mapper.findOverloadReport(record);
 		} catch (Exception e) {
+			log.warn("HourlyReportContentRepository.findOverloadReport failed.", e);
 			throw new IllegalStateException("Error when executing findOverloadReport for HourlyReportContent.", e);
 		}
 	}
@@ -61,8 +63,10 @@ public class HourlyReportContentRepository {
 		try {
 			return requireFound(mapper.findByPrimaryKey(keyReportId), "primary key", String.valueOf(keyReportId));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in HourlyReportContentRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("HourlyReportContentRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for HourlyReportContent.", e);
 		}
 	}
@@ -73,6 +77,7 @@ public class HourlyReportContentRepository {
 		try {
 			return transactionTemplate.execute(status -> springMapper().insert(proto));
 		} catch (Exception e) {
+			log.warn("HourlyReportContentRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for HourlyReportContent.", e);
 		}
 	}
@@ -87,6 +92,7 @@ public class HourlyReportContentRepository {
 		try {
 			return transactionTemplate.execute(status -> springMapper().updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("HourlyReportContentRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for HourlyReportContent.", e);
 		}
 	}

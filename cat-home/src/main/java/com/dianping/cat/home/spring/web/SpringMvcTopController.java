@@ -52,7 +52,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import lombok.AccessLevel;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Controller
 public class SpringMvcTopController {
 	private final SimpleDateFormat hourlyFormat = new SimpleDateFormat("yyyyMMddHH");
@@ -221,6 +223,7 @@ public class SpringMvcTopController {
 				return date.getTime();
 			} catch (ParseException e) {
 				// use current hour
+				log.warn("SpringMvcTopController.date failed.", e);
 			}
 		}
 
@@ -237,6 +240,7 @@ public class SpringMvcTopController {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
 				// use default value
+				log.warn("Invalid integer parameter, using the default value.", e);
 			}
 		}
 		return defaultValue;
@@ -261,6 +265,7 @@ public class SpringMvcTopController {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
 				// use current minute
+				log.warn("SpringMvcTopController.minute failed.", e);
 			}
 		}
 		return maxMinute(date);
@@ -396,6 +401,7 @@ public class SpringMvcTopController {
 					removed.add(key);
 				}
 			} catch (Exception e) {
+				log.warn("SpringMvcTopController.removeOutsideMetrics failed.", e);
 				Cat.logError(e);
 			}
 		}

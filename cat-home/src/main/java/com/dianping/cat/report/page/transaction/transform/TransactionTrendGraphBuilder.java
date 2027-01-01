@@ -31,6 +31,9 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TransactionTrendGraphBuilder {
 
 	public static final String COUNT = "count";
@@ -68,6 +71,7 @@ public class TransactionTrendGraphBuilder {
 					try {
 						result[i] = Double.parseDouble(strs[i]);
 					} catch (Exception e) {
+						log.warn("TransactionReportVisitor.parseToDouble failed.", e);
 						result[i] = 0.0;
 						Cat.logError(e);
 					}

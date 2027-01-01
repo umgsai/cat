@@ -49,7 +49,8 @@ function stripQuotes(value: string) {
 function decodeCookieValue(value: string) {
   try {
     return decodeURIComponent(value).trim()
-  } catch {
+  } catch (error) {
+    console.warn('Unable to decode the URL component.', error)
     return value.trim()
   }
 }

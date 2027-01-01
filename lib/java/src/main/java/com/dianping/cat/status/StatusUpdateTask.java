@@ -73,7 +73,7 @@ public class StatusUpdateTask implements Threads.Task {
         try {
             Thread.sleep(10 * 1000L);
         } catch (InterruptedException e) {
-            // ignore
+            LOGGER.warn("StatusUpdateTask.await interrupted.", e);
         }
     }
 
@@ -106,7 +106,7 @@ public class StatusUpdateTask implements Threads.Task {
                             item.findOrCreateExtensionDetail(key).setValue(doubleValue);
                         } catch (Exception e) {
                             LOGGER.warn("CAT status extension value is not numeric, extension={}, key={}, value={}.",
-                                    extension.getId(), key, value);
+                                    extension.getId(), key, value, e);
                         }
                     }
                 }
@@ -178,6 +178,7 @@ public class StatusUpdateTask implements Threads.Task {
             h.addData(status.toString());
             h.setStatus(Message.SUCCESS);
         } catch (Throwable e) {
+            LOGGER.warn("StatusUpdateTask.buildHeartbeat failed.", e);
             h.setStatus(e);
             Cat.logError(e);
         } finally {
@@ -255,7 +256,7 @@ public class StatusUpdateTask implements Threads.Task {
 
             instance.register(new HttpStatsCollector());
         } catch (Exception e) {
-            // ignore
+            LOGGER.warn("registerJVMCollector failed in StatusUpdateTask.initialize.", e);
         }
 
         logMemoryBean();
@@ -301,7 +302,7 @@ public class StatusUpdateTask implements Threads.Task {
                 LOGGER.info("memory pool:" + memoryPool.getName());
             }
         } catch (Exception e) {
-            // ignore
+            LOGGER.warn("StatusUpdateTask.logMemoryBean failed.", e);
         }
     }
 
@@ -314,7 +315,7 @@ public class StatusUpdateTask implements Threads.Task {
                 configService.refreshConfig();
             }
         } catch (Exception e) {
-            // ignore
+            LOGGER.warn("StatusUpdateTask.refreshClientConfig failed.", e);
         }
     }
 
@@ -350,9 +351,10 @@ public class StatusUpdateTask implements Threads.Task {
                     Thread.sleep(elapsed);
                 }
             } catch (InterruptedException e) {
+                LOGGER.warn("StatusUpdateTask.run interrupted.", e);
                 break;
             } catch (Exception e) {
-                // ignore
+                LOGGER.warn("getInstance failed in StatusUpdateTask.run.", e);
             }
         }
     }

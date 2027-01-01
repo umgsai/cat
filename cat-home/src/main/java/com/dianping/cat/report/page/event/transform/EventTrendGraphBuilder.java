@@ -31,6 +31,9 @@ import com.dianping.cat.consumer.event.model.entity.GraphTrend;
 import com.dianping.cat.consumer.event.model.entity.Machine;
 import com.dianping.cat.consumer.event.model.transform.BaseVisitor;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class EventTrendGraphBuilder {
 	public static final String COUNT = "count";
 
@@ -65,6 +68,7 @@ public class EventTrendGraphBuilder {
 					try {
 						result[i] = Double.parseDouble(strs[i]);
 					} catch (Exception e) {
+						log.warn("EventReportVisitor.parseToDouble failed.", e);
 						result[i] = 0.0;
 						Cat.logError(e);
 					}

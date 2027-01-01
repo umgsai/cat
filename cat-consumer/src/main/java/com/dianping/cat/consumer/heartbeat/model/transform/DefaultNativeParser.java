@@ -15,6 +15,9 @@ import com.dianping.cat.consumer.heartbeat.model.entity.HeartbeatReport;
 import com.dianping.cat.consumer.heartbeat.model.entity.Machine;
 import com.dianping.cat.consumer.heartbeat.model.entity.Period;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultNativeParser implements IVisitor {
 
    private DefaultLinker linker = new DefaultLinker(true);
@@ -36,9 +39,8 @@ public class DefaultNativeParser implements IVisitor {
       try {
          heartbeatReport.accept(parser);
       } catch (RuntimeException e) {
-         if (e.getCause() !=null && e.getCause() instanceof java.io.EOFException) {
-            // ignore it
-         } else {
+         log.warn("Unable to finish parsing the binary model.", e);
+         if (!(e.getCause() instanceof java.io.EOFException)) {
             throw e;
          }
       }
@@ -335,6 +337,7 @@ public class DefaultNativeParser implements IVisitor {
       try {
          return new java.util.Date(readVarint(64));
       } catch (IOException e) {
+         log.warn("Unable to read date in the binary model.", e);
          throw new RuntimeException(e);
       }
    }
@@ -343,6 +346,7 @@ public class DefaultNativeParser implements IVisitor {
       try {
          return Double.longBitsToDouble(readVarint(64));
       } catch (IOException e) {
+         log.warn("Unable to read double in the binary model.", e);
          throw new RuntimeException(e);
       }
    }
@@ -351,6 +355,7 @@ public class DefaultNativeParser implements IVisitor {
       try {
          return (int) readVarint(32);
       } catch (IOException e) {
+         log.warn("Unable to read int in the binary model.", e);
          throw new RuntimeException(e);
       }
    }
@@ -359,6 +364,7 @@ public class DefaultNativeParser implements IVisitor {
       try {
          return readVarint(64);
       } catch (IOException e) {
+         log.warn("Unable to read long in the binary model.", e);
          throw new RuntimeException(e);
       }
    }
@@ -367,6 +373,7 @@ public class DefaultNativeParser implements IVisitor {
       try {
          return in.readUTF();
       } catch (IOException e) {
+         log.warn("Unable to read string in the binary model.", e);
          throw new RuntimeException(e);
       }
    }
@@ -375,6 +382,7 @@ public class DefaultNativeParser implements IVisitor {
       try {
          return in.readByte();
       } catch (IOException e) {
+         log.warn("Unable to read tag in the binary model.", e);
          throw new RuntimeException(e);
       }
    }

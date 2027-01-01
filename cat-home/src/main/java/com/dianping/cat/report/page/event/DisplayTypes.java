@@ -32,6 +32,9 @@ import com.dianping.cat.consumer.event.model.entity.EventReport;
 import com.dianping.cat.consumer.event.model.entity.EventType;
 import com.dianping.cat.consumer.event.model.entity.Machine;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DisplayTypes {
 
 	private List<EventTypeModel> results = new ArrayList<EventTypeModel>();
@@ -104,6 +107,7 @@ public class DisplayTypes {
 			try {
 				return URLEncoder.encode(type, "utf-8");
 			} catch (Exception e) {
+				log.warn("EventTypeModel.getType failed.", e);
 				return type;
 			}
 		}

@@ -5,6 +5,8 @@ import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class PropertyUtil {
 	public static Properties getProperties(String propertyFilePath) {
@@ -16,7 +18,7 @@ public class PropertyUtil {
 			in.close();
 			return prop;
 		} catch (Exception e) {
-			System.out.println("Warn: CatAgent can't resolve properties file : " + propertyFilePath);
+			Logger.getLogger(PropertyUtil.class.getName()).log(Level.WARNING, "PropertyUtil.getProperties failed.", e);
 			return null;
 		}
 	}

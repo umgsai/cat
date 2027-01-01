@@ -34,6 +34,9 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.configuration.ConfigureManager;
 import com.dianping.cat.message.Transaction;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 /**
  * @author andersen
  *
@@ -53,7 +56,7 @@ public abstract class DefaultPluginTemplate  implements PluginTemplate{
 				config.load(new InputStreamReader(in, "utf-8")); /// 加载属性列表
 				in.close();
 			} catch (Exception e) {
-				System.out.println("Warn: CatPlugin can't resolve properties file : " + configPath);
+				Logger.getLogger(DefaultPluginTemplate.class.getName()).log(Level.WARNING, "Failed to initialize DefaultPluginTemplate.", e);
 			}
 		}else{
 			System.out.println("Warn: CatPlugin miss properties file! You can set it with -DCATPLUGIN_CONF=/opt/.... ！");
@@ -73,6 +76,7 @@ public abstract class DefaultPluginTemplate  implements PluginTemplate{
 			proxySuccess(transaction);
 			return obj;
 		} catch (Throwable e) {
+			Logger.getLogger(DefaultPluginTemplate.class.getName()).log(Level.WARNING, "DefaultPluginTemplate.proxyCollector failed.", e);
 			exception(transaction, e);
 			throw e;
 		} finally {
@@ -83,7 +87,9 @@ public abstract class DefaultPluginTemplate  implements PluginTemplate{
 	protected void proxySuccess(Transaction transaction){
 		try {
 			transaction.setStatus(Transaction.SUCCESS);
-		} catch (Throwable e) {}
+		} catch (Throwable e) {
+			Logger.getLogger(DefaultPluginTemplate.class.getName()).log(Level.WARNING, "DefaultPluginTemplate.proxySuccess failed.", e);
+		}
 	}
 
 	protected void exception(Transaction transaction, Throwable t) {
@@ -93,6 +99,7 @@ public abstract class DefaultPluginTemplate  implements PluginTemplate{
 				Cat.logError(t);
 			}
 		} catch (Throwable e) {
+			Logger.getLogger(DefaultPluginTemplate.class.getName()).log(Level.WARNING, "DefaultPluginTemplate.exception failed.", e);
 		}
 	}
 
@@ -100,7 +107,7 @@ public abstract class DefaultPluginTemplate  implements PluginTemplate{
 		try {
 			return beginLog(pjp);
 		} catch (Throwable e) {
-			e.printStackTrace();
+			Logger.getLogger(DefaultPluginTemplate.class.getName()).log(Level.WARNING, "DefaultPluginTemplate.proxyBeginLog failed.", e);
 		}
 
 		return null;
@@ -112,7 +119,7 @@ public abstract class DefaultPluginTemplate  implements PluginTemplate{
 				endLog(transaction, retVal, params);
 			}
 		} catch (Throwable e) {
-			
+			Logger.getLogger(DefaultPluginTemplate.class.getName()).log(Level.WARNING, "DefaultPluginTemplate.proxyEndLog failed.", e);
 		}finally{
 			if (isNotNull(transaction)) {
 				transaction.complete();

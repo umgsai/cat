@@ -349,7 +349,7 @@ public class BusinessAlert implements Task {
 					Thread.sleep(DURATION - duration);
 				}
 			} catch (InterruptedException e) {
-				log.warn("Business alert task interrupted.");
+				log.warn("Business alert task interrupted.", e);
 				active = false;
 			}
 		}

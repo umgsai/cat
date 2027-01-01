@@ -104,6 +104,7 @@ public class StatusUpdateTask implements Task, Initializable {
 					double value = Double.parseDouble(entry.getValue());
 					item.findOrCreateExtensionDetail(entry.getKey()).setValue(value);
 				} catch (Exception e) {
+					log.warn("StatusUpdateTask.buildExtensionData failed.", e);
 					Cat.logError("StatusExtension can only be double type", e);
 				}
 			}
@@ -139,6 +140,7 @@ public class StatusUpdateTask implements Task, Initializable {
 		try {
 			Thread.sleep(10 * 1000);
 		} catch (InterruptedException e) {
+			log.warn("StatusUpdateTask.run interrupted.", e);
 			return;
 		}
 
@@ -151,7 +153,7 @@ public class StatusUpdateTask implements Task, Initializable {
 				try {
 					Thread.sleep(1000);
 				} catch (InterruptedException e) {
-					// ignore it
+					log.warn("StatusUpdateTask.run interrupted.", e);
 				}
 			} else {
 				break;
@@ -190,6 +192,7 @@ public class StatusUpdateTask implements Task, Initializable {
 					h.addData(status.toString());
 					h.setStatus(Message.SUCCESS);
 				} catch (Throwable e) {
+					log.warn("accept failed in StatusUpdateTask.run.", e);
 					h.setStatus(e);
 					Cat.logError(e);
 				} finally {
@@ -206,6 +209,7 @@ public class StatusUpdateTask implements Task, Initializable {
 				try {
 					Thread.sleep(interval - elapsed);
 				} catch (InterruptedException e) {
+					log.warn("StatusUpdateTask.run interrupted.", e);
 					break;
 				}
 			}

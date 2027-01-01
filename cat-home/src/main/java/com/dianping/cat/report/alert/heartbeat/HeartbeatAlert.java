@@ -411,7 +411,7 @@ public class HeartbeatAlert implements Task {
 					Thread.sleep(DURATION - duration);
 				}
 			} catch (InterruptedException e) {
-				log.warn("Heartbeat alert task interrupted.");
+				log.warn("Heartbeat alert task interrupted.", e);
 				active = false;
 			}
 		}

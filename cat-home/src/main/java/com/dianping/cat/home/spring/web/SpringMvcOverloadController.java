@@ -93,7 +93,7 @@ public class SpringMvcOverloadController {
 		try {
 			return parse(value);
 		} catch (ParseException e) {
-			log.warn("Unable to parse overload endTime, value={}. Use current time.", value);
+			log.warn("Unable to parse overload endTime, value={}. Use current time.", value, e);
 			return new Date();
 		}
 	}
@@ -111,7 +111,7 @@ public class SpringMvcOverloadController {
 		try {
 			return parse(value);
 		} catch (ParseException e) {
-			log.warn("Unable to parse overload startTime, value={}. Use one day ago.", value);
+			log.warn("Unable to parse overload startTime, value={}. Use one day ago.", value, e);
 			return new Date(System.currentTimeMillis() - TimeHelper.ONE_DAY);
 		}
 	}

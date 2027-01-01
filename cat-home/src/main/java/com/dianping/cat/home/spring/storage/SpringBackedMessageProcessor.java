@@ -24,7 +24,9 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class SpringBackedMessageProcessor implements MessageProcessor, MessageFinder {
 	@Setter
 	private BlockDumperManager blockDumperManager;
@@ -94,6 +96,7 @@ public class SpringBackedMessageProcessor implements MessageProcessor, MessageFi
 			}
 			block.pack(id, buffer);
 		} catch (Exception e) {
+			log.warn("SpringBackedMessageProcessor.processMessage failed.", e);
 			Cat.logError(e);
 		} finally {
 			ReferenceCountUtil.release(buffer);
@@ -115,6 +118,7 @@ public class SpringBackedMessageProcessor implements MessageProcessor, MessageFi
 				}
 			}
 		} catch (InterruptedException e) {
+			log.warn("SpringBackedMessageProcessor.run interrupted.", e);
 			Thread.currentThread().interrupt();
 		}
 
@@ -123,6 +127,7 @@ public class SpringBackedMessageProcessor implements MessageProcessor, MessageFi
 				block.finish();
 				dumper.dump(block);
 			} catch (IOException e) {
+				log.warn("finish failed in SpringBackedMessageProcessor.run.", e);
 				Cat.logError(e);
 			}
 		}
@@ -137,6 +142,7 @@ public class SpringBackedMessageProcessor implements MessageProcessor, MessageFi
 		try {
 			latch.await();
 		} catch (InterruptedException e) {
+			log.warn("SpringBackedMessageProcessor.shutdown interrupted.", e);
 			Thread.currentThread().interrupt();
 		}
 	}

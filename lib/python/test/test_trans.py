@@ -6,6 +6,7 @@
 
 import argparse
 import cat
+import logging
 import time
 
 
@@ -14,7 +15,7 @@ def ignore_exception(func):
         try:
             return func(*args, **kwargs)
         except Exception:
-            pass
+            logging.warning("Test transaction failed", exc_info=True)
     return wraps
 
 
@@ -42,6 +43,7 @@ def test2():
         try:
             do_something()
         except Exception:
+            logging.warning("Test transaction body failed", exc_info=True)
             t.set_status(cat.CAT_ERROR)
         t.add_data("context-manager")
         t.add_data("foo", "bar")

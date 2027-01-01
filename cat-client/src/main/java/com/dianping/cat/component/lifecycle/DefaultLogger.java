@@ -127,7 +127,12 @@ public class DefaultLogger implements Logger {
 					log.debug(message);
 				}
 			} catch (Throwable e) {
-				// ignore it
+				// Bypass the failed logging backend to avoid recursive logging.
+				System.err.println("[ERROR] Failed to write CAT log: " + message);
+				e.printStackTrace(System.err);
+				if (cause != null) {
+					cause.printStackTrace(System.err);
+				}
 			}
 		}
 	}

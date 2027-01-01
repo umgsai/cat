@@ -43,7 +43,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import lombok.AccessLevel;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Controller
 public class SpringMvcDependencyController {
 	private final SimpleDateFormat displayFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -274,6 +276,7 @@ public class SpringMvcDependencyController {
 			try {
 				result = value.length() == 10 ? hourlyFormat.parse(value).getTime() : new SimpleDateFormat("yyyyMMdd").parse(value).getTime();
 			} catch (ParseException e) {
+				log.warn("SpringMvcDependencyController.date failed.", e);
 				result = current;
 			}
 		}
@@ -288,6 +291,7 @@ public class SpringMvcDependencyController {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
+				log.warn("Invalid integer parameter, using the default value.", e);
 				return defaultValue;
 			}
 		}

@@ -18,6 +18,9 @@
  */
 package com.dianping.cat.consumer;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class GraphTrendUtil {
 	public static final String GRAPH_SPLITTER = ";";
 
@@ -33,6 +36,7 @@ public class GraphTrendUtil {
 				try {
 					result[i] = Double.parseDouble(strs[i]);
 				} catch (Exception e) {
+					log.warn("GraphTrendUtil.parseToDouble failed.", e);
 					result[i] = 0.0;
 				}
 			}
@@ -54,6 +58,7 @@ public class GraphTrendUtil {
 				try {
 					result[i] = Long.parseLong(strs[i]);
 				} catch (Exception e) {
+					log.warn("GraphTrendUtil.parseToLong failed.", e);
 					result[i] = 0L;
 				}
 			}

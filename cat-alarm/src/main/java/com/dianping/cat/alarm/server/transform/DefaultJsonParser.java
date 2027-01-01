@@ -30,6 +30,9 @@ import com.dianping.cat.alarm.server.entity.Rule;
 import com.dianping.cat.alarm.server.entity.ServerAlarmRuleConfig;
 import com.dianping.cat.alarm.server.entity.SubCondition;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultJsonParser {
 
    private DefaultLinker linker = new DefaultLinker(true);
@@ -119,6 +122,7 @@ public class DefaultJsonParser {
 
          return entity;
       } catch (Exception e) {
+         log.warn("DefaultJsonParser.createRootEntity failed.", e);
          throw new RuntimeException(String.format("Unable to create entity(%s) instance!", entityClass.getName()), e);
       }
    }
@@ -242,6 +246,7 @@ public class DefaultJsonParser {
       try {
          reader.parse(this);
       } catch (EOFException e) {
+         log.warn("End of input in DefaultJsonParser.parse.", e);
          if (objs.size() > 1) {
             throw new EOFException(String.format("Unexpected end while parsing json! tags: %s.", tags));
          }

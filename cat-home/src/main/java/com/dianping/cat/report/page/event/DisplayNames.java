@@ -30,6 +30,9 @@ import com.dianping.cat.consumer.event.model.entity.EventName;
 import com.dianping.cat.consumer.event.model.entity.EventReport;
 import com.dianping.cat.consumer.event.model.entity.EventType;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DisplayNames {
 
 	private List<EventNameModel> results = new ArrayList<EventNameModel>();
@@ -129,6 +132,7 @@ public class DisplayNames {
 			try {
 				return URLEncoder.encode(id, "utf-8");
 			} catch (Exception e) {
+				log.warn("EventNameModel.getName failed.", e);
 				return id;
 			}
 		}

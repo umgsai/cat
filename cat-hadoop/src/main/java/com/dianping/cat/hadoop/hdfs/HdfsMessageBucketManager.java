@@ -41,7 +41,9 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class HdfsMessageBucketManager implements MessageBucketManager {
 
 	public static final String ID = "hdfs";
@@ -81,6 +83,7 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 					bucket.close();
 					closed.add(entry.getKey());
 				} catch (Exception e) {
+					log.warn("Failed to close a resource in HdfsMessageBucketManager.", e);
 					Cat.logError(e);
 				}
 			}
@@ -111,6 +114,7 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 				});
 			}
 		} catch (IOException e) {
+			log.warn("HdfsMessageBucketManager.filterFiles failed.", e);
 			Cat.logError(e);
 		}
 		return paths;
@@ -166,10 +170,12 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 
 			return readMessage(messageId, date, t, pair.getKey());
 		} catch (RuntimeException e) {
+			log.warn("HdfsMessageBucketManager.loadMessage failed.", e);
 			t.setStatus(e);
 			Cat.logError(e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("HdfsMessageBucketManager.loadMessage failed.", e);
 			t.setStatus(e);
 			Cat.logError(e);
 		} finally {
@@ -202,6 +208,7 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 					return tree;
 				}
 			} catch (Exception e) {
+				log.warn("HdfsMessageBucketManager.readMessage failed.", e);
 				t.setStatus(e);
 				Cat.logError(e);
 			}
@@ -240,11 +247,12 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 					try {
 						closeIdleBuckets();
 					} catch (IOException e) {
+						log.warn("closeIdleBuckets failed in IdleChecker.run.", e);
 						Cat.logError(e);
 					}
 				}
 			} catch (InterruptedException e) {
-				// ignore it
+				log.warn("IdleChecker.run interrupted.", e);
 			}
 		}
 

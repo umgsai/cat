@@ -31,6 +31,9 @@ import com.dianping.cat.consumer.event.model.entity.Machine;
 import com.dianping.cat.consumer.event.model.entity.Range;
 import com.dianping.cat.consumer.event.model.transform.DefaultMerger;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class EventReportMerger extends DefaultMerger {
 	public EventReportMerger(EventReport eventReport) {
 		super(eventReport);
@@ -150,6 +153,7 @@ public class EventReportMerger extends DefaultMerger {
 				try {
 					result[i] = Integer.parseInt(strs[i]);
 				} catch (Exception e) {
+					log.warn("EventReportMerger.strToIntegerValue failed.", e);
 					result[i] = 0;
 					Cat.logError(e);
 				}

@@ -5,6 +5,7 @@
 # Email: <stdrickforce@gmail.com> <fantengyuan@meituan.com>
 
 import cat
+import logging
 import random
 import json
 import time
@@ -43,6 +44,6 @@ if __name__ == '__main__':
         try:
             serve('ping', ["a", {"b": 1}])
         except Exception:
-            pass
+            logging.warning("Test service call failed", exc_info=True)
         time.sleep(0.1)
     time.sleep(1)

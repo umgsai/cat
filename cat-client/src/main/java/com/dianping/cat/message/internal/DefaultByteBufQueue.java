@@ -12,7 +12,10 @@ import com.dianping.cat.configuration.ConfigureProperty;
 
 import io.netty.buffer.ByteBuf;
 
+import lombok.extern.slf4j.Slf4j;
+
 // Component
+@Slf4j
 public class DefaultByteBufQueue implements ByteBufQueue, Initializable, Disposable {
 	private BlockingQueue<ByteBuf> queue;
 
@@ -37,6 +40,7 @@ public class DefaultByteBufQueue implements ByteBufQueue, Initializable, Disposa
 		try {
 			return queue.poll(5, TimeUnit.MILLISECONDS);
 		} catch (InterruptedException e) {
+			log.warn("DefaultByteBufQueue.poll interrupted.", e);
 			return null;
 		}
 	}

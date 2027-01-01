@@ -46,6 +46,7 @@ public class DefaultBlockDumperManager implements BlockDumperManager {
 			try {
 				dumper.awaitTermination();
 			} catch (InterruptedException e) {
+				log.warn("DefaultBlockDumperManager.close interrupted.", e);
 				Thread.currentThread().interrupt();
 			}
 		}

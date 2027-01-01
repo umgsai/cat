@@ -40,6 +40,7 @@ namespace Com.Dianping.Cat
             }
             catch (Exception e)
             {
+                Util.Logger.WarnException(e);
                 catTran.SetStatus(e);
                 throw;
             }
@@ -80,6 +81,7 @@ namespace Com.Dianping.Cat
             }
             catch (Exception e)
             {
+                Util.Logger.WarnException(e);
                 catTran.SetStatus(e);
                 throw;
             }
@@ -113,6 +115,7 @@ namespace Com.Dianping.Cat
             }
             catch (Exception e)
             {
+                Util.Logger.WarnException(e);
                 catTran.SetStatus(e);
                 throw;
             }
@@ -147,6 +150,7 @@ namespace Com.Dianping.Cat
             }
             catch (Exception e)
             {
+                Util.Logger.WarnException(e);
                 catTran.SetStatus(e);
                 throw;
             }

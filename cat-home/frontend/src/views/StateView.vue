@@ -318,6 +318,7 @@ async function loadReport() {
     }
     report.value = await response.json() as StateReport
   } catch (error) {
+    console.warn('Unable to load StateView data.', error)
     loadError.value = `State 数据加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     loading.value = false
@@ -468,6 +469,7 @@ async function toggleGraph(key: string, link: string, event: MouseEvent) {
 
     graphCache.value = { ...graphCache.value, [key]: graph }
   } catch (error) {
+    console.warn('Unable to load the State chart.', error)
     graphErrors.value = {
       ...graphErrors.value,
       [key]: `图表数据加载失败: ${error instanceof Error ? error.message : String(error)}`

@@ -27,6 +27,9 @@ import org.apache.commons.lang3.StringUtils;
 import java.util.List;
 import java.util.Stack;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class ProblemReportMerger extends DefaultMerger {
 	private static final int SIZE = 60;
 
@@ -164,6 +167,7 @@ public class ProblemReportMerger extends DefaultMerger {
 				try {
 					result[i] = Integer.parseInt(strs[i]);
 				} catch (Exception e) {
+					log.warn("ProblemReportMerger.strToIntegerValue failed.", e);
 					result[i] = 0;
 					Cat.logError(e);
 				}

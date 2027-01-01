@@ -37,6 +37,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.dianping.cat.log.CatLogger;
+
 public class CatFilter implements Filter {
     private String servers;
     private Set<String> excludeUrls;
@@ -107,6 +109,7 @@ public class CatFilter implements Filter {
             }
             return exclude;
         } catch (Exception e) {
+            CatLogger.getInstance().warn("CatFilter.excludePath failed.", e);
             return false;
         }
     }
@@ -130,6 +133,7 @@ public class CatFilter implements Filter {
 
             return servers;
         } catch (Exception e) {
+            CatLogger.getInstance().warn("CatFilter.getCatServer failed.", e);
             return null;
         }
     }
@@ -181,6 +185,7 @@ public class CatFilter implements Filter {
                 logRequestPayload(req, type);
             }
         } catch (Exception e) {
+            CatLogger.getInstance().warn("CatFilter.logPayload failed.", e);
             Cat.logError(e);
         }
     }
@@ -255,16 +260,19 @@ public class CatFilter implements Filter {
             chain.doFilter(req, res);
             customizeStatus(t, req);
         } catch (ServletException e) {
+            CatLogger.getInstance().warn("CatFilter.logTransaction failed.", e);
             status = 500;
             t.setStatus(e);
             Cat.logError(e);
             throw e;
         } catch (IOException e) {
-        	status = 500;
+            CatLogger.getInstance().warn("CatFilter.logTransaction failed.", e);
+            status = 500;
             t.setStatus(e);
             Cat.logError(e);
             throw e;
         } catch (Throwable e) {
+            CatLogger.getInstance().warn("CatFilter.logTransaction failed.", e);
             status = 500;
             t.setStatus(e);
             Cat.logError(e);

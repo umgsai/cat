@@ -7,6 +7,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.stereotype.Component;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class ContainerMessageAnalyzerFactory implements MessageAnalyzerFactory, ApplicationContextAware {
 	public static final String ANALYZER_BEAN_PREFIX = "messageAnalyzer.";
@@ -18,6 +21,7 @@ public class ContainerMessageAnalyzerFactory implements MessageAnalyzerFactory, 
 		try {
 			return getContext().getBean(ANALYZER_BEAN_PREFIX + name, MessageAnalyzer.class);
 		} catch (BeansException e) {
+			log.warn("ContainerMessageAnalyzerFactory.createAnalyzer failed.", e);
 			throw new IllegalStateException("Unable to create message analyzer from Spring: " + name, e);
 		}
 	}
@@ -37,6 +41,7 @@ public class ContainerMessageAnalyzerFactory implements MessageAnalyzerFactory, 
 			}
 			return analyzers;
 		} catch (BeansException e) {
+			log.warn("ContainerMessageAnalyzerFactory.getAnalyzerMap failed.", e);
 			throw new IllegalStateException("Unable to load message analyzer map from Spring.", e);
 		}
 	}

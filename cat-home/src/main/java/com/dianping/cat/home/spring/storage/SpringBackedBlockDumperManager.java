@@ -46,6 +46,7 @@ public class SpringBackedBlockDumperManager implements BlockDumperManager {
 			try {
 				dumper.awaitTermination();
 			} catch (InterruptedException e) {
+				log.warn("SpringBackedBlockDumperManager.close interrupted.", e);
 				Thread.currentThread().interrupt();
 			}
 		}

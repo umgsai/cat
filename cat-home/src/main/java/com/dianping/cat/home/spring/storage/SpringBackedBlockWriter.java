@@ -17,7 +17,9 @@ import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class SpringBackedBlockWriter implements BlockWriter {
 	@Setter
 	private BucketManager bucketManager;
@@ -57,8 +59,10 @@ public class SpringBackedBlockWriter implements BlockWriter {
 
 			bucket.puts(block.getData(), block.getOffsets());
 		} catch (Exception e) {
+			log.warn("SpringBackedBlockWriter.processBlock failed.", e);
 			Cat.logError(ip, e);
 		} catch (Error e) {
+			log.warn("SpringBackedBlockWriter.processBlock failed.", e);
 			Cat.logError(ip, e);
 		} finally {
 			block.clear();
@@ -80,6 +84,7 @@ public class SpringBackedBlockWriter implements BlockWriter {
 				}
 			}
 		} catch (InterruptedException e) {
+			log.warn("SpringBackedBlockWriter.run interrupted.", e);
 			Thread.currentThread().interrupt();
 		}
 		latch.countDown();
@@ -92,6 +97,7 @@ public class SpringBackedBlockWriter implements BlockWriter {
 		try {
 			latch.await();
 		} catch (InterruptedException e) {
+			log.warn("SpringBackedBlockWriter.shutdown interrupted.", e);
 			Thread.currentThread().interrupt();
 		}
 

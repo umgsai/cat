@@ -8,6 +8,8 @@ import javax.servlet.ServletOutputStream;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * @author zhengwen.zhu
@@ -58,13 +60,14 @@ public class HttpServerRestChannel extends HttpChannel {
             out = resp.getOutputStream();
             response.content().writeTo(out);
         } catch (IOException e) {
+            Logger.getLogger(HttpServerRestChannel.class.getName()).log(Level.WARNING, "HttpServerRestChannel.sendResponse failed.", e);
             sendFailure = e;
         } finally {
             if (out != null) {
                 try {
                     out.close();
                 } catch (IOException e) {
-                    //ignore
+                    Logger.getLogger(HttpServerRestChannel.class.getName()).log(Level.WARNING, "Failed to close a resource in HttpServerRestChannel.", e);
                 }
             }
             latch.countDown();

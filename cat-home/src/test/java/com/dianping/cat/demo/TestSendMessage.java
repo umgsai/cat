@@ -28,6 +28,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContextHelper;
 import com.dianping.cat.message.spi.DefaultMessageTree;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TestSendMessage {
 
 	@Test
@@ -41,6 +44,7 @@ public class TestSendMessage {
 
 				tree.setDomain("rs-mapi-web");
 			} catch (Exception e) {
+				log.warn("TestSendMessage.sendException failed.", e);
 				t.setStatus(Transaction.SUCCESS);
 				Cat.logError(e);
 				throw e;
@@ -470,6 +474,7 @@ public class TestSendMessage {
 				trace.addData("errorTrace");
 				t.setStatus("Fail");
 			} catch (Exception e) {
+				log.warn("TestSendMessage.sendTraceInfo failed.", e);
 				t.setStatus(Transaction.SUCCESS);
 				Cat.logError(e);
 				throw e;

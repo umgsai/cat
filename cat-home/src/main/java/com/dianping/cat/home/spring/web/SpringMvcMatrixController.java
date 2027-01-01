@@ -34,7 +34,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import lombok.AccessLevel;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Controller
 public class SpringMvcMatrixController {
 	private final SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd");
@@ -134,6 +136,7 @@ public class SpringMvcMatrixController {
 			try {
 				result = value.length() == 10 ? hourlyFormat.parse(value).getTime() : dayFormat.parse(value).getTime();
 			} catch (ParseException e) {
+				log.warn("SpringMvcMatrixController.date failed.", e);
 				result = currentHour;
 			}
 		}
@@ -146,7 +149,7 @@ public class SpringMvcMatrixController {
 			try {
 				return value.length() == 10 ? hourlyFormat.parse(value) : dayFormat.parse(value);
 			} catch (ParseException e) {
-				// ignore invalid date and fall back to the same default as old MVC.
+				log.warn("SpringMvcMatrixController.dateParameter failed.", e);
 			}
 		}
 		return TimeHelper.getCurrentDay(-1);
@@ -212,6 +215,7 @@ public class SpringMvcMatrixController {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
+				log.warn("Invalid integer parameter, using the default value.", e);
 				return defaultValue;
 			}
 		}
@@ -295,7 +299,7 @@ public class SpringMvcMatrixController {
 					return dayFormat.parse(value);
 				}
 			} catch (ParseException e) {
-				// ignore invalid custom date.
+				log.warn("SpringMvcMatrixController.parseCustomDate failed.", e);
 			}
 		}
 		return null;

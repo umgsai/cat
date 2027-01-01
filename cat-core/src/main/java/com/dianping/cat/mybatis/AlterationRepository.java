@@ -29,6 +29,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
+			log.warn("AlterationRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for Alteration.", e);
 		}
 	}
@@ -43,6 +44,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 		try {
 			return mapper.findByTypeDruation(record);
 		} catch (Exception e) {
+			log.warn("AlterationRepository.findByTypeDruation failed.", e);
 			throw new IllegalStateException("Error when executing findByTypeDruation for Alteration.", e);
 		}
 	}
@@ -59,6 +61,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 		try {
 			return mapper.findByDtdh(record);
 		} catch (Exception e) {
+			log.warn("AlterationRepository.findByDtdh failed.", e);
 			throw new IllegalStateException("Error when executing findByDtdh for Alteration.", e);
 		}
 	}
@@ -76,6 +79,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 		try {
 			return mapper.findByDtdhTypes(record);
 		} catch (Exception e) {
+			log.warn("AlterationRepository.findByDtdhTypes failed.", e);
 			throw new IllegalStateException("Error when executing findByDtdhTypes for Alteration.", e);
 		}
 	}
@@ -90,6 +94,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 		try {
 			return mapper.findByDomainAndTime(record);
 		} catch (Exception e) {
+			log.warn("AlterationRepository.findByDomainAndTime failed.", e);
 			throw new IllegalStateException("Error when executing findByDomainAndTime for Alteration.", e);
 		}
 	}
@@ -104,8 +109,10 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in AlterationRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("AlterationRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for Alteration.", e);
 		}
 	}
@@ -116,6 +123,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
+			log.warn("AlterationRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for Alteration.", e);
 		}
 	}
@@ -126,6 +134,7 @@ public class AlterationRepository extends SpringBackedRepositorySupport<Alterati
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("AlterationRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for Alteration.", e);
 		}
 	}

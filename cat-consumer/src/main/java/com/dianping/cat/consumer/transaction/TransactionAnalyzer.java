@@ -57,7 +57,9 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + TransactionAnalyzer.ID)
 @Scope("prototype")
 public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionReport> {
@@ -132,6 +134,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 					visitor.visitTransactionReport(transactionReport);
 					tran.success();
 				} catch (Exception e) {
+					log.warn("TransactionAnalyzer.cleanUpReports failed.", e);
 					try {
 						TransactionReport transactionReport = transactionReportManager.getHourlyReport(startTime, domain, false);
 
@@ -139,6 +142,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 						visitor.visitTransactionReport(transactionReport);
 						tran.success();
 					} catch (Exception re) {
+						log.warn("TransactionAnalyzer.cleanUpReports failed.", re);
 						Cat.logError(re);
 						tran.setStatus(e);
 					}
@@ -148,6 +152,7 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 			}
 			t.success();
 		} catch (Exception e) {
+			log.warn("TransactionAnalyzer.cleanUpReports failed.", e);
 			Cat.logError(e);
 		} finally {
 			t.complete();
@@ -311,10 +316,12 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 		try {
 			report = queryReport(domain);
 		} catch (Exception e) {
+			log.warn("TransactionAnalyzer.getReport failed.", e);
 			try {
 				report = queryReport(domain);
 				// for concurrent modify exception
 			} catch (ConcurrentModificationException ce) {
+				log.warn("TransactionAnalyzer.getReport failed.", ce);
 				Cat.logEvent("ConcurrentModificationException", domain, Event.SUCCESS, null);
 				report = new TransactionReport(domain);
 			}

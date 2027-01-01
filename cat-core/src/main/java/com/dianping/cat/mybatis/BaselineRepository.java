@@ -27,6 +27,7 @@ public class BaselineRepository extends SpringBackedRepositorySupport<BaselineMa
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
+			log.warn("BaselineRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for Baseline.", e);
 		}
 	}
@@ -41,8 +42,10 @@ public class BaselineRepository extends SpringBackedRepositorySupport<BaselineMa
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in BaselineRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("BaselineRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for Baseline.", e);
 		}
 	}
@@ -59,8 +62,10 @@ public class BaselineRepository extends SpringBackedRepositorySupport<BaselineMa
 
 			return requireFound(result, "findByReportNameKeyTime", record.toString());
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in BaselineRepository.findByReportNameKeyTime.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("BaselineRepository.findByReportNameKeyTime failed.", e);
 			throw new IllegalStateException("Error when executing findByReportNameKeyTime for Baseline.", e);
 		}
 	}
@@ -71,6 +76,7 @@ public class BaselineRepository extends SpringBackedRepositorySupport<BaselineMa
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
+			log.warn("BaselineRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for Baseline.", e);
 		}
 	}
@@ -81,6 +87,7 @@ public class BaselineRepository extends SpringBackedRepositorySupport<BaselineMa
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("BaselineRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for Baseline.", e);
 		}
 	}

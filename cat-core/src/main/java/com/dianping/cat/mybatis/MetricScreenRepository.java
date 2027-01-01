@@ -29,6 +29,7 @@ public class MetricScreenRepository extends SpringBackedRepositorySupport<Metric
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
+			log.warn("MetricScreenRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for MetricScreen.", e);
 		}
 	}
@@ -39,6 +40,7 @@ public class MetricScreenRepository extends SpringBackedRepositorySupport<Metric
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByName(proto));
 		} catch (Exception e) {
+			log.warn("MetricScreenRepository.deleteByName failed.", e);
 			throw new IllegalStateException("Error when executing deleteByName for MetricScreen.", e);
 		}
 	}
@@ -49,6 +51,7 @@ public class MetricScreenRepository extends SpringBackedRepositorySupport<Metric
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByNameGraph(proto));
 		} catch (Exception e) {
+			log.warn("MetricScreenRepository.deleteByNameGraph failed.", e);
 			throw new IllegalStateException("Error when executing deleteByNameGraph for MetricScreen.", e);
 		}
 	}
@@ -60,6 +63,7 @@ public class MetricScreenRepository extends SpringBackedRepositorySupport<Metric
 		try {
 			return mapper.findAll(record);
 		} catch (Exception e) {
+			log.warn("MetricScreenRepository.findAll failed.", e);
 			throw new IllegalStateException("Error when executing findAll for MetricScreen.", e);
 		}
 	}
@@ -72,6 +76,7 @@ public class MetricScreenRepository extends SpringBackedRepositorySupport<Metric
 		try {
 			return mapper.findByName(record);
 		} catch (Exception e) {
+			log.warn("MetricScreenRepository.findByName failed.", e);
 			throw new IllegalStateException("Error when executing findByName for MetricScreen.", e);
 		}
 	}
@@ -86,8 +91,10 @@ public class MetricScreenRepository extends SpringBackedRepositorySupport<Metric
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in MetricScreenRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("MetricScreenRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for MetricScreen.", e);
 		}
 	}
@@ -103,8 +110,10 @@ public class MetricScreenRepository extends SpringBackedRepositorySupport<Metric
 
 			return requireFound(result, "findByNameGraph", record.toString());
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in MetricScreenRepository.findByNameGraph.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("MetricScreenRepository.findByNameGraph failed.", e);
 			throw new IllegalStateException("Error when executing findByNameGraph for MetricScreen.", e);
 		}
 	}
@@ -115,6 +124,7 @@ public class MetricScreenRepository extends SpringBackedRepositorySupport<Metric
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
+			log.warn("MetricScreenRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for MetricScreen.", e);
 		}
 	}
@@ -125,6 +135,7 @@ public class MetricScreenRepository extends SpringBackedRepositorySupport<Metric
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).insertOrUpdateByNameGraph(proto));
 		} catch (Exception e) {
+			log.warn("MetricScreenRepository.insertOrUpdateByNameGraph failed.", e);
 			throw new IllegalStateException("Error when executing insertOrUpdateByNameGraph for MetricScreen.", e);
 		}
 	}
@@ -135,6 +146,7 @@ public class MetricScreenRepository extends SpringBackedRepositorySupport<Metric
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("MetricScreenRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for MetricScreen.", e);
 		}
 	}

@@ -16,6 +16,8 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * <p>Class: OkHttpClientPluginTemplate</p>
@@ -44,12 +46,16 @@ public abstract class OkHttpClientPluginTemplate extends ClientPluginTemplate<Ma
         boolean result = true;
         try{
             result = Entered.get().compareAndSet(false, true);
-        }catch(Throwable t){}
+        }catch(Throwable t){
+            Logger.getLogger(OkHttpClientPluginTemplate.class.getName()).log(Level.WARNING, "OkHttpClientPluginTemplate.doAround failed.", t);
+        }
         if(result){
             obj = super.doAround(pjp);
             try{
                 Entered.get().set(false);
-            }catch(Throwable tt){}
+            }catch(Throwable tt){
+                Logger.getLogger(OkHttpClientPluginTemplate.class.getName()).log(Level.WARNING, "OkHttpClientPluginTemplate.doAround failed.", tt);
+            }
         }else{
             obj = pjp.proceed();
         }
@@ -70,7 +76,7 @@ public abstract class OkHttpClientPluginTemplate extends ClientPluginTemplate<Ma
                 Transaction t = logTransaction(headers, new URI(request.url()), request.httpMethod().name().toString());
                 return t;
             } catch (URISyntaxException e) {
-                e.printStackTrace();
+                Logger.getLogger(OkHttpClientPluginTemplate.class.getName()).log(Level.WARNING, "OkHttpClientPluginTemplate.beginLog failed.", e);
             }
             return null;
         }

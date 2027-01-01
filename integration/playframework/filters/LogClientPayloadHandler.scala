@@ -3,6 +3,7 @@ package filters
 import com.dianping.cat.Cat
 import com.dianping.cat.message.internal.DefaultTransaction
 import com.dianping.cat.message.{Message, Transaction}
+import play.api.Logger
 import play.api.mvc.RequestHeader
 
 import scala.collection.immutable.List
@@ -68,8 +69,9 @@ override def handle(context: RequestContext):RequestContext = {
   }
   catch {
     case e:Exception =>
-    Cat.logError(e)
-    t.setStatus(e)
+      Logger.warn("Failed to record the request payload in CAT", e)
+      Cat.logError(e)
+      t.setStatus(e)
   }
   finally {
     customizeUri(t, context.m_request);

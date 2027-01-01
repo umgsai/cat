@@ -45,11 +45,12 @@ import java.io.File;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.ServiceLoader;
+import java.util.concurrent.atomic.AtomicLong;
 
 public class Cat {
+    private static final AtomicLong ERROR_COUNT = new AtomicLong();
     private static MessageProducer producer;
     private static MessageManager manager;
-    private static int errorCount;
     private static final Cat instance = new Cat();
     private static volatile boolean init = false;
     private static volatile boolean enabled = true;
@@ -138,10 +139,8 @@ public class Cat {
     }
 
     private static void errorHandler(Exception e) {
-        if (isEnabled() && errorCount < 3) {
-            errorCount++;
-
-            CatLogger.getInstance().error(e.getMessage(), e);
+        if (isEnabled() && ERROR_COUNT.incrementAndGet() <= 3) {
+            CatLogger.getInstance().error("CAT client API call failed.", e);
         }
     }
 
@@ -188,7 +187,7 @@ public class Cat {
 
                 return clientConfig.getDomain();
             } catch (Exception e) {
-                // ignore
+                errorHandler(e);
             }
         }
         return null;
@@ -586,6 +585,7 @@ public class Cat {
                     }
                     transaction.setStatus(Transaction.SUCCESS);
                 } catch (Exception e) {
+                    errorHandler(e);
                     transaction.setStatus(e);
                 } finally {
                     transaction.complete();

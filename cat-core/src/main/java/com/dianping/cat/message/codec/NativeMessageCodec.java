@@ -41,6 +41,9 @@ import com.dianping.cat.message.spi.MessageTree;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.PooledByteBufAllocator;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class NativeMessageCodec implements MessageCodec {
 
 	public static final String ID = "NT1"; // native message tree version 1
@@ -123,6 +126,7 @@ public class NativeMessageCodec implements MessageCodec {
 
 			return buf;
 		} catch (RuntimeException e) {
+			log.warn("NativeMessageCodec.encode failed.", e);
 			buf.release();
 
 			throw e;

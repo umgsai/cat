@@ -525,6 +525,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 				try {
 					return new String(ba, 0, index, "utf-8");
 				} catch (UnsupportedEncodingException e) {
+					log.warn("BufferHelper.read failed.", e);
 					return new String(ba, 0, index);
 				}
 			}
@@ -556,6 +557,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 			try {
 				data = str.getBytes("utf-8");
 			} catch (UnsupportedEncodingException e) {
+				log.warn("BufferHelper.writeRaw failed.", e);
 				data = str.getBytes();
 			}
 
@@ -621,6 +623,7 @@ public class PlainTextMessageCodec implements MessageCodec {
 					baseline = format.parse(date).getTime();
 					map.put(date, baseline);
 				} catch (ParseException e) {
+					log.warn("SimpleDateFormat failed in DateHelper.parse.", e);
 					return -1;
 				}
 			}

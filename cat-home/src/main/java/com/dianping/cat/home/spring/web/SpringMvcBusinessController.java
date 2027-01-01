@@ -41,7 +41,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import lombok.AccessLevel;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Controller
 public class SpringMvcBusinessController {
 	@Setter(AccessLevel.PACKAGE)
@@ -334,6 +336,7 @@ public class SpringMvcBusinessController {
 			try {
 				return Double.parseDouble(value);
 			} catch (NumberFormatException e) {
+				log.warn("SpringMvcBusinessController.doubleParameter failed.", e);
 				return defaultValue;
 			}
 		}

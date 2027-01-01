@@ -32,6 +32,9 @@ import com.dianping.cat.home.heavy.entity.HeavySql;
 import com.dianping.cat.home.heavy.entity.Service;
 import com.dianping.cat.home.heavy.entity.Url;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultSaxParser extends DefaultHandler {
 
    private DefaultLinker linker = new DefaultLinker(true);
@@ -70,6 +73,7 @@ public class DefaultSaxParser extends DefaultHandler {
          factory.newSAXParser().parse(is, handler);
          return (T) handler.getEntity();
       } catch (ParserConfigurationException e) {
+         log.warn("Unable to configure the XML parser.", e);
          throw new IllegalStateException("Unable to get SAX parser instance!", e);
       }
    }
@@ -339,6 +343,7 @@ public class DefaultSaxParser extends DefaultHandler {
       try {
          return new java.text.SimpleDateFormat(format).parse(str);
       } catch (java.text.ParseException e) {
+         log.warn("Unable to parse the date.", e);
          throw new RuntimeException(String.format("Unable to parse date(%s) in format(%s)!", str, format), e);
       }
    }

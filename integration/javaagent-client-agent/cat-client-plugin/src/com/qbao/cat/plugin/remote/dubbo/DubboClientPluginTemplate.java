@@ -18,6 +18,9 @@ import com.dianping.cat.message.Transaction;
 import com.qbao.cat.plugin.CatPluginConstants;
 import com.qbao.cat.plugin.remote.ClientPluginTemplate;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 /**
  * @author andersen
  *
@@ -45,12 +48,16 @@ public abstract class DubboClientPluginTemplate extends ClientPluginTemplate<Rpc
 		boolean result = true;
 		try{
 			result = Entered.get().compareAndSet(false, true);
-		}catch(Throwable t){}
+		}catch(Throwable t){
+			Logger.getLogger(DubboClientPluginTemplate.class.getName()).log(Level.WARNING, "DubboClientPluginTemplate.doAround failed.", t);
+		}
 		if(result){
 			obj = super.doAround(pjp);
 			try{
 				Entered.get().set(false);
-			}catch(Throwable tt){}
+			}catch(Throwable tt){
+				Logger.getLogger(DubboClientPluginTemplate.class.getName()).log(Level.WARNING, "DubboClientPluginTemplate.doAround failed.", tt);
+			}
 		}else{
 			obj = pjp.proceed();
 		}

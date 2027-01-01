@@ -28,6 +28,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.dianping.cat.log.CatLogger;
+
 public class Urls {
     public static UrlIO forIO() {
         return new UrlIO();
@@ -61,6 +63,7 @@ public class Urls {
             try {
                 conn = URI.create(url.replace(" ", "%20")).toURL().openConnection();
             } catch (IllegalArgumentException e) {
+                CatLogger.getInstance().warn("UrlIO.openStream failed.", e);
                 throw new MalformedURLException(e.getMessage());
             }
 

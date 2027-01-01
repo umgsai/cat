@@ -60,8 +60,9 @@ public class ApplicationEnvironment {
                     return version;
                 }
             }
-        } catch (IOException ignored) {
+        } catch (IOException failure) {
             // IDE classpaths may lack the filtered resource.
+            CatLogger.getInstance().warn("ApplicationEnvironment.loadClientVersion failed.", failure);
         }
         return Cat.UNKNOWN;
     }
@@ -83,6 +84,7 @@ public class ApplicationEnvironment {
 
             cell = pro.getProperty("cell");
         } catch (Exception e) {
+            CatLogger.getInstance().warn("Failed to initialize ApplicationEnvironment.", e);
             env = Cat.UNKNOWN;
             cell = "";
         }
@@ -126,12 +128,14 @@ public class ApplicationEnvironment {
                     return appName;
                 }
             }
-        } catch (Exception ignored) {
+        } catch (Exception failure) {
+            CatLogger.getInstance().warn("ApplicationEnvironment.loadAppName failed.", failure);
         } finally {
             if (in != null) {
                 try {
                     in.close();
-                } catch (Exception ignored) {
+                } catch (Exception failure) {
+                    CatLogger.getInstance().warn("Failed to close a resource in ApplicationEnvironment.", failure);
                 }
             }
         }
@@ -204,8 +208,9 @@ public class ApplicationEnvironment {
                         && uri.getPort() > 0 && uri.getPort() <= 65535) {
                     addresses.add(uri);
                 }
-            } catch (IllegalArgumentException ignored) {
+            } catch (IllegalArgumentException failure) {
                 // A malformed entry must not hide the other servers in the same response.
+                CatLogger.getInstance().warn("ApplicationEnvironment.parseRouters failed.", failure);
             }
         }
         return addresses;

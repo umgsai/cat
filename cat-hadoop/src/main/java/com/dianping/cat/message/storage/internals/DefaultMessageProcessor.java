@@ -43,7 +43,9 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class DefaultMessageProcessor implements MessageProcessor, MessageFinder {
 	@Setter
 	private BlockDumperManager blockDumperManager;
@@ -133,6 +135,7 @@ public class DefaultMessageProcessor implements MessageProcessor, MessageFinder 
 
 			block.pack(id, buffer);
 		} catch (Exception e) {
+			log.warn("DefaultMessageProcessor.processMessage failed.", e);
 			Cat.logError(e);
 		} finally {
 			ReferenceCountUtil.release(buffer);
@@ -160,7 +163,7 @@ public class DefaultMessageProcessor implements MessageProcessor, MessageFinder 
 				}
 			}
 		} catch (InterruptedException e) {
-			// ignore it
+			log.warn("DefaultMessageProcessor.run interrupted.", e);
 		}
 
 
@@ -170,7 +173,7 @@ public class DefaultMessageProcessor implements MessageProcessor, MessageFinder 
 
 				dumper.dump(block);
 			} catch (IOException e) {
-				// ignore it
+				log.warn("finish failed in DefaultMessageProcessor.run.", e);
 			}
 		}
 
@@ -185,7 +188,7 @@ public class DefaultMessageProcessor implements MessageProcessor, MessageFinder 
 		try {
 			latch.await();
 		} catch (InterruptedException e) {
-			// ignore it
+			log.warn("DefaultMessageProcessor.shutdown interrupted.", e);
 		}
 	}
 }

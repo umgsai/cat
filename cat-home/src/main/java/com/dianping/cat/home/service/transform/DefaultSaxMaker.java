@@ -11,6 +11,9 @@ import org.xml.sax.Attributes;
 import com.dianping.cat.home.service.entity.Domain;
 import com.dianping.cat.home.service.entity.ServiceReport;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultSaxMaker implements IMaker<Attributes> {
 
    @Override
@@ -74,6 +77,7 @@ public class DefaultSaxMaker implements IMaker<Attributes> {
       try {
          return new java.text.SimpleDateFormat(format).parse(str);
       } catch (java.text.ParseException e) {
+         log.warn("Unable to parse the date.", e);
          throw new RuntimeException(String.format("Unable to parse date(%s) in format(%s)!", str, format), e);
       }
    }

@@ -35,7 +35,7 @@ namespace CatClientTest.PerformanceTest
             }
             catch (Exception ex)
             {
-                Console.WriteLine("*** We have app-level exception: " + ex);
+                System.Console.Error.WriteLine("[WARN] ForkedTransactionPerformanceTest failed: {0}", ex);
                 throw ex;
             }
         }

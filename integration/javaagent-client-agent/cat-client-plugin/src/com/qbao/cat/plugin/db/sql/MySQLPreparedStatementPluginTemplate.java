@@ -17,6 +17,9 @@ import com.mysql.jdbc.ConnectionImpl;
 import com.mysql.jdbc.PreparedStatement;
 import com.qbao.cat.plugin.DefaultPluginTemplate;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 /**
  * 说明：
  * 1. 本plugin只针对用PreparedStatement执行sql的情况，pointcut表达式中如果埋到其它类中则无效
@@ -39,6 +42,7 @@ public abstract class MySQLPreparedStatementPluginTemplate extends DefaultPlugin
 				effective = false;
 			}
 		} catch (Exception e) {
+			Logger.getLogger(MySQLPreparedStatementPluginTemplate.class.getName()).log(Level.WARNING, "Failed to initialize MySQLPreparedStatementPluginTemplate.", e);
 			effective = false;
 		}
 	}
@@ -75,6 +79,7 @@ public abstract class MySQLPreparedStatementPluginTemplate extends DefaultPlugin
 				return null;
 			}
 		}catch (Exception e1) {
+			Logger.getLogger(MySQLPreparedStatementPluginTemplate.class.getName()).log(Level.WARNING, "MySQLPreparedStatementPluginTemplate.beginLog failed.", e1);
 			return null;
 		}
 		

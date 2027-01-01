@@ -275,6 +275,7 @@ async function loadDashboard() {
     dashboard.value = data
     domainInput.value = data.domain || ''
   } catch (error) {
+    console.warn('Unable to load ReportHomeView data.', error)
     loadError.value = `Dashboard 数据加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     loading.value = false

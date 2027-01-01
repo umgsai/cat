@@ -38,10 +38,12 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.helper.TimeHelper;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
 	* Supports up to 64K tokens mapping from <code>String</code> to <code>int</code>, or reverse by local file system.
 	*/
+@Slf4j
 public class HdfsTokenMapping implements TokenMapping {
 	private static final int BLOCK_SIZE = 32 * 1024;
 
@@ -70,6 +72,7 @@ public class HdfsTokenMapping implements TokenMapping {
 		try {
 			file.close();
 		} catch (IOException e) {
+			log.warn("Failed to close a resource in HdfsTokenMapping.", e);
 			Cat.logError(e);
 		}
 

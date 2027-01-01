@@ -37,10 +37,12 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.helper.TimeHelper;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
 /**
 	* Supports up to 64K tokens mapping from <code>String</code> to <code>int</code>, or reverse by local file system.
 	*/
+@Slf4j
 public class LocalTokenMapping implements TokenMapping {
 	private static final int BLOCK_SIZE = 32 * 1024;
 
@@ -73,12 +75,14 @@ public class LocalTokenMapping implements TokenMapping {
 		try {
 			flush();
 		} catch (IOException e) {
+			log.warn("Failed to close a resource in LocalTokenMapping.", e);
 			Cat.logError(e);
 		}
 
 		try {
 			file.close();
 		} catch (IOException e) {
+			log.warn("Failed to close a resource in LocalTokenMapping.", e);
 			Cat.logError(e);
 		}
 
@@ -183,6 +187,7 @@ public class LocalTokenMapping implements TokenMapping {
 		try {
 			loadBlocks();
 		} catch (IOException | RuntimeException e) {
+			log.warn("LocalTokenMapping.open failed.", e);
 			close();
 			throw e;
 		}

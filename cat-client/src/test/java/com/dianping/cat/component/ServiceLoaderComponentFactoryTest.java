@@ -5,6 +5,9 @@ import org.junit.Test;
 
 import com.dianping.cat.component.factory.ServiceLoaderComponentFactory;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class ServiceLoaderComponentFactoryTest {
 	@Test
 	public void testLookup() {
@@ -21,7 +24,7 @@ public class ServiceLoaderComponentFactoryTest {
 
 			Assert.fail("Should catch ComponentException");
 		} catch (ComponentException e) {
-			// expected
+			log.warn("Expected exception in ServiceLoaderComponentFactoryTest.testLookup.", e);
 		}
 	}
 

@@ -32,6 +32,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.support.Threads;
 import com.dianping.cat.support.Threads.Task;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class PerformanceTest {
 	private AtomicLong allTime = new AtomicLong();
 
@@ -170,7 +173,7 @@ public class PerformanceTest {
 					}
 				}
 			} catch (Exception e) {
-				e.printStackTrace();
+				log.warn("get failed in TestThread.run.", e);
 			} finally {
 				latch.countDown();
 			}

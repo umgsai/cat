@@ -33,6 +33,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import com.dianping.cat.log.CatLogger;
+
 public class DefaultTransaction extends AbstractMessage implements Transaction {
     private long durationInMicro = -1; // must be less than 0
     private long durationStart;
@@ -87,7 +89,7 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
                 }
             }
         } catch (Exception e) {
-            // ignore
+            CatLogger.getInstance().warn("DefaultTransaction.complete failed.", e);
         }
     }
 
@@ -192,6 +194,7 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 
             return value.incrementAndGet() <= 60;
         } catch (Exception e) {
+            CatLogger.getInstance().warn("DefaultTransaction.recordProblem failed.", e);
             return false;
         }
     }

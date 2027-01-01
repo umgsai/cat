@@ -39,6 +39,9 @@ import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class JsonBuilder {
 
@@ -81,6 +84,7 @@ public class JsonBuilder {
 				Date date = format.parse(json.getAsString());
 				return new Timestamp(date.getTime());
 			} catch (ParseException e) {
+				log.warn("TimestampTypeAdapter.deserialize failed.", e);
 				throw new JsonParseException(e);
 			}
 		}

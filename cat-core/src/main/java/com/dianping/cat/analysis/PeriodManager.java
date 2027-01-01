@@ -106,6 +106,7 @@ public class PeriodManager implements Task {
 			try {
 				Thread.sleep(1000L);
 			} catch (InterruptedException e) {
+				log.warn("PeriodManager.run interrupted.", e);
 				break;
 			}
 		}

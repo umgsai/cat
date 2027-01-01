@@ -140,7 +140,10 @@ const submit = async () => {
     return
   }
 
-  const valid = await formRef.value.validate().catch(() => false)
+  const valid = await formRef.value.validate().catch((error: unknown) => {
+    console.warn('Login form validation failed.', error instanceof Error ? error : 'Invalid form fields')
+    return false
+  })
 
   if (!valid) {
     return

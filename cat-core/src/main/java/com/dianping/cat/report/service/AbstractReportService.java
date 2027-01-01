@@ -182,6 +182,7 @@ public abstract class AbstractReportService<T> implements ReportService<T> {
 				monthlyReportContentRepository.deleteByPK(reportContent);
 			}
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in AbstractReportService.insertMonthlyReport.", e);
 		} catch (Exception e) {
 			log.error("Unable to clear existing monthly report, domain={}, name={}, period={}.", report.getDomain(),
 					report.getName(), report.getPeriod(), e);
@@ -222,6 +223,7 @@ public abstract class AbstractReportService<T> implements ReportService<T> {
 				weeklyReportRepository.deleteReportByDomainNamePeriod(report);
 			}
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in AbstractReportService.insertWeeklyReport.", e);
 		} catch (Exception e) {
 			log.error("Unable to clear existing weekly report, domain={}, name={}, period={}.", report.getDomain(),
 					report.getName(), report.getPeriod(), e);

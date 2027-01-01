@@ -26,6 +26,9 @@ import java.util.Date;
 
 import org.junit.Test;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class ExternalErrorTest {
 
 	@Test
@@ -48,7 +51,7 @@ public class ExternalErrorTest {
 				}
 				Thread.sleep(100);
 			} catch (Exception e) {
-				e.printStackTrace();
+				log.warn("ExternalErrorTest.testSendError failed.", e);
 			}
 		}
 	}

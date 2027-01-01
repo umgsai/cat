@@ -32,6 +32,9 @@ import com.dianping.cat.consumer.transaction.model.entity.Machine;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionReport;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DisplayTypes {
 
 	private Set<String> ips = new HashSet<String>();
@@ -139,6 +142,7 @@ public class DisplayTypes {
 			try {
 				return URLEncoder.encode(type, "utf-8");
 			} catch (Exception e) {
+				log.warn("TransactionTypeModel.getType failed.", e);
 				return type;
 			}
 		}

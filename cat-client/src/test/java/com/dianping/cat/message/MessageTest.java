@@ -25,6 +25,9 @@ import com.dianping.cat.message.context.TraceContextHelper;
 import com.dianping.cat.message.internal.DefaultForkedTransaction;
 import com.dianping.cat.message.internal.DefaultTransaction;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class MessageTest extends CatClientTestSupport {
 	private static AtomicInteger index = new AtomicInteger();
 
@@ -226,7 +229,7 @@ public class MessageTest extends CatClientTestSupport {
 					t.success();
 					t.complete();
 				} catch (InterruptedException e) {
-					// ignore it
+					log.warn("MessageTest.run interrupted.", e);
 				} finally {
 					forked.close();
 				}
@@ -366,7 +369,7 @@ public class MessageTest extends CatClientTestSupport {
 							try {
 								latch0.await();
 							} catch (InterruptedException e) {
-								// ignore it
+								log.warn("MessageTest.run interrupted.", e);
 							}
 
 							t.success();
@@ -452,7 +455,7 @@ public class MessageTest extends CatClientTestSupport {
 							try {
 								latch0.await();
 							} catch (InterruptedException e) {
-								// ignore it
+								log.warn("MessageTest.run interrupted.", e);
 							}
 
 							t.success();

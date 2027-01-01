@@ -54,11 +54,11 @@
 	<jsp:include page="../common/navbar.jsp" />
 	<div class="main-container" id="main-container">
 		<script type="text/javascript">
-			try { ace.settings.check('main-container', 'fixed'); } catch(e) {}
+			try { ace.settings.check('main-container', 'fixed'); } catch (e) { console.warn('Failed to restore main-container fixed setting.', e); }
 		</script>
 		<div id="sidebar" class="sidebar responsive">
 			<script type="text/javascript">
-				try { ace.settings.check('sidebar', 'fixed'); } catch(e) {}
+				try { ace.settings.check('sidebar', 'fixed'); } catch (e) { console.warn('Failed to restore sidebar fixed setting.', e); }
 			</script>
 			<ul class="nav nav-list" style="top: 0px;">
 				<li id="indexButton" class="${docName eq 'index' ? 'active' : ''}">
@@ -94,7 +94,7 @@
 				<i class="ace-icon fa fa-angle-double-left" data-icon1="ace-icon fa fa-angle-double-left" data-icon2="ace-icon fa fa-angle-double-right"></i>
 			</div>
 			<script type="text/javascript">
-				try { ace.settings.check('sidebar', 'collapsed'); } catch(e) {}
+				try { ace.settings.check('sidebar', 'collapsed'); } catch (e) { console.warn('Failed to restore sidebar collapsed setting.', e); }
 			</script>
 		</div>
 		<div class="main-content">

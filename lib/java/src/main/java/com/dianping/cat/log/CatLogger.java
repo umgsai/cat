@@ -147,7 +147,8 @@ public class CatLogger {
                 try {
                     writer.close();
                 } catch (IOException e) {
-                    // ignore it
+                    System.err.println("[WARN] Failed to close the previous CAT log file.");
+                    e.printStackTrace(System.err);
                 }
             }
 
@@ -235,7 +236,11 @@ public class CatLogger {
                         writer.flush();
                     }
                 } catch (Exception e) {
-                    console(formatMessage("ERROR", timedMessage + e.toString()));
+                    System.err.println("[ERROR] Failed to write CAT log: " + timedMessage);
+                    e.printStackTrace(System.err);
+                    if (throwable != null) {
+                        throwable.printStackTrace(System.err);
+                    }
                 }
             }
         } finally {

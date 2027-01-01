@@ -101,6 +101,7 @@ public class SpringMvcProjectController {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
+				log.warn("Invalid integer parameter, using the default value.", e);
 				return defaultValue;
 			}
 		}

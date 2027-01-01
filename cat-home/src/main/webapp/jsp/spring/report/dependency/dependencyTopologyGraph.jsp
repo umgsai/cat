@@ -98,7 +98,7 @@
 					nodeWeight:function(weight) { return weight / 5 + defaultWeight; }
 				});
 			} catch (e) {
-				console.log(e);
+				console.warn('Failed to render the dependency graph.', e);
 			}
 			$('#search_go').click(function() {
 				var target = $('#search').val();

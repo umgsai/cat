@@ -32,7 +32,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class HdfsIndexManager {
 
 	@Setter
@@ -72,10 +74,12 @@ public class HdfsIndexManager {
 
 				return readMessage(id, ips);
 			} catch (RuntimeException e) {
+				log.warn("HdfsIndexManager.loadMessage failed.", e);
 				t.setStatus(e);
 				Cat.logError(e);
 				throw e;
 			} catch (Exception e) {
+				log.warn("HdfsIndexManager.loadMessage failed.", e);
 				t.setStatus(e);
 				Cat.logError(e);
 			} finally {
@@ -113,6 +117,7 @@ public class HdfsIndexManager {
 					}
 				}
 			} catch (Exception e) {
+				log.warn("HdfsIndexManager.readMessage failed.", e);
 				Cat.logError(e);
 			}
 		}

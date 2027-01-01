@@ -32,6 +32,9 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionReport;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DisplayNames {
 
 	private List<TransactionNameModel> results = new ArrayList<TransactionNameModel>();
@@ -208,6 +211,7 @@ public class DisplayNames {
 			try {
 				return URLEncoder.encode(id, "utf-8");
 			} catch (Exception e) {
+				log.warn("TransactionNameModel.getName failed.", e);
 				return id;
 			}
 		}

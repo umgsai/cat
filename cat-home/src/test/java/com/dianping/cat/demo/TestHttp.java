@@ -29,6 +29,9 @@ import org.junit.Test;
 import com.dianping.cat.support.Threads;
 import com.dianping.cat.support.Threads.Task;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TestHttp {
 
 	@Test
@@ -76,13 +79,13 @@ public class TestHttp {
 						}
 						System.out.println(" id:" + index + " seq" + i + " length:" + content.length());
 					} catch (Exception e) {
-						e.printStackTrace();
+						log.warn("openConnection failed in SendEvent.run.", e);
 					}
 				}
 
 				Thread.sleep(2000);
 			} catch (Exception e) {
-				e.printStackTrace();
+				log.warn("countDown failed in SendEvent.run.", e);
 			}
 		}
 

@@ -35,7 +35,9 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class LocalMessageBucket implements MessageBucket {
 	public static final String ID = "local";
 
@@ -99,6 +101,7 @@ public class LocalMessageBucket implements MessageBucket {
 				return null;
 			}
 		} catch (EOFException e) {
+			log.warn("End of input in LocalMessageBucket.findByIndex.", e);
 			return null;
 		} finally {
 			reader.close();

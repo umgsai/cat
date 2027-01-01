@@ -75,6 +75,7 @@ public enum NetworkInterfaceManager {
 		try {
 			return InetAddress.getLocalHost().getHostName();
 		} catch (UnknownHostException e) {
+			log.warn("NetworkInterfaceManager.getLocalHostName failed.", e);
 			return local.getHostName();
 		}
 	}
@@ -116,11 +117,11 @@ public enum NetworkInterfaceManager {
 				}
 				local = findValidateIp(addresses);
 			} catch (Exception e) {
-				// ignore
+				log.warn("isUp failed in NetworkInterfaceManager.load.", e);
 			}
 			this.local = local;
 		} catch (SocketException e) {
-			// ignore it
+			log.warn("list failed in NetworkInterfaceManager.load.", e);
 		}
 	}
 }

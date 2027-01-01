@@ -84,7 +84,7 @@
 							</tr>
 						</table>
 						<script type="text/javascript">
-							try { ace.settings.check('breadcrumbs', 'fixed'); } catch(e) {}
+							try { ace.settings.check('breadcrumbs', 'fixed'); } catch (e) { console.warn('Failed to restore breadcrumbs fixed setting.', e); }
 						</script>
 					</div>
 					<ul class="nav nav-tabs statistics-tabs">

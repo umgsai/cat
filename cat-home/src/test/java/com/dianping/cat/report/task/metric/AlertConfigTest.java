@@ -36,6 +36,9 @@ import com.dianping.cat.alarm.spi.rule.DataCheckEntity;
 import com.dianping.cat.alarm.spi.rule.DataChecker;
 import com.dianping.cat.alarm.spi.rule.DefaultDataChecker;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class AlertConfigTest {
 
 	private DataChecker checker = new DefaultDataChecker();
@@ -69,6 +72,7 @@ public class AlertConfigTest {
 			String content = new String(this.getClass().getResourceAsStream(path).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
 			return DefaultSaxParser.parse(content);
 		} catch (Exception ex) {
+			log.warn("AlertConfigTest.buildMonitorRuleFromFile failed.", ex);
 			Cat.logError(ex);
 			return null;
 		}

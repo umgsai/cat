@@ -35,6 +35,8 @@ import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import com.dianping.cat.log.CatLogger;
+
 public class MessageIdFactory {
     private volatile long timestamp = getTimestamp();
     private volatile AtomicInteger index = new AtomicInteger(0);
@@ -61,7 +63,7 @@ public class MessageIdFactory {
             saveMark();
             markFile.close();
         } catch (Exception e) {
-            // ignore it
+            CatLogger.getInstance().warn("Failed to close a resource in MessageIdFactory.", e);
         }
     }
 
@@ -73,6 +75,7 @@ public class MessageIdFactory {
             try {
                 success = mark.createNewFile();
             } catch (Exception e) {
+                CatLogger.getInstance().warn("MessageIdFactory.createMarkFile failed.", e);
                 success = false;
             }
             if (!success) {
@@ -153,6 +156,7 @@ public class MessageIdFactory {
             RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
             return Integer.valueOf(runtimeMXBean.getName().split("@")[0]);
         } catch (Exception e) {
+            CatLogger.getInstance().warn("MessageIdFactory.getProcessID failed.", e);
             Cat.logError(e);
         }
         return -1;
@@ -210,6 +214,7 @@ public class MessageIdFactory {
                     this.index = new AtomicInteger(0);
                 }
             } catch (Exception e) {
+                CatLogger.getInstance().warn("getLong failed in MessageIdFactory.initialize.", e);
                 retry++;
 
                 if (retry == 1) {
@@ -273,7 +278,7 @@ public class MessageIdFactory {
 
             byteBuffer.force();
         } catch (Throwable e) {
-            // ignore it
+            CatLogger.getInstance().warn("MessageIdFactory.saveMark failed.", e);
         }
     }
 

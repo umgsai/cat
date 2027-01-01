@@ -519,6 +519,7 @@ async function loadReport() {
     thresholds.sqlThreshold = data.sqlThreshold
     thresholds.urlThreshold = data.urlThreshold
   } catch (error) {
+    console.warn('Unable to load ProblemView data.', error)
     loadError.value = `Problem 数据加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     loading.value = false
@@ -702,7 +703,8 @@ function isProblemDetailUrl(href: string) {
     const url = new URL(href, window.location.origin)
 
     return url.pathname.endsWith('/mvc/r/p') && url.searchParams.get('op') === 'detail'
-  } catch {
+  } catch (error) {
+    console.warn('Unable to parse the problem detail link.', error)
     return false
   }
 }
@@ -742,6 +744,7 @@ async function loadThreadInfo(options: { groupName?: string; vueAction: string }
     threadGroupInfo.value = data.groupLevelInfo || null
     threadLevelInfo.value = data.threadLevelInfo || null
   } catch (error) {
+    console.warn('Unable to load thread details.', error)
     threadGroupError.value = `Threads Details 加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     threadGroupLoading.value = false
@@ -781,6 +784,7 @@ async function openProblemDetail(href: string) {
     }
     problemDetailHtml.value = normalizeProblemDetailHtml(await response.text())
   } catch (error) {
+    console.warn('Unable to load problem details.', error)
     problemDetailError.value = `Problem Detail 加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     problemDetailLoading.value = false
@@ -911,6 +915,7 @@ async function toggleGraph(key: string, link: string, event: MouseEvent) {
 
     graphCache.value = { ...graphCache.value, [key]: graph }
   } catch (error) {
+    console.warn('Unable to load the Problem chart.', error)
     graphErrors.value = {
       ...graphErrors.value,
       [key]: `图表数据加载失败: ${error instanceof Error ? error.message : String(error)}`

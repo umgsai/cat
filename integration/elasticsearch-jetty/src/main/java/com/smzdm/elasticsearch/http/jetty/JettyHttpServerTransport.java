@@ -140,6 +140,7 @@ public class JettyHttpServerTransport extends AbstractLifecycleComponent<HttpSer
                     jettyServer = server;
                     lastException.set(null);
                 } catch (BindException e) {
+                    logger.warn("JettyHttpServerTransport.onPortNumber failed.", e);
                     lastException.set(e);
                     return false;
                 } catch (Exception e) {
@@ -159,6 +160,7 @@ public class JettyHttpServerTransport extends AbstractLifecycleComponent<HttpSer
             try {
                 publishAddress = new InetSocketAddress(networkService.resolvePublishHostAddress(publishHost), jettyBoundAddress.getPort());
             } catch (Exception e) {
+                logger.warn("JettyHttpServerTransport.doStart failed.", e);
                 throw new BindTransportException("Failed to resolve publish address", e);
             }
             this.boundAddress = new BoundTransportAddress(new InetSocketTransportAddress(jettyBoundAddress), new InetSocketTransportAddress(publishAddress));
@@ -194,6 +196,7 @@ public class JettyHttpServerTransport extends AbstractLifecycleComponent<HttpSer
             try {
                 jettyServer.stop();
             } catch (Exception ex) {
+                logger.warn("JettyHttpServerTransport.doStop failed.", ex);
                 throw new ElasticsearchException("Cannot stop jetty server", ex);
             }
             jettyServer = null;

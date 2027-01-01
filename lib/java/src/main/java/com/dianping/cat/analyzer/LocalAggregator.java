@@ -27,6 +27,8 @@ import com.dianping.cat.message.spi.MessageTree;
 
 import java.util.List;
 
+import com.dianping.cat.log.CatLogger;
+
 public class LocalAggregator {
 
     public static void aggregate(MessageTree tree) {
@@ -74,6 +76,7 @@ public class LocalAggregator {
                     EventAggregator.getInstance().sendEventData();
                     MetricTagAggregator.getInstance().sendMetricTagData();
                 } catch (Exception ex) {
+                    CatLogger.getInstance().warn("sendTransactionData failed in DataUploader.run.", ex);
                     Cat.logError(ex);
                 }
 
@@ -83,6 +86,7 @@ public class LocalAggregator {
                     try {
                         Thread.sleep(1000 - duration);
                     } catch (InterruptedException e) {
+                        CatLogger.getInstance().warn("DataUploader.run interrupted.", e);
                         break;
                     }
                 }

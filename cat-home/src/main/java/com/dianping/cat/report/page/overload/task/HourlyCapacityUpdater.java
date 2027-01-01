@@ -85,7 +85,7 @@ public class HourlyCapacityUpdater implements CapacityUpdater {
 							overloadRepository.insert(overload);
 
 						} catch (EmptyResultDataAccessException e) {
-							log.warn("Hourly report not found while recording overload report, reportId={}.", reportId);
+							log.warn("Hourly report not found while recording overload report, reportId={}.", reportId, e);
 						} catch (Exception e) {
 							log.error("Unable to record hourly overload report, reportId={}, contentLength={}.",
 							      reportId, contentLength, e);

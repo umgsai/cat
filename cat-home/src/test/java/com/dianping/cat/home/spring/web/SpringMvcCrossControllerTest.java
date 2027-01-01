@@ -29,6 +29,9 @@ import com.dianping.cat.service.ProjectService;
 import org.junit.Assert;
 import org.junit.Test;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class SpringMvcCrossControllerTest {
 	@Test
 	public void shouldBuildMethodQueryInfoFromHourlyReport() {
@@ -91,6 +94,7 @@ public class SpringMvcCrossControllerTest {
 					Assert.assertEquals("20260627", new SimpleDateFormat("yyyyMMdd").format(start));
 					Assert.assertEquals("20260628", new SimpleDateFormat("yyyyMMdd").format(end));
 				} catch (RuntimeException e) {
+					log.warn("SpringMvcCrossControllerTest.queryReport failed.", e);
 					throw e;
 				}
 				return report(domain, start.getTime());

@@ -33,7 +33,10 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
 
+import lombok.extern.slf4j.Slf4j;
+
 // Component
+@Slf4j
 public class ClientTransportManager implements Initializable, LogEnabled, Disposable {
 	// Inject
 	private ConfigureManager configureManager;
@@ -178,7 +181,7 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 
 						endpoints.add(new InetSocketAddress(ip, Integer.parseInt(port)));
 					} catch (Exception e) {
-						// ignore it
+						log.warn("ChannelManager.getEndpoints failed.", e);
 					}
 				}
 			} else {
@@ -245,7 +248,7 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 					TimeUnit.MILLISECONDS.sleep(10);
 				}
 			} catch (InterruptedException e) {
-				// ignore it
+				log.warn("ChannelManager.run interrupted.", e);
 			} finally {
 				latch.countDown();
 			}
@@ -258,7 +261,7 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 			try {
 				latch.await();
 			} catch (InterruptedException e) {
-				// ignore it
+				log.warn("ChannelManager.shutdown interrupted.", e);
 			}
 		}
 	}

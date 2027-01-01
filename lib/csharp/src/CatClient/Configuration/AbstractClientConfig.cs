@@ -105,7 +105,7 @@ namespace Com.Dianping.Cat.Configuration
                     }
                     catch (Exception ex)
                     {
-                        Cat.lastException = ex;
+                        Cat.RecordException(ex);
                         continue;
                     }
 
@@ -120,7 +120,7 @@ namespace Com.Dianping.Cat.Configuration
                 }
             }
             catch (Exception ex)
-            { Cat.lastException = ex; }
+            { Cat.RecordException(ex); }
 
             return servers;
         }

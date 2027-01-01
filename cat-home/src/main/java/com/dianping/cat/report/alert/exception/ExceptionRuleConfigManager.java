@@ -97,7 +97,7 @@ public class ExceptionRuleConfigManager {
 				exceptionRuleConfig = DefaultSaxParser.parse(content);
 			} catch (EmptyResultDataAccessException e) {
 				log.warn("Exception rule config not found in repository, loading default content, configName={}.",
-				      CONFIG_NAME);
+				      CONFIG_NAME, e);
 				try {
 					String content = contentFetcher.getConfigContent(CONFIG_NAME);
 					ConfigDO config = configRepository.createLocal();

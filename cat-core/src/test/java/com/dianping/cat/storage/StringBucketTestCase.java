@@ -31,6 +31,9 @@ import org.junit.Test;
 
 import com.dianping.cat.report.ReportBucket;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public abstract class StringBucketTestCase {
 
 	protected final static int threadNum = 200;// notice: max 9, for creating asc order id bellow
@@ -80,7 +83,7 @@ public abstract class StringBucketTestCase {
 			pool = Executors.newFixedThreadPool(threadNum);
 			bucket = createBucket();
 		} catch (Exception e) {
-			e.printStackTrace();
+			log.warn("StringBucketTestCase.setUp failed.", e);
 		}
 	}
 
@@ -110,7 +113,7 @@ public abstract class StringBucketTestCase {
 						String target = bucket.findById(id);
 						Assert.assertEquals(value, target);
 					} catch (Throwable e) {
-						e.printStackTrace();
+						log.warn("incrementAndGet failed in StringBucketTestCase.run.", e);
 						fail.incrementAndGet();
 					}
 				}
@@ -139,7 +142,7 @@ public abstract class StringBucketTestCase {
 						String target = bucket.findById(id);
 						Assert.assertEquals(value, target);
 					} catch (Throwable e) {
-						e.printStackTrace();
+						log.warn("incrementAndGet failed in StringBucketTestCase.run.", e);
 						fail.incrementAndGet();
 					}
 				}
@@ -168,6 +171,7 @@ public abstract class StringBucketTestCase {
 							fail.incrementAndGet();
 						}
 					} catch (Throwable e) {
+						log.warn("incrementAndGet failed in StringBucketTestCase.run.", e);
 						fail.incrementAndGet();
 					}
 				}

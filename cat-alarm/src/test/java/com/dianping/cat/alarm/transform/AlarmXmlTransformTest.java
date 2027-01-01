@@ -47,6 +47,9 @@ import com.dianping.cat.alarm.sender.entity.Par;
 import com.dianping.cat.alarm.sender.entity.Sender;
 import com.dianping.cat.alarm.sender.entity.SenderConfig;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class AlarmXmlTransformTest {
 
 	private static String resource(String path) throws IOException {
@@ -258,8 +261,9 @@ public class AlarmXmlTransformTest {
 			com.dianping.cat.alarm.policy.transform.DefaultSaxParser.parse("<unknown/>");
 			fail("expected SAXException for unknown root element");
 		} catch (SAXException expected) {
-			// expected
+			log.warn("Expected exception in AlarmXmlTransformTest.testPolicyParserRejectsInvalidDocuments.", expected);
 		} catch (IOException unexpected) {
+			log.warn("AlarmXmlTransformTest.testPolicyParserRejectsInvalidDocuments failed.", unexpected);
 			fail("unexpected IO error: " + unexpected.getMessage());
 		}
 
@@ -268,8 +272,9 @@ public class AlarmXmlTransformTest {
 			      .parse("<alert-policy><type id=\"a\"><group id=\"b\"><unexpected/></group></type></alert-policy>");
 			fail("expected SAXException for unexpected element");
 		} catch (SAXException expected) {
-			// expected
+			log.warn("Expected exception in AlarmXmlTransformTest.testPolicyParserRejectsInvalidDocuments.", expected);
 		} catch (IOException unexpected) {
+			log.warn("AlarmXmlTransformTest.testPolicyParserRejectsInvalidDocuments failed.", unexpected);
 			fail("unexpected IO error: " + unexpected.getMessage());
 		}
 
@@ -277,8 +282,9 @@ public class AlarmXmlTransformTest {
 			com.dianping.cat.alarm.policy.transform.DefaultSaxParser.parse("<alert-policy>");
 			fail("expected SAXException for malformed xml");
 		} catch (SAXException expected) {
-			// expected
+			log.warn("Expected exception in AlarmXmlTransformTest.testPolicyParserRejectsInvalidDocuments.", expected);
 		} catch (IOException unexpected) {
+			log.warn("AlarmXmlTransformTest.testPolicyParserRejectsInvalidDocuments failed.", unexpected);
 			fail("unexpected IO error: " + unexpected.getMessage());
 		}
 	}

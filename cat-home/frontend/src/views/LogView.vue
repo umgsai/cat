@@ -141,6 +141,7 @@ async function loadReport() {
     }
     report.value = await response.json() as LogviewReport
   } catch (error) {
+    console.warn('Unable to load LogView data.', error)
     loadError.value = `Log View 数据加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     loading.value = false
@@ -158,6 +159,7 @@ function decodePathSegment(value: string) {
   try {
     return decodeURIComponent(value)
   } catch (error) {
+    console.warn('Unable to decode the URL component.', error)
     return value
   }
 }
@@ -185,6 +187,7 @@ function installLogViewHandlers() {
           cell.innerHTML = rewriteLogViewHtml(html)
         })
         .catch((error) => {
+          console.warn('Unable to load the linked message tree.', error)
           cell.innerHTML = `<div class="error">${escapeHtml(error instanceof Error ? error.message : String(error))}</div>`
         })
       cell.style.display = 'block'

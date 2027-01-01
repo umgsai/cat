@@ -25,6 +25,8 @@ import java.util.Locale;
 import java.util.Properties;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 
 /**
@@ -91,6 +93,7 @@ public class CatMybatisPlugin implements Interceptor {
             returnObj = invocation.proceed();
             t.setStatus(Transaction.SUCCESS);
         } catch (Exception e) {
+            Logger.getLogger(CatMybatisPlugin.class.getName()).log(Level.WARNING, "CatMybatisPlugin.doFinish failed.", e);
             Cat.logError(e);
             throw e;
         } finally {
@@ -113,6 +116,7 @@ public class CatMybatisPlugin implements Interceptor {
 
             return url;
         } catch (NoSuchFieldException|IllegalAccessException|NullPointerException e) {
+            Logger.getLogger(CatMybatisPlugin.class.getName()).log(Level.WARNING, "CatMybatisPlugin.getSQLDatabaseUrlByStatement failed.", e);
             Cat.logError(e);
         }
 

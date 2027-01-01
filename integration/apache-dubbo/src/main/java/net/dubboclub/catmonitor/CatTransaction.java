@@ -117,6 +117,7 @@ public class CatTransaction implements Filter {
             }
             return result;
         }catch (RuntimeException e){
+            LoggerFactory.getLogger(CatTransaction.class).warn("CatTransaction.invoke failed.", e);
             if (init) {
                 Cat.logError(e);
                 Event event;

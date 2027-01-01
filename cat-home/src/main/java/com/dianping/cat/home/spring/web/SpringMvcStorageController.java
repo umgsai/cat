@@ -61,7 +61,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 import lombok.AccessLevel;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Controller
 public class SpringMvcStorageController {
 	private final SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd");
@@ -265,8 +267,9 @@ public class SpringMvcStorageController {
 		try {
 			results.addAll(alterationRepository.findByTypeDruation(start, end, type));
 		} catch (EmptyResultDataAccessException e) {
-			// ignore it
+			log.warn("No matching record in SpringMvcStorageController.buildAlterations.", e);
 		} catch (Exception e) {
+			log.warn("SpringMvcStorageController.buildAlterations failed.", e);
 			Cat.logError(e);
 		}
 		return results;
@@ -373,6 +376,7 @@ public class SpringMvcStorageController {
 			try {
 				result = value.length() == 10 ? hourlyFormat.parse(value).getTime() : dayFormat.parse(value).getTime();
 			} catch (ParseException e) {
+				log.warn("SpringMvcStorageController.date failed.", e);
 				result = currentHour;
 			}
 		}
@@ -386,6 +390,7 @@ public class SpringMvcStorageController {
 				return value.length() == 10 ? hourlyFormat.parse(value) : dayFormat.parse(value);
 			} catch (ParseException e) {
 				// fall through
+				log.warn("SpringMvcStorageController.dateParameter failed.", e);
 			}
 		}
 		return TimeHelper.getCurrentDay(-1);
@@ -459,6 +464,7 @@ public class SpringMvcStorageController {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
+				log.warn("Invalid integer parameter, using the default value.", e);
 				return defaultValue;
 			}
 		}
@@ -601,7 +607,7 @@ public class SpringMvcStorageController {
 					return dayFormat.parse(value);
 				}
 			} catch (ParseException e) {
-				// ignore invalid custom date
+				log.warn("SpringMvcStorageController.parseCustomDate failed.", e);
 			}
 		}
 		return null;
@@ -620,6 +626,7 @@ public class SpringMvcStorageController {
 		try {
 			return Integer.parseInt(value);
 		} catch (NumberFormatException e) {
+			log.warn("SpringMvcStorageController.parseQueryMinute failed.", e);
 			return 0;
 		}
 	}

@@ -68,7 +68,7 @@ public class RouterConfigService extends AbstractReportService<RouterConfig> {
 				routerConfigs.put(time, Pair.of(config, report.getCreateTime().getTime()));
 				return config;
 			} catch (EmptyResultDataAccessException e) {
-				// ignore
+				log.warn("No matching record in RouterConfigService.queryDailyReport.", e);
 			} catch (Exception e) {
 				log.error("Unable to query daily router config report, domain={}, start={}, end={}.", domain, start,
 				      end, e);
@@ -109,7 +109,7 @@ public class RouterConfigService extends AbstractReportService<RouterConfig> {
 
 			return config;
 		} catch (EmptyResultDataAccessException e) {
-			// ignore
+			log.warn("No matching record in RouterConfigService.queryLastReport.", e);
 		} catch (Exception e) {
 			log.error("Unable to query latest router config report, domain={}.", domain, e);
 			Cat.logError(e);

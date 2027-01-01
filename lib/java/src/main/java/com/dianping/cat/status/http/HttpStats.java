@@ -21,6 +21,8 @@ package com.dianping.cat.status.http;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
+import com.dianping.cat.log.CatLogger;
+
 public class HttpStats {
     private static volatile HttpStats current = null;
     private AtomicInteger httpStatus400Count = new AtomicInteger();
@@ -59,7 +61,7 @@ public class HttpStats {
             httpCount.incrementAndGet();
             httpTimeSum.addAndGet(mills);
         } catch (Exception e) {
-            // ignore
+            CatLogger.getInstance().warn("HttpStats.doRequestStats failed.", e);
         }
     }
 

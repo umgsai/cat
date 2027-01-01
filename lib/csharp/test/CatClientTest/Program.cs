@@ -67,6 +67,7 @@ namespace CatClientTest
             }
             catch (Exception ex)
             {
+                System.Console.Error.WriteLine("[WARN] Program failed: {0}", ex);
                 newOrderTransaction.SetStatus(ex);
             }
             finally
@@ -89,6 +90,7 @@ namespace CatClientTest
             }
             catch (Exception ex)
             {
+                System.Console.Error.WriteLine("[WARN] Program failed: {0}", ex);
                 forkedTran?.SetStatus(ex);
             }
             finally
@@ -112,6 +114,7 @@ namespace CatClientTest
             }
             catch (Exception ex)
             {
+                System.Console.Error.WriteLine("[WARN] Program failed: {0}", ex);
                 paymentTransaction.SetStatus(ex);
             }
             finally
@@ -134,6 +137,7 @@ namespace CatClientTest
             }
             catch (Exception ex)
             {
+                System.Console.Error.WriteLine("[WARN] Program failed: {0}", ex);
                 paymentTransaction.SetStatus(ex);
             }
             finally
@@ -158,6 +162,7 @@ namespace CatClientTest
                 }
                 catch (Exception ex)
                 {
+                    System.Console.Error.WriteLine("[WARN] Program failed: {0}", ex);
                     newOrderTransaction.SetStatus(ex);
                 }
                 finally
@@ -177,6 +182,7 @@ namespace CatClientTest
                 }
                 catch (Exception ex)
                 {
+                    System.Console.Error.WriteLine("[WARN] Program failed: {0}", ex);
                     newOrderTransaction.SetStatus(ex);
                 }
                 finally

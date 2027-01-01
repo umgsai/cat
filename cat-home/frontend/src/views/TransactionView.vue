@@ -410,6 +410,7 @@ async function loadReport() {
     domainInput.value = data.domain || ''
     queryNameInput.value = data.queryName || ''
   } catch (error) {
+    console.warn('Unable to load TransactionView data.', error)
     loadError.value = `Transaction 数据加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     loading.value = false
@@ -604,6 +605,7 @@ async function toggleGraph(key: string, link: string, event: MouseEvent) {
 
     graphCache.value = { ...graphCache.value, [key]: graph }
   } catch (error) {
+    console.warn('Unable to load the Transaction chart.', error)
     graphErrors.value = {
       ...graphErrors.value,
       [key]: `图表数据加载失败: ${error instanceof Error ? error.message : String(error)}`

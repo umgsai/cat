@@ -4,7 +4,7 @@
 <c:set var="contextPath" value="${empty contextPath ? pageContext.request.contextPath : contextPath}" />
 <div id="navbar" class="navbar navbar-default">
 	<script type="text/javascript">
-		try { ace.settings.check('navbar', 'fixed'); } catch(e) {}
+		try { ace.settings.check('navbar', 'fixed'); } catch (e) { console.warn('Failed to restore navbar fixed setting.', e); }
 	</script>
 	<div class="navbar-container" id="navbar-container">
 		<button type="button" class="navbar-toggle menu-toggler pull-left" id="menu-toggler">

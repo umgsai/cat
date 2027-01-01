@@ -29,6 +29,9 @@ import com.dianping.cat.alarm.spi.AlertEntity;
 import com.dianping.cat.alarm.spi.AlertManager;
 import com.dianping.cat.alarm.spi.AlertType;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class SuspendTest extends SpringCatHomeTestSupport {
 
 	@Test
@@ -42,13 +45,14 @@ public class SuspendTest extends SpringCatHomeTestSupport {
 			manager.addAlert(entity);
 			TimeUnit.SECONDS.sleep(1);
 		} catch (Exception ex) {
-
+			log.warn("SuspendTest.test failed.", ex);
 		}
 
 		Assert.assertTrue(manager.isSuspend(entity.getKey(), 1));
 		try {
 			TimeUnit.SECONDS.sleep(65);
 		} catch (InterruptedException e) {
+			log.warn("SuspendTest.test interrupted.", e);
 		}
 
 		Assert.assertFalse(manager.isSuspend(entity.getKey(), 1));

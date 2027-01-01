@@ -42,7 +42,9 @@ import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + EventAnalyzer.ID)
 @Scope("prototype")
 public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
@@ -160,12 +162,14 @@ public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
 					visitor.visitEventReport(report);
 					tran.success();
 				} catch (Exception e) {
+					log.warn("EventAnalyzer.cleanUpReports failed.", e);
 					try {
 						EventReport report = eventReportManager.getHourlyReport(startTime, domain, false);
 
 						visitor.visitEventReport(report);
 						tran.success();
 					} catch (Exception re) {
+						log.warn("EventAnalyzer.cleanUpReports failed.", re);
 						tran.setStatus(re);
 						Cat.logError(re);
 					}
@@ -175,6 +179,7 @@ public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
 			}
 			t.success();
 		} catch (Exception e) {
+			log.warn("EventAnalyzer.cleanUpReports failed.", e);
 			Cat.logError(e);
 		} finally {
 			t.complete();

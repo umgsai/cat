@@ -4,6 +4,9 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.dianping.cat.message.Metric;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public final class DecodedMetric implements Metric {
 	private final long timestamp;
 
@@ -53,8 +56,9 @@ public final class DecodedMetric implements Metric {
 					return new DecodedMetric(timestamp, name, Kind.DURATION, count, 0, duration, tags);
 				}
 			}
-		} catch (NumberFormatException ignored) {
+		} catch (NumberFormatException failure) {
 			// Invalid metrics must not discard the other messages in this transaction.
+			log.warn("DecodedMetric.fromTransaction failed.", failure);
 		}
 		return null;
 	}

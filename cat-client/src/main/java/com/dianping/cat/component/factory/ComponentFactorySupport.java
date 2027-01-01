@@ -9,6 +9,9 @@ import com.dianping.cat.component.ComponentContext.InstantiationStrategy;
 import com.dianping.cat.component.ComponentException;
 import com.dianping.cat.component.lifecycle.Disposable;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public abstract class ComponentFactorySupport implements RoleHintedComponentFactory, Disposable {
 	private Map<ComponentKey, ComponentBuilder<?>> singletonBuilders = new HashMap<>();
 
@@ -155,6 +158,7 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 				try {
 					return implementationClass.getDeclaredConstructor().newInstance();
 				} catch (Exception e) {
+					log.warn("ComponentBuilder.build failed.", e);
 					throw new ComponentException(e, "Error when creating new instance(%s:%s) from %s. %s", role.getName(),
 					      roleHint, implementationClass, e);
 				}
@@ -163,6 +167,7 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 			try {
 				return role.getDeclaredConstructor().newInstance();
 			} catch (Exception e) {
+				log.warn("ComponentBuilder.build failed.", e);
 				throw new ComponentException(e, "Error when creating new instance(%s:%s) from %s. %s", role.getName(),
 				      roleHint, role, e);
 			}

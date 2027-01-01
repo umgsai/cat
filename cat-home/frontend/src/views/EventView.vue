@@ -369,6 +369,7 @@ async function loadReport() {
     report.value = data
     domainInput.value = data.domain || ''
   } catch (error) {
+    console.warn('Unable to load EventView data.', error)
     loadError.value = `Event 数据加载失败: ${error instanceof Error ? error.message : String(error)}`
   } finally {
     loading.value = false
@@ -581,6 +582,7 @@ async function toggleGraph(key: string, link: string, event: MouseEvent) {
 
     graphCache.value = { ...graphCache.value, [key]: graph }
   } catch (error) {
+    console.warn('Unable to load the Event chart.', error)
     graphErrors.value = {
       ...graphErrors.value,
       [key]: `图表数据加载失败: ${error instanceof Error ? error.message : String(error)}`

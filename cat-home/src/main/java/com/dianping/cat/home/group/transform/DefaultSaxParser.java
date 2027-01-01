@@ -29,6 +29,9 @@ import com.dianping.cat.home.group.entity.Domain;
 import com.dianping.cat.home.group.entity.DomainGroup;
 import com.dianping.cat.home.group.entity.Group;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultSaxParser extends DefaultHandler {
 
    private DefaultLinker linker = new DefaultLinker(true);
@@ -67,6 +70,7 @@ public class DefaultSaxParser extends DefaultHandler {
          factory.newSAXParser().parse(is, handler);
          return (T) handler.getEntity();
       } catch (ParserConfigurationException e) {
+         log.warn("Unable to configure the XML parser.", e);
          throw new IllegalStateException("Unable to get SAX parser instance!", e);
       }
    }

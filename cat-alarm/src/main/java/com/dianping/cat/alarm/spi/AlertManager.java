@@ -325,7 +325,7 @@ public class AlertManager {
 					try {
 						TimeUnit.MILLISECONDS.sleep(lackMills);
 					} catch (InterruptedException e) {
-						log.warn("Alert recovery announcer interrupted.");
+						log.warn("Alert recovery announcer interrupted.", e);
 						Thread.currentThread().interrupt();
 						Cat.logError(e);
 						break;

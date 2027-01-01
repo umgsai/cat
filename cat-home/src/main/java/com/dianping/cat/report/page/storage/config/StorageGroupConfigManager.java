@@ -97,6 +97,7 @@ public class StorageGroupConfigManager {
 			configId = configDO.getId();
 			config = DefaultSaxParser.parse(content);
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in StorageGroupConfigManager.initialize.", e);
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
 				ConfigDO configDO = configRepository.createLocal();

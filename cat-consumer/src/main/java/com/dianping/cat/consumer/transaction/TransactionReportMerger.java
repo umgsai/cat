@@ -26,6 +26,9 @@ import com.dianping.cat.consumer.util.StringUtils;
 
 import java.util.List;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TransactionReportMerger extends DefaultMerger {
 
 	public TransactionReportMerger(TransactionReport transactionReport) {
@@ -56,6 +59,7 @@ public class TransactionReportMerger extends DefaultMerger {
 
 			return result;
 		} catch (Exception e) {
+			log.warn("TransactionReportMerger.mergeDoubleValue failed.", e);
 			Cat.logError(e);
 			return new double[0];
 		}
@@ -95,6 +99,7 @@ public class TransactionReportMerger extends DefaultMerger {
 					avg[i] = 0.0;
 				}
 			} catch (Exception e) {
+				log.warn("TransactionReportMerger.mergeGraph failed.", e);
 				Cat.logError(e);
 				avg[i] = 0.0;
 			}
@@ -130,6 +135,7 @@ public class TransactionReportMerger extends DefaultMerger {
 					avg[i] = 0.0;
 				}
 			} catch (Exception e) {
+				log.warn("TransactionReportMerger.mergeGraph2 failed.", e);
 				Cat.logError(e);
 				avg[i] = 0.0;
 			}
@@ -165,6 +171,7 @@ public class TransactionReportMerger extends DefaultMerger {
 					avg[i] = 0.0;
 				}
 			} catch (Exception e) {
+				log.warn("TransactionReportMerger.mergeGraphTrend failed.", e);
 				Cat.logError(e);
 				avg[i] = 0.0;
 			}
@@ -196,6 +203,7 @@ public class TransactionReportMerger extends DefaultMerger {
 
 			return result;
 		} catch (Exception e) {
+			log.warn("TransactionReportMerger.mergeLongValue failed.", e);
 			Cat.logError(e);
 			return new long[0];
 		}
@@ -409,6 +417,7 @@ public class TransactionReportMerger extends DefaultMerger {
 				try {
 					result[i] = Double.parseDouble(strs.get(i));
 				} catch (Exception e) {
+					log.warn("TransactionReportMerger.strToDoubleValue failed.", e);
 					result[i] = 0.0;
 					Cat.logError(e);
 				}
@@ -428,6 +437,7 @@ public class TransactionReportMerger extends DefaultMerger {
 				try {
 					result[i] = Long.parseLong(strs.get(i));
 				} catch (Exception e) {
+					log.warn("TransactionReportMerger.strToLongValue failed.", e);
 					result[i] = 0;
 					Cat.logError(e);
 				}

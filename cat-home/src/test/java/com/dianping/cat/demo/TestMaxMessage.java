@@ -32,6 +32,9 @@ import com.dianping.cat.message.MessageTree;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContextHelper;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TestMaxMessage {
 
 	@Test
@@ -162,7 +165,7 @@ public class TestMaxMessage {
 				try {
 					Thread.sleep(10);
 				} catch (InterruptedException e) {
-					e.printStackTrace();
+					log.warn("ThreadTest.run interrupted.", e);
 				}
 			}
 		}

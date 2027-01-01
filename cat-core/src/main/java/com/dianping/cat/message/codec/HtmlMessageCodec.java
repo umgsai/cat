@@ -41,7 +41,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class HtmlMessageCodec {
 
 	public static final String ID = "html";
@@ -499,6 +501,7 @@ public class HtmlMessageCodec {
 			try {
 				data = str.getBytes("utf-8");
 			} catch (UnsupportedEncodingException e) {
+				log.warn("BufferHelper.writeRaw failed.", e);
 				data = str.getBytes();
 			}
 
@@ -542,6 +545,7 @@ public class HtmlMessageCodec {
 			try {
 				return format.parse(str).getTime();
 			} catch (ParseException e) {
+				log.warn("getTime failed in DateHelper.parse.", e);
 				return -1;
 			} finally {
 				if (queue.remainingCapacity() > 0) {

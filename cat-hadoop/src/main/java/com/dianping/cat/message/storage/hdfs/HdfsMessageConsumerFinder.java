@@ -34,7 +34,9 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.helper.TimeHelper;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class HdfsMessageConsumerFinder implements MessageConsumerFinder {
 
 	@Setter
@@ -71,6 +73,7 @@ public class HdfsMessageConsumerFinder implements MessageConsumerFinder {
 		try {
 			fs = fileSystemManager.getFileSystem();
 		} catch (IOException e) {
+			log.warn("HdfsMessageConsumerFinder.findfromHdfs failed.", e);
 			Cat.logError(e);
 			return null;
 		}
@@ -97,6 +100,7 @@ public class HdfsMessageConsumerFinder implements MessageConsumerFinder {
 				});
 			}
 		} catch (IOException e) {
+			log.warn("HdfsMessageConsumerFinder.findfromHdfs failed.", e);
 			Cat.logError(e);
 		}
 		return result;

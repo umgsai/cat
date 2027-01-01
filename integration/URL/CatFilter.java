@@ -22,6 +22,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.internal.DefaultMessageManager;
 import com.dianping.cat.message.internal.DefaultTransaction;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 public class CatFilter implements Filter {
 
 	private List<Handler> handlers = new ArrayList<Handler>();
@@ -264,14 +267,17 @@ public class CatFilter implements Filter {
 					ctx.handle();
 					customizeStatus(t, req);
 				} catch (ServletException e) {
+					Logger.getLogger(CatFilter.class.getName()).log(Level.WARNING, "CatHandler.handle failed.", e);
 					t.setStatus(e);
 					Cat.logError(e);
 					throw e;
 				} catch (IOException e) {
+					Logger.getLogger(CatFilter.class.getName()).log(Level.WARNING, "CatHandler.handle failed.", e);
 					t.setStatus(e);
 					Cat.logError(e);
 					throw e;
 				} catch (Throwable e) {
+					Logger.getLogger(CatFilter.class.getName()).log(Level.WARNING, "CatHandler.handle failed.", e);
 					t.setStatus(e);
 					Cat.logError(e);
 					throw new RuntimeException(e);

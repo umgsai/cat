@@ -32,6 +32,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContextHelper;
 import com.dianping.cat.message.spi.DefaultMessageTree;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TestCode {
 
 	@Test
@@ -110,6 +113,7 @@ public class TestCode {
 			((DefaultMessageTree) tree).setDomain("NeoCortex");
 			t.setStatus(Transaction.SUCCESS);
 		} catch (Exception e) {
+			log.warn("TestCode.test failed.", e);
 
 			Cat.logError(e);
 			t.setStatus(e);

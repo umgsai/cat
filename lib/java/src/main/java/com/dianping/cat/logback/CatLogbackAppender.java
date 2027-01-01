@@ -24,6 +24,7 @@ import ch.qos.logback.classic.spi.ThrowableProxy;
 import ch.qos.logback.core.AppenderBase;
 import ch.qos.logback.core.LogbackException;
 import com.dianping.cat.Cat;
+import com.dianping.cat.log.CatLogger;
 
 public class CatLogbackAppender extends AppenderBase<ILoggingEvent> {
 
@@ -36,6 +37,7 @@ public class CatLogbackAppender extends AppenderBase<ILoggingEvent> {
                 logError(event);
             }
         } catch (Exception ex) {
+            CatLogger.getInstance().warn("CatLogbackAppender.append failed.", ex);
             throw new LogbackException(event.getFormattedMessage(), ex);
         }
     }

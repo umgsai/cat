@@ -45,6 +45,9 @@ import com.dianping.cat.service.ProjectService.Department;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class SpringMvcHeartbeatControllerTest {
 
 	private static class StubGraphBuilder implements GraphBuilder {
@@ -248,6 +251,7 @@ public class SpringMvcHeartbeatControllerTest {
 		try {
 			return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(text);
 		} catch (Exception e) {
+			log.warn("SpringMvcHeartbeatControllerTest.date failed.", e);
 			throw new AssertionError(e);
 		}
 	}
@@ -256,6 +260,7 @@ public class SpringMvcHeartbeatControllerTest {
 		try {
 			return new SimpleDateFormat(pattern).parse(text).getTime();
 		} catch (Exception e) {
+			log.warn("SpringMvcHeartbeatControllerTest.millis failed.", e);
 			throw new AssertionError(e);
 		}
 	}

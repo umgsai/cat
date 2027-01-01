@@ -81,6 +81,7 @@ public class LocalBucketManager implements BucketManager {
 					try {
 						bucket.close();
 					} catch (Exception e) {
+						log.warn("Failed to close a resource in LocalBucketManager.", e);
 						Cat.logError(e);
 					} finally {
 						releaseBucket(bucket);

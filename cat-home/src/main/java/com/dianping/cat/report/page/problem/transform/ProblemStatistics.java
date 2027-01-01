@@ -37,7 +37,9 @@ import com.dianping.cat.report.page.problem.LongConfig;
 
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class ProblemStatistics extends BaseVisitor {
 
 	private Map<String, TypeStatistics> status = new TreeMap<String, TypeStatistics>(new Comparator<String>() {
@@ -177,6 +179,7 @@ public class ProblemStatistics extends BaseVisitor {
 			try {
 				return URLEncoder.encode(status, "utf-8");
 			} catch (Exception e) {
+				log.warn("StatusStatistics.getEncodeStatus failed.", e);
 				return status;
 			}
 		}

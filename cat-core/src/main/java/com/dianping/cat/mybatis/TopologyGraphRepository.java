@@ -28,6 +28,7 @@ public class TopologyGraphRepository extends SpringBackedRepositorySupport<Topol
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
+			log.warn("TopologyGraphRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for TopologyGraph.", e);
 		}
 	}
@@ -42,8 +43,10 @@ public class TopologyGraphRepository extends SpringBackedRepositorySupport<Topol
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in TopologyGraphRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("TopologyGraphRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for TopologyGraph.", e);
 		}
 	}
@@ -58,8 +61,10 @@ public class TopologyGraphRepository extends SpringBackedRepositorySupport<Topol
 
 			return requireFound(result, "findByPeriod", record.toString());
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in TopologyGraphRepository.findByPeriod.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("TopologyGraphRepository.findByPeriod failed.", e);
 			throw new IllegalStateException("Error when executing findByPeriod for TopologyGraph.", e);
 		}
 	}
@@ -70,6 +75,7 @@ public class TopologyGraphRepository extends SpringBackedRepositorySupport<Topol
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
+			log.warn("TopologyGraphRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for TopologyGraph.", e);
 		}
 	}
@@ -80,6 +86,7 @@ public class TopologyGraphRepository extends SpringBackedRepositorySupport<Topol
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("TopologyGraphRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for TopologyGraph.", e);
 		}
 	}

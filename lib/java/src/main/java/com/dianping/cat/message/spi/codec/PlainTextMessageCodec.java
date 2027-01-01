@@ -36,6 +36,8 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.dianping.cat.log.CatLogger;
+
 public class PlainTextMessageCodec implements MessageCodec {
     private static final String VERSION = "PT1"; // plain text version 1
     private static final byte TAB = '\t'; // tab character
@@ -56,6 +58,7 @@ public class PlainTextMessageCodec implements MessageCodec {
             buf.readInt(); // get rid of length
             result = buf.toString(StandardCharsets.UTF_8);
         } catch (Exception ex) {
+            CatLogger.getInstance().warn("PlainTextMessageCodec.encodeTree failed.", ex);
             Cat.logError(ex);
         } finally {
             BufReleaseHelper.release(buf);
@@ -285,6 +288,7 @@ public class PlainTextMessageCodec implements MessageCodec {
             buf.setInt(0, count);
             return buf;
         } catch (RuntimeException | Error e) {
+            CatLogger.getInstance().warn("PlainTextMessageCodec.encode failed.", e);
             buf.release();
             throw e;
         }
@@ -566,6 +570,7 @@ public class PlainTextMessageCodec implements MessageCodec {
                     baseline = format.parse(date).getTime();
                     dayStartMillis.put(date, baseline);
                 } catch (ParseException e) {
+                    CatLogger.getInstance().warn("SimpleDateFormat failed in DateHelper.parse.", e);
                     return -1;
                 }
             }

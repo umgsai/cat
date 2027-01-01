@@ -26,6 +26,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContextHelper;
 import com.dianping.cat.message.spi.DefaultMessageTree;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class CrossTest {
 	@Test
 	public void test() throws InterruptedException {
@@ -56,7 +59,7 @@ public class CrossTest {
 			try {
 				Thread.sleep(500);
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+				log.warn("CrossTest.test interrupted.", e);
 			}
 		}
 	}
@@ -82,6 +85,7 @@ public class CrossTest {
 		try {
 			Thread.sleep(100);
 		} catch (InterruptedException e) {
+			log.warn("CrossTest.sendClientMsg interrupted.", e);
 		}
 		t.setStatus(Transaction.SUCCESS);
 		t.complete();

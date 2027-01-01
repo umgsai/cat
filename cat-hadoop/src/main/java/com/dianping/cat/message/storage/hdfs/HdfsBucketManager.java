@@ -34,7 +34,9 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class HdfsBucketManager {
 
 	@Setter
@@ -74,10 +76,12 @@ public class HdfsBucketManager {
 
 				return readMessage(id, ips);
 			} catch (RuntimeException e) {
+				log.warn("HdfsBucketManager.loadMessage failed.", e);
 				t.setStatus(e);
 				Cat.logError(e);
 				throw e;
 			} catch (Exception e) {
+				log.warn("HdfsBucketManager.loadMessage failed.", e);
 				t.setStatus(e);
 				Cat.logError(e);
 			} finally {
@@ -119,6 +123,7 @@ public class HdfsBucketManager {
 					}
 				}
 			} catch (Exception e) {
+				log.warn("HdfsBucketManager.readMessage failed.", e);
 				Cat.logError(e);
 			}
 		}

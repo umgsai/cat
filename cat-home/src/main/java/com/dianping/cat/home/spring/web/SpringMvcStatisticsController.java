@@ -54,7 +54,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 
 import lombok.AccessLevel;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 @Controller
 public class SpringMvcStatisticsController {
 	private final SimpleDateFormat dayFormat = new SimpleDateFormat("yyyyMMdd");
@@ -275,6 +277,7 @@ public class SpringMvcStatisticsController {
 				return queryDayFormat.parse(value);
 			} catch (ParseException e) {
 				// fall through
+				log.warn("SpringMvcStatisticsController.clientDay failed.", e);
 			}
 		}
 		return TimeHelper.getYesterday();
@@ -300,6 +303,7 @@ public class SpringMvcStatisticsController {
 			try {
 				result = value.length() == 10 ? hourlyFormat.parse(value).getTime() : dayFormat.parse(value).getTime();
 			} catch (ParseException e) {
+				log.warn("SpringMvcStatisticsController.date failed.", e);
 				result = currentHour;
 			}
 		}
@@ -313,6 +317,7 @@ public class SpringMvcStatisticsController {
 				return value.length() == 10 ? hourlyFormat.parse(value) : dayFormat.parse(value);
 			} catch (ParseException e) {
 				// fall through
+				log.warn("SpringMvcStatisticsController.dateParameter failed.", e);
 			}
 		}
 		return TimeHelper.getCurrentDay(-1);
@@ -390,6 +395,7 @@ public class SpringMvcStatisticsController {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
+				log.warn("Invalid integer parameter, using the default value.", e);
 				return defaultValue;
 			}
 		}
@@ -482,7 +488,7 @@ public class SpringMvcStatisticsController {
 					return dayFormat.parse(value);
 				}
 			} catch (ParseException e) {
-				// ignore invalid custom date
+				log.warn("SpringMvcStatisticsController.parseCustomDate failed.", e);
 			}
 		}
 		return null;
@@ -527,6 +533,7 @@ public class SpringMvcStatisticsController {
 				return summaryTimeFormat.parse(value);
 			} catch (ParseException e) {
 				// fall through
+				log.warn("SpringMvcStatisticsController.summaryTime failed.", e);
 			}
 		}
 		return new Date();

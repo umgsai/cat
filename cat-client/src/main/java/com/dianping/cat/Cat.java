@@ -21,6 +21,7 @@ package com.dianping.cat;
 import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicLong;
 
 import javax.servlet.http.HttpServletRequest;
 
@@ -60,9 +61,9 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class Cat {
-	private static Cat instance = new Cat();
+	private static final AtomicLong ERROR_COUNT = new AtomicLong();
 
-	private static int errors;
+	private static Cat instance = new Cat();
 
 	private CatBootstrap bootstrap;
 
@@ -80,8 +81,10 @@ public class Cat {
 	}
 
 	private static void errorHandler(Exception e) {
-		if (errors++ % 100 == 0 || errors <= 3) {
-			log.error("CAT client API call failed.", e);
+		long count = ERROR_COUNT.incrementAndGet();
+
+		if (count <= 3 || count % 100 == 1) {
+			log.error("CAT client API call failed, errors={}.", count, e);
 		}
 	}
 

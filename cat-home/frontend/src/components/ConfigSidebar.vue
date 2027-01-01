@@ -153,15 +153,16 @@ const collapsed = ref(readCollapsedState())
 watch(collapsed, (value) => {
   try {
     window.localStorage.setItem(sidebarCollapsedKey, String(value))
-  } catch {
-    // Ignore storage failures; the toggle should still work for the current page.
+  } catch (error) {
+    console.warn('Failed to save the sidebar preference.', error)
   }
 })
 
 function readCollapsedState() {
   try {
     return window.localStorage.getItem(sidebarCollapsedKey) === 'true'
-  } catch {
+  } catch (error) {
+    console.warn('Failed to read the sidebar preference.', error)
     return false
   }
 }

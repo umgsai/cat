@@ -238,6 +238,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                             }
                             catch (Exception ex)
                             {
+                                Util.Logger.WarnException(ex);
                                 Cat.lastMessage += String.Format("Fall back to read global performance counter for PID[{0}]", pid);
                                 Cat.lastException = ex;
                                 return "_Global_";
@@ -247,7 +248,7 @@ namespace Com.Dianping.Cat.Message.Spi.Internals
                     }
                     catch (Exception ex)
                     {
-                        Cat.lastException = ex;
+                        Cat.RecordException(ex);
                     }
                 }
             }

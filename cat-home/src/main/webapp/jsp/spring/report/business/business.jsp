@@ -61,7 +61,7 @@
 							&nbsp;[ <a href="${contextPath}/mvc/r/business?op=view&name=${name}&type=${type}&timeRange=${timeRange}">now</a> ]&nbsp;
 						</div>
 						<script type="text/javascript">
-							try { ace.settings.check('breadcrumbs', 'fixed'); } catch(e) {}
+							try { ace.settings.check('breadcrumbs', 'fixed'); } catch (e) { console.warn('Failed to restore breadcrumbs fixed setting.', e); }
 						</script>
 					</div>
 					<table>

@@ -31,7 +31,9 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class HdfsSystemManager {
 	public static final String DUMP = "dump";
 
@@ -112,6 +114,7 @@ public class HdfsSystemManager {
 				config = getHdfsConfiguration();
 				SecurityUtil.login(config, "dfs.cat.keytab.file", "dfs.cat.kerberos.principal");
 			} catch (IOException e) {
+				log.warn("getHdfsConfiguration failed in HdfsSystemManager.initialize.", e);
 				Cat.logError(e);
 			}
 		} else {

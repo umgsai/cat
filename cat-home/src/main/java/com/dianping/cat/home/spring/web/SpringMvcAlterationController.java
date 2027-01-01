@@ -77,7 +77,7 @@ public class SpringMvcAlterationController {
 				alterations = alterationRepository.findByDtdhTypes(startTime, endTime, type, domain, hostname, altTypes);
 			}
 		} catch (EmptyResultDataAccessException e) {
-			// ignore it
+			log.warn("No matching record in SpringMvcAlterationController.alterationModel.", e);
 		} catch (Exception e) {
 			log.error("Unable to query alterations, startTime={}, endTime={}, type={}, domain={}, hostname={}.",
 					startTime, endTime, type, domain, hostname, e);
@@ -151,7 +151,7 @@ public class SpringMvcAlterationController {
 				return minuteFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			log.warn("Unable to parse alteration endTime, value={}. Use current time.", value);
+			log.warn("Unable to parse alteration endTime, value={}. Use current time.", value, e);
 			return new Date();
 		}
 	}
@@ -181,6 +181,7 @@ public class SpringMvcAlterationController {
 			try {
 				return Integer.parseInt(value);
 			} catch (NumberFormatException e) {
+				log.warn("Invalid integer parameter, using the default value.", e);
 				return defaultValue;
 			}
 		}
@@ -281,7 +282,7 @@ public class SpringMvcAlterationController {
 				return secondFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			log.warn("Unable to parse alterationDate, value={}. Use current time.", value);
+			log.warn("Unable to parse alterationDate, value={}. Use current time.", value, e);
 			return new Date();
 		}
 	}
@@ -295,7 +296,7 @@ public class SpringMvcAlterationController {
 				return minuteFormat.parse(value);
 			}
 		} catch (ParseException e) {
-			log.warn("Unable to parse alteration startTime, value={}. Use current time.", value);
+			log.warn("Unable to parse alteration startTime, value={}. Use current time.", value, e);
 			return new Date();
 		}
 	}

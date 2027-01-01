@@ -176,7 +176,7 @@ public class ReportReloadTask implements Task {
 					Thread.sleep(DURATION - duration);
 				}
 			} catch (InterruptedException e) {
-				log.warn("Report reload task interrupted.");
+				log.warn("Report reload task interrupted.", e);
 				active = false;
 			}
 		}

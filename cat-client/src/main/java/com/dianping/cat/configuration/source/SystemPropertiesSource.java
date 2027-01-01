@@ -9,6 +9,9 @@ import com.dianping.cat.configuration.model.entity.Server;
 import com.dianping.cat.support.Splitters;
 import com.dianping.cat.support.StringUtils;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class SystemPropertiesSource implements ConfigureSource<ClientConfig> {
 	@Override
 	public ClientConfig getConfig() throws Exception {
@@ -48,7 +51,7 @@ public class SystemPropertiesSource implements ConfigureSource<ClientConfig> {
 		try {
 			return Integer.parseInt(value);
 		} catch (NumberFormatException e) {
-			// ignore it
+			log.warn("SystemPropertiesSource.toInt failed.", e);
 		}
 
 		return defaultValue;

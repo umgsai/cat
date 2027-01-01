@@ -250,6 +250,7 @@ public class ProjectUpdateTask implements Task {
 			t.addData(content);
 			return parseDomain(content.trim());
 		} catch (Exception e) {
+			log.warn("ProjectUpdateTask.queryDomainFromCMDB failed.", e);
 			t.setStatus(e);
 		} finally {
 			t.complete();
@@ -267,6 +268,7 @@ public class ProjectUpdateTask implements Task {
 			t.addData(content);
 			return parseHostname(content.trim());
 		} catch (Exception e) {
+			log.warn("ProjectUpdateTask.queryHostnameFromCMDB failed.", e);
 			t.setStatus(e);
 		} finally {
 			t.complete();
@@ -295,7 +297,7 @@ public class ProjectUpdateTask implements Task {
 			t.addData(content);
 			return parseInfos(content.trim());
 		} catch (Exception e) {
-			// ignore
+			log.warn("ProjectUpdateTask.queryProjectInfoFromCMDB failed.", e);
 		} finally {
 			t.complete();
 		}
@@ -311,7 +313,7 @@ public class ProjectUpdateTask implements Task {
 			t.addData(content);
 			return parseInfo(content, jsonName, attrName);
 		} catch (Exception e) {
-			// ignore
+			log.warn("ProjectUpdateTask.queryProjectInfoFromCMDB failed.", e);
 		} finally {
 			t.complete();
 		}

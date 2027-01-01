@@ -43,6 +43,9 @@ import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("remoteServersUpdater")
 public class DefaultRemoteServersUpdater implements ServersUpdater {
 
@@ -76,6 +79,7 @@ public class DefaultRemoteServersUpdater implements ServersUpdater {
 
 					return DefaultSaxParser.parse(xml);
 				} catch (Exception e) {
+					log.warn("DefaultRemoteServersUpdater.queryStateReport failed.", e);
 					throw new RuntimeException("Unable to build local state report for " + request + "!", e);
 				}
 			} else if (stateModelService != null && stateModelService.isEligible(request)) {

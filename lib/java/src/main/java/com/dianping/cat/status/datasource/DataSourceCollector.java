@@ -26,6 +26,8 @@ import java.lang.management.ManagementFactory;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.dianping.cat.log.CatLogger;
+
 public abstract class DataSourceCollector extends AbstractCollector {
     private Map<String, Object> lastValueMap = new HashMap<String, Object>();
     protected MBeanServer mbeanServer = ManagementFactory.getPlatformMBeanServer();
@@ -93,6 +95,7 @@ public abstract class DataSourceCollector extends AbstractCollector {
                 return value;
             }
         } catch (Exception e) {
+            CatLogger.getInstance().warn("DataSourceCollector.getIntegerAttribute failed.", e);
             return ERROR_INT;
         }
     }
@@ -106,6 +109,7 @@ public abstract class DataSourceCollector extends AbstractCollector {
                 return value;
             }
         } catch (Exception e) {
+            CatLogger.getInstance().warn("DataSourceCollector.getLongAttribute failed.", e);
             return ERROR_LONG;
         }
     }
@@ -114,6 +118,7 @@ public abstract class DataSourceCollector extends AbstractCollector {
         try {
             return (String) mbeanServer.getAttribute(objectName, attribute);
         } catch (Exception e) {
+            CatLogger.getInstance().warn("DataSourceCollector.getStringAttribute failed.", e);
             return ERROR_ATTRIBUTE;
         }
     }

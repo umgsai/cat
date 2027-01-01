@@ -46,7 +46,7 @@
 	<jsp:include page="../common/navbar.jsp" />
 	<div class="main-container" id="main-container">
 		<script type="text/javascript">
-			try { ace.settings.check('main-container', 'fixed'); } catch(e) {}
+			try { ace.settings.check('main-container', 'fixed'); } catch (e) { console.warn('Failed to restore main-container fixed setting.', e); }
 		</script>
 		<jsp:include page="../common/configSidebar.jsp" />
 		<div class="main-content">

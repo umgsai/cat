@@ -55,7 +55,7 @@
 	<jsp:include page="../common/navbar.jsp" />
 	<div class="main-container" id="main-container">
 		<script type="text/javascript">
-			try { ace.settings.check('main-container', 'fixed'); } catch(e) {}
+			try { ace.settings.check('main-container', 'fixed'); } catch (e) { console.warn('Failed to restore main-container fixed setting.', e); }
 		</script>
 		<c:set var="activeReport" value="Dashboard" scope="request" />
 		<jsp:include page="../common/reportSidebar.jsp" />
@@ -96,7 +96,7 @@
 							</tr>
 						</table>
 						<script type="text/javascript">
-							try { ace.settings.check('breadcrumbs', 'fixed'); } catch(e) {}
+							try { ace.settings.check('breadcrumbs', 'fixed'); } catch (e) { console.warn('Failed to restore breadcrumbs fixed setting.', e); }
 						</script>
 					</div>
 					<div class="domainNavbar" style="display:none;font-size:small">

@@ -172,7 +172,7 @@ public class ChannelManager implements Threads.Task {
                 channel.channel().close();
             }
         } catch (Exception e) {
-            // ignore
+            LOGGER.warn("ChannelManager.closeChannel failed.", e);
         }
     }
 
@@ -261,7 +261,7 @@ public class ChannelManager implements Threads.Task {
             }
             LOGGER.info("Unable to initialize CAT server, addresses={}.", sb);
         } catch (Exception e) {
-            // ignore
+            LOGGER.warn("ChannelManager.initChannel failed.", e);
         }
         return null;
     }
@@ -343,6 +343,7 @@ public class ChannelManager implements Threads.Task {
             try {
                 Thread.sleep(1000L);
             } catch (InterruptedException e) {
+                LOGGER.warn("ChannelManager.monitorConnections interrupted.", e);
                 return;
             }
         }

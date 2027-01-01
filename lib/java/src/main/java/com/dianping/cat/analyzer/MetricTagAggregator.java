@@ -33,6 +33,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 
+import com.dianping.cat.log.CatLogger;
+
 public class MetricTagAggregator {
     private static final MetricTagAggregator instance = new MetricTagAggregator();
     public static int MAX_KEY_SIZE = 1000;
@@ -183,7 +185,7 @@ public class MetricTagAggregator {
             metric.setStatus(status);
             metric.complete();
         } catch (Exception e) {
-            // ignore
+            CatLogger.getInstance().warn("MetricTagAggregator.logMetric failed.", e);
         }
     }
 

@@ -29,6 +29,8 @@ import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.dianping.cat.log.CatLogger;
+
 public class DefaultMessageTree implements MessageTree {
     private ByteBuf buf;
     private String domain;
@@ -125,6 +127,7 @@ public class DefaultMessageTree implements MessageTree {
 
             return codec.decode(buf);
         } catch (Exception ex) {
+            CatLogger.getInstance().warn("DefaultMessageTree.copyForTest failed.", ex);
             Cat.logError(ex);
             return null;
         } finally {

@@ -32,6 +32,9 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContextHelper;
 import com.dianping.cat.message.spi.DefaultMessageTree;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TestCrossMessage {
 
 	@Test
@@ -134,7 +137,7 @@ public class TestCrossMessage {
 				try {
 					Thread.sleep(10);
 				} catch (InterruptedException e) {
-					e.printStackTrace();
+					log.warn("TestThread.run interrupted.", e);
 				}
 			}
 		}

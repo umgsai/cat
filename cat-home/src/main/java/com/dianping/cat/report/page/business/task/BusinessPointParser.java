@@ -53,7 +53,7 @@ public class BusinessPointParser {
 					values[index] = oneHourValues[minute];
 				}
 			} catch (Exception e) {
-				log.debug("Unable to build hourly business data, hour={}, metricType={}.", hour, type, e);
+				log.warn("Unable to build hourly business data, hour={}, metricType={}.", hour, type, e);
 				continue;
 			}
 		}

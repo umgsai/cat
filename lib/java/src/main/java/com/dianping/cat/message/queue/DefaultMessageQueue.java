@@ -25,6 +25,8 @@ import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.TimeUnit;
 
+import com.dianping.cat.log.CatLogger;
+
 public class DefaultMessageQueue implements MessageQueue {
 
     private BlockingQueue<MessageTree> queue;
@@ -48,6 +50,7 @@ public class DefaultMessageQueue implements MessageQueue {
         try {
             return queue.poll(5, TimeUnit.MILLISECONDS);
         } catch (InterruptedException e) {
+            CatLogger.getInstance().warn("DefaultMessageQueue.poll interrupted.", e);
             return null;
         }
     }

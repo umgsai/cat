@@ -37,6 +37,7 @@ namespace CatStandardClientTest
             }
             catch (Exception ex)
             {
+                System.Console.Error.WriteLine("[WARN] Program failed: {0}", ex);
                 newOrderTransaction.SetStatus(ex);
             }
             finally
@@ -65,6 +66,7 @@ namespace CatStandardClientTest
                 }
                 catch (Exception ex)
                 {
+                    System.Console.Error.WriteLine("[WARN] Program failed: {0}", ex);
                     newOrderTransaction.SetStatus(ex);
                 }
                 finally
@@ -84,6 +86,7 @@ namespace CatStandardClientTest
                 }
                 catch (Exception ex)
                 {
+                    System.Console.Error.WriteLine("[WARN] Program failed: {0}", ex);
                     newOrderTransaction.SetStatus(ex);
                 }
                 finally

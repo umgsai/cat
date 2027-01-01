@@ -48,6 +48,9 @@ import com.dianping.cat.service.ProjectService.Department;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class SpringMvcTransactionControllerTest {
 
 	private static class StubGraphBuilder implements GraphBuilder {
@@ -266,6 +269,7 @@ public class SpringMvcTransactionControllerTest {
 		try {
 			return new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(text);
 		} catch (Exception e) {
+			log.warn("SpringMvcTransactionControllerTest.date failed.", e);
 			throw new AssertionError(e);
 		}
 	}
@@ -274,6 +278,7 @@ public class SpringMvcTransactionControllerTest {
 		try {
 			return new SimpleDateFormat(pattern).parse(text).getTime();
 		} catch (Exception e) {
+			log.warn("SpringMvcTransactionControllerTest.millis failed.", e);
 			throw new AssertionError(e);
 		}
 	}

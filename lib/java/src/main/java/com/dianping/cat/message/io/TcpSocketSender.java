@@ -183,6 +183,7 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
             try {
                 Thread.sleep(5);
             } catch (Exception e) {
+                LOGGER.warn("TcpSocketSender.processMessage failed.", e);
                 active = false;
             }
         }
@@ -259,6 +260,7 @@ public class TcpSocketSender implements Threads.Task, MessageSender {
         try {
             channel.writeAndFlush(buf);
         } catch (RuntimeException | Error failure) {
+            LOGGER.warn("TcpSocketSender.writeFrame failed.", failure);
             // A synchronous rejection can happen before Netty takes ownership.
             if (buf.refCnt() > 0) {
                 buf.release();

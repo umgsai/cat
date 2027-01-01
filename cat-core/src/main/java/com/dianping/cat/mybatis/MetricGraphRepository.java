@@ -28,6 +28,7 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
+			log.warn("MetricGraphRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for MetricGraph.", e);
 		}
 	}
@@ -38,6 +39,7 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteBeforeDate(proto));
 		} catch (Exception e) {
+			log.warn("MetricGraphRepository.deleteBeforeDate failed.", e);
 			throw new IllegalStateException("Error when executing deleteBeforeDate for MetricGraph.", e);
 		}
 	}
@@ -52,8 +54,10 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in MetricGraphRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("MetricGraphRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for MetricGraph.", e);
 		}
 	}
@@ -68,8 +72,10 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 
 			return requireFound(result, "findByGrapId", record.toString());
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in MetricGraphRepository.findByGrapId.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("MetricGraphRepository.findByGrapId failed.", e);
 			throw new IllegalStateException("Error when executing findByGrapId for MetricGraph.", e);
 		}
 	}
@@ -84,8 +90,10 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 
 			return requireFound(result, "findLast", record.toString());
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in MetricGraphRepository.findLast.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("MetricGraphRepository.findLast failed.", e);
 			throw new IllegalStateException("Error when executing findLast for MetricGraph.", e);
 		}
 	}
@@ -96,6 +104,7 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
+			log.warn("MetricGraphRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for MetricGraph.", e);
 		}
 	}
@@ -106,6 +115,7 @@ public class MetricGraphRepository extends SpringBackedRepositorySupport<MetricG
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("MetricGraphRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for MetricGraph.", e);
 		}
 	}

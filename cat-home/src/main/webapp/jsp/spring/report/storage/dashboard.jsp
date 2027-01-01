@@ -40,7 +40,7 @@
 				<div class="report">
 					<div class="breadcrumbs" id="breadcrumbs">
 						<span class="text-danger title">【报表时间】</span><span class="text-success">&nbsp;&nbsp;${reportStart} to ${reportEnd}</span>
-						<script type="text/javascript">try { ace.settings.check('breadcrumbs', 'fixed'); } catch(e) {}</script>
+						<script type="text/javascript">try { ace.settings.check('breadcrumbs', 'fixed'); } catch (e) { console.warn('Failed to restore breadcrumbs fixed setting.', e); }</script>
 					</div>
 					<div class="text-center">
 						<c:forEach var="item" items="${minutes}">

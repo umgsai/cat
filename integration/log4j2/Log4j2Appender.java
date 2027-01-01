@@ -39,6 +39,7 @@ public class Log4j2Appender extends AbstractAppender {
 				logTrace(event);
 			}
 		} catch (Exception ex) {
+			LOGGER.error("Failed to append a CAT log event.", ex);
 			if (!ignoreExceptions()) {
 				throw new AppenderLoggingException(ex);
 			}

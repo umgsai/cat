@@ -27,8 +27,8 @@ export function setTheme(themeId: string): void {
   applyTheme(themeId)
   try {
     window.localStorage.setItem(STORAGE_KEY, themeId)
-  } catch {
-    // localStorage may be unavailable (private mode, etc.)
+  } catch (error) {
+    console.warn('Failed to save the theme preference.', error)
   }
   window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { themeId } }))
 }
@@ -104,7 +104,8 @@ function applyTheme(themeId: string): void {
 function readStoredTheme(): string | null {
   try {
     return window.localStorage.getItem(STORAGE_KEY)
-  } catch {
+  } catch (error) {
+    console.warn('Failed to read the theme preference.', error)
     return null
   }
 }

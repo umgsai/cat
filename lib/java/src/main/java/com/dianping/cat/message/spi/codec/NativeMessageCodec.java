@@ -32,6 +32,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
+import com.dianping.cat.log.CatLogger;
+
 public class NativeMessageCodec implements MessageCodec {
 
     private static final String ID = "NT1";
@@ -118,6 +120,7 @@ public class NativeMessageCodec implements MessageCodec {
 
             return buf;
         } catch (RuntimeException | Error e) {
+            CatLogger.getInstance().warn("NativeMessageCodec.encode failed.", e);
             buf.release();
             throw e;
         }

@@ -42,6 +42,7 @@ public class EmbeddedCatServer {
 			tomcat.start();
 			tomcat.getServer().await();
 		} catch (Exception e) {
+			log.warn("EmbeddedCatServer.start failed.", e);
 			throw new IllegalStateException("Failed to start embedded CAT web application.", e);
 		}
 	}
@@ -78,10 +79,12 @@ public class EmbeddedCatServer {
 				try {
 					Files.deleteIfExists(path);
 				} catch (IOException e) {
+					log.warn("EmbeddedCatServer.deleteDirectory failed.", e);
 					throw new IllegalStateException("Unable to clean CAT boot directory: " + directory, e);
 				}
 			});
 		} catch (IllegalStateException e) {
+			log.warn("EmbeddedCatServer.deleteDirectory failed.", e);
 			if (e.getCause() instanceof IOException) {
 				throw (IOException) e.getCause();
 			}

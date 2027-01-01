@@ -1559,6 +1559,7 @@ public class SpringMvcConfigController {
 		try {
 			return Integer.parseInt(parameter(request, name, String.valueOf(defaultValue)));
 		} catch (NumberFormatException e) {
+			log.warn("Invalid integer parameter, using the default value.", e);
 			return defaultValue;
 		}
 	}
@@ -1567,6 +1568,7 @@ public class SpringMvcConfigController {
 		try {
 			return Double.parseDouble(parameter(request, name, String.valueOf(defaultValue)));
 		} catch (NumberFormatException e) {
+			log.warn("SpringMvcConfigController.doubleParameter failed.", e);
 			return defaultValue;
 		}
 	}
@@ -1575,6 +1577,7 @@ public class SpringMvcConfigController {
 		try {
 			return Long.parseLong(parameter(request, name, String.valueOf(defaultValue)));
 		} catch (NumberFormatException e) {
+			log.warn("SpringMvcConfigController.longParameter failed.", e);
 			return defaultValue;
 		}
 	}

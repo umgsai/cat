@@ -35,6 +35,8 @@ import org.apache.logging.log4j.message.Message;
 
 import java.io.Serializable;
 
+import com.dianping.cat.log.CatLogger;
+
 @Plugin(name = "CatAppender", category = "Core", elementType = "appender", printObject = true)
 public class Log4j2Appender extends AbstractAppender {
 
@@ -54,6 +56,7 @@ public class Log4j2Appender extends AbstractAppender {
                 logError(event);
             }
         } catch (Exception ex) {
+            CatLogger.getInstance().warn("Log4j2Appender.append failed.", ex);
             if (!ignoreExceptions()) {
                 throw new AppenderLoggingException(ex);
             }

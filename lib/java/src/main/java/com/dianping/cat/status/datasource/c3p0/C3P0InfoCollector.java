@@ -27,6 +27,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
+import com.dianping.cat.log.CatLogger;
+
 public class C3P0InfoCollector extends DataSourceCollector {
 
     private static final String PREFIX_KEY = "c3p0";
@@ -91,7 +93,8 @@ public class C3P0InfoCollector extends DataSourceCollector {
 
                 dataSourceInfoMap.put(key, info);
             }
-        } catch (Exception ignored) {
+        } catch (Exception failure) {
+            CatLogger.getInstance().warn("C3P0InfoCollector.getC3P0MonitorInfoMap failed.", failure);
         }
         return dataSourceInfoMap;
     }

@@ -129,7 +129,7 @@ public class TableCapacityService {
 					reports.add(generateOverloadReport(report, reportSize, reportType));
 				} catch (EmptyResultDataAccessException e) {
 					log.warn("Overload report target record not found, overloadId={}, reportId={}, reportType={}.",
-					      overload.getId(), overload.getReportId(), overload.getReportType());
+					      overload.getId(), overload.getReportId(), overload.getReportType(), e);
 				} catch (Exception ex) {
 					log.error("Unable to build overload report item, overloadId={}, reportId={}, reportType={}.",
 					      overload.getId(), overload.getReportId(), overload.getReportType(), ex);

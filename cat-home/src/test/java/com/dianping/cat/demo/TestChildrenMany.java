@@ -29,6 +29,9 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.message.Event;
 import com.dianping.cat.message.Transaction;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TestChildrenMany {
 
 	@Before
@@ -114,7 +117,7 @@ public class TestChildrenMany {
 
 				Thread.sleep(2000);
 			} catch (Exception e) {
-				e.printStackTrace();
+				log.warn("countDown failed in SendEvent.run.", e);
 			}
 		}
 

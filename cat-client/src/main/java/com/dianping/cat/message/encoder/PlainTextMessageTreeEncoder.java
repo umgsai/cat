@@ -17,7 +17,10 @@ import com.dianping.cat.message.Transaction;
 
 import io.netty.buffer.ByteBuf;
 
+import lombok.extern.slf4j.Slf4j;
+
 // Component
+@Slf4j
 public class PlainTextMessageTreeEncoder implements MessageTreeEncoder {
    public static final String ID = "PT1"; // plain text version 1
 
@@ -193,6 +196,7 @@ public class PlainTextMessageTreeEncoder implements MessageTreeEncoder {
          try {
             data = str.getBytes("utf-8");
          } catch (UnsupportedEncodingException e) {
+            log.warn("BufferHelper.writeRaw failed.", e);
             data = str.getBytes();
          }
 

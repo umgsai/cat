@@ -10,6 +10,9 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 @Aspect
 public class CatAspect {
 
@@ -25,6 +28,7 @@ public class CatAspect {
             t.setStatus(Transaction.SUCCESS);
             return result;
         } catch (Throwable e) {
+            Logger.getLogger(CatAspect.class.getName()).log(Level.WARNING, "CatAspect.catTransactionProcess failed.", e);
             t.setStatus(e);
             throw e;
         }finally{
@@ -45,6 +49,7 @@ public class CatAspect {
             t.setStatus(Transaction.SUCCESS);
             return result;
         } catch (Throwable e) {
+            Logger.getLogger(CatAspect.class.getName()).log(Level.WARNING, "CatAspect.catCacheTransactionProcess failed.", e);
             Cat.logEvent("Cache.Server", catCacheTransaction.server(), "-1", null);
             t.setStatus(e);
             throw e;
@@ -67,6 +72,7 @@ public class CatAspect {
             t.setStatus(Transaction.SUCCESS);
             return result;
         } catch (Throwable e) {
+            Logger.getLogger(CatAspect.class.getName()).log(Level.WARNING, "CatAspect.catDubboServerTransactionProcess failed.", e);
             t.setStatus(e);
             throw e;
         }finally{

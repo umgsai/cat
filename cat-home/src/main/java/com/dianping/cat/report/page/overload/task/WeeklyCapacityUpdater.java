@@ -83,7 +83,7 @@ public class WeeklyCapacityUpdater implements CapacityUpdater {
 							overload.setPeriod(report.getPeriod());
 							overloadRepository.insert(overload);
 						} catch (EmptyResultDataAccessException e) {
-							log.warn("Weekly report not found while recording overload report, reportId={}.", reportId);
+							log.warn("Weekly report not found while recording overload report, reportId={}.", reportId, e);
 						} catch (Exception e) {
 							log.error("Unable to record weekly overload report, reportId={}, contentLength={}.",
 							      reportId, contentLength, e);

@@ -24,6 +24,9 @@ import com.dianping.cat.message.Transaction;
 import com.qbao.cat.plugin.CatPluginConstants;
 import com.qbao.cat.plugin.remote.ClientPluginTemplate;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 /**
  * @author andersen
  *
@@ -47,12 +50,16 @@ public abstract class HttpClientPluginTemplate extends ClientPluginTemplate<Http
 		boolean result = true;
 		try{
 			result = Entered.get().compareAndSet(false, true);
-		}catch(Throwable t){}
+		}catch(Throwable t){
+			Logger.getLogger(HttpClientPluginTemplate.class.getName()).log(Level.WARNING, "HttpClientPluginTemplate.doAround failed.", t);
+		}
 		if(result){
 			obj = super.doAround(pjp);
 			try{
 				Entered.get().set(false);
-			}catch(Throwable tt){}
+			}catch(Throwable tt){
+				Logger.getLogger(HttpClientPluginTemplate.class.getName()).log(Level.WARNING, "HttpClientPluginTemplate.doAround failed.", tt);
+			}
 		}else{
 			obj = pjp.proceed();
 		}
@@ -84,6 +91,7 @@ public abstract class HttpClientPluginTemplate extends ClientPluginTemplate<Http
 			try {
 				return logTransaction(request,new URI(request.getRequestLine().getUri()),request.getRequestLine().getMethod());
 			} catch (URISyntaxException e) {
+				Logger.getLogger(HttpClientPluginTemplate.class.getName()).log(Level.WARNING, "HttpClientPluginTemplate.beginLog failed.", e);
 			}
 		}
 		return null;

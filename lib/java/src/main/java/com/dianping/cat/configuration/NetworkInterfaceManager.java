@@ -23,6 +23,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import com.dianping.cat.log.CatLogger;
+
 public enum NetworkInterfaceManager {
     INSTANCE;
 
@@ -42,6 +44,7 @@ public enum NetworkInterfaceManager {
         try {
             hostname = InetAddress.getLocalHost().getHostName();
         } catch (UnknownHostException e) {
+            CatLogger.getInstance().warn("Failed to initialize NetworkInterfaceManager.", e);
             hostname = local.getHostName();
         }
 
@@ -107,8 +110,8 @@ public enum NetworkInterfaceManager {
             try {
                 local = InetAddress.getByName(ip);
                 return;
-            } catch (Exception ignored) {
-                // ignore
+            } catch (Exception failure) {
+                CatLogger.getInstance().warn("getByName failed in NetworkInterfaceManager.load.", failure);
             }
         }
 
@@ -125,11 +128,11 @@ public enum NetworkInterfaceManager {
                 }
                 local = findValidateIp(addresses);
             } catch (Exception e) {
-                // ignore
+                CatLogger.getInstance().warn("isUp failed in NetworkInterfaceManager.load.", e);
             }
             this.local = local;
         } catch (SocketException e) {
-            // ignore
+            CatLogger.getInstance().warn("list failed in NetworkInterfaceManager.load.", e);
         }
     }
 }

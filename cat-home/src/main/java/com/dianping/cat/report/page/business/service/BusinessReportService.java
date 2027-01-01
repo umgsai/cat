@@ -35,6 +35,9 @@ import com.dianping.cat.mybatis.data.HourlyReportContentDO;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.service.AbstractReportService;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component
 public class BusinessReportService extends AbstractReportService<BusinessReport> {
 
@@ -66,6 +69,7 @@ public class BusinessReportService extends AbstractReportService<BusinessReport>
 			try {
 				reports = hourlyReportRepository.findAllByDomainNamePeriod(period, domain, name);
 			} catch (RuntimeException e) {
+				log.warn("BusinessReportService.queryHourlyReport failed.", e);
 				Cat.logError(e);
 			}
 			if (reports != null) {
@@ -74,8 +78,9 @@ public class BusinessReportService extends AbstractReportService<BusinessReport>
 						BusinessReport reportModel = queryFromHourlyBinary(report.getId(), period, domain);
 						reportModel.accept(merger);
 					} catch (EmptyResultDataAccessException e) {
-						// ignore
+						log.warn("No matching record in BusinessReportService.queryHourlyReport.", e);
 					} catch (Exception e) {
+						log.warn("BusinessReportService.queryHourlyReport failed.", e);
 						Cat.logError(e);
 					}
 				}

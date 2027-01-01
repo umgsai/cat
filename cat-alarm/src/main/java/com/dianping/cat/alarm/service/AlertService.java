@@ -59,7 +59,7 @@ public class AlertService {
 		try {
 			alerts = alertRepository.queryAlertsByTimeCategory(start, end, type);
 		} catch (EmptyResultDataAccessException e) {
-			// ignore
+			log.warn("No matching record in AlertService.query.", e);
 		} catch (Exception e) {
 			log.error("Unable to query alerts, start={}, end={}, type={}.", start, end, type, e);
 			Cat.logError(e);

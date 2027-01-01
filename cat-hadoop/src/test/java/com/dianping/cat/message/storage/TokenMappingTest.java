@@ -32,6 +32,9 @@ import org.junit.Test;
 import com.dianping.cat.support.Threads;
 import com.dianping.cat.support.Threads.Task;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class TokenMappingTest {
 	private LocalStorageTestSupport storage;
 
@@ -121,7 +124,7 @@ public class TokenMappingTest {
 			try {
 				latch.await();
 			} catch (InterruptedException e) {
-				e.printStackTrace();
+				log.warn("MapThread.run interrupted.", e);
 			}
 
 			try {
@@ -138,7 +141,7 @@ public class TokenMappingTest {
 					}
 				}
 			} catch (Exception e) {
-				e.printStackTrace();
+				log.warn("getTokenMappingManager failed in MapThread.run.", e);
 			}
 
 		}

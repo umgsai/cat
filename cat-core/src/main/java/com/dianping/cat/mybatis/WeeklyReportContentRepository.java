@@ -39,6 +39,7 @@ public class WeeklyReportContentRepository {
 		try {
 			return transactionTemplate.execute(status -> springMapper().deleteByPrimaryKey(proto.getReportId()));
 		} catch (Exception e) {
+			log.warn("WeeklyReportContentRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for WeeklyReportContent.", e);
 		}
 	}
@@ -51,6 +52,7 @@ public class WeeklyReportContentRepository {
 		try {
 			return mapper.findOverloadReport(record);
 		} catch (Exception e) {
+			log.warn("WeeklyReportContentRepository.findOverloadReport failed.", e);
 			throw new IllegalStateException("Error when executing findOverloadReport for WeeklyReportContent.", e);
 		}
 	}
@@ -61,8 +63,10 @@ public class WeeklyReportContentRepository {
 		try {
 			return requireFound(mapper.findByPrimaryKey(keyReportId), "primary key", String.valueOf(keyReportId));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in WeeklyReportContentRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("WeeklyReportContentRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for WeeklyReportContent.", e);
 		}
 	}
@@ -73,6 +77,7 @@ public class WeeklyReportContentRepository {
 		try {
 			return transactionTemplate.execute(status -> springMapper().insert(proto));
 		} catch (Exception e) {
+			log.warn("WeeklyReportContentRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for WeeklyReportContent.", e);
 		}
 	}
@@ -83,6 +88,7 @@ public class WeeklyReportContentRepository {
 		try {
 			return transactionTemplate.execute(status -> springMapper().updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("WeeklyReportContentRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for WeeklyReportContent.", e);
 		}
 	}

@@ -186,7 +186,7 @@ public class LocalReportBucket implements ReportBucket {
 					try {
 						idToOffsets.put(id, Long.parseLong(offset));
 					} catch (NumberFormatException e) {
-						// ignore it
+						log.warn("LocalReportBucket.loadIndexes failed.", e);
 					}
 				}
 			}

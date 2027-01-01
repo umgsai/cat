@@ -25,6 +25,8 @@ import lombok.Data;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.dianping.cat.log.CatLogger;
+
 public class DatabaseParserHelper {
     private Map<String, Database> connections = new LinkedHashMap<String, Database>();
 
@@ -111,6 +113,7 @@ public class DatabaseParserHelper {
                     return new Database("default", "default");
                 }
             } catch (Exception e) {
+                CatLogger.getInstance().warn("DatabaseParserHelper.parseDatabase failed.", e);
                 Cat.logError(connection, e);
             }
         }

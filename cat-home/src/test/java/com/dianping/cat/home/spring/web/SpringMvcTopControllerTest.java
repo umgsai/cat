@@ -27,6 +27,9 @@ import com.dianping.cat.service.ProjectService;
 import org.junit.Assert;
 import org.junit.Test;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class SpringMvcTopControllerTest {
 	@Test
 	public void shouldBuildViewModel() throws Exception {
@@ -154,6 +157,7 @@ public class SpringMvcTopControllerTest {
 			declaredField.setAccessible(true);
 			declaredField.set(target, value);
 		} catch (Exception e) {
+			log.warn("SpringMvcTopControllerTest.setField failed.", e);
 			throw new AssertionError(e);
 		}
 	}

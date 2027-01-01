@@ -92,6 +92,7 @@ public class TopoGraphFormatConfigManager {
 			configId = configDO.getId();
 			config = DefaultSaxParser.parse(content);
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in TopoGraphFormatConfigManager.initialize.", e);
 			try {
 				String content = contentFetcher.getConfigContent(CONFIG_NAME);
 				ConfigDO configDO = configRepository.createLocal();

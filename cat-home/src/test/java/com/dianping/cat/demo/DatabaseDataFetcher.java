@@ -32,6 +32,9 @@ import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
 import org.junit.Test;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DatabaseDataFetcher {
 
 	public String url = "http://cat.dp/cat/r/database?op=view&date=2015060%s23&domain=cat&product=db-mysql-rcpt01.nh[10.1.101.131]&timeRange=24&forceDownload=json";
@@ -77,7 +80,7 @@ public class DatabaseDataFetcher {
 				}
 				System.out.println(datas);
 			} catch (IOException e) {
-				e.printStackTrace();
+				log.warn("DatabaseDataFetcher.test failed.", e);
 			}
 		}
 	}

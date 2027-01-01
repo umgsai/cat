@@ -323,6 +323,7 @@ public class TopologyGraphManager {
 						Thread.sleep(maxDuration - duration);
 					}
 				} catch (InterruptedException e) {
+					log.warn("DependencyReloadTask.run interrupted.", e);
 					active = false;
 				}
 			}

@@ -250,6 +250,7 @@ function parseChart(value?: LineChart | string) {
   try {
     return JSON.parse(value) as LineChart
   } catch (error) {
+    console.warn('Unable to parse LineChartPanel data.', error)
     return null
   }
 }

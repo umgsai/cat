@@ -297,7 +297,7 @@ public class EventAlert implements Task {
 					Thread.sleep(DURATION - duration);
 				}
 			} catch (InterruptedException e) {
-				log.warn("Event alert task interrupted.");
+				log.warn("Event alert task interrupted.", e);
 				active = false;
 			}
 		}

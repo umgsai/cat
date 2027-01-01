@@ -24,6 +24,8 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @Intercepts({
         @Signature(type = Executor.class, method = "update", args = {MappedStatement.class, Object.class}),
@@ -55,6 +57,7 @@ public class CatMybatisInterceptor implements Interceptor {
             t.setStatus(Transaction.SUCCESS);
             return returnValue;
         } catch (Throwable e) {
+            Logger.getLogger(CatMybatisInterceptor.class.getName()).log(Level.WARNING, "CatMybatisInterceptor.intercept failed.", e);
             Cat.logError(e);
             t.setStatus(e);
             throw e;

@@ -78,7 +78,7 @@ public class MessageTreeFormat {
 				}
 			}
 		} catch (NumberFormatException e) {
-			// ignore
+			log.warn("MessageTreeFormat.formatTruncateMessage failed.", e);
 		}
 	}
 

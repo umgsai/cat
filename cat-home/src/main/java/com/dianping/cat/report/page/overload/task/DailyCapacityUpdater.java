@@ -83,7 +83,7 @@ public class DailyCapacityUpdater implements CapacityUpdater {
 							overload.setPeriod(report.getPeriod());
 							overloadRepository.insert(overload);
 						} catch (EmptyResultDataAccessException e) {
-							log.warn("Daily report not found while recording overload report, reportId={}.", reportId);
+							log.warn("Daily report not found while recording overload report, reportId={}.", reportId, e);
 						} catch (Exception e) {
 							log.error("Unable to record daily overload report, reportId={}, contentLength={}.",
 							      reportId, contentLength, e);

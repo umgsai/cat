@@ -63,6 +63,7 @@ public class DefaultByteBufCache implements ByteBufCache {
 			try {
 				ReferenceCountUtil.release(buf);
 			} catch (Exception e) {
+				log.warn("DefaultByteBufCache.put failed.", e);
 				Cat.logError(e);
 			}
 

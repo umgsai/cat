@@ -31,6 +31,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import com.dianping.cat.log.CatLogger;
+
 public class DefaultMessageProducer implements MessageProducer {
     private MessageManager manager = DefaultMessageManager.getInstance();
     private MessageIdFactory factory = MessageIdFactory.getInstance();
@@ -263,6 +265,7 @@ public class DefaultMessageProducer implements MessageProducer {
 
             return value.incrementAndGet() <= 80;
         } catch (Exception e) {
+            CatLogger.getInstance().warn("DefaultMessageProducer.recordStackTrace failed.", e);
             return true;
         }
     }

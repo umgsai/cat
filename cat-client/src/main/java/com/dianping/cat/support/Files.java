@@ -8,6 +8,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class Files {
    public static Dir forDir() {
       return Dir.INSTANCE;
@@ -32,7 +35,7 @@ public class Files {
                try {
                   is.close();
                } catch (IOException e) {
-                  // ignore it
+                  log.warn("Failed to close a resource in AutoClose.", e);
                }
             }
          }
@@ -44,7 +47,7 @@ public class Files {
                try {
                   os.close();
                } catch (IOException e) {
-                  // ignore it
+                  log.warn("Failed to close a resource in AutoClose.", e);
                }
             }
          }
@@ -220,7 +223,7 @@ public class Files {
             try {
                is.close();
             } catch (IOException e) {
-               // ignore it
+               log.warn("Failed to close a resource in IO.", e);
             }
          }
 
@@ -256,7 +259,7 @@ public class Files {
             try {
                fos.close();
             } catch (IOException e) {
-               // ignore it
+               log.warn("Failed to close a resource in IO.", e);
             }
          }
       }

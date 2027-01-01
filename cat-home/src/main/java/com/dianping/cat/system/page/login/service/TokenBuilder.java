@@ -44,7 +44,7 @@ public class TokenBuilder implements ITokenBuilder<SigninContext, Token> {
 		try {
 			userNameValue = java.net.URLEncoder.encode(userName, "utf-8");
 		} catch (UnsupportedEncodingException e) {
-			log.warn("Unable to encode login token user name.");
+			log.warn("Unable to encode login token user name.", e);
 		}
 
 		String realName = token.getRealName();
@@ -52,7 +52,7 @@ public class TokenBuilder implements ITokenBuilder<SigninContext, Token> {
 		try {
 			value = java.net.URLEncoder.encode(realName, "utf-8");
 		} catch (UnsupportedEncodingException e) {
-			log.warn("Unable to encode login token real name.");
+			log.warn("Unable to encode login token real name.", e);
 		}
 		sb.append(value).append(SP);
 		sb.append(userNameValue).append(SP);
@@ -88,12 +88,12 @@ public class TokenBuilder implements ITokenBuilder<SigninContext, Token> {
 						try {
 							realNameValue = java.net.URLDecoder.decode(realName, "utf-8");
 						} catch (UnsupportedEncodingException e) {
-							log.warn("Unable to decode login token real name.");
+							log.warn("Unable to decode login token real name.", e);
 						}
 						try {
 							userNameVaule = java.net.URLDecoder.decode(userName, "utf-8");
 						} catch (UnsupportedEncodingException e) {
-							log.warn("Unable to decode login token user name.");
+							log.warn("Unable to decode login token user name.", e);
 						}
 						return new Token(realNameValue, userNameVaule);
 					}

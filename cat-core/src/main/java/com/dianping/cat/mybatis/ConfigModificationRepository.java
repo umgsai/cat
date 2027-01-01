@@ -28,6 +28,7 @@ public class ConfigModificationRepository extends SpringBackedRepositorySupport<
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
+			log.warn("ConfigModificationRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for ConfigModification.", e);
 		}
 	}
@@ -42,8 +43,10 @@ public class ConfigModificationRepository extends SpringBackedRepositorySupport<
 		try {
 			return requireFound(mapper.findByPrimaryKey(id), "primary key", String.valueOf(id));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in ConfigModificationRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("ConfigModificationRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for ConfigModification.", e);
 		}
 	}
@@ -54,6 +57,7 @@ public class ConfigModificationRepository extends SpringBackedRepositorySupport<
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).insert(proto));
 		} catch (Exception e) {
+			log.warn("ConfigModificationRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for ConfigModification.", e);
 		}
 	}
@@ -64,6 +68,7 @@ public class ConfigModificationRepository extends SpringBackedRepositorySupport<
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("ConfigModificationRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for ConfigModification.", e);
 		}
 	}

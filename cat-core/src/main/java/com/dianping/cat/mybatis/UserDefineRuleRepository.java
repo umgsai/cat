@@ -29,6 +29,7 @@ public class UserDefineRuleRepository extends SpringBackedRepositorySupport<User
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).deleteByPrimaryKey(proto.getId()));
 		} catch (Exception e) {
+			log.warn("UserDefineRuleRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for UserDefineRule.", e);
 		}
 	}
@@ -43,8 +44,10 @@ public class UserDefineRuleRepository extends SpringBackedRepositorySupport<User
 		try {
 			return requireFound(mapper.findByPrimaryKey(keyId), "primary key", String.valueOf(keyId));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in UserDefineRuleRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("UserDefineRuleRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for UserDefineRule.", e);
 		}
 	}
@@ -58,8 +61,10 @@ public class UserDefineRuleRepository extends SpringBackedRepositorySupport<User
 
 			return requireFound(result, "findMaxId", record.toString());
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in UserDefineRuleRepository.findMaxId.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("UserDefineRuleRepository.findMaxId failed.", e);
 			throw new IllegalStateException("Error when executing findMaxId for UserDefineRule.", e);
 		}
 	}
@@ -72,6 +77,7 @@ public class UserDefineRuleRepository extends SpringBackedRepositorySupport<User
 
 			return count;
 		} catch (Exception e) {
+			log.warn("UserDefineRuleRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for UserDefineRule.", e);
 		}
 	}
@@ -82,6 +88,7 @@ public class UserDefineRuleRepository extends SpringBackedRepositorySupport<User
 		try {
 			return transactionTemplate.execute(status -> springMapper(log).updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("UserDefineRuleRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for UserDefineRule.", e);
 		}
 	}

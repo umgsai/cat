@@ -191,8 +191,8 @@ function drawConfigs() {
     try {
         configs = JSON.parse(configsText);
     } catch (e) {
+        console.warn('Failed to read the alert rules.', e);
         alert("读取规则错误！请刷新重试或联系jialin.sun@dianping.com");
-        console.log(configsText);
         return;
     }
 

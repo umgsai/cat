@@ -239,6 +239,7 @@ public class ReportFacade {
 
 			return value instanceof String ? (String) value : null;
 		} catch (Exception e) {
+			log.warn("ReportFacade.getReportName failed.", e);
 			return null;
 		}
 	}

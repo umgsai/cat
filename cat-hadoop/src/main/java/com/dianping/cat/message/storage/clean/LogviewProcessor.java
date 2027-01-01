@@ -41,7 +41,9 @@ import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class LogviewProcessor implements Task {
 
 	@Setter
@@ -138,6 +140,7 @@ public class LogviewProcessor implements Task {
 			      .map(path -> relativePath(baseFile, path))
 			      .forEach(paths::add);
 		} catch (IOException e) {
+			log.warn("LogviewProcessor.listRelativeFiles failed.", e);
 			Cat.logError(e);
 		}
 		return paths;
@@ -167,6 +170,7 @@ public class LogviewProcessor implements Task {
 					Cat.logEvent("Upload", "Delete", Message.SUCCESS, loginfo);
 				}
 			} catch (Exception e) {
+				log.warn("LogviewProcessor.processLogviewFiles failed.", e);
 				t.setStatus(e);
 				Cat.logError(e);
 			}
@@ -199,6 +203,7 @@ public class LogviewProcessor implements Task {
 					deleteOldMessages();
 				}
 			} catch (Throwable e) {
+				log.warn("isHdfsOn failed in LogviewProcessor.run.", e);
 				Cat.logError(e);
 			}
 			try {
@@ -209,6 +214,7 @@ public class LogviewProcessor implements Task {
 					Thread.sleep(sleepTime);
 				}
 			} catch (InterruptedException e) {
+				log.warn("LogviewProcessor.run interrupted.", e);
 				active = false;
 			}
 		}

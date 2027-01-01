@@ -28,6 +28,9 @@ import org.junit.Test;
 import com.dianping.cat.mybatis.data.ConfigDO;
 import com.dianping.cat.mybatis.ConfigRepository;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class ConfigsBackupTest extends SpringTaskTestSupport {
 
 	@Test
@@ -55,6 +58,7 @@ public class ConfigsBackupTest extends SpringTaskTestSupport {
 			try {
 				java.nio.file.Files.writeString(backupFile.toPath(), context, java.nio.charset.StandardCharsets.UTF_8);
 			} catch (IOException e) {
+				log.warn("ConfigBackupTask.backupConfig failed.", e);
 				return false;
 			}
 			return true;
@@ -74,6 +78,7 @@ public class ConfigsBackupTest extends SpringTaskTestSupport {
 					}
 				}
 			} catch (RuntimeException e) {
+				log.warn("ConfigBackupTask.backupConfigs failed.", e);
 				return false;
 			}
 			return result;

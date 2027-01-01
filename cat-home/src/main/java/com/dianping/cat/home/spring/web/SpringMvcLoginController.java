@@ -112,6 +112,7 @@ public class SpringMvcLoginController {
 				return defaultReturnUrl(request);
 			}
 		} catch (IllegalArgumentException e) {
+			log.warn("SpringMvcLoginController.resolveReturnUrl failed.", e);
 			return defaultReturnUrl(request);
 		}
 		return rtnUrl;

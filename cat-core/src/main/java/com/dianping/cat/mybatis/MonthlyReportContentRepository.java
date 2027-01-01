@@ -39,6 +39,7 @@ public class MonthlyReportContentRepository {
 		try {
 			return transactionTemplate.execute(status -> springMapper().deleteByPrimaryKey(proto.getReportId()));
 		} catch (Exception e) {
+			log.warn("MonthlyReportContentRepository.deleteByPK failed.", e);
 			throw new IllegalStateException("Error when executing deleteByPK for MonthlyReportContent.", e);
 		}
 	}
@@ -51,6 +52,7 @@ public class MonthlyReportContentRepository {
 		try {
 			return mapper.findOverloadReport(record);
 		} catch (Exception e) {
+			log.warn("MonthlyReportContentRepository.findOverloadReport failed.", e);
 			throw new IllegalStateException("Error when executing findOverloadReport for MonthlyReportContent.", e);
 		}
 	}
@@ -61,8 +63,10 @@ public class MonthlyReportContentRepository {
 		try {
 			return requireFound(mapper.findByPrimaryKey(keyReportId), "primary key", String.valueOf(keyReportId));
 		} catch (EmptyResultDataAccessException e) {
+			log.warn("No matching record in MonthlyReportContentRepository.findByPK.", e);
 			throw e;
 		} catch (Exception e) {
+			log.warn("MonthlyReportContentRepository.findByPK failed.", e);
 			throw new IllegalStateException("Error when executing findByPK for MonthlyReportContent.", e);
 		}
 	}
@@ -73,6 +77,7 @@ public class MonthlyReportContentRepository {
 		try {
 			return transactionTemplate.execute(status -> springMapper().insert(proto));
 		} catch (Exception e) {
+			log.warn("MonthlyReportContentRepository.insert failed.", e);
 			throw new IllegalStateException("Error when executing insert for MonthlyReportContent.", e);
 		}
 	}
@@ -83,6 +88,7 @@ public class MonthlyReportContentRepository {
 		try {
 			return transactionTemplate.execute(status -> springMapper().updateByPrimaryKey(proto));
 		} catch (Exception e) {
+			log.warn("MonthlyReportContentRepository.updateByPK failed.", e);
 			throw new IllegalStateException("Error when executing updateByPK for MonthlyReportContent.", e);
 		}
 	}

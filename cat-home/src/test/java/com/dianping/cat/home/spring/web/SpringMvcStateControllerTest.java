@@ -24,6 +24,9 @@ import org.apache.commons.lang3.tuple.Pair;
 import org.junit.Assert;
 import org.junit.Test;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class SpringMvcStateControllerTest {
 	@Test
 	public void shouldBuildGraphModelsWithoutLegacyPayload() {
@@ -133,6 +136,7 @@ public class SpringMvcStateControllerTest {
 			declaredField.setAccessible(true);
 			declaredField.set(target, value);
 		} catch (Exception e) {
+			log.warn("SpringMvcStateControllerTest.setField failed.", e);
 			throw new AssertionError(e);
 		}
 	}

@@ -77,7 +77,7 @@
 							</tr>
 						</table>
 						<script type="text/javascript">
-							try { ace.settings.check('breadcrumbs', 'fixed'); } catch(e) {}
+							try { ace.settings.check('breadcrumbs', 'fixed'); } catch (e) { console.warn('Failed to restore breadcrumbs fixed setting.', e); }
 						</script>
 					</div>
 					<div class="frequentNavbar" style="display:none;font-size:small">

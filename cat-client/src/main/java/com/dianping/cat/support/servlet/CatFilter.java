@@ -223,7 +223,7 @@ public class CatFilter implements Filter {
 
 							return entry.getValue();
 						} catch (Exception e) {
-							// ignore
+							log.warn("CatHandler.getRequestURI failed.", e);
 						}
 					}
 					return requestURI;
@@ -239,14 +239,17 @@ public class CatFilter implements Filter {
 					ctx.handle();
 					customizeStatus(t, req);
 				} catch (ServletException e) {
+					log.warn("CatHandler.handle failed.", e);
 					t.setStatus(e);
 					Cat.logError(e);
 					throw e;
 				} catch (IOException e) {
+					log.warn("CatHandler.handle failed.", e);
 					t.setStatus(e);
 					Cat.logError(e);
 					throw e;
 				} catch (Throwable e) {
+					log.warn("CatHandler.handle failed.", e);
 					t.setStatus(e);
 					Cat.logError(e);
 					throw new RuntimeException(e);

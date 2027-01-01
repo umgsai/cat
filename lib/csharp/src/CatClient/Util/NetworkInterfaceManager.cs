@@ -97,7 +97,7 @@ namespace Com.Dianping.Cat.Util
                 }
 
             }
-            catch (Exception e){ ip = ""; Cat.lastException = e;}
+            catch (Exception e){ Util.Logger.WarnException(e); ip = ""; Cat.lastException = e;}
             #endif
 
             return ip;

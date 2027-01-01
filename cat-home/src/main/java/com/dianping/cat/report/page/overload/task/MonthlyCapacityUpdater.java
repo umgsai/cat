@@ -83,7 +83,7 @@ public class MonthlyCapacityUpdater implements CapacityUpdater {
 							overload.setPeriod(report.getPeriod());
 							overloadRepository.insert(overload);
 						} catch (EmptyResultDataAccessException e) {
-							log.warn("Monthly report not found while recording overload report, reportId={}.", reportId);
+							log.warn("Monthly report not found while recording overload report, reportId={}.", reportId, e);
 						} catch (Exception e) {
 							log.error("Unable to record monthly overload report, reportId={}, contentLength={}.",
 							      reportId, contentLength, e);

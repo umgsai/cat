@@ -23,7 +23,10 @@ import io.netty.channel.ChannelHandler.Sharable;
 import io.netty.channel.ChannelHandlerContext;
 import io.netty.channel.ChannelInboundHandlerAdapter;
 
+import lombok.extern.slf4j.Slf4j;
+
 // Component
+@Slf4j
 @Sharable
 public class MessageTransporter extends ChannelInboundHandlerAdapter implements Initializable, LogEnabled, Task {
 	// Inject
@@ -107,6 +110,7 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 				}
 			}
 		} catch (InterruptedException e) {
+			log.warn("MessageTransporter.run interrupted.", e);
 			Thread.currentThread().interrupt();
 		} finally {
 			if (pending != null) {
@@ -123,7 +127,7 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 		try {
 			latch.await();
 		} catch (InterruptedException e) {
-			// ignore it
+			log.warn("MessageTransporter.shutdown interrupted.", e);
 		}
 	}
 
@@ -148,6 +152,7 @@ public class MessageTransporter extends ChannelInboundHandlerAdapter implements 
 		try {
 			write = channel.writeAndFlush(frame);
 		} catch (RuntimeException e) {
+			log.warn("MessageTransporter.write failed.", e);
 			// The write was rejected before the channel took ownership.
 			frame.release();
 			recordWriteFailure(e);

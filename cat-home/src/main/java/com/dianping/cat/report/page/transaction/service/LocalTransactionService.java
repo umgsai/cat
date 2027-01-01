@@ -36,6 +36,9 @@ import org.springframework.stereotype.Component;
 import java.util.Date;
 import java.util.List;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 @Component("localTransactionService")
 public class LocalTransactionService extends LocalModelService<TransactionReport> {
 
@@ -88,6 +91,7 @@ public class LocalTransactionService extends LocalModelService<TransactionReport
 
 			xml = filter.buildXml(report);
 		} catch (Exception e) {
+			log.warn("LocalTransactionService.filterReport failed.", e);
 			TransactionReportFilter filter = new TransactionReportFilter(type, name, ip, min, max);
 
 			xml = filter.buildXml(report);

@@ -16,7 +16,7 @@ namespace CatClientTest
             }
             catch (Exception ex)
             {
-                Console.WriteLine(ex);
+                System.Console.Error.WriteLine("[WARN] PrintExceptionTest failed: {0}", ex);
                 Cat.LogError(ex);
             }
         }
@@ -29,6 +29,7 @@ namespace CatClientTest
             }
             catch (Exception ex)
             {
+                System.Console.Error.WriteLine("[WARN] PrintExceptionTest failed: {0}", ex);
                 throw new Exception("Exception in DoWork()", ex);
             }
         }

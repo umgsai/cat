@@ -302,7 +302,7 @@ public class TransactionAlert implements Task {
 					Thread.sleep(DURATION - duration);
 				}
 			} catch (InterruptedException e) {
-				log.warn("Transaction alert task interrupted.");
+				log.warn("Transaction alert task interrupted.", e);
 				active = false;
 			}
 		}

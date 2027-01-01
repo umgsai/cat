@@ -49,6 +49,7 @@ namespace CatClientTest
             }
             catch (Exception e)
             {
+                System.Console.Error.WriteLine("[WARN] TaggedTransactionTest failed: {0}", e);
                 Cat.LogError(e);
                 t.SetStatus(e);
             }

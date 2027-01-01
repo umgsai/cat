@@ -118,6 +118,7 @@ public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSuppo
 				t.setStatus("NoReport");
 			}
 		} catch (Exception e) {
+			log.warn("buildUrl failed in BaseRemoteModelService.invoke.", e);
 			t.setStatus(e);
 		} finally {
 			t.complete();

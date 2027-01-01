@@ -42,6 +42,9 @@ import com.dianping.cat.status.model.entity.StatusInfo;
 import com.dianping.cat.status.model.entity.ThreadsInfo;
 import com.dianping.cat.support.StringUtils;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class DefaultXmlParser extends DefaultHandler {
 
    private DefaultLinker linker = new DefaultLinker(true);
@@ -73,8 +76,10 @@ public class DefaultXmlParser extends DefaultHandler {
             throw new IllegalArgumentException(String.format("Expected %s, but was %s", entityType, root.getClass()));
          }
       } catch (ParserConfigurationException e) {
+         log.warn("Unable to configure the XML parser.", e);
          throw new IllegalStateException("Unable to get SAX Parser! " + e, e);
       } catch (SAXException e) {
+         log.warn("Unable to parse XML.", e);
          throw new IOException("Unable to parse XML! " + e, e);
       }
    }
@@ -394,6 +399,7 @@ public class DefaultXmlParser extends DefaultHandler {
       try {
          return new java.text.SimpleDateFormat(format).parse(str);
       } catch (java.text.ParseException e) {
+         log.warn("Unable to parse the date.", e);
          throw new RuntimeException(String.format("Unable to parse date(%s) in format(%s)!", str, format), e);
       }
    }

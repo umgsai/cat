@@ -42,7 +42,9 @@ import com.dianping.cat.message.Event;
 import com.dianping.cat.message.tree.MessageId;
 
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class LocalIndex implements Index {
 	private static final int SEGMENT_SIZE = 32 * 1024;
 
@@ -110,6 +112,7 @@ public class LocalIndex implements Index {
 			index.init(indexPath);
 			mapping = manager.getTokenMapping(hour, ip);
 		} catch (IOException | RuntimeException e) {
+			log.warn("init failed in LocalIndex.initialize.", e);
 			close();
 			throw e;
 		}
@@ -164,12 +167,14 @@ public class LocalIndex implements Index {
 				indexChannel.force(false);
 				indexChannel.close();
 			} catch (IOException e) {
+				log.warn("Failed to close a resource in IndexHelper.", e);
 				Cat.logError(e);
 			}
 
 			try {
 				file.close();
 			} catch (IOException e) {
+				log.warn("Failed to close a resource in IndexHelper.", e);
 				Cat.logError(e);
 			}
 
@@ -226,7 +231,7 @@ public class LocalIndex implements Index {
 
 					return blockAddress;
 				} catch (EOFException e) {
-					// ignore it
+					log.warn("End of input in IndexHelper.read.", e);
 				}
 			} else if (position > 0) {
 				file.seek(position);
@@ -383,6 +388,7 @@ public class LocalIndex implements Index {
 					segmentChannel.read(buf, address);
 					buf.rewind();
 				} catch (IOException e) {
+					log.warn("Failed to initialize Segment.", e);
 					recycle();
 					throw e;
 				}
@@ -407,6 +413,7 @@ public class LocalIndex implements Index {
 				try {
 					close();
 				} catch (IOException e) {
+					log.warn("Failed to close a resource in Segment.", e);
 					Cat.logError(e);
 				}
 			}

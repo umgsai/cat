@@ -124,6 +124,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 					messageBlocks.put(block);
 				}
 			} catch (Exception e) {
+				log.warn("LocalMessageBucketManager.archive failed.", e);
 				Cat.logError(e);
 			}
 		}
@@ -256,6 +257,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 								return tree;
 							}
 						} catch (Exception e) {
+							log.warn("LocalMessageBucketManager.loadMessage failed.", e);
 							Cat.logError(e);
 						} finally {
 							if (bucket != null) {
@@ -268,6 +270,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 			}
 			return null;
 		} catch (Throwable e) {
+			log.warn("LocalMessageBucketManager.loadMessage failed.", e);
 			t.setStatus(e);
 			Cat.logError(e);
 		} finally {
@@ -298,6 +301,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 			      .map(path -> relativePath(baseFile, path))
 			      .forEach(paths::add);
 		} catch (IOException e) {
+			log.warn("LocalMessageBucketManager.listRelativeFiles failed.", e);
 			Cat.logError(e);
 		}
 		return paths;
@@ -365,6 +369,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 						bucket.close();
 						Cat.logEvent("CloseBucket", ip);
 					} catch (Exception e) {
+						log.warn("Failed to close a resource in CloseBucketChecker.", e);
 						Cat.logError(e);
 					} finally {
 						buckets.remove(path);
@@ -390,11 +395,12 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 
 						closeBuckets(paths);
 					} catch (Exception e) {
+						log.warn("findCloseBuckets failed in CloseBucketChecker.run.", e);
 						Cat.logError(e);
 					}
 				}
 			} catch (InterruptedException e) {
-				// ignore it
+				log.warn("CloseBucketChecker.run interrupted.", e);
 			}
 		}
 
@@ -450,6 +456,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 					}
 				}
 			} catch (Throwable e) {
+				log.warn("MessageGzip.gzipMessage failed.", e);
 				Cat.logError(e);
 			}
 		}
@@ -478,7 +485,7 @@ public class LocalMessageBucketManager implements MessageBucketManager {
 					}
 				}
 			} catch (InterruptedException e) {
-				// ignore it
+				log.warn("MessageGzip.run interrupted.", e);
 			}
 		}
 

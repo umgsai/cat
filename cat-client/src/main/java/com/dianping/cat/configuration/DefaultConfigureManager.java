@@ -22,7 +22,10 @@ import com.dianping.cat.configuration.model.transform.BaseVisitor;
 import com.dianping.cat.support.Threads;
 import com.dianping.cat.support.Threads.Task;
 
+import lombok.extern.slf4j.Slf4j;
+
 // Component
+@Slf4j
 public class DefaultConfigureManager implements ConfigureManager, Initializable, LogEnabled {
 	private ClientConfig config = new ClientConfig();
 
@@ -43,7 +46,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 			try {
 				return Boolean.valueOf(property);
 			} catch (NumberFormatException e) {
-				// ignore it
+				log.warn("DefaultConfigureManager.getBooleanProperty failed.", e);
 			}
 		}
 
@@ -63,7 +66,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 			try {
 				return Double.parseDouble(property);
 			} catch (NumberFormatException e) {
-				// ignore it
+				log.warn("DefaultConfigureManager.getDoubleProperty failed.", e);
 			}
 		}
 
@@ -83,7 +86,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 			try {
 				return Integer.parseInt(property);
 			} catch (NumberFormatException e) {
-				// ignore it
+				log.warn("DefaultConfigureManager.getIntProperty failed.", e);
 			}
 		}
 
@@ -98,7 +101,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 			try {
 				return Long.parseLong(property);
 			} catch (NumberFormatException e) {
-				// ignore it
+				log.warn("DefaultConfigureManager.getLongProperty failed.", e);
 			}
 		}
 
@@ -262,6 +265,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 
 					config.accept(new ConfigureApplier());
 				} catch (Exception e) {
+					log.warn("ConfigureRefresher.refresh failed.", e);
 					Cat.logError(e);
 				}
 			}
@@ -282,7 +286,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 					Threads.sleep(enabled, now + interval - System.currentTimeMillis());
 				}
 			} catch (InterruptedException e) {
-				// ignore it
+				log.warn("ConfigureRefresher.run interrupted.", e);
 			} finally {
 				latch.countDown();
 			}
@@ -295,7 +299,7 @@ public class DefaultConfigureManager implements ConfigureManager, Initializable,
 			try {
 				latch.await();
 			} catch (InterruptedException e) {
-				// ignore it
+				log.warn("ConfigureRefresher.shutdown interrupted.", e);
 			}
 		}
 	}

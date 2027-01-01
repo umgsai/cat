@@ -22,6 +22,8 @@ import com.dianping.cat.Cat;
 import io.netty.buffer.ByteBuf;
 import io.netty.util.ReferenceCountUtil;
 
+import com.dianping.cat.log.CatLogger;
+
 public class BufReleaseHelper {
 
     public static void release(ByteBuf buf) {
@@ -30,6 +32,7 @@ public class BufReleaseHelper {
                 ReferenceCountUtil.release(buf);
             }
         } catch (Exception e) {
+            CatLogger.getInstance().warn("BufReleaseHelper.release failed.", e);
             Cat.logError(e);
         }
     }

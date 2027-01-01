@@ -66,8 +66,7 @@ public class ServerConfigureSource implements ConfigureSource<ClientConfig>, Ref
 				parseMap(properties, content.trim());
 				break;
 			} catch (IOException e) {
-				// ignore it
-				logger.warn(String.format("Error when requesting %s. Reason: %s. IGNORED", url, e));
+				logger.warn(e, "Failed to fetch the CAT server configuration.");
 			}
 		}
 

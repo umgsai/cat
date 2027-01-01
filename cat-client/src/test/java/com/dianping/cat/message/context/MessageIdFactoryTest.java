@@ -22,6 +22,9 @@ import org.junit.Test;
 import com.dianping.cat.support.Files;
 import com.dianping.cat.support.Threads;
 
+import lombok.extern.slf4j.Slf4j;
+
+@Slf4j
 public class MessageIdFactoryTest {
 	/**
 	 * Run it multiple times in console to simulate multiple processes scenario,
@@ -224,7 +227,7 @@ public class MessageIdFactoryTest {
 								}
 							}
 						} catch (Exception e) {
-							e.printStackTrace();
+							log.warn("BufferedReader failed in MockApplication.run.", e);
 						}
 					}
 				});
@@ -259,7 +262,7 @@ public class MessageIdFactoryTest {
 								TimeUnit.MILLISECONDS.sleep(1);
 							}
 						} catch (Throwable t) {
-							t.printStackTrace();
+							log.warn("get failed in MockApplication.run.", t);
 						}
 					}
 				});

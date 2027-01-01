@@ -47,7 +47,7 @@
 						<span class="text-success">Log View</span>
 						<span class="logview-message"><c:out value="${messageId}" /></span>
 						<script type="text/javascript">
-							try { ace.settings.check('breadcrumbs', 'fixed'); } catch(e) {}
+							try { ace.settings.check('breadcrumbs', 'fixed'); } catch (e) { console.warn('Failed to restore breadcrumbs fixed setting.', e); }
 						</script>
 					</div>
 					<div class="logview-actions">

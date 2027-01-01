@@ -8,7 +8,7 @@
 <c:set var="overallConfigActive" value="${activeConfigMenu eq 'alertPolicy' || activeConfigMenu eq 'alertDefaultReceivers' || activeConfigMenu eq 'alertSenderConfig' || activeConfigMenu eq 'serverConfigUpdate' || activeConfigMenu eq 'serverFilterConfigUpdate' || activeConfigMenu eq 'sampleConfigUpdate' || activeConfigMenu eq 'routerConfigUpdate' || activeConfigMenu eq 'reportReloadConfigUpdate' || activeConfigMenu eq 'resourceUpdate' || activeConfigMenu eq 'userUpdate'}" />
 <div id="sidebar" class="sidebar responsive">
 	<script type="text/javascript">
-		try { ace.settings.check('sidebar', 'fixed'); } catch(e) {}
+		try { ace.settings.check('sidebar', 'fixed'); } catch (e) { console.warn('Failed to restore sidebar fixed setting.', e); }
 	</script>
 	<ul class="nav nav-list" style="top: 0px;">
 		<li id="projects_config" class="${projectConfigActive ? 'hsub active open' : 'hsub'}">
@@ -158,6 +158,6 @@
 		<i class="ace-icon fa fa-angle-double-left" data-icon1="ace-icon fa fa-angle-double-left" data-icon2="ace-icon fa fa-angle-double-right"></i>
 	</div>
 	<script type="text/javascript">
-		try { ace.settings.check('sidebar', 'collapsed'); } catch(e) {}
+		try { ace.settings.check('sidebar', 'collapsed'); } catch (e) { console.warn('Failed to restore sidebar collapsed setting.', e); }
 	</script>
 </div>

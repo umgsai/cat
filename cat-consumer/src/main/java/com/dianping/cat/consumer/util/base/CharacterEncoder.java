@@ -3,9 +3,12 @@ package com.dianping.cat.consumer.util.base;
 import java.io.*;
 import java.nio.ByteBuffer;
 
+import lombok.extern.slf4j.Slf4j;
+
 /**
  * copied from https://github.com/JetBrains/jdk8u_jdk/blob/master/src/share/classes/sun/misc/CharacterEncoder.java
  */
+@Slf4j
 public abstract class CharacterEncoder {
 
     /** Stream that understands "printing" */
@@ -124,7 +127,8 @@ public abstract class CharacterEncoder {
             encode(inStream, outStream);
             // explicit ascii->unicode conversion
             retVal = outStream.toString("8859_1");
-        } catch (Exception IOException) {
+        } catch (Exception failure) {
+            log.warn("CharacterEncoder.encode failed.", failure);
             // This should never happen.
             throw new Error("CharacterEncoder.encode internal error");
         }
@@ -254,7 +258,8 @@ public abstract class CharacterEncoder {
         ByteArrayInputStream inStream = new ByteArrayInputStream(aBuffer);
         try {
             encodeBuffer(inStream, outStream);
-        } catch (Exception IOException) {
+        } catch (Exception failure) {
+            log.warn("CharacterEncoder.encodeBuffer failed.", failure);
             // This should never happen.
             throw new Error("CharacterEncoder.encodeBuffer internal error");
         }
