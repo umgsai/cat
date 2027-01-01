@@ -6,20 +6,25 @@ import static com.dianping.cat.consumer.state.model.Constants.ENTITY_DETAIL;
 import com.dianping.cat.consumer.state.model.BaseEntity;
 import com.dianping.cat.consumer.state.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Detail extends BaseEntity<Detail> {
+   @Getter
    @Setter
    private Long id;
 
+   @Getter
    @Setter
    private long total;
 
+   @Getter
    @Setter
    private double size;
 
+   @Getter
    @Setter
    private long totalLoss;
 
@@ -48,22 +53,6 @@ public class Detail extends BaseEntity<Detail> {
       }
 
       return false;
-   }
-
-   public Long getId() {
-      return id;
-   }
-
-   public double getSize() {
-      return size;
-   }
-
-   public long getTotal() {
-      return total;
-   }
-
-   public long getTotalLoss() {
-      return totalLoss;
    }
 
    @Override

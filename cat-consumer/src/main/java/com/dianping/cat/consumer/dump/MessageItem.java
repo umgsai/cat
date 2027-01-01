@@ -21,26 +21,21 @@ package com.dianping.cat.consumer.dump;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class MessageItem {
+	@Getter
 	@Setter
 	private MessageTree tree;
 
+	@Getter
 	@Setter
 	private MessageId messageId;
 
 	public MessageItem(MessageTree tree, MessageId messageId) {
 		this.tree = tree;
 		this.messageId = messageId;
-	}
-
-	public MessageId getMessageId() {
-		return messageId;
-	}
-
-	public MessageTree getTree() {
-		return tree;
 	}
 
 }

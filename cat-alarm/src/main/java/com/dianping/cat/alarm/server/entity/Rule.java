@@ -6,17 +6,21 @@ import java.util.List;
 import com.dianping.cat.alarm.server.BaseEntity;
 import com.dianping.cat.alarm.server.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Rule extends BaseEntity<Rule> {
+   @Getter
    @Setter
    private String startTime;
 
+   @Getter
    @Setter
    private String endTime;
 
+   @Getter
    private List<Condition> conditions = new ArrayList<Condition>();
 
    public Rule() {
@@ -54,18 +58,6 @@ public class Rule extends BaseEntity<Rule> {
       }
 
       return false;
-   }
-
-   public List<Condition> getConditions() {
-      return conditions;
-   }
-
-   public String getEndTime() {
-      return endTime;
-   }
-
-   public String getStartTime() {
-      return startTime;
    }
 
    @Override

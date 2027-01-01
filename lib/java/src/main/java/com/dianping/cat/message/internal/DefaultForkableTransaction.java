@@ -28,10 +28,15 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public class DefaultForkableTransaction extends AbstractMessage implements ForkableTransaction {
     private String rootMessageId;
     private String parentMessageId;
+    @Setter
     private long durationInMicros;
+    @Getter
     private List<Message> children = Collections.synchronizedList(new ArrayList<Message>());
 
     private static String generateThreadName() {
@@ -107,11 +112,6 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
     }
 
     @Override
-    public List<Message> getChildren() {
-        return children;
-    }
-
-    @Override
     public long getDurationInMicros() {
         if (super.isCompleted()) {
             return durationInMicros;
@@ -137,11 +137,6 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
     @Override
     public boolean hasChildren() {
         return children != null && !children.isEmpty();
-    }
-
-    @Override
-    public void setDurationInMicros(long durationInMicros) {
-        this.durationInMicros = durationInMicros;
     }
 
     public void setDurationInMillis(long durationInMillis) {

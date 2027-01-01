@@ -6,14 +6,17 @@ import static com.dianping.cat.configuration.server.Constants.ENTITY_PROPERTY;
 import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Property extends BaseEntity<Property> {
+   @Getter
    @Setter
    private String name;
 
+   @Getter
    @Setter
    private String value;
 
@@ -42,14 +45,6 @@ public class Property extends BaseEntity<Property> {
       }
 
       return false;
-   }
-
-   public String getName() {
-      return name;
-   }
-
-   public String getValue() {
-      return value;
    }
 
    @Override

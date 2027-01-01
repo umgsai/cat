@@ -10,10 +10,13 @@ import com.dianping.cat.consumer.top.model.entity.Machine;
 import com.dianping.cat.consumer.top.model.entity.Segment;
 import com.dianping.cat.consumer.top.model.entity.TopReport;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private TopReport topReport;
 
    public DefaultMerger() {
@@ -22,10 +25,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(TopReport topReport) {
       this.topReport = topReport;
       objs.push(topReport);
-   }
-
-   public TopReport getTopReport() {
-      return topReport;
    }
 
    protected Stack<Object> getObjects() {

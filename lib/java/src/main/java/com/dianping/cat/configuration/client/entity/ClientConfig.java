@@ -7,6 +7,8 @@ import com.dianping.cat.configuration.client.IVisitor;
 import com.dianping.cat.configuration.client.transform.DefaultXmlBuilder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -16,14 +18,26 @@ import java.util.Map;
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class ClientConfig extends BaseEntity<ClientConfig> {
+    @Setter
+    @Accessors(chain = true)
     private String mode;
+    @Setter
+    @Accessors(chain = true)
     private boolean enabled = true;
+    @Setter
+    @Accessors(chain = true)
     private Boolean dumpLocked;
     private List<Server> servers = new ArrayList<Server>();
     private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
+    @Setter
+    @Accessors(chain = true)
     private Bind bind;
     private List<Property> properties = new ArrayList<Property>();
+    @Setter
+    @Accessors(chain = true)
     private String domain = "unknown";
+    @Setter
+    @Accessors(chain = true)
     private int maxMessageSize = 5000;
 
     public ClientConfig() {
@@ -112,36 +126,6 @@ public class ClientConfig extends BaseEntity<ClientConfig> {
         }
 
         return false;
-    }
-
-    public ClientConfig setBind(Bind bind) {
-        this.bind = bind;
-        return this;
-    }
-
-    public ClientConfig setDomain(String domain) {
-        this.domain = domain;
-        return this;
-    }
-
-    public ClientConfig setDumpLocked(Boolean dumpLocked) {
-        this.dumpLocked = dumpLocked;
-        return this;
-    }
-
-    public ClientConfig setEnabled(boolean enabled) {
-        this.enabled = enabled;
-        return this;
-    }
-
-    public ClientConfig setMaxMessageSize(int maxMessageSize) {
-        this.maxMessageSize = maxMessageSize;
-        return this;
-    }
-
-    public ClientConfig setMode(String mode) {
-        this.mode = mode;
-        return this;
     }
 
     @Override

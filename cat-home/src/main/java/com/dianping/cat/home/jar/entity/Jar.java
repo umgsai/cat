@@ -3,14 +3,17 @@ package com.dianping.cat.home.jar.entity;
 import com.dianping.cat.home.jar.BaseEntity;
 import com.dianping.cat.home.jar.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Jar extends BaseEntity<Jar> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String version;
 
@@ -40,14 +43,6 @@ public class Jar extends BaseEntity<Jar> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public String getVersion() {
-      return version;
    }
 
    @Override

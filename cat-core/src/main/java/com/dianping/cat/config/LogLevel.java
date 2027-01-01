@@ -18,14 +18,18 @@
  */
 package com.dianping.cat.config;
 
+import lombok.Getter;
+
 public enum LogLevel {
 
 	NORMAL(1, "normal"),
 
 	ERROR(2, "error");
 
+	@Getter
 	private int id;
 
+	@Getter
 	private String level;
 
 	private LogLevel(int id, String level) {
@@ -51,13 +55,5 @@ public enum LogLevel {
 		}
 
 		throw new RuntimeException("Invalid level.");
-	}
-
-	public int getId() {
-		return id;
-	}
-
-	public String getLevel() {
-		return level;
 	}
 }

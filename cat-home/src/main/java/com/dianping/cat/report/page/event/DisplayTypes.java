@@ -32,11 +32,13 @@ import com.dianping.cat.consumer.event.model.entity.EventReport;
 import com.dianping.cat.consumer.event.model.entity.EventType;
 import com.dianping.cat.consumer.event.model.entity.Machine;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class DisplayTypes {
 
+	@Getter
 	private List<EventTypeModel> results = new ArrayList<EventTypeModel>();
 
 	public DisplayTypes display(String sorted, String ip, EventReport report) {
@@ -57,10 +59,6 @@ public class DisplayTypes {
 			Collections.sort(results, new EventComparator(sorted));
 		}
 		return this;
-	}
-
-	public List<EventTypeModel> getResults() {
-		return results;
 	}
 
 	public static class EventComparator implements Comparator<EventTypeModel> {
@@ -90,6 +88,7 @@ public class DisplayTypes {
 	}
 
 	public static class EventTypeModel {
+		@Getter
 		private EventType detail;
 
 		private String type;
@@ -97,10 +96,6 @@ public class DisplayTypes {
 		public EventTypeModel(String str, EventType detail) {
 			type = str;
 			this.detail = detail;
-		}
-
-		public EventType getDetail() {
-			return detail;
 		}
 
 		public String getType() {

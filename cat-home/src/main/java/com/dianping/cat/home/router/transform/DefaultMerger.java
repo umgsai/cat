@@ -14,10 +14,13 @@ import com.dianping.cat.home.router.entity.RouterConfig;
 import com.dianping.cat.home.router.entity.Server;
 import com.dianping.cat.home.router.entity.ServerGroup;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private RouterConfig routerConfig;
 
    public DefaultMerger() {
@@ -26,10 +29,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(RouterConfig routerConfig) {
       this.routerConfig = routerConfig;
       objs.push(routerConfig);
-   }
-
-   public RouterConfig getRouterConfig() {
-      return routerConfig;
    }
 
    protected Stack<Object> getObjects() {

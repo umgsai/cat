@@ -28,13 +28,12 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import lombok.Getter;
+
 public class EventAggregator {
+    @Getter
     private static EventAggregator instance = new EventAggregator();
     private volatile ConcurrentHashMap<String, ConcurrentHashMap<String, EventData>> events = new ConcurrentHashMap<String, ConcurrentHashMap<String, EventData>>();
-
-    public static EventAggregator getInstance() {
-        return instance;
-    }
 
     private EventData createEventData(String type, String name) {
         return new EventData(type, name);
@@ -138,8 +137,10 @@ public class EventAggregator {
 
     public class EventData {
 
+        @Getter
         private String type;
 
+        @Getter
         private String name;
 
         private AtomicInteger count = new AtomicInteger();
@@ -172,14 +173,6 @@ public class EventAggregator {
 
         public int getError() {
             return error.get();
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public String getType() {
-            return type;
         }
     }
 

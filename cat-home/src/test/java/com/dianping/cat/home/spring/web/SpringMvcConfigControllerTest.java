@@ -48,6 +48,9 @@ import com.dianping.cat.mybatis.data.ProjectDO;
 import com.dianping.cat.service.ProjectService;
 import com.dianping.cat.system.page.config.ConfigHtmlParser;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+
 public class SpringMvcConfigControllerTest {
 	@Test
 	public void shouldDefaultToProjectsAction() {
@@ -497,6 +500,7 @@ public class SpringMvcConfigControllerTest {
 	}
 
 	private static class StubDisplayPolicyManager extends HeartbeatDisplayPolicyManager {
+		@Getter(AccessLevel.PACKAGE)
 		private String inserted;
 
 		@Override
@@ -517,13 +521,10 @@ public class SpringMvcConfigControllerTest {
 			metrics.add("System:Heap");
 			return metrics;
 		}
-
-		String getInserted() {
-			return inserted;
-		}
 	}
 
 	private static class StubStorageGroupConfigManager extends StorageGroupConfigManager {
+		@Getter(AccessLevel.PACKAGE)
 		private String inserted;
 
 		@Override
@@ -536,13 +537,10 @@ public class SpringMvcConfigControllerTest {
 			inserted = xml;
 			return true;
 		}
-
-		String getInserted() {
-			return inserted;
-		}
 	}
 
 	private static class StubServerFilterConfigManager extends ServerFilterConfigManager {
+		@Getter(AccessLevel.PACKAGE)
 		private String inserted;
 
 		@Override
@@ -555,13 +553,10 @@ public class SpringMvcConfigControllerTest {
 			inserted = xml;
 			return true;
 		}
-
-		String getInserted() {
-			return inserted;
-		}
 	}
 
 	private static class StubAllReportConfigManager extends AllReportConfigManager {
+		@Getter(AccessLevel.PACKAGE)
 		private String inserted;
 
 		@Override
@@ -574,13 +569,10 @@ public class SpringMvcConfigControllerTest {
 			inserted = xml;
 			return true;
 		}
-
-		String getInserted() {
-			return inserted;
-		}
 	}
 
 	private static class StubReportReloadConfigManager extends ReportReloadConfigManager {
+		@Getter(AccessLevel.PACKAGE)
 		private String inserted;
 
 		@Override
@@ -593,13 +585,10 @@ public class SpringMvcConfigControllerTest {
 			inserted = xml;
 			return true;
 		}
-
-		String getInserted() {
-			return inserted;
-		}
 	}
 
 	private static class StubTopoGraphFormatConfigManager extends TopoGraphFormatConfigManager {
+		@Getter(AccessLevel.PACKAGE)
 		private String inserted;
 
 		@Override
@@ -612,17 +601,15 @@ public class SpringMvcConfigControllerTest {
 			inserted = xml;
 			return true;
 		}
-
-		String getInserted() {
-			return inserted;
-		}
 	}
 
 	private static class StubTopologyGraphConfigManager extends TopologyGraphConfigManager {
 		private final TopologyGraphConfig config = new TopologyGraphConfig();
 
+		@Getter(AccessLevel.PACKAGE)
 		private String insertedDomainType;
 
+		@Getter(AccessLevel.PACKAGE)
 		private EdgeConfig insertedEdge;
 
 		StubTopologyGraphConfigManager() {
@@ -724,25 +711,21 @@ public class SpringMvcConfigControllerTest {
 					.setWarningResponseTime(node.getDefaultWarningResponseTime())
 					.setErrorResponseTime(node.getDefaultErrorResponseTime());
 		}
-
-		EdgeConfig getInsertedEdge() {
-			return insertedEdge;
-		}
-
-		String getInsertedDomainType() {
-			return insertedDomainType;
-		}
 	}
 
 	private static class StubHeartbeatRuleConfigManager extends HeartbeatRuleConfigManager {
 		private final MonitorRules rules = new MonitorRules();
 
+		@Getter(AccessLevel.PACKAGE)
 		private String updatedId;
 
+		@Getter(AccessLevel.PACKAGE)
 		private String updatedMetrics;
 
+		@Getter(AccessLevel.PACKAGE)
 		private String updatedConfigs;
 
+		@Getter(AccessLevel.PACKAGE)
 		private Boolean updatedAvailable;
 
 		void addRule(Rule rule) {
@@ -779,22 +762,6 @@ public class SpringMvcConfigControllerTest {
 		public boolean insert(String xml) {
 			return true;
 		}
-
-		String getUpdatedId() {
-			return updatedId;
-		}
-
-		String getUpdatedMetrics() {
-			return updatedMetrics;
-		}
-
-		String getUpdatedConfigs() {
-			return updatedConfigs;
-		}
-
-		Boolean getUpdatedAvailable() {
-			return updatedAvailable;
-		}
 	}
 
 	private static class StubRuleDecorator extends RuleFTLDecorator {
@@ -807,10 +774,13 @@ public class SpringMvcConfigControllerTest {
 	private static class StubTransactionRuleConfigManager extends TransactionRuleConfigManager {
 		private final MonitorRules rules = new MonitorRules();
 
+		@Getter(AccessLevel.PACKAGE)
 		private String updatedId;
 
+		@Getter(AccessLevel.PACKAGE)
 		private String updatedConfigs;
 
+		@Getter(AccessLevel.PACKAGE)
 		private Boolean updatedAvailable;
 
 		void addRule(Rule rule) {
@@ -845,28 +815,19 @@ public class SpringMvcConfigControllerTest {
 		@Override
 		public boolean insert(String xml) {
 			return true;
-		}
-
-		String getUpdatedId() {
-			return updatedId;
-		}
-
-		String getUpdatedConfigs() {
-			return updatedConfigs;
-		}
-
-		Boolean getUpdatedAvailable() {
-			return updatedAvailable;
 		}
 	}
 
 	private static class StubEventRuleConfigManager extends EventRuleConfigManager {
 		private final MonitorRules rules = new MonitorRules();
 
+		@Getter(AccessLevel.PACKAGE)
 		private String updatedId;
 
+		@Getter(AccessLevel.PACKAGE)
 		private String updatedConfigs;
 
+		@Getter(AccessLevel.PACKAGE)
 		private Boolean updatedAvailable;
 
 		void addRule(Rule rule) {
@@ -901,18 +862,6 @@ public class SpringMvcConfigControllerTest {
 		@Override
 		public boolean insert(String xml) {
 			return true;
-		}
-
-		String getUpdatedId() {
-			return updatedId;
-		}
-
-		String getUpdatedConfigs() {
-			return updatedConfigs;
-		}
-
-		Boolean getUpdatedAvailable() {
-			return updatedAvailable;
 		}
 	}
 

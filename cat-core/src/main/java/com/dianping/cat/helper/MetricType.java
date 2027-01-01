@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.helper;
 
+import lombok.Getter;
+
 public enum MetricType {
 	COUNT("COUNT", "(次数)"),
 
@@ -25,8 +27,10 @@ public enum MetricType {
 
 	SUM("SUM", "(总和)");
 
+	@Getter
 	private String name;
 
+	@Getter
 	private String desc;
 
 	MetricType(String name, String desc) {
@@ -50,13 +54,5 @@ public enum MetricType {
 			}
 		}
 		throw new RuntimeException("Unsupported MetricType Name!");
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public String getDesc() {
-		return desc;
 	}
 };

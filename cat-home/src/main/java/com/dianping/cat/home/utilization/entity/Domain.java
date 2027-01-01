@@ -9,22 +9,28 @@ import java.util.Map;
 import com.dianping.cat.home.utilization.BaseEntity;
 import com.dianping.cat.home.utilization.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private int machineNumber;
 
+   @Getter
    @Setter
    private String cmdbId;
 
+   @Getter
    private Map<String, MachineState> machineStates = new LinkedHashMap<String, MachineState>();
 
+   @Getter
    private Map<String, ApplicationState> applicationStates = new LinkedHashMap<String, ApplicationState>();
 
    public Domain() {
@@ -104,26 +110,6 @@ public class Domain extends BaseEntity<Domain> {
       }
 
       return machineState;
-   }
-
-   public Map<String, ApplicationState> getApplicationStates() {
-      return applicationStates;
-   }
-
-   public String getCmdbId() {
-      return cmdbId;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public int getMachineNumber() {
-      return machineNumber;
-   }
-
-   public Map<String, MachineState> getMachineStates() {
-      return machineStates;
    }
 
    @Override

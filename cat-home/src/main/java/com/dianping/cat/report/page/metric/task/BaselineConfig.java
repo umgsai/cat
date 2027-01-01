@@ -20,43 +20,29 @@ package com.dianping.cat.report.page.metric.task;
 
 import java.util.List;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class BaselineConfig {
 
+	@Getter
 	@Setter
 	private int id;
 
+	@Getter
 	@Setter
 	private String key;
 
+	@Getter
 	@Setter
 	private int targetDate;
 
+	@Getter
 	@Setter
 	private List<Double> weights;
 
+	@Getter
 	@Setter
 	private List<Integer> days;
-
-	public List<Integer> getDays() {
-		return days;
-	}
-
-	public int getId() {
-		return id;
-	}
-
-	public String getKey() {
-		return key;
-	}
-
-	public int getTargetDate() {
-		return targetDate;
-	}
-
-	public List<Double> getWeights() {
-		return weights;
-	}
 
 }

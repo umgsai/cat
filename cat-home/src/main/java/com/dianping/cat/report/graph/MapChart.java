@@ -22,70 +22,47 @@ package com.dianping.cat.report.graph;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class MapChart {
 
+	@Getter
 	@Setter
 	private String title;
 
+	@Getter
 	@Setter
 	private String subTitle;
 
+	@Getter
 	@Setter
 	private int min;
 
+	@Getter
 	@Setter
 	private int max;
 
+	@Getter
 	@Setter
 	private List<Item> dataSeries = new ArrayList<Item>();
 
+	@Getter
 	@Setter
 	private String data;
 
-	public String getData() {
-		return data;
-	}
-
-	public String getTitle() {
-		return title;
-	}
-
-	public String getSubTitle() {
-		return subTitle;
-	}
-
-	public int getMin() {
-		return min;
-	}
-
-	public int getMax() {
-		return max;
-	}
-
-	public List<Item> getDataSeries() {
-		return dataSeries;
-	}
-
 	public static class Item {
 
+		@Getter
 		@Setter
 		private String name;
 
+		@Getter
 		private double value;
 
 		public Item(String name, double value) {
 			this.name = name;
 			this.value = value;
-		}
-
-		public String getName() {
-			return name;
-		}
-
-		public double getValue() {
-			return value;
 		}
 
 		public void setValue(Double value) {

@@ -60,6 +60,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -732,20 +733,28 @@ public class SpringMvcStorageController {
 	}
 
 	private static class DateRange {
+		@Getter(AccessLevel.PRIVATE)
 		private final String customDate;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final String dateText;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final Date displayEnd;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final Date displayStart;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final Date end;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final long queryTime;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final String reportType;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final Date start;
 
 		private DateRange(long queryTime, String reportType, Date start, Date end, Date displayStart, Date displayEnd,
@@ -770,38 +779,6 @@ public class SpringMvcStorageController {
 
 		private static DateRange hourly(long queryTime, Date start, Date end, SimpleDateFormat hourlyFormat) {
 			return new DateRange(queryTime, "day", start, end, start, end, hourlyFormat.format(new Date(queryTime)), "");
-		}
-
-		private String getCustomDate() {
-			return customDate;
-		}
-
-		private String getDateText() {
-			return dateText;
-		}
-
-		private Date getDisplayEnd() {
-			return displayEnd;
-		}
-
-		private Date getDisplayStart() {
-			return displayStart;
-		}
-
-		private Date getEnd() {
-			return end;
-		}
-
-		private long getQueryTime() {
-			return queryTime;
-		}
-
-		private String getReportType() {
-			return reportType;
-		}
-
-		private Date getStart() {
-			return start;
 		}
 	}
 }

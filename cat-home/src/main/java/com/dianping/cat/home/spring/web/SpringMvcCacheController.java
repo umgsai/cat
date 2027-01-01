@@ -42,6 +42,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -452,14 +453,19 @@ public class SpringMvcCacheController {
 	}
 
 	private class HistoryDates {
+		@Getter(AccessLevel.PRIVATE)
 		private final long date;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final Date displayEnd;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final Date end;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final String reportType;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final Date start;
 
 		private HistoryDates(long date, String reportType, Date start, Date end) {
@@ -472,26 +478,6 @@ public class SpringMvcCacheController {
 
 		private String getCustomDate() {
 			return "&startDate=" + dayFormat.format(start) + "&endDate=" + dayFormat.format(end);
-		}
-
-		private long getDate() {
-			return date;
-		}
-
-		private Date getDisplayEnd() {
-			return displayEnd;
-		}
-
-		private Date getEnd() {
-			return end;
-		}
-
-		private String getReportType() {
-			return reportType;
-		}
-
-		private Date getStart() {
-			return start;
 		}
 	}
 }

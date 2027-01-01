@@ -6,20 +6,25 @@ import static com.dianping.cat.consumer.heartbeat.model.Constants.ENTITY_DISK;
 import com.dianping.cat.consumer.heartbeat.model.BaseEntity;
 import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Disk extends BaseEntity<Disk> {
+   @Getter
    @Setter
    private String path;
 
+   @Getter
    @Setter
    private long total;
 
+   @Getter
    @Setter
    private long free;
 
+   @Getter
    @Setter
    private long usable;
 
@@ -48,22 +53,6 @@ public class Disk extends BaseEntity<Disk> {
       }
 
       return false;
-   }
-
-   public long getFree() {
-      return free;
-   }
-
-   public String getPath() {
-      return path;
-   }
-
-   public long getTotal() {
-      return total;
-   }
-
-   public long getUsable() {
-      return usable;
    }
 
    @Override

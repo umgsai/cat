@@ -3,22 +3,46 @@ package com.dianping.cat.status.model.entity;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class OsInfo extends BaseEntity<OsInfo> {
+    @Setter
+    @Accessors(chain = true)
     private String name;
+    @Setter
+    @Accessors(chain = true)
     private String arch;
+    @Setter
+    @Accessors(chain = true)
     private String version;
+    @Setter
+    @Accessors(chain = true)
     private int availableProcessors;
+    @Setter
+    @Accessors(chain = true)
     private double systemLoadAverage;
+    @Setter
+    @Accessors(chain = true)
     private long processTime;
+    @Setter
+    @Accessors(chain = true)
     private long totalPhysicalMemory;
+    @Setter
+    @Accessors(chain = true)
     private long freePhysicalMemory;
+    @Setter
+    @Accessors(chain = true)
     private long committedVirtualMemory;
+    @Setter
+    @Accessors(chain = true)
     private long totalSwapSpace;
+    @Setter
+    @Accessors(chain = true)
     private long freeSwapSpace;
 
     public OsInfo() {
@@ -58,61 +82,6 @@ public class OsInfo extends BaseEntity<OsInfo> {
         totalSwapSpace = other.getTotalSwapSpace();
 
         freeSwapSpace = other.getFreeSwapSpace();
-    }
-
-    public OsInfo setArch(String arch) {
-        this.arch = arch;
-        return this;
-    }
-
-    public OsInfo setAvailableProcessors(int availableProcessors) {
-        this.availableProcessors = availableProcessors;
-        return this;
-    }
-
-    public OsInfo setCommittedVirtualMemory(long committedVirtualMemory) {
-        this.committedVirtualMemory = committedVirtualMemory;
-        return this;
-    }
-
-    public OsInfo setFreePhysicalMemory(long freePhysicalMemory) {
-        this.freePhysicalMemory = freePhysicalMemory;
-        return this;
-    }
-
-    public OsInfo setFreeSwapSpace(long freeSwapSpace) {
-        this.freeSwapSpace = freeSwapSpace;
-        return this;
-    }
-
-    public OsInfo setName(String name) {
-        this.name = name;
-        return this;
-    }
-
-    public OsInfo setProcessTime(long processTime) {
-        this.processTime = processTime;
-        return this;
-    }
-
-    public OsInfo setSystemLoadAverage(double systemLoadAverage) {
-        this.systemLoadAverage = systemLoadAverage;
-        return this;
-    }
-
-    public OsInfo setTotalPhysicalMemory(long totalPhysicalMemory) {
-        this.totalPhysicalMemory = totalPhysicalMemory;
-        return this;
-    }
-
-    public OsInfo setTotalSwapSpace(long totalSwapSpace) {
-        this.totalSwapSpace = totalSwapSpace;
-        return this;
-    }
-
-    public OsInfo setVersion(String version) {
-        this.version = version;
-        return this;
     }
 
 }

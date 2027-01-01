@@ -9,19 +9,24 @@ import java.util.Map;
 import com.dianping.cat.consumer.dependency.model.BaseEntity;
 import com.dianping.cat.consumer.dependency.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
+   @Getter
    @Setter
    private Integer id;
 
+   @Getter
    @Setter
    private Integer exceptionCount;
 
+   @Getter
    private Map<String, Index> indexs = new LinkedHashMap<String, Index>();
 
+   @Getter
    private Map<String, Dependency> dependencies = new LinkedHashMap<String, Dependency>();
 
    public Segment() {
@@ -101,22 +106,6 @@ public class Segment extends BaseEntity<Segment> {
       }
 
       return index;
-   }
-
-   public Map<String, Dependency> getDependencies() {
-      return dependencies;
-   }
-
-   public Integer getExceptionCount() {
-      return exceptionCount;
-   }
-
-   public Integer getId() {
-      return id;
-   }
-
-   public Map<String, Index> getIndexs() {
-      return indexs;
    }
 
    @Override

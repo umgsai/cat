@@ -39,6 +39,8 @@ import com.google.gson.JsonParser;
 import org.junit.Assert;
 import org.junit.Test;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -214,6 +216,7 @@ public class SpringMvcProblemControllerTest {
 	}
 
 	private class RecordingProblemModelService implements ModelService<ProblemReport> {
+		@Getter(AccessLevel.PRIVATE)
 		private String lastQueryType;
 
 		@Override
@@ -233,10 +236,6 @@ public class SpringMvcProblemControllerTest {
 		@Override
 		public boolean isEligible(ModelRequest request) {
 			return true;
-		}
-
-		private String getLastQueryType() {
-			return lastQueryType;
 		}
 	}
 }

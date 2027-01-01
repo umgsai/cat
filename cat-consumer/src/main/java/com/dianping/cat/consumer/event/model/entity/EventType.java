@@ -9,34 +9,44 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.event.model.BaseEntity;
 import com.dianping.cat.consumer.event.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class EventType extends BaseEntity<EventType> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private long totalCount;
 
+   @Getter
    @Setter
    private long failCount;
 
+   @Getter
    @Setter
    private double failPercent;
 
+   @Getter
    @Setter
    private String successMessageUrl;
 
+   @Getter
    @Setter
    private String failMessageUrl;
 
+   @Getter
    private Map<String, EventName> names = new ConcurrentHashMap<String, EventName>();
 
+   @Getter
    @Setter
    private double tps;
 
+   @Getter
    @Setter
    private GraphTrend graphTrend;
 
@@ -91,42 +101,6 @@ public class EventType extends BaseEntity<EventType> {
       }
 
       return name;
-   }
-
-   public long getFailCount() {
-      return failCount;
-   }
-
-   public String getFailMessageUrl() {
-      return failMessageUrl;
-   }
-
-   public double getFailPercent() {
-      return failPercent;
-   }
-
-   public GraphTrend getGraphTrend() {
-      return graphTrend;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Map<String, EventName> getNames() {
-      return names;
-   }
-
-   public String getSuccessMessageUrl() {
-      return successMessageUrl;
-   }
-
-   public long getTotalCount() {
-      return totalCount;
-   }
-
-   public double getTps() {
-      return tps;
    }
 
    @Override

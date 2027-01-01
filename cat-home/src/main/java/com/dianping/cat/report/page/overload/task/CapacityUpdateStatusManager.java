@@ -28,6 +28,7 @@ import com.dianping.cat.mybatis.data.ConfigDO;
 import com.dianping.cat.mybatis.ConfigRepository;
 import com.dianping.cat.mybatis.OverloadRepository;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -41,12 +42,16 @@ public class CapacityUpdateStatusManager {
 	@Resource
 	private OverloadRepository overloadRepository;
 
+	@Getter
 	private long hourlyStatus;
 
+	@Getter
 	private long dailyStatus;
 
+	@Getter
 	private long weeklyStatus;
 
+	@Getter
 	private long monthlyStatus;
 
 	private long configId;
@@ -74,22 +79,6 @@ public class CapacityUpdateStatusManager {
 		dailyStatus = Long.parseLong(content.split("Daily:")[1].split(";")[0]);
 		weeklyStatus = Long.parseLong(content.split("Weekly:")[1].split(";")[0]);
 		monthlyStatus = Long.parseLong(content.split("Monthly:")[1].split(";")[0]);
-	}
-
-	public long getDailyStatus() {
-		return dailyStatus;
-	}
-
-	public long getHourlyStatus() {
-		return hourlyStatus;
-	}
-
-	public long getMonthlyStatus() {
-		return monthlyStatus;
-	}
-
-	public long getWeeklyStatus() {
-		return weeklyStatus;
 	}
 
 	@PostConstruct

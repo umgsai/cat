@@ -6,20 +6,26 @@ import static com.dianping.cat.configuration.model.Constants.ENTITY_SERVER;
 import com.dianping.cat.configuration.model.BaseEntity;
 import com.dianping.cat.configuration.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 @Accessors(chain = true)
 public class Server extends BaseEntity<Server> {
+   @Getter
    @Setter
    private String ip;
 
+   @Getter
    @Setter
    private int port = 2280;
 
+   @Getter
    @Setter
    private int httpPort = 8080;
 
+   @Getter
    @Setter
    private boolean enabled = true;
 
@@ -50,20 +56,9 @@ public class Server extends BaseEntity<Server> {
       return false;
    }
 
+   @Tolerate
    public boolean getEnabled() {
       return enabled;
-   }
-
-   public int getHttpPort() {
-      return httpPort;
-   }
-
-   public String getIp() {
-      return ip;
-   }
-
-   public int getPort() {
-      return port;
    }
 
    @Override
@@ -73,10 +68,6 @@ public class Server extends BaseEntity<Server> {
       hash = hash * 31 + (ip == null ? 0 : ip.hashCode());
 
       return hash;
-   }
-
-   public boolean isEnabled() {
-      return enabled;
    }
 
    @Override

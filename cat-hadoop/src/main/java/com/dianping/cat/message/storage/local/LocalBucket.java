@@ -45,6 +45,8 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -151,6 +153,7 @@ public class LocalBucket implements Bucket {
 	}
 
 	private class DataHelper {
+		@Getter(AccessLevel.PRIVATE)
 		private File path;
 
 		private RandomAccessFile file;
@@ -181,10 +184,6 @@ public class LocalBucket implements Bucket {
 
 		private long getDataOffset() {
 			return offset;
-		}
-
-		private File getPath() {
-			return path;
 		}
 
 		private void init(File dataPath) throws IOException {

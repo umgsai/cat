@@ -9,40 +9,52 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.event.model.BaseEntity;
 import com.dianping.cat.consumer.event.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class EventName extends BaseEntity<EventName> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private long totalCount;
 
+   @Getter
    @Setter
    private long failCount;
 
+   @Getter
    @Setter
    private double failPercent;
 
+   @Getter
    @Setter
    private String successMessageUrl;
 
+   @Getter
    @Setter
    private String failMessageUrl;
 
+   @Getter
    private Map<Integer, Range> ranges = new ConcurrentHashMap<Integer, Range>();
 
+   @Getter
    @Setter
    private double tps;
 
+   @Getter
    @Setter
    private transient double totalPercent;
 
+   @Getter
    @Setter
    private GraphTrend graphTrend;
 
+   @Getter
    private Map<String, StatusCode> statusCodes = new ConcurrentHashMap<String, StatusCode>();
 
    public EventName() {
@@ -122,50 +134,6 @@ public class EventName extends BaseEntity<EventName> {
       }
 
       return statusCode;
-   }
-
-   public long getFailCount() {
-      return failCount;
-   }
-
-   public String getFailMessageUrl() {
-      return failMessageUrl;
-   }
-
-   public double getFailPercent() {
-      return failPercent;
-   }
-
-   public GraphTrend getGraphTrend() {
-      return graphTrend;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Map<Integer, Range> getRanges() {
-      return ranges;
-   }
-
-   public Map<String, StatusCode> getStatusCodes() {
-      return statusCodes;
-   }
-
-   public String getSuccessMessageUrl() {
-      return successMessageUrl;
-   }
-
-   public long getTotalCount() {
-      return totalCount;
-   }
-
-   public double getTotalPercent() {
-      return totalPercent;
-   }
-
-   public double getTps() {
-      return tps;
    }
 
    @Override

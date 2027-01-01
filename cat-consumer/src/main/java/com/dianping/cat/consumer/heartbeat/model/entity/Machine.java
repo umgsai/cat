@@ -9,25 +9,32 @@ import java.util.List;
 import com.dianping.cat.consumer.heartbeat.model.BaseEntity;
 import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Machine extends BaseEntity<Machine> {
+   @Getter
    @Setter
    private String ip;
 
+   @Getter
    private List<Period> periods = new ArrayList<Period>();
 
+   @Getter
    @Setter
    private String classpath;
 
+   @Getter
    @Setter
    private String javaVersion;
 
+   @Getter
    @Setter
    private String userDir;
 
+   @Getter
    @Setter
    private String userName;
 
@@ -73,30 +80,6 @@ public class Machine extends BaseEntity<Machine> {
       }
 
       return null;
-   }
-
-   public String getClasspath() {
-      return classpath;
-   }
-
-   public String getIp() {
-      return ip;
-   }
-
-   public String getJavaVersion() {
-      return javaVersion;
-   }
-
-   public List<Period> getPeriods() {
-      return periods;
-   }
-
-   public String getUserDir() {
-      return userDir;
-   }
-
-   public String getUserName() {
-      return userName;
    }
 
    @Override

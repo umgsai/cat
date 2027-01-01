@@ -36,6 +36,10 @@ import org.springframework.stereotype.Component;
 import java.util.Date;
 import java.util.List;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -44,6 +48,9 @@ public class LocalTransactionService extends LocalModelService<TransactionReport
 
 	public static final String ID = TransactionAnalyzer.ID;
 
+	@Getter(AccessLevel.PRIVATE)
+	@Setter
+	@Accessors(prefix = "report")
 	@Resource(name = "reportBucketManager")
 	private ReportBucketManager reportBucketManager;
 
@@ -128,14 +135,6 @@ public class LocalTransactionService extends LocalModelService<TransactionReport
 			}
 		}
 		return report;
-	}
-
-	private ReportBucketManager getBucketManager() {
-		return reportBucketManager;
-	}
-
-	public void setBucketManager(ReportBucketManager bucketManager) {
-		reportBucketManager = bucketManager;
 	}
 
 	public static class TransactionReportFilter

@@ -14,10 +14,13 @@ import com.dianping.cat.configuration.server.entity.Server;
 import com.dianping.cat.configuration.server.entity.ServerConfig;
 import com.dianping.cat.configuration.server.entity.StorageConfig;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private ServerConfig serverConfig;
 
    public DefaultMerger() {
@@ -26,10 +29,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(ServerConfig serverConfig) {
       this.serverConfig = serverConfig;
       objs.push(serverConfig);
-   }
-
-   public ServerConfig getServerConfig() {
-      return serverConfig;
    }
 
    protected Stack<Object> getObjects() {

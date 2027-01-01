@@ -6,32 +6,42 @@ import static com.dianping.cat.configuration.business.Constants.ENTITY_BUSINESS_
 import com.dianping.cat.configuration.business.BaseEntity;
 import com.dianping.cat.configuration.business.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 @Accessors(chain = true)
 public class BusinessItemConfig extends BaseEntity<BusinessItemConfig> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private double viewOrder;
 
+   @Getter
    @Setter
    private String title;
 
+   @Getter
    @Setter
    private boolean showCount;
 
+   @Getter
    @Setter
    private boolean showAvg;
 
+   @Getter
    @Setter
    private boolean showSum;
 
+   @Getter
    @Setter
    private boolean alarm = false;
 
+   @Getter
    @Setter
    private boolean privilege = false;
 
@@ -62,36 +72,29 @@ public class BusinessItemConfig extends BaseEntity<BusinessItemConfig> {
       return false;
    }
 
+   @Tolerate
    public boolean getAlarm() {
       return alarm;
    }
 
-   public String getId() {
-      return id;
-   }
-
+   @Tolerate
    public boolean getPrivilege() {
       return privilege;
    }
 
+   @Tolerate
    public boolean getShowAvg() {
       return showAvg;
    }
 
+   @Tolerate
    public boolean getShowCount() {
       return showCount;
    }
 
+   @Tolerate
    public boolean getShowSum() {
       return showSum;
-   }
-
-   public String getTitle() {
-      return title;
-   }
-
-   public double getViewOrder() {
-      return viewOrder;
    }
 
    @Override
@@ -101,26 +104,6 @@ public class BusinessItemConfig extends BaseEntity<BusinessItemConfig> {
       hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
-   }
-
-   public boolean isAlarm() {
-      return alarm;
-   }
-
-   public boolean isPrivilege() {
-      return privilege;
-   }
-
-   public boolean isShowAvg() {
-      return showAvg;
-   }
-
-   public boolean isShowCount() {
-      return showCount;
-   }
-
-   public boolean isShowSum() {
-      return showSum;
    }
 
    @Override

@@ -39,6 +39,10 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class ChannelManager implements Threads.Task {
     private ClientConfigService configService = DefaultClientConfigService.getInstance();
     private Bootstrap bootstrap;
@@ -49,11 +53,8 @@ public class ChannelManager implements Threads.Task {
     private AtomicInteger attempts = new AtomicInteger();
     private int reconnectCount;
     private static final CatLogger LOGGER = CatLogger.getInstance();
+    @Getter
     private static ChannelManager instance = new ChannelManager();
-
-    public static ChannelManager getInstance() {
-        return instance;
-    }
 
     private ChannelManager() {
         EventLoopGroup group = new MultiThreadIoEventLoopGroup(1,
@@ -355,66 +356,30 @@ public class ChannelManager implements Threads.Task {
     }
 
     public class ChannelHolder {
+        @Getter
+        @Setter
+        @Accessors(chain = true)
         private volatile ChannelFuture activeFuture;
+        @Getter
+        @Setter
+        @Accessors(chain = true)
         private int activeIndex = -1;
+        @Getter
+        @Setter
+        @Accessors(chain = true)
         private String activeServerConfig;
+        @Getter
+        @Setter
+        @Accessors(chain = true)
         private List<InetSocketAddress> serverAddresses;
+        @Getter
+        @Setter
+        @Accessors(chain = true)
         private String ip;
+        @Getter
+        @Setter
+        @Accessors(chain = true)
         private boolean connectChanged;
-
-        public ChannelFuture getActiveFuture() {
-            return activeFuture;
-        }
-
-        public int getActiveIndex() {
-            return activeIndex;
-        }
-
-        public String getActiveServerConfig() {
-            return activeServerConfig;
-        }
-
-        public String getIp() {
-            return ip;
-        }
-
-        public List<InetSocketAddress> getServerAddresses() {
-            return serverAddresses;
-        }
-
-        public boolean isConnectChanged() {
-            return connectChanged;
-        }
-
-        public ChannelHolder setActiveFuture(ChannelFuture activeFuture) {
-            this.activeFuture = activeFuture;
-            return this;
-        }
-
-        public ChannelHolder setActiveIndex(int activeIndex) {
-            this.activeIndex = activeIndex;
-            return this;
-        }
-
-        public ChannelHolder setActiveServerConfig(String activeServerConfig) {
-            this.activeServerConfig = activeServerConfig;
-            return this;
-        }
-
-        public ChannelHolder setConnectChanged(boolean connectChanged) {
-            this.connectChanged = connectChanged;
-            return this;
-        }
-
-        public ChannelHolder setIp(String ip) {
-            this.ip = ip;
-            return this;
-        }
-
-        public ChannelHolder setServerAddresses(List<InetSocketAddress> serverAddresses) {
-            this.serverAddresses = serverAddresses;
-            return this;
-        }
 
         public String toString() {
             StringBuilder sb = new StringBuilder();

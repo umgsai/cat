@@ -30,24 +30,23 @@ import com.dianping.cat.service.ProjectService;
 
 import jakarta.annotation.Resource;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 
 public abstract class ProjectContactor extends DefaultContactor implements Contactor {
 
+	@Getter(AccessLevel.PRIVATE)
 	@Setter
 	@Resource
 	protected ProjectService projectService;
 
+	@Getter(AccessLevel.PRIVATE)
+	@Setter
+	@Accessors(prefix = "alert")
 	@Resource
 	protected AlertConfigManager alertConfigManager;
-
-	private AlertConfigManager getConfigManager() {
-		return alertConfigManager;
-	}
-
-	private ProjectService getProjectService() {
-		return projectService;
-	}
 
 	@Override
 	public List<String> queryEmailContactors(String id) {
@@ -139,10 +138,6 @@ public abstract class ProjectContactor extends DefaultContactor implements Conta
 			}
 			return receivers;
 		}
-	}
-
-	public void setConfigManager(AlertConfigManager configManager) {
-		alertConfigManager = configManager;
 	}
 
 }

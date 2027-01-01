@@ -24,8 +24,11 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import lombok.Getter;
+
 public class AggregationMessageFormat {
 
+	@Getter
 	private List<String> formatTokens = new ArrayList<String>();
 
 	private MessageFormat messageFormat;
@@ -49,10 +52,6 @@ public class AggregationMessageFormat {
 		}
 		matcher.appendTail(output);
 		return output.toString();
-	}
-
-	public List<String> getFormatTokens() {
-		return formatTokens;
 	}
 
 	public MessageFormat getMessageFormat() {

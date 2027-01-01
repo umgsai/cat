@@ -13,13 +13,16 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContext;
 import com.dianping.cat.message.context.TraceContextHelper;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class DefaultForkedTransaction extends AbstractMessage implements ForkedTransaction {
 	private TraceContext traceContext;
 
+	@Getter
 	private String rootMessageId;
 
+	@Getter
 	private String parentMessageId;
 
 	private long durationInMicros;
@@ -28,7 +31,8 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
 
 	private AtomicBoolean joined = new AtomicBoolean();
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String messageId;
 
 	public DefaultForkedTransaction(String rootMessageId, String parentMessageId) {
@@ -136,21 +140,6 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
 		} else {
 			return 0;
 		}
-	}
-
-	@Override
-	public String getMessageId() {
-		return messageId;
-	}
-
-	@Override
-	public String getParentMessageId() {
-		return parentMessageId;
-	}
-
-	@Override
-	public String getRootMessageId() {
-		return rootMessageId;
 	}
 
 	@Override

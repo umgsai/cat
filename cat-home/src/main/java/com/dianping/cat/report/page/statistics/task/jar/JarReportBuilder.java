@@ -48,6 +48,7 @@ import com.dianping.cat.report.page.statistics.service.JarReportService;
 import com.dianping.cat.report.task.TaskBuilder;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -68,6 +69,8 @@ public class JarReportBuilder implements TaskBuilder {
 	@Resource
 	private HeartbeatReportService heartbeatReportService;
 
+	@Setter
+	@Accessors(prefix = "serverFilter")
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
@@ -116,10 +119,6 @@ public class JarReportBuilder implements TaskBuilder {
 	@Override
 	public boolean buildWeeklyTask(String name, String domain, Date period) {
 		throw new RuntimeException(ID + " don't support weekly update");
-	}
-
-	public void setConfigManager(ServerFilterConfigManager configManager) {
-		this.serverFilterConfigManager = configManager;
 	}
 
 	public class HeartbeatReportVisitor extends BaseVisitor {

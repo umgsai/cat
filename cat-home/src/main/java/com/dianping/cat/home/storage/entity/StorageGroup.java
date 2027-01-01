@@ -9,17 +9,21 @@ import java.util.Map;
 import com.dianping.cat.home.storage.BaseEntity;
 import com.dianping.cat.home.storage.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class StorageGroup extends BaseEntity<StorageGroup> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private Link link;
 
+   @Getter
    private Map<String, Storage> storages = new LinkedHashMap<String, Storage>();
 
    public StorageGroup() {
@@ -56,18 +60,6 @@ public class StorageGroup extends BaseEntity<StorageGroup> {
 
    public Storage findStorage(String id) {
       return storages.get(id);
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Link getLink() {
-      return link;
-   }
-
-   public Map<String, Storage> getStorages() {
-      return storages;
    }
 
    @Override

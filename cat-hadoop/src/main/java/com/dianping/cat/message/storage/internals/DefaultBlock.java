@@ -38,6 +38,7 @@ import org.xerial.snappy.SnappyOutputStream;
 import com.dianping.cat.Cat;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -45,14 +46,17 @@ public class DefaultBlock implements Block {
 
 	private static final int MAX_SIZE = 256 * 1024;
 
+	@Getter
 	private String domain;
 
+	@Getter
 	private int hour;
 
 	private ByteBuf data;
 
 	private int offset;
 
+	@Getter
 	private Map<MessageId, Integer> offsets = new LinkedHashMap<MessageId, Integer>();
 
 	private volatile OutputStream out;
@@ -154,21 +158,6 @@ public class DefaultBlock implements Block {
 	@Override
 	public ByteBuf getData() throws IOException {
 		return data;
-	}
-
-	@Override
-	public String getDomain() {
-		return domain;
-	}
-
-	@Override
-	public int getHour() {
-		return hour;
-	}
-
-	@Override
-	public Map<MessageId, Integer> getOffsets() {
-		return offsets;
 	}
 
 	@Override

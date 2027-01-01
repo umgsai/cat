@@ -33,6 +33,8 @@ import com.dianping.cat.mybatis.WeeklyReportRepository;
 import com.dianping.cat.mybatis.OverloadRepository;
 import com.dianping.cat.mybatis.data.OverloadDO;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -49,6 +51,8 @@ public class WeeklyCapacityUpdater implements CapacityUpdater {
 	@Resource
 	private OverloadRepository overloadRepository;
 
+	@Setter
+	@Accessors(prefix = "capacityUpdateStatus")
 	@Resource
 	private CapacityUpdateStatusManager capacityUpdateStatusManager;
 
@@ -117,10 +121,6 @@ public class WeeklyCapacityUpdater implements CapacityUpdater {
 
 	public void setOverloadDao(OverloadRepository overloadDao) {
 		this.overloadRepository = overloadDao;
-	}
-
-	public void setManager(CapacityUpdateStatusManager manager) {
-		this.capacityUpdateStatusManager = manager;
 	}
 
 }

@@ -6,26 +6,33 @@ import java.util.List;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class MemoryInfo extends BaseEntity<MemoryInfo> {
+   @Getter
    @Setter
    private long max;
 
+   @Getter
    @Setter
    private long total;
 
+   @Getter
    @Setter
    private long free;
 
+   @Getter
    @Setter
    private long heapUsage;
 
+   @Getter
    @Setter
    private long nonHeapUsage;
 
+   @Getter
    private List<GcInfo> gcs = new ArrayList<GcInfo>();
 
    public MemoryInfo() {
@@ -75,30 +82,6 @@ public class MemoryInfo extends BaseEntity<MemoryInfo> {
       }
 
       return false;
-   }
-
-   public long getFree() {
-      return free;
-   }
-
-   public List<GcInfo> getGcs() {
-      return gcs;
-   }
-
-   public long getHeapUsage() {
-      return heapUsage;
-   }
-
-   public long getMax() {
-      return max;
-   }
-
-   public long getNonHeapUsage() {
-      return nonHeapUsage;
-   }
-
-   public long getTotal() {
-      return total;
    }
 
    @Override

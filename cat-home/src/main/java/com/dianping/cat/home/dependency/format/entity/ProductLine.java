@@ -6,17 +6,21 @@ import java.util.List;
 import com.dianping.cat.home.dependency.format.BaseEntity;
 import com.dianping.cat.home.dependency.format.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class ProductLine extends BaseEntity<ProductLine> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private Integer colInside;
 
+   @Getter
    private List<Domain> domains = new ArrayList<Domain>();
 
    public ProductLine() {
@@ -54,18 +58,6 @@ public class ProductLine extends BaseEntity<ProductLine> {
       }
 
       return false;
-   }
-
-   public Integer getColInside() {
-      return colInside;
-   }
-
-   public List<Domain> getDomains() {
-      return domains;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

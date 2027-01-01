@@ -9,14 +9,17 @@ import java.util.Map;
 import com.dianping.cat.home.group.BaseEntity;
 import com.dianping.cat.home.group.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Domain extends BaseEntity<Domain> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private Map<String, Group> groups = new LinkedHashMap<String, Group>();
 
    public Domain() {
@@ -53,14 +56,6 @@ public class Domain extends BaseEntity<Domain> {
 
    public Group findGroup(String id) {
       return groups.get(id);
-   }
-
-   public Map<String, Group> getGroups() {
-      return groups;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

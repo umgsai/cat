@@ -32,11 +32,13 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionReport;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class DisplayNames {
 
+	@Getter
 	private List<TransactionNameModel> results = new ArrayList<TransactionNameModel>();
 
 	public DisplayNames() {
@@ -73,10 +75,6 @@ public class DisplayNames {
 		}
 		results.add(0, new TransactionNameModel("TOTAL", all));
 		return this;
-	}
-
-	public List<TransactionNameModel> getResults() {
-		return results;
 	}
 
 	private boolean isFit(String queryName, String transactionName) {
@@ -189,8 +187,10 @@ public class DisplayNames {
 	}
 
 	public static class TransactionNameModel {
+		@Getter
 		private TransactionName detail;
 
+		@Getter
 		private String type;
 
 		public TransactionNameModel() {
@@ -199,10 +199,6 @@ public class DisplayNames {
 		public TransactionNameModel(String str, TransactionName detail) {
 			type = str;
 			this.detail = detail;
-		}
-
-		public TransactionName getDetail() {
-			return detail;
 		}
 
 		public String getName() {
@@ -214,10 +210,6 @@ public class DisplayNames {
 				log.warn("TransactionNameModel.getName failed.", e);
 				return id;
 			}
-		}
-
-		public String getType() {
-			return type;
 		}
 	}
 }

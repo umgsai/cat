@@ -35,9 +35,12 @@ import org.junit.Test;
 import com.dianping.cat.alarm.spi.AlertChannel;
 import com.dianping.cat.config.server.ServerConfigManager;
 
+import lombok.Getter;
+
 public class SenderManagerTest {
 
 	private static class RecordingSender implements Sender {
+		@Getter
 		private final String id;
 
 		private boolean result;
@@ -52,11 +55,6 @@ public class SenderManagerTest {
 		}
 
 		@Override
-		public String getId() {
-			return id;
-		}
-
-		@Override
 		public boolean send(SendMessageEntity message) {
 			lastMessage = message;
 			count++;
@@ -65,15 +63,11 @@ public class SenderManagerTest {
 	}
 
 	private static class FixedConfigManager extends ServerConfigManager {
+		@Getter
 		private final boolean sendMachine;
 
 		FixedConfigManager(boolean sendMachine) {
 			this.sendMachine = sendMachine;
-		}
-
-		@Override
-		public boolean isSendMachine() {
-			return sendMachine;
 		}
 	}
 

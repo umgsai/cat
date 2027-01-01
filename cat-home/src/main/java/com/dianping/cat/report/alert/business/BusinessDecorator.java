@@ -28,16 +28,17 @@ import com.dianping.cat.report.alert.summary.AlertSummaryExecutor;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component("businessDecorator")
 public class BusinessDecorator extends ProjectDecorator {
 	public static final String ID = AlertType.Business.getName();
 
+	@Setter
+	@Accessors(prefix = "alertSummary")
 	@Resource
 	private AlertSummaryExecutor alertSummaryExecutor;
-
-	public void setExecutor(AlertSummaryExecutor executor) {
-		alertSummaryExecutor = executor;
-	}
 
 	@Override
 	public String generateContent(AlertEntity alert) {

@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.home.heartbeat.BaseEntity;
 import com.dianping.cat.home.heartbeat.IVisitor;
 
+import lombok.Getter;
+
 public class HeartbeatDisplayPolicy extends BaseEntity<HeartbeatDisplayPolicy> {
+   @Getter
    private Map<String, Group> groups = new LinkedHashMap<String, Group>();
 
    public HeartbeatDisplayPolicy() {
@@ -40,10 +43,6 @@ public class HeartbeatDisplayPolicy extends BaseEntity<HeartbeatDisplayPolicy> {
 
    public Group findGroup(String id) {
       return groups.get(id);
-   }
-
-   public Map<String, Group> getGroups() {
-      return groups;
    }
 
    @Override

@@ -27,6 +27,7 @@ import java.util.Map;
 
 import com.dianping.cat.Cat;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -345,95 +346,59 @@ public class IpService {
 	}
 
 	public static class Area {
+		@Getter
 		@Setter
 		private Integer areaId;
 
+		@Getter
 		@Setter
 		private String city;
 
+		@Getter
 		@Setter
 		private String nation;
 
+		@Getter
 		@Setter
 		private String province;
-
-		public Integer getAreaId() {
-			return areaId;
-		}
-
-		public String getCity() {
-			return city;
-		}
-
-		public String getNation() {
-			return nation;
-		}
-
-		public String getProvince() {
-			return province;
-		}
 
 	}
 
 	public static class Corporation {
+		@Getter
 		@Setter
 		private Integer corporationId;
 
+		@Getter
 		@Setter
 		private String name;
-
-		public Integer getCorporationId() {
-			return corporationId;
-		}
-
-		public String getName() {
-			return name;
-		}
 
 	}
 
 	public static class IpInfo {
+		@Getter
 		@Setter
 		private String channel;
 
+		@Getter
 		@Setter
 		private String city;
 
+		@Getter
 		@Setter
 		private String nation;
 
+		@Getter
 		@Setter
 		private String province;
 
+		@Getter
 		@Setter
 		private String longitude;
 
+		@Getter
 		@Setter
 		private String latitude;
-
-		public String getChannel() {
-			return channel;
-		}
-
-		public String getCity() {
-			return city;
-		}
-
-		public String getNation() {
-			return nation;
-		}
-
-		public String getProvince() {
-			return province;
-		}
-
-		public String getLongitude() {
-			return longitude;
-		}
-
-		public String getLatitude() {
-			return latitude;
-		}
 
 	}
 

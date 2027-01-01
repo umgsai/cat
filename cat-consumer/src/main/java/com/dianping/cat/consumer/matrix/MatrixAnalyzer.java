@@ -39,11 +39,18 @@ import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + MatrixAnalyzer.ID)
 @Scope("prototype")
 public class MatrixAnalyzer extends AbstractMessageAnalyzer<MatrixReport> {
 	public static final String ID = "matrix";
 
+	@Getter
+	@Setter
+	@Accessors(prefix = "matrix")
 	@Resource(name = MatrixAnalyzer.ID + "ReportManager")
 	private ReportManager<MatrixReport> matrixReportManager;
 
@@ -59,11 +66,6 @@ public class MatrixAnalyzer extends AbstractMessageAnalyzer<MatrixReport> {
 	@Override
 	public MatrixReport getReport(String domain) {
 		return matrixReportManager.getHourlyReport(getStartTime(), domain, false);
-	}
-
-	@Override
-	public ReportManager<MatrixReport> getReportManager() {
-		return matrixReportManager;
 	}
 
 	@Override
@@ -150,10 +152,6 @@ public class MatrixAnalyzer extends AbstractMessageAnalyzer<MatrixReport> {
 				processTransaction(tree, (Transaction) child, ratios);
 			}
 		}
-	}
-
-	public void setReportManager(ReportManager<MatrixReport> reportManager) {
-		matrixReportManager = reportManager;
 	}
 
 	@Override

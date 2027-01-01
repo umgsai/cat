@@ -11,10 +11,13 @@ import com.dianping.cat.consumer.heartbeat.model.entity.HeartbeatReport;
 import com.dianping.cat.consumer.heartbeat.model.entity.Machine;
 import com.dianping.cat.consumer.heartbeat.model.entity.Period;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private HeartbeatReport heartbeatReport;
 
    public DefaultMerger() {
@@ -23,10 +26,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(HeartbeatReport heartbeatReport) {
       this.heartbeatReport = heartbeatReport;
       objs.push(heartbeatReport);
-   }
-
-   public HeartbeatReport getHeartbeatReport() {
-      return heartbeatReport;
    }
 
    protected Stack<Object> getObjects() {

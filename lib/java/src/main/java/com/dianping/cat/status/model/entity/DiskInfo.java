@@ -7,7 +7,10 @@ import com.dianping.cat.status.model.IVisitor;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.Getter;
+
 public class DiskInfo extends BaseEntity<DiskInfo> {
+    @Getter
     private List<DiskVolumeInfo> diskVolumes = new ArrayList<DiskVolumeInfo>();
 
     public DiskInfo() {
@@ -45,10 +48,6 @@ public class DiskInfo extends BaseEntity<DiskInfo> {
         }
 
         return null;
-    }
-
-    public List<DiskVolumeInfo> getDiskVolumes() {
-        return diskVolumes;
     }
 
     @Override

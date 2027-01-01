@@ -9,29 +9,37 @@ import java.util.Map;
 import com.dianping.cat.home.service.client.BaseEntity;
 import com.dianping.cat.home.service.client.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private long totalCount;
 
+   @Getter
    @Setter
    private long failureCount;
 
+   @Getter
    @Setter
    private double failurePercent;
 
+   @Getter
    @Setter
    private double sum;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    private Map<String, Method> methods = new LinkedHashMap<String, Method>();
 
    public Domain() {
@@ -85,34 +93,6 @@ public class Domain extends BaseEntity<Domain> {
       }
 
       return method;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public long getFailureCount() {
-      return failureCount;
-   }
-
-   public double getFailurePercent() {
-      return failurePercent;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Map<String, Method> getMethods() {
-      return methods;
-   }
-
-   public double getSum() {
-      return sum;
-   }
-
-   public long getTotalCount() {
-      return totalCount;
    }
 
    @Override

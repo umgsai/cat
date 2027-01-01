@@ -6,14 +6,17 @@ import static com.dianping.cat.consumer.problem.model.Constants.ENTITY_GRAPH_TRE
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class GraphTrend extends BaseEntity<GraphTrend> {
+   @Getter
    @Setter
    private int duration;
 
+   @Getter
    @Setter
    private String fails;
 
@@ -42,14 +45,6 @@ public class GraphTrend extends BaseEntity<GraphTrend> {
       }
 
       return false;
-   }
-
-   public int getDuration() {
-      return duration;
-   }
-
-   public String getFails() {
-      return fails;
    }
 
    @Override

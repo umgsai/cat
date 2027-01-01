@@ -25,6 +25,7 @@ import com.dianping.cat.configuration.NetworkInterfaceManager;
 import com.dianping.cat.mybatis.data.TaskDO;
 import com.dianping.cat.support.Threads;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -43,6 +44,7 @@ public abstract class TaskConsumer implements Threads.Task {
 
 	private volatile boolean running = true;
 
+	@Getter
 	private volatile boolean stopped = false;
 
 	public boolean checkTime() {
@@ -66,10 +68,6 @@ public abstract class TaskConsumer implements Threads.Task {
 
 	protected long getSleepTime() {
 		return nanos;
-	}
-
-	public boolean isStopped() {
-		return stopped;
 	}
 
 	protected abstract boolean processTask(TaskDO doing);

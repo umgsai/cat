@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.consumer.problem;
 
+import lombok.Getter;
+
 public enum ProblemType {
 	ERROR("error"),
 
@@ -35,6 +37,7 @@ public enum ProblemType {
 
 	LONG_CACHE("long-cache");
 
+	@Getter
 	private String name;
 
 	private ProblemType(String name) {
@@ -49,9 +52,5 @@ public enum ProblemType {
 		}
 
 		return defaultValue;
-	}
-
-	public String getName() {
-		return name;
 	}
 }

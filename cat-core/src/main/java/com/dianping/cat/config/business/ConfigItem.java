@@ -18,63 +18,43 @@
  */
 package com.dianping.cat.config.business;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class ConfigItem {
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private int count;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private double value;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private boolean showCount = false;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private boolean showAvg = false;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private boolean showSum = false;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String title;
 
+	@Getter
 	@Setter
 	private double viewOrder = 1;
-
-	public int getCount() {
-		return count;
-	}
-
-	public String getTitle() {
-		return title;
-	}
-
-	public double getValue() {
-		return value;
-	}
-
-	public boolean isShowAvg() {
-		return showAvg;
-	}
-
-	public boolean isShowCount() {
-		return showCount;
-	}
-
-	public boolean isShowSum() {
-		return showSum;
-	}
-
-	public double getViewOrder() {
-		return viewOrder;
-	}
 
 }

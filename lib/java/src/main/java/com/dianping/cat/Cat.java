@@ -47,15 +47,20 @@ import java.util.Map;
 import java.util.ServiceLoader;
 import java.util.concurrent.atomic.AtomicLong;
 
+import lombok.Getter;
+
 public class Cat {
     private static final AtomicLong ERROR_COUNT = new AtomicLong();
     private static MessageProducer producer;
     private static MessageManager manager;
+    @Getter
     private static final Cat instance = new Cat();
     private static volatile boolean init = false;
+    @Getter
     private static volatile boolean enabled = true;
     private static volatile boolean jstackEnabled = true;
     private static volatile boolean multiInstances = false;
+    @Getter
     private static volatile boolean dataSourceMonitorEnabled = true;
     public final static String CLIENT_CONFIG = "cat-client-config";
     public final static String UNKNOWN = "unknown";
@@ -191,10 +196,6 @@ public class Cat {
             }
         }
         return null;
-    }
-
-    public static Cat getInstance() {
-        return instance;
     }
 
     public static MessageManager getManager() {
@@ -343,14 +344,6 @@ public class Cat {
 
             initializeInternal();
         }
-    }
-
-    public static boolean isDataSourceMonitorEnabled() {
-        return dataSourceMonitorEnabled;
-    }
-
-    public static boolean isEnabled() {
-        return enabled;
     }
 
     public static boolean isInitialized() {

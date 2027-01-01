@@ -8,10 +8,13 @@ import com.dianping.cat.consumer.matrix.model.entity.Matrix;
 import com.dianping.cat.consumer.matrix.model.entity.MatrixReport;
 import com.dianping.cat.consumer.matrix.model.entity.Ratio;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private MatrixReport matrixReport;
 
    public DefaultMerger() {
@@ -20,10 +23,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(MatrixReport matrixReport) {
       this.matrixReport = matrixReport;
       objs.push(matrixReport);
-   }
-
-   public MatrixReport getMatrixReport() {
-      return matrixReport;
    }
 
    protected Stack<Object> getObjects() {

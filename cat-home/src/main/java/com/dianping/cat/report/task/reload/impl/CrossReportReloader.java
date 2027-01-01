@@ -39,9 +39,14 @@ import com.dianping.cat.report.ReportManager;
 import com.dianping.cat.report.task.reload.AbstractReportReloader;
 import com.dianping.cat.report.task.reload.ReportReloadEntity;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component("crossReportReloader")
 public class CrossReportReloader extends AbstractReportReloader {
 
+	@Setter
+	@Accessors(prefix = "cross")
 	@Resource(name = CrossAnalyzer.ID + "ReportManager")
 	protected ReportManager<CrossReport> crossReportManager;
 
@@ -110,9 +115,5 @@ public class CrossReportReloader extends AbstractReportReloader {
 			results.add(entity);
 		}
 		return results;
-	}
-
-	public void setReportManager(ReportManager<CrossReport> reportManager) {
-		crossReportManager = reportManager;
 	}
 }

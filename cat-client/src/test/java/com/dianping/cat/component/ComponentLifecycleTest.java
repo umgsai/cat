@@ -12,6 +12,8 @@ import com.dianping.cat.component.lifecycle.Initializable;
 import com.dianping.cat.component.lifecycle.LogEnabled;
 import com.dianping.cat.component.lifecycle.Logger;
 
+import lombok.Getter;
+
 public class ComponentLifecycleTest {
 	@Test
 	public void testDisposable() {
@@ -48,12 +50,8 @@ public class ComponentLifecycleTest {
 	}
 
 	private static class DefaultFirst implements First, LogEnabled {
+		@Getter
 		private Logger logger;
-
-		@Override
-		public Logger getLogger() {
-			return logger;
-		}
 
 		@Override
 		public void enableLogging(Logger logger) {

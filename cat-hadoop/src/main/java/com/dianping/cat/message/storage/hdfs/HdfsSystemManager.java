@@ -30,6 +30,7 @@ import org.apache.hadoop.security.UserGroupInformation;
 import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,14 +43,11 @@ public class HdfsSystemManager {
 
 	private FileSystem fileSystem;
 
+	@Getter
 	private Configuration config;
 
 	public String getBaseDir() {
 		return configManager.getHdfsBaseDir(DUMP);
-	}
-
-	public Configuration getConfig() {
-		return config;
 	}
 
 	public FileSystem getFileSystem() throws IOException {

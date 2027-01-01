@@ -6,14 +6,17 @@ import java.util.List;
 import com.dianping.cat.alarm.server.BaseEntity;
 import com.dianping.cat.alarm.server.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class ServerAlarmRuleConfig extends BaseEntity<ServerAlarmRuleConfig> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private List<Rule> rules = new ArrayList<Rule>();
 
    public ServerAlarmRuleConfig() {
@@ -47,14 +50,6 @@ public class ServerAlarmRuleConfig extends BaseEntity<ServerAlarmRuleConfig> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public List<Rule> getRules() {
-      return rules;
    }
 
    @Override

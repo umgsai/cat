@@ -6,10 +6,12 @@ import static com.dianping.cat.home.router.Constants.ENTITY_GROUP_SERVER;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class GroupServer extends BaseEntity<GroupServer> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
@@ -39,10 +41,6 @@ public class GroupServer extends BaseEntity<GroupServer> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

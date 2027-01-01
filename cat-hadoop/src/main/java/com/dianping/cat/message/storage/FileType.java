@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.message.storage;
 
+import lombok.Getter;
+
 public enum FileType {
 	MAPPING("map"),
 
@@ -27,13 +29,10 @@ public enum FileType {
 
 	DATA("dat");
 
+	@Getter
 	private String extension;
 
 	private FileType(String extension) {
 		this.extension = extension;
-	}
-
-	public String getExtension() {
-		return extension;
 	}
 }

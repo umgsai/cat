@@ -15,6 +15,7 @@ import com.dianping.cat.mybatis.data.ProjectDO;
 import com.dianping.cat.service.ProjectService;
 
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 
 public class SpringMvcProjectControllerTest {
@@ -138,22 +139,16 @@ public class SpringMvcProjectControllerTest {
 		@Setter(AccessLevel.PACKAGE)
 		private boolean failInsert;
 
+		@Getter(AccessLevel.PACKAGE)
 		private ProjectDO inserted;
 
+		@Getter(AccessLevel.PACKAGE)
 		private ProjectDO updated;
 
 		StubProjectService(String... domains) {
 			for (String domain : Arrays.asList(domains)) {
 				this.domains.put(domain, domain);
 			}
-		}
-
-		ProjectDO getInserted() {
-			return inserted;
-		}
-
-		ProjectDO getUpdated() {
-			return updated;
 		}
 
 		@Override

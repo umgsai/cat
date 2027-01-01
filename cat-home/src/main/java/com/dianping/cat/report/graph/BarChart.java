@@ -22,15 +22,18 @@ import java.util.List;
 
 import com.dianping.cat.helper.JsonBuilder;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class BarChart {
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String title;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String serieName;
@@ -39,16 +42,9 @@ public class BarChart {
 
 	private List<String> xAxis;
 
+	@Getter
 	@Setter
 	private List<Double> values;
-
-	public String getTitle() {
-		return title;
-	}
-
-	public String getSerieName() {
-		return serieName;
-	}
 
 	public String getyAxis() {
 		return yAxis;
@@ -73,10 +69,6 @@ public class BarChart {
 
 	public String getValuesJson() {
 		return new JsonBuilder().toJson(values);
-	}
-
-	public List<Double> getValues() {
-		return values;
 	}
 
 }

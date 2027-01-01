@@ -24,18 +24,14 @@ import com.dianping.cat.message.storage.StorageConfiguration;
 
 import com.dianping.cat.Cat;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Tolerate;
+
 public class DefaultStorageConfiguration implements StorageConfiguration {
+	@Getter
+	@Setter
 	private String baseDataDir;
-
-	@Override
-	public String getBaseDataDir() {
-		return baseDataDir;
-	}
-
-	@Override
-	public void setBaseDataDir(String baseDataDir) {
-		this.baseDataDir = baseDataDir;
-	}
 
 	public void initialize() {
 		setBaseDataDir(new File(Cat.getCatHome(),"bucket"));
@@ -46,6 +42,7 @@ public class DefaultStorageConfiguration implements StorageConfiguration {
 		return true;
 	}
 
+	@Tolerate
 	@Override
 	public void setBaseDataDir(File baseDataDir) {
 		this.baseDataDir = baseDataDir.getAbsolutePath() + '/';

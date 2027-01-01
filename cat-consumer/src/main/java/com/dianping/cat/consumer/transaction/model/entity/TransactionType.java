@@ -10,82 +10,109 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class TransactionType extends BaseEntity<TransactionType> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private long totalCount;
 
+   @Getter
    @Setter
    private long failCount;
 
+   @Getter
    @Setter
    private double failPercent;
 
+   @Getter
    @Setter
    private double min = 86400000d;
 
+   @Getter
    @Setter
    private double max = -1d;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    @Setter
    private double sum;
 
+   @Getter
    @Setter
    private double sum2;
 
+   @Getter
    @Setter
    private double std;
 
+   @Getter
    @Setter
    private String successMessageUrl;
 
+   @Getter
    @Setter
    private String failMessageUrl;
 
+   @Getter
    private Map<String, TransactionName> names = new ConcurrentHashMap<String, TransactionName>();
 
+   @Getter
    @Setter
    private double tps;
 
+   @Getter
    @Setter
    private double line95Value;
 
+   @Getter
    @Setter
    private double line99Value;
 
+   @Getter
    @Setter
    private double line999Value;
 
+   @Getter
    @Setter
    private double line90Value;
 
+   @Getter
    private Map<Integer, Graph2> graph2s = new ConcurrentHashMap<Integer, Graph2>();
 
+   @Getter
    private transient Map<Integer, AllDuration> allDurations = new ConcurrentHashMap<Integer, AllDuration>();
 
+   @Getter
    @Setter
    private GraphTrend graphTrend;
 
+   @Getter
    private Map<Integer, Range2> range2s = new ConcurrentHashMap<Integer, Range2>();
 
+   @Getter
    @Setter
    private double line50Value;
 
+   @Getter
    @Setter
    private double line9999Value;
 
+   @Getter
    @Setter
    private String longestMessageUrl;
 
+   @Getter
    private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public TransactionType() {
@@ -221,110 +248,6 @@ public class TransactionType extends BaseEntity<TransactionType> {
 
    public String getDynamicAttribute(String name) {
       return dynamicAttributes.get(name);
-   }
-
-   public Map<String, String> getDynamicAttributes() {
-      return dynamicAttributes;
-   }
-
-   public Map<Integer, AllDuration> getAllDurations() {
-      return allDurations;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public long getFailCount() {
-      return failCount;
-   }
-
-   public String getFailMessageUrl() {
-      return failMessageUrl;
-   }
-
-   public double getFailPercent() {
-      return failPercent;
-   }
-
-   public Map<Integer, Graph2> getGraph2s() {
-      return graph2s;
-   }
-
-   public GraphTrend getGraphTrend() {
-      return graphTrend;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public double getLine50Value() {
-      return line50Value;
-   }
-
-   public double getLine90Value() {
-      return line90Value;
-   }
-
-   public double getLine95Value() {
-      return line95Value;
-   }
-
-   public double getLine9999Value() {
-      return line9999Value;
-   }
-
-   public double getLine999Value() {
-      return line999Value;
-   }
-
-   public double getLine99Value() {
-      return line99Value;
-   }
-
-   public String getLongestMessageUrl() {
-      return longestMessageUrl;
-   }
-
-   public double getMax() {
-      return max;
-   }
-
-   public double getMin() {
-      return min;
-   }
-
-   public Map<String, TransactionName> getNames() {
-      return names;
-   }
-
-   public Map<Integer, Range2> getRange2s() {
-      return range2s;
-   }
-
-   public double getStd() {
-      return std;
-   }
-
-   public String getSuccessMessageUrl() {
-      return successMessageUrl;
-   }
-
-   public double getSum() {
-      return sum;
-   }
-
-   public double getSum2() {
-      return sum2;
-   }
-
-   public long getTotalCount() {
-      return totalCount;
-   }
-
-   public double getTps() {
-      return tps;
    }
 
    @Override

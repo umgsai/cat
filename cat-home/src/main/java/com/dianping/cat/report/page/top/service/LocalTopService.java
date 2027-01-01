@@ -35,11 +35,19 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component("localTopService")
 public class LocalTopService extends LocalModelService<TopReport> {
 
 	public static final String ID = TopAnalyzer.ID;
 
+	@Getter(AccessLevel.PRIVATE)
+	@Setter
+	@Accessors(prefix = "report")
 	@Resource(name = "reportBucketManager")
 	private ReportBucketManager reportBucketManager;
 
@@ -109,14 +117,6 @@ public class LocalTopService extends LocalModelService<TopReport> {
 			}
 		}
 		return report;
-	}
-
-	private ReportBucketManager getBucketManager() {
-		return reportBucketManager;
-	}
-
-	public void setBucketManager(ReportBucketManager bucketManager) {
-		reportBucketManager = bucketManager;
 	}
 
 	public static class TopReportFilter extends com.dianping.cat.consumer.top.model.transform.DefaultXmlBuilder {

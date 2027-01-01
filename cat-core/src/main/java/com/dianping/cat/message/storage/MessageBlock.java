@@ -21,11 +21,14 @@ package com.dianping.cat.message.storage;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class MessageBlock {
+	@Getter
 	private String dataFile;
 
+	@Getter
 	@Setter
 	private byte[] data;
 
@@ -44,14 +47,6 @@ public class MessageBlock {
 
 	public int getBlockSize() {
 		return indexes.size();
-	}
-
-	public byte[] getData() {
-		return data;
-	}
-
-	public String getDataFile() {
-		return dataFile;
 	}
 
 	public int getIndex(int index) {

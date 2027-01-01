@@ -34,6 +34,7 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -52,6 +53,8 @@ public class DefaultMessageAnalyzerManager
 	@Resource(name = "containerMessageAnalyzerFactory")
 	private MessageAnalyzerFactory analyzerFactory;
 
+	@Setter
+	@Accessors(prefix = "server")
 	@Resource(name = "serverConfigManager")
 	private ServerConfigManager serverConfigManager;
 
@@ -199,9 +202,5 @@ public class DefaultMessageAnalyzerManager
 			return analyzerFactory.getAnalyzerMap();
 		}
 		throw new IllegalStateException("MessageAnalyzerFactory is required for DefaultMessageAnalyzerManager.");
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		serverConfigManager = configManager;
 	}
 }

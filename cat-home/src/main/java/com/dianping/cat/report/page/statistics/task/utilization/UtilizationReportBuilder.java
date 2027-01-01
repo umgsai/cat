@@ -54,6 +54,7 @@ import com.dianping.cat.report.task.TaskBuilder;
 import com.dianping.cat.report.task.TaskHelper;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -77,9 +78,13 @@ public class UtilizationReportBuilder implements TaskBuilder {
 	@Resource
 	protected CrossReportService crossReportService;
 
+	@Setter
+	@Accessors(prefix = "transaction")
 	@Resource
 	private TransactionMergeHelper transactionMergeHelper;
 
+	@Setter
+	@Accessors(prefix = "serverFilter")
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
@@ -258,14 +263,6 @@ public class UtilizationReportBuilder implements TaskBuilder {
 
 	private boolean validataService(String projectName) {
 		return projectName.equalsIgnoreCase(ProjectInfo.ALL_SERVER) || projectName.equalsIgnoreCase("UnknownProject");
-	}
-
-	public void setConfigManager(ServerFilterConfigManager configManager) {
-		this.serverFilterConfigManager = configManager;
-	}
-
-	public void setMergeHelper(TransactionMergeHelper mergeHelper) {
-		this.transactionMergeHelper = mergeHelper;
 	}
 
 }

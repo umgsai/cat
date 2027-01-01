@@ -18,16 +18,23 @@
  */
 package com.dianping.cat.consumer.storage.builder;
 
+import lombok.Getter;
+
 public class StorageItem {
 
+	@Getter
 	private String id;
 
+	@Getter
 	private String type;
 
+	@Getter
 	private String method;
 
+	@Getter
 	private String ip;
 
+	@Getter
 	private int threshold;
 
 	public StorageItem(String id, String type, String method, String ip, int threshold) {
@@ -38,28 +45,8 @@ public class StorageItem {
 		this.threshold = threshold;
 	}
 
-	public String getId() {
-		return id;
-	}
-
-	public String getIp() {
-		return ip;
-	}
-
-	public String getMethod() {
-		return method;
-	}
-
 	public String getReportId() {
 		return id + "-" + type;
-	}
-
-	public int getThreshold() {
-		return threshold;
-	}
-
-	public String getType() {
-		return type;
 	}
 
 }

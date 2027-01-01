@@ -26,18 +26,17 @@ import com.dianping.cat.service.ProjectService;
 
 import jakarta.annotation.Resource;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public abstract class ProjectDecorator extends Decorator {
+	@Getter(AccessLevel.PRIVATE)
 	@Setter
 	@Resource
 	protected ProjectService projectService;
-
-	private ProjectService getProjectService() {
-		return projectService;
-	}
 
 	public String buildContactInfo(String domainName) {
 		try {

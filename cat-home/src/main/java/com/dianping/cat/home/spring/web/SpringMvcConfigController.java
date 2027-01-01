@@ -69,6 +69,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -1592,68 +1593,54 @@ public class SpringMvcConfigController {
 	}
 
 	public static class DomainGroupRow {
+		@Getter
 		private final String domain;
 
+		@Getter
 		private final String groups;
 
 		public DomainGroupRow(String domain, String groups) {
 			this.domain = domain;
 			this.groups = groups;
 		}
-
-		public String getDomain() {
-			return domain;
-		}
-
-		public String getGroups() {
-			return groups;
-		}
 	}
 
 	public static class GroupRow {
+		@Getter
 		private final String id;
 
+		@Getter
 		private final String ips;
 
 		public GroupRow(String id, String ips) {
 			this.id = id;
 			this.ips = ips;
 		}
-
-		public String getId() {
-			return id;
-		}
-
-		public String getIps() {
-			return ips;
-		}
 	}
 
 	public static class EdgeGroup {
+		@Getter
 		private final List<EdgeConfig> edgeConfigs = new ArrayList<EdgeConfig>();
 
+		@Getter
 		private final NodeConfig nodeConfig;
 
 		public EdgeGroup(NodeConfig nodeConfig) {
 			this.nodeConfig = nodeConfig == null ? new NodeConfig() : nodeConfig;
 		}
-
-		public List<EdgeConfig> getEdgeConfigs() {
-			return edgeConfigs;
-		}
-
-		public NodeConfig getNodeConfig() {
-			return nodeConfig;
-		}
 	}
 
 	public static class HeartbeatRuleItem {
+		@Getter
 		private final String id;
 
+		@Getter
 		private final String productlineText;
 
+		@Getter
 		private final String metricText;
 
+		@Getter
 		@Setter
 		private Boolean available = true;
 
@@ -1661,22 +1648,6 @@ public class SpringMvcConfigController {
 			this.id = id;
 			this.productlineText = productlineText;
 			this.metricText = metricText;
-		}
-
-		public Boolean getAvailable() {
-			return available;
-		}
-
-		public String getId() {
-			return id;
-		}
-
-		public String getMetricText() {
-			return metricText;
-		}
-
-		public String getProductlineText() {
-			return productlineText;
 		}
 	}
 }

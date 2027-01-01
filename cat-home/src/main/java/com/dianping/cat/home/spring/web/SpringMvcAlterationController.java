@@ -7,6 +7,7 @@ import com.dianping.cat.mybatis.AlterationRepository;
 import com.dianping.cat.mybatis.data.AlterationDO;
 import jakarta.annotation.Resource;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -344,6 +345,7 @@ public class SpringMvcAlterationController {
 	public static class AlterationDomain {
 		private final Map<String, List<AlterationDO>> alterationsByType = new HashMap<String, List<AlterationDO>>();
 
+		@Getter
 		private final String name;
 
 		AlterationDomain(String domain) {
@@ -373,13 +375,10 @@ public class SpringMvcAlterationController {
 			}
 			return count;
 		}
-
-		public String getName() {
-			return name;
-		}
 	}
 
 	public static class AlterationMinute {
+		@Getter
 		private final String date;
 
 		private final Map<String, AlterationDomain> domains = new HashMap<String, AlterationDomain>();
@@ -397,10 +396,6 @@ public class SpringMvcAlterationController {
 				domains.put(domain, alterationDomain);
 			}
 			alterationDomain.add(alteration);
-		}
-
-		public String getDate() {
-			return date;
 		}
 
 		public List<AlterationDomain> getAlterationDomains() {

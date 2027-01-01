@@ -28,8 +28,11 @@ import com.dianping.cat.consumer.state.model.entity.ProcessDomain;
 import com.dianping.cat.consumer.state.model.entity.StateReport;
 import com.dianping.cat.consumer.state.model.transform.BaseVisitor;
 
+import lombok.Getter;
+
 public class StateDistirbutionVisitor extends BaseVisitor {
 
+	@Getter
 	private Map<String, Double> distribute = new HashMap<String, Double>();
 
 	private String currentIp;
@@ -47,10 +50,6 @@ public class StateDistirbutionVisitor extends BaseVisitor {
 		} else {
 			attribute = key;
 		}
-	}
-
-	public Map<String, Double> getDistribute() {
-		return distribute;
 	}
 
 	private void incDistribute(String ip, double value) {

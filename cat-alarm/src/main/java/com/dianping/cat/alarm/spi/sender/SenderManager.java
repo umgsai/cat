@@ -36,11 +36,15 @@ import com.dianping.cat.message.Event;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
 public class SenderManager {
+	@Setter
+	@Accessors(prefix = "server")
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
@@ -116,10 +120,6 @@ public class SenderManager {
 	public void setSenders(Map<String, Sender> senders) {
 		this.senders = copySenders(senders);
 		log.info("Configured alert senders from Spring, senderKeys={}.", this.senders.keySet());
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		serverConfigManager = configManager;
 	}
 
 	public Map<String, Sender> getSenders() {

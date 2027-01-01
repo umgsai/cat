@@ -23,6 +23,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
 
+import lombok.Getter;
+
 public class ServerStatistic {
 	private Map<Long, Statistic> statistics = new ConcurrentHashMap<Long, Statistic>(100);
 
@@ -42,14 +44,19 @@ public class ServerStatistic {
 
 	public static class Statistic {
 
+		@Getter
 		private long messageTotal;
 
+		@Getter
 		private long messageTotalLoss;
 
+		@Getter
 		private long messageSize;
 
+		@Getter
 		private long messageDump;
 
+		@Getter
 		private long messageDumpLoss;
 
 		private ConcurrentMap<String, AtomicLong> messageTotals = new ConcurrentHashMap<String, AtomicLong>(256);
@@ -58,18 +65,25 @@ public class ServerStatistic {
 
 		private ConcurrentMap<String, AtomicLong> messageSizes = new ConcurrentHashMap<String, AtomicLong>(256);
 
+		@Getter
 		private double processDelaySum;
 
+		@Getter
 		private int processDelayCount;
 
+		@Getter
 		private long blockTotal;
 
+		@Getter
 		private long blockLoss;
 
+		@Getter
 		private long blockTime;
 
+		@Getter
 		private long pigeonTimeError;
 
+		@Getter
 		private long networkTimeError;
 
 		public void addBlockLoss(long blockLoss) {
@@ -153,40 +167,8 @@ public class ServerStatistic {
 			return 0;
 		}
 
-		public long getBlockLoss() {
-			return blockLoss;
-		}
-
-		public long getBlockTime() {
-			return blockTime;
-		}
-
-		public long getBlockTotal() {
-			return blockTotal;
-		}
-
-		public long getMessageDump() {
-			return messageDump;
-		}
-
-		public long getMessageDumpLoss() {
-			return messageDumpLoss;
-		}
-
-		public long getMessageSize() {
-			return messageSize;
-		}
-
 		public Map<String, AtomicLong> getMessageSizes() {
 			return messageSizes;
-		}
-
-		public long getMessageTotal() {
-			return messageTotal;
-		}
-
-		public long getMessageTotalLoss() {
-			return messageTotalLoss;
 		}
 
 		public Map<String, AtomicLong> getMessageTotalLosses() {
@@ -195,22 +177,6 @@ public class ServerStatistic {
 
 		public Map<String, AtomicLong> getMessageTotals() {
 			return messageTotals;
-		}
-
-		public long getNetworkTimeError() {
-			return networkTimeError;
-		}
-
-		public long getPigeonTimeError() {
-			return pigeonTimeError;
-		}
-
-		public int getProcessDelayCount() {
-			return processDelayCount;
-		}
-
-		public double getProcessDelaySum() {
-			return processDelaySum;
 		}
 	}
 

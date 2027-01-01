@@ -2,14 +2,22 @@ package com.dianping.cat.status.model.entity;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class MessageInfo extends BaseEntity<MessageInfo> {
+    @Setter
+    @Accessors(chain = true)
     private long produced;
+    @Setter
+    @Accessors(chain = true)
     private long overflowed;
+    @Setter
+    @Accessors(chain = true)
     private long bytes;
 
     public MessageInfo() {
@@ -27,21 +35,6 @@ public class MessageInfo extends BaseEntity<MessageInfo> {
         overflowed = other.getOverflowed();
 
         bytes = other.getBytes();
-    }
-
-    public MessageInfo setBytes(long bytes) {
-        this.bytes = bytes;
-        return this;
-    }
-
-    public MessageInfo setOverflowed(long overflowed) {
-        this.overflowed = overflowed;
-        return this;
-    }
-
-    public MessageInfo setProduced(long produced) {
-        this.produced = produced;
-        return this;
     }
 
 }

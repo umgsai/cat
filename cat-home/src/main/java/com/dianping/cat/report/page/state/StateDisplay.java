@@ -35,6 +35,7 @@ import com.dianping.cat.consumer.state.model.entity.ProcessDomain;
 import com.dianping.cat.consumer.state.model.entity.StateReport;
 import com.dianping.cat.consumer.state.model.transform.BaseVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class StateDisplay extends BaseVisitor {
@@ -43,6 +44,7 @@ public class StateDisplay extends BaseVisitor {
 
 	protected ProcessDomain processDomain;
 
+	@Getter
 	protected StateReport stateReport = new StateReport();
 
 	@Setter
@@ -87,10 +89,6 @@ public class StateDisplay extends BaseVisitor {
 			Collections.sort(domains, new DomainCompartor());
 		}
 		return domains;
-	}
-
-	public StateReport getStateReport() {
-		return stateReport;
 	}
 
 	public int getTotalSize() {

@@ -31,13 +31,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+
 public class TransactionAggregator {
+    @Getter
     private static TransactionAggregator instance = new TransactionAggregator();
     private volatile ConcurrentHashMap<String, ConcurrentHashMap<String, TransactionData>> transactions = new ConcurrentHashMap<String, ConcurrentHashMap<String, TransactionData>>();
-
-    public static TransactionAggregator getInstance() {
-        return instance;
-    }
 
     private TransactionData createTransactionData(String type, String name) {
         return new TransactionData(type, name);
@@ -168,10 +168,15 @@ public class TransactionAggregator {
 
     public class TransactionData {
 
+        @Getter
         private String type;
+        @Getter
         private String name;
+        @Getter(AccessLevel.PACKAGE)
         private AtomicInteger count = new AtomicInteger();
+        @Getter(AccessLevel.PACKAGE)
         private AtomicInteger fail = new AtomicInteger();
+        @Getter
         private AtomicLong sum = new AtomicLong();
         private ConcurrentHashMap<Integer, AtomicInteger> durations = new ConcurrentHashMap<Integer, AtomicInteger>();
         private ConcurrentHashMap<Integer, AtomicInteger> longDurations = new ConcurrentHashMap<Integer, AtomicInteger>();
@@ -241,10 +246,6 @@ public class TransactionAggregator {
             return this;
         }
 
-        AtomicInteger getCount() {
-            return count;
-        }
-
         String getDurationString() {
             return buildDurationString(durations);
         }
@@ -270,22 +271,6 @@ public class TransactionAggregator {
 
         String getLongDurationString() {
             return buildDurationString(longDurations);
-        }
-
-        AtomicInteger getFail() {
-            return fail;
-        }
-
-        public String getName() {
-            return name;
-        }
-
-        public AtomicLong getSum() {
-            return sum;
-        }
-
-        public String getType() {
-            return type;
         }
     }
 

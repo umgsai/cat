@@ -37,6 +37,7 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.PathBuilder;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -48,6 +49,7 @@ public class LocalReportBucket implements ReportBucket {
 	@Setter
 	private ServerConfigManager configManager;
 
+	@Getter
 	private File baseDir = new File("target/bucket/report");
 
 	// key => offset of record
@@ -68,6 +70,7 @@ public class LocalReportBucket implements ReportBucket {
 
 	private OutputStream writeIndexFile;
 
+	@Getter
 	private String logicalPath;
 
 	@Override
@@ -123,17 +126,9 @@ public class LocalReportBucket implements ReportBucket {
 		}
 	}
 
-	public File getBaseDir() {
-		return baseDir;
-	}
-
 	@Override
 	public Collection<String> getIds() {
 		return idToOffsets.keySet();
-	}
-
-	public String getLogicalPath() {
-		return logicalPath;
 	}
 
 	@Override

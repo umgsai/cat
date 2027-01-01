@@ -6,26 +6,33 @@ import static com.dianping.cat.consumer.storage.model.Constants.ENTITY_SEGMENT;
 import com.dianping.cat.consumer.storage.model.BaseEntity;
 import com.dianping.cat.consumer.storage.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
+   @Getter
    @Setter
    private int id;
 
+   @Getter
    @Setter
    private long count;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    @Setter
    private double sum;
 
+   @Getter
    @Setter
    private long error;
 
+   @Getter
    @Setter
    private long longCount;
 
@@ -54,30 +61,6 @@ public class Segment extends BaseEntity<Segment> {
       }
 
       return false;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public long getCount() {
-      return count;
-   }
-
-   public long getError() {
-      return error;
-   }
-
-   public int getId() {
-      return id;
-   }
-
-   public long getLongCount() {
-      return longCount;
-   }
-
-   public double getSum() {
-      return sum;
    }
 
    @Override

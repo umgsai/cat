@@ -43,6 +43,7 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContextHelper;
 import com.dianping.cat.message.internal.DefaultTransaction;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -268,13 +269,16 @@ public class CatFilter implements Filter {
 
 		private int index;
 
+		@Getter
 		private HttpServletRequest request;
 
 		private HttpServletResponse response;
 
+		@Getter
 		@Setter
 		private boolean top;
 
+		@Getter
 		@Setter
 		private String type;
 
@@ -286,14 +290,6 @@ public class CatFilter implements Filter {
 			this.handlers = handlers;
 		}
 
-		public HttpServletRequest getRequest() {
-			return request;
-		}
-
-		public String getType() {
-			return type;
-		}
-
 		public void handle() throws IOException, ServletException {
 			if (index < handlers.size()) {
 				Handler handler = handlers.get(index++);
@@ -302,10 +298,6 @@ public class CatFilter implements Filter {
 			} else {
 				chain.doFilter(request, response);
 			}
-		}
-
-		public boolean isTop() {
-			return top;
 		}
 
 	}

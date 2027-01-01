@@ -21,30 +21,23 @@ package com.dianping.cat.server;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import lombok.Getter;
+
 public class ServerGroupByEntity {
 
+	@Getter
 	private String measurement;
 
+	@Getter
 	private String endPoint;
 
+	@Getter
 	private Map<Long, Double> values = new LinkedHashMap<Long, Double>();
 
 	public ServerGroupByEntity(String measurement, String endPoint, Map<Long, Double> values) {
 		this.measurement = measurement;
 		this.endPoint = endPoint;
 		this.values = values;
-	}
-
-	public String getEndPoint() {
-		return endPoint;
-	}
-
-	public String getMeasurement() {
-		return measurement;
-	}
-
-	public Map<Long, Double> getValues() {
-		return values;
 	}
 
 }

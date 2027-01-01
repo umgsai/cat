@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.configuration.tp.BaseEntity;
 import com.dianping.cat.configuration.tp.IVisitor;
 
+import lombok.Getter;
+
 public class TpValueStatisticConfig extends BaseEntity<TpValueStatisticConfig> {
+   @Getter
    private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
    public TpValueStatisticConfig() {
@@ -57,10 +60,6 @@ public class TpValueStatisticConfig extends BaseEntity<TpValueStatisticConfig> {
       }
 
       return domain;
-   }
-
-   public Map<String, Domain> getDomains() {
-      return domains;
    }
 
    @Override

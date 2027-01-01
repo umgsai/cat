@@ -28,8 +28,11 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionReport;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 
+import lombok.Getter;
+
 public class AllNameMerger extends BaseVisitor {
 
+	@Getter
 	public TransactionReport report;
 
 	public String currentIp;
@@ -43,10 +46,6 @@ public class AllNameMerger extends BaseVisitor {
 	public int currentDuration;
 
 	public TransactionReportMerger merger = new TransactionReportMerger(new TransactionReport());
-
-	public TransactionReport getReport() {
-		return report;
-	}
 
 	@Override
 	public void visitDuration(Duration duration) {

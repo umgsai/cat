@@ -2,6 +2,8 @@ package com.dianping.cat.status.model.entity;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
@@ -14,7 +16,11 @@ import static com.dianping.cat.status.model.Constants.ENTITY_EXTENSION;
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class Extension extends BaseEntity<Extension> {
+    @Setter
+    @Accessors(chain = true)
     private String id;
+    @Setter
+    @Accessors(chain = true)
     private String description;
     private final Map<String, ExtensionDetail> details = new LinkedHashMap<String, ExtensionDetail>();
     private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
@@ -78,16 +84,6 @@ public class Extension extends BaseEntity<Extension> {
 
     public void setDynamicAttribute(String name, String value) {
         dynamicAttributes.put(name, value);
-    }
-
-    public Extension setDescription(String description) {
-        this.description = description;
-        return this;
-    }
-
-    public Extension setId(String id) {
-        this.id = id;
-        return this;
     }
 
 }

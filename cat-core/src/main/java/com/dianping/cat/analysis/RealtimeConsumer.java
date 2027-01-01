@@ -34,6 +34,8 @@ import com.dianping.cat.message.spi.BufReleaseHelper;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -43,6 +45,8 @@ public class RealtimeConsumer implements MessageConsumer {
 
 	public static final long HOUR = 60 * MINUTE;
 
+	@Setter
+	@Accessors(prefix = "message")
 	@Resource(name = "messageAnalyzerManager")
 	private MessageAnalyzerManager messageAnalyzerManager;
 
@@ -174,10 +178,6 @@ public class RealtimeConsumer implements MessageConsumer {
 
 	private void info(String message) {
 		log.info(message);
-	}
-
-	public void setAnalyzerManager(MessageAnalyzerManager analyzerManager) {
-		messageAnalyzerManager = analyzerManager;
 	}
 
 	public void setServerStateManager(ServerStatisticManager serverStateManager) {

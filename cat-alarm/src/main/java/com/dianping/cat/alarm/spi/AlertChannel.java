@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.alarm.spi;
 
+import lombok.Getter;
+
 public enum AlertChannel {
 
 	MAIL("mail"),
@@ -28,6 +30,7 @@ public enum AlertChannel {
 
 	DX("dx");
 
+	@Getter
 	private String name;
 
 	private AlertChannel(String name) {
@@ -41,9 +44,5 @@ public enum AlertChannel {
 			}
 		}
 		return null;
-	}
-
-	public String getName() {
-		return name;
 	}
 }

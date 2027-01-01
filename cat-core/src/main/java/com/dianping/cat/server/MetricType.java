@@ -18,6 +18,7 @@
  */
 package com.dianping.cat.server;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public enum MetricType {
@@ -32,9 +33,11 @@ public enum MetricType {
 
 	COUNT("count", "个数");
 
+	@Getter
 	@Setter
 	private String name;
 
+	@Getter
 	@Setter
 	private String title;
 
@@ -51,14 +54,6 @@ public enum MetricType {
 		}
 
 		return defaultType;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public String getTitle() {
-		return title;
 	}
 
 }

@@ -34,6 +34,7 @@ import com.dianping.cat.message.CodecHandler;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -46,12 +47,14 @@ public class LocalMessageBucket implements MessageBucket {
 	@Setter
 	private File baseDir = new File(".");
 
+	@Getter
 	private MessageBlockWriter writer;
 
 	private AtomicBoolean dirty = new AtomicBoolean();
 
 	private String dataFile;
 
+	@Getter
 	private long lastAccessTime;
 
 	private OutputStream out;
@@ -128,15 +131,6 @@ public class LocalMessageBucket implements MessageBucket {
 			}
 		}
 		return null;
-	}
-
-	@Override
-	public long getLastAccessTime() {
-		return lastAccessTime;
-	}
-
-	public MessageBlockWriter getWriter() {
-		return writer;
 	}
 
 	@Override

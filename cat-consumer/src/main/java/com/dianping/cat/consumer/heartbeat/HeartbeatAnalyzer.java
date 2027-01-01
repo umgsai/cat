@@ -40,6 +40,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -49,6 +50,7 @@ import lombok.extern.slf4j.Slf4j;
 public class HeartbeatAnalyzer extends AbstractMessageAnalyzer<HeartbeatReport> {
 	public static final String ID = "heartbeat";
 
+	@Getter
 	@Setter
 	@Resource(name = HeartbeatAnalyzer.ID + "ReportManager")
 	private ReportManager<HeartbeatReport> reportManager;
@@ -118,11 +120,6 @@ public class HeartbeatAnalyzer extends AbstractMessageAnalyzer<HeartbeatReport> 
 	@Override
 	public HeartbeatReport getReport(String domain) {
 		return reportManager.getHourlyReport(getStartTime(), domain, false);
-	}
-
-	@Override
-	public ReportManager<HeartbeatReport> getReportManager() {
-		return reportManager;
 	}
 
 	@Override

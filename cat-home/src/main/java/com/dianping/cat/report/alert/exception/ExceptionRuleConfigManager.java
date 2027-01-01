@@ -36,6 +36,8 @@ import com.dianping.cat.home.exception.transform.DefaultSaxParser;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -50,6 +52,8 @@ public class ExceptionRuleConfigManager {
 	@Resource
 	private ConfigRepository configRepository;
 
+	@Setter
+	@Accessors(prefix = "content")
 	@Resource
 	private ContentFetcher contentFetcher;
 
@@ -61,10 +65,6 @@ public class ExceptionRuleConfigManager {
 
 	public void setConfigDao(ConfigRepository configDao) {
 		configRepository = configDao;
-	}
-
-	public void setFetcher(ContentFetcher fetcher) {
-		contentFetcher = fetcher;
 	}
 
 	public boolean deleteExceptionExclude(String domain, String exceptionName) {

@@ -9,20 +9,25 @@ import java.util.Map;
 import com.dianping.cat.home.storage.alert.BaseEntity;
 import com.dianping.cat.home.storage.alert.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class StorageAlertInfo extends BaseEntity<StorageAlertInfo> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private java.util.Date startTime;
 
+   @Getter
    @Setter
    private java.util.Date endTime;
 
+   @Getter
    private Map<String, Storage> storages = new LinkedHashMap<String, Storage>();
 
    public StorageAlertInfo() {
@@ -76,22 +81,6 @@ public class StorageAlertInfo extends BaseEntity<StorageAlertInfo> {
       }
 
       return storage;
-   }
-
-   public java.util.Date getEndTime() {
-      return endTime;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public java.util.Date getStartTime() {
-      return startTime;
-   }
-
-   public Map<String, Storage> getStorages() {
-      return storages;
    }
 
    @Override

@@ -5,13 +5,23 @@ import com.dianping.cat.configuration.client.Constants;
 import com.dianping.cat.configuration.client.IVisitor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class Server extends BaseEntity<Server> {
+    @Setter
+    @Accessors(chain = true)
     private String ip;
+    @Setter
+    @Accessors(chain = true)
     private int port = 2280;
+    @Setter
+    @Accessors(chain = true)
     private int httpPort = 8080;
+    @Setter
+    @Accessors(chain = true)
     private boolean enabled = true;
 
     public Server() {
@@ -35,26 +45,6 @@ public class Server extends BaseEntity<Server> {
         httpPort = other.getHttpPort();
 
         enabled = other.isEnabled();
-    }
-
-    public Server setEnabled(boolean enabled) {
-        this.enabled = enabled;
-        return this;
-    }
-
-    public Server setHttpPort(int httpPort) {
-        this.httpPort = httpPort;
-        return this;
-    }
-
-    public Server setIp(String ip) {
-        this.ip = ip;
-        return this;
-    }
-
-    public Server setPort(int port) {
-        this.port = port;
-        return this;
     }
 
 }

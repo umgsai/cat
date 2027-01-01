@@ -33,6 +33,8 @@ import com.dianping.cat.alarm.spi.AlertLevel;
 import com.dianping.cat.home.exception.entity.ExceptionLimit;
 import com.dianping.cat.report.page.dependency.TopMetric.Item;
 
+import lombok.Getter;
+
 @Component
 public class AlertExceptionBuilder {
 
@@ -131,8 +133,10 @@ public class AlertExceptionBuilder {
 
 	public class AlertException {
 
+		@Getter
 		private String name;
 
+		@Getter
 		private AlertLevel type;
 
 		private double count;
@@ -141,14 +145,6 @@ public class AlertExceptionBuilder {
 			this.name = name;
 			this.type = type;
 			this.count = count;
-		}
-
-		public String getName() {
-			return name;
-		}
-
-		public AlertLevel getType() {
-			return type;
 		}
 
 		@Override

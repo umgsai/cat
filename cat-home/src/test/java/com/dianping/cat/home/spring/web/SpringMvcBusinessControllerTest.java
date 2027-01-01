@@ -29,6 +29,9 @@ import com.dianping.cat.service.ProjectService;
 import com.dianping.cat.system.page.business.config.BusinessTagConfigManager;
 import com.dianping.cat.system.page.config.ConfigHtmlParser;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+
 public class SpringMvcBusinessControllerTest {
 	@Test
 	public void shouldDefaultToListAction() {
@@ -216,8 +219,10 @@ public class SpringMvcBusinessControllerTest {
 	private static class StubBusinessConfigManager extends BusinessConfigManager {
 		private final BusinessReportConfig config;
 
+		@Getter(AccessLevel.PACKAGE)
 		private String insertedKey;
 
+		@Getter(AccessLevel.PACKAGE)
 		private ConfigItem insertedItem;
 
 		StubBusinessConfigManager(BusinessReportConfig config) {
@@ -234,14 +239,6 @@ public class SpringMvcBusinessControllerTest {
 		public boolean deleteCustomItem(String domain, String key) {
 			config.removeCustomConfig(key);
 			return true;
-		}
-
-		String getInsertedKey() {
-			return insertedKey;
-		}
-
-		ConfigItem getInsertedItem() {
-			return insertedItem;
 		}
 
 		@Override
@@ -266,6 +263,7 @@ public class SpringMvcBusinessControllerTest {
 	}
 
 	private static class StubBusinessTagConfigManager extends BusinessTagConfigManager {
+		@Getter(AccessLevel.PACKAGE)
 		private String stored;
 
 		@Override
@@ -283,36 +281,20 @@ public class SpringMvcBusinessControllerTest {
 			stored = xml;
 			return true;
 		}
-
-		String getStored() {
-			return stored;
-		}
 	}
 
 	private static class StubBusinessRuleConfigManager extends BusinessRuleConfigManager {
+		@Getter(AccessLevel.PACKAGE)
 		private String configs;
 
+		@Getter(AccessLevel.PACKAGE)
 		private String domain;
 
+		@Getter(AccessLevel.PACKAGE)
 		private String key;
 
+		@Getter(AccessLevel.PACKAGE)
 		private String type;
-
-		String getConfigs() {
-			return configs;
-		}
-
-		String getDomain() {
-			return domain;
-		}
-
-		String getKey() {
-			return key;
-		}
-
-		String getType() {
-			return type;
-		}
 
 		@Override
 		public Rule queryRule(String domain, String key, String type) {

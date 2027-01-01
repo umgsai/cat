@@ -6,20 +6,26 @@ import static com.dianping.cat.home.router.Constants.ENTITY_DEFAULT_SERVER;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 @Accessors(chain = true)
 public class DefaultServer extends BaseEntity<DefaultServer> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private double weight = 1d;
 
+   @Getter
    @Setter
    private int port;
 
+   @Getter
    @Setter
    private boolean enable;
 
@@ -50,20 +56,9 @@ public class DefaultServer extends BaseEntity<DefaultServer> {
       return false;
    }
 
+   @Tolerate
    public boolean getEnable() {
       return enable;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public int getPort() {
-      return port;
-   }
-
-   public double getWeight() {
-      return weight;
    }
 
    @Override
@@ -73,10 +68,6 @@ public class DefaultServer extends BaseEntity<DefaultServer> {
       hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
-   }
-
-   public boolean isEnable() {
-      return enable;
    }
 
    @Override

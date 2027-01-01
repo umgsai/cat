@@ -17,10 +17,13 @@ import com.dianping.cat.consumer.transaction.model.entity.StatusCode;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionReport;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private TransactionReport transactionReport;
 
    public DefaultMerger() {
@@ -29,10 +32,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(TransactionReport transactionReport) {
       this.transactionReport = transactionReport;
       objs.push(transactionReport);
-   }
-
-   public TransactionReport getTransactionReport() {
-      return transactionReport;
    }
 
    protected Stack<Object> getObjects() {

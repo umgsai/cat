@@ -6,20 +6,25 @@ import static com.dianping.cat.consumer.business.model.Constants.ENTITY_SEGMENT;
 import com.dianping.cat.consumer.business.model.BaseEntity;
 import com.dianping.cat.consumer.business.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
+   @Getter
    @Setter
    private Integer id;
 
+   @Getter
    @Setter
    private int count;
 
+   @Getter
    @Setter
    private double sum;
 
+   @Getter
    @Setter
    private double avg;
 
@@ -48,22 +53,6 @@ public class Segment extends BaseEntity<Segment> {
       }
 
       return false;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public int getCount() {
-      return count;
-   }
-
-   public Integer getId() {
-      return id;
-   }
-
-   public double getSum() {
-      return sum;
    }
 
    @Override

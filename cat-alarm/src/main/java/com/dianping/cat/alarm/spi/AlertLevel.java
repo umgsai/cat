@@ -18,14 +18,18 @@
  */
 package com.dianping.cat.alarm.spi;
 
+import lombok.Getter;
+
 public enum AlertLevel {
 
 	WARNING("warning", 1),
 
 	ERROR("error", 2);
 
+	@Getter
 	private String level;
 
+	@Getter
 	private int priority;
 
 	private AlertLevel(String level, int priority) {
@@ -40,13 +44,5 @@ public enum AlertLevel {
 			}
 		}
 		return WARNING;
-	}
-
-	public String getLevel() {
-		return level;
-	}
-
-	public int getPriority() {
-		return priority;
 	}
 }

@@ -39,6 +39,7 @@ import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 
 @Component("transactionDelegate")
 public class TransactionDelegate implements ReportDelegate<TransactionReport> {
@@ -47,6 +48,8 @@ public class TransactionDelegate implements ReportDelegate<TransactionReport> {
 	@Resource
 	private TaskManager taskManager;
 
+	@Setter
+	@Accessors(prefix = "serverFilter")
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
@@ -130,10 +133,6 @@ public class TransactionDelegate implements ReportDelegate<TransactionReport> {
 	@Override
 	public TransactionReport parseXml(String xml) throws Exception {
 		return DefaultSaxParser.parse(xml);
-	}
-
-	public void setConfigManager(ServerFilterConfigManager configManager) {
-		serverFilterConfigManager = configManager;
 	}
 
 	public void setTransactionManager(AllReportConfigManager transactionManager) {

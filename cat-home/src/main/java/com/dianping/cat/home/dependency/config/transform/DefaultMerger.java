@@ -9,10 +9,13 @@ import com.dianping.cat.home.dependency.config.entity.EdgeConfig;
 import com.dianping.cat.home.dependency.config.entity.NodeConfig;
 import com.dianping.cat.home.dependency.config.entity.TopologyGraphConfig;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private TopologyGraphConfig topologyGraphConfig;
 
    public DefaultMerger() {
@@ -21,10 +24,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(TopologyGraphConfig topologyGraphConfig) {
       this.topologyGraphConfig = topologyGraphConfig;
       objs.push(topologyGraphConfig);
-   }
-
-   public TopologyGraphConfig getTopologyGraphConfig() {
-      return topologyGraphConfig;
    }
 
    protected Stack<Object> getObjects() {

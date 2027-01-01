@@ -28,11 +28,13 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.CatConstants;
 import com.dianping.cat.message.spi.MessageTree;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class PeriodTask implements Task {
+	@Getter
 	private MessageAnalyzer analyzer;
 
 	private MessageQueue queue;
@@ -79,10 +81,6 @@ public class PeriodTask implements Task {
 			      analyzer.getClass().getSimpleName(), startTime, index, e);
 			Cat.logError(e);
 		}
-	}
-
-	public MessageAnalyzer getAnalyzer() {
-		return analyzer;
 	}
 
 	@Override

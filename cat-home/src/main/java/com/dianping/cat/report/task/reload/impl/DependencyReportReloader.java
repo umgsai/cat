@@ -39,9 +39,14 @@ import com.dianping.cat.report.ReportManager;
 import com.dianping.cat.report.task.reload.AbstractReportReloader;
 import com.dianping.cat.report.task.reload.ReportReloadEntity;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component("dependencyReportReloader")
 public class DependencyReportReloader extends AbstractReportReloader {
 
+	@Setter
+	@Accessors(prefix = "dependency")
 	@Resource(name = DependencyAnalyzer.ID + "ReportManager")
 	protected ReportManager<DependencyReport> dependencyReportManager;
 
@@ -110,9 +115,5 @@ public class DependencyReportReloader extends AbstractReportReloader {
 			results.add(entity);
 		}
 		return results;
-	}
-
-	public void setReportManager(ReportManager<DependencyReport> reportManager) {
-		dependencyReportManager = reportManager;
 	}
 }

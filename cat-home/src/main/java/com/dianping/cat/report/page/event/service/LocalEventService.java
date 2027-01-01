@@ -38,11 +38,19 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component("localEventService")
 public class LocalEventService extends LocalModelService<EventReport> {
 
 	public static final String ID = EventAnalyzer.ID;
 
+	@Getter(AccessLevel.PRIVATE)
+	@Setter
+	@Accessors(prefix = "report")
 	@Resource(name = "reportBucketManager")
 	private ReportBucketManager reportBucketManager;
 
@@ -115,14 +123,6 @@ public class LocalEventService extends LocalModelService<EventReport> {
 			}
 		}
 		return report;
-	}
-
-	private ReportBucketManager getBucketManager() {
-		return reportBucketManager;
-	}
-
-	public void setBucketManager(ReportBucketManager bucketManager) {
-		reportBucketManager = bucketManager;
 	}
 
 	public static class EventReportFilter extends com.dianping.cat.consumer.event.model.transform.DefaultXmlBuilder {

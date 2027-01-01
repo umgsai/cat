@@ -29,8 +29,11 @@ import com.dianping.cat.consumer.state.model.entity.ProcessDomain;
 import com.dianping.cat.consumer.state.model.entity.StateReport;
 import com.dianping.cat.helper.TimeHelper;
 
+import lombok.Getter;
+
 public class StateHourlyGraphVisitor extends StateDisplay {
 
+	@Getter
 	protected Double[] data = null;
 
 	protected int maxSize;
@@ -53,10 +56,6 @@ public class StateHourlyGraphVisitor extends StateDisplay {
 		} else {
 			attribute = key;
 		}
-	}
-
-	public Double[] getData() {
-		return data;
 	}
 
 	@Override

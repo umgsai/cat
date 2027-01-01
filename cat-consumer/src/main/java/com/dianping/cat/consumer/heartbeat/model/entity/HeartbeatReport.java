@@ -11,24 +11,31 @@ import java.util.Set;
 import com.dianping.cat.consumer.heartbeat.model.BaseEntity;
 import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class HeartbeatReport extends BaseEntity<HeartbeatReport> {
+   @Getter
    @Setter
    private String domain;
 
+   @Getter
    @Setter
    private java.util.Date startTime;
 
+   @Getter
    @Setter
    private java.util.Date endTime;
 
+   @Getter
    private Map<String, Machine> machines = new LinkedHashMap<String, Machine>();
 
+   @Getter
    private Set<String> domainNames = new LinkedHashSet<String>();
 
+   @Getter
    private Set<String> ips = new LinkedHashSet<String>();
 
    public HeartbeatReport() {
@@ -92,30 +99,6 @@ public class HeartbeatReport extends BaseEntity<HeartbeatReport> {
       }
 
       return machine;
-   }
-
-   public String getDomain() {
-      return domain;
-   }
-
-   public Set<String> getDomainNames() {
-      return domainNames;
-   }
-
-   public java.util.Date getEndTime() {
-      return endTime;
-   }
-
-   public Set<String> getIps() {
-      return ips;
-   }
-
-   public Map<String, Machine> getMachines() {
-      return machines;
-   }
-
-   public java.util.Date getStartTime() {
-      return startTime;
    }
 
    @Override

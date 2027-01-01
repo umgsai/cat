@@ -18,7 +18,10 @@
  */
 package com.dianping.cat.analysis;
 
+import lombok.Getter;
+
 public class PeriodStrategy {
+	@Getter
 	private long duration;
 
 	private long extraTime;
@@ -35,10 +38,6 @@ public class PeriodStrategy {
 		this.aheadTime = aheadTime;
 		lastStartTime = -1;
 		lastEndTime = 0;
-	}
-
-	public long getDuration() {
-		return duration;
 	}
 
 	public long next(long now) {

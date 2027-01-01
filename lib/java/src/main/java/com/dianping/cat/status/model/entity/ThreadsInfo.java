@@ -2,19 +2,37 @@ package com.dianping.cat.status.model.entity;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class ThreadsInfo extends BaseEntity<ThreadsInfo> {
+    @Setter
+    @Accessors(chain = true)
     private int count;
+    @Setter
+    @Accessors(chain = true)
     private int daemonCount;
+    @Setter
+    @Accessors(chain = true)
     private int peekCount;
+    @Setter
+    @Accessors(chain = true)
     private int totalStartedCount;
+    @Setter
+    @Accessors(chain = true)
     private int catThreadCount;
+    @Setter
+    @Accessors(chain = true)
     private int pigeonThreadCount;
+    @Setter
+    @Accessors(chain = true)
     private int httpThreadCount;
+    @Setter
+    @Accessors(chain = true)
     private String dump;
 
     public ThreadsInfo() {
@@ -40,46 +58,6 @@ public class ThreadsInfo extends BaseEntity<ThreadsInfo> {
         pigeonThreadCount = other.getPigeonThreadCount();
 
         httpThreadCount = other.getHttpThreadCount();
-    }
-
-    public ThreadsInfo setCatThreadCount(int catThreadCount) {
-        this.catThreadCount = catThreadCount;
-        return this;
-    }
-
-    public ThreadsInfo setCount(int count) {
-        this.count = count;
-        return this;
-    }
-
-    public ThreadsInfo setDaemonCount(int daemonCount) {
-        this.daemonCount = daemonCount;
-        return this;
-    }
-
-    public ThreadsInfo setDump(String dump) {
-        this.dump = dump;
-        return this;
-    }
-
-    public ThreadsInfo setHttpThreadCount(int httpThreadCount) {
-        this.httpThreadCount = httpThreadCount;
-        return this;
-    }
-
-    public ThreadsInfo setPeekCount(int peekCount) {
-        this.peekCount = peekCount;
-        return this;
-    }
-
-    public ThreadsInfo setPigeonThreadCount(int pigeonThreadCount) {
-        this.pigeonThreadCount = pigeonThreadCount;
-        return this;
-    }
-
-    public ThreadsInfo setTotalStartedCount(int totalStartedCount) {
-        this.totalStartedCount = totalStartedCount;
-        return this;
     }
 
 }

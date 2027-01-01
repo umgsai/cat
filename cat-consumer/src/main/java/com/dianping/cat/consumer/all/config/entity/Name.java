@@ -3,10 +3,12 @@ package com.dianping.cat.consumer.all.config.entity;
 import com.dianping.cat.consumer.all.config.BaseEntity;
 import com.dianping.cat.consumer.all.config.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Name extends BaseEntity<Name> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
@@ -33,10 +35,6 @@ public class Name extends BaseEntity<Name> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

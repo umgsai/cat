@@ -20,16 +20,21 @@ package com.dianping.cat.alarm.spi.rule;
 
 import java.util.Date;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class DataCheckEntity {
+	@Getter
 	private boolean isTriggered;
 
+	@Getter
 	@Setter
 	private String content;
 
+	@Getter
 	private String alertLevel;
 
+	@Getter
 	private Date alertTime;
 
 	public DataCheckEntity(boolean result, String content, String alertLevel) {
@@ -37,22 +42,6 @@ public class DataCheckEntity {
 		this.content = content;
 		this.alertLevel = alertLevel;
 		alertTime = new Date();
-	}
-
-	public String getAlertLevel() {
-		return alertLevel;
-	}
-
-	public Date getAlertTime() {
-		return alertTime;
-	}
-
-	public String getContent() {
-		return content;
-	}
-
-	public boolean isTriggered() {
-		return isTriggered;
 	}
 
 }

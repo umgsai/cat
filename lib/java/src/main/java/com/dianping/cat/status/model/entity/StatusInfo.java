@@ -3,6 +3,8 @@ package com.dianping.cat.status.model.entity;
 import com.dianping.cat.status.model.transform.DefaultXmlBuilder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
@@ -13,12 +15,26 @@ import java.util.Map;
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class StatusInfo extends BaseEntity<StatusInfo> {
+    @Setter
+    @Accessors(chain = true)
     private Date timestamp;
+    @Setter
+    @Accessors(chain = true)
     private RuntimeInfo runtime;
+    @Setter
+    @Accessors(chain = true)
     private OsInfo os;
+    @Setter
+    @Accessors(chain = true)
     private DiskInfo disk;
+    @Setter
+    @Accessors(chain = true)
     private MemoryInfo memory;
+    @Setter
+    @Accessors(chain = true)
     private ThreadsInfo thread;
+    @Setter
+    @Accessors(chain = true)
     private MessageInfo message;
     private final Map<String, Extension> extensions = new LinkedHashMap<String, Extension>();
 
@@ -70,41 +86,6 @@ public class StatusInfo extends BaseEntity<StatusInfo> {
         }
 
         return false;
-    }
-
-    public StatusInfo setDisk(DiskInfo disk) {
-        this.disk = disk;
-        return this;
-    }
-
-    public StatusInfo setMemory(MemoryInfo memory) {
-        this.memory = memory;
-        return this;
-    }
-
-    public StatusInfo setMessage(MessageInfo message) {
-        this.message = message;
-        return this;
-    }
-
-    public StatusInfo setOs(OsInfo os) {
-        this.os = os;
-        return this;
-    }
-
-    public StatusInfo setRuntime(RuntimeInfo runtime) {
-        this.runtime = runtime;
-        return this;
-    }
-
-    public StatusInfo setThread(ThreadsInfo thread) {
-        this.thread = thread;
-        return this;
-    }
-
-    public StatusInfo setTimestamp(java.util.Date timestamp) {
-        this.timestamp = timestamp;
-        return this;
     }
 
     @Override

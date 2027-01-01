@@ -52,6 +52,7 @@ import com.dianping.cat.service.HostinfoService;
 import com.dianping.cat.service.ProjectService;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -75,6 +76,8 @@ public class ProjectUpdateTask implements Task {
 	@Resource
 	private ProjectService projectService;
 
+	@Setter
+	@Accessors(prefix = "transaction")
 	@Resource
 	private TransactionReportService transactionReportService;
 
@@ -484,10 +487,6 @@ public class ProjectUpdateTask implements Task {
 			log.error("Unable to update project info from CMDB.", e);
 			Cat.logError(e);
 		}
-	}
-
-	public void setReportService(TransactionReportService reportService) {
-		transactionReportService = reportService;
 	}
 
 }

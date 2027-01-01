@@ -37,6 +37,7 @@ import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -46,6 +47,8 @@ public class ProblemDelegate implements ReportDelegate<ProblemReport> {
 	@Resource
 	private TaskManager taskManager;
 
+	@Setter
+	@Accessors(prefix = "serverFilter")
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
@@ -122,9 +125,5 @@ public class ProblemDelegate implements ReportDelegate<ProblemReport> {
 	@Override
 	public ProblemReport parseXml(String xml) throws Exception {
 		return DefaultSaxParser.parse(xml);
-	}
-
-	public void setConfigManager(ServerFilterConfigManager configManager) {
-		serverFilterConfigManager = configManager;
 	}
 }

@@ -18,8 +18,15 @@
  */
 package com.dianping.cat.util;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public class Pair<K, V> implements Tuple {
+    @Getter
+    @Setter
     private volatile K key;
+    @Getter
+    @Setter
     private volatile V value;
 
     public Pair(K key, V value) {
@@ -76,14 +83,6 @@ public class Pair<K, V> implements Tuple {
         }
     }
 
-    public K getKey() {
-        return key;
-    }
-
-    public V getValue() {
-        return value;
-    }
-
     @Override
     public int hashCode() {
         int hash = 0;
@@ -92,14 +91,6 @@ public class Pair<K, V> implements Tuple {
         hash = hash * 31 + (value == null ? 0 : value.hashCode());
 
         return hash;
-    }
-
-    public void setKey(K key) {
-        this.key = key;
-    }
-
-    public void setValue(V value) {
-        this.value = value;
     }
 
     @Override

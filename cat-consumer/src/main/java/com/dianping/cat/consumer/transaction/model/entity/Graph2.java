@@ -6,23 +6,29 @@ import static com.dianping.cat.consumer.transaction.model.Constants.ENTITY_GRAPH
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Graph2 extends BaseEntity<Graph2> {
+   @Getter
    @Setter
    private int duration;
 
+   @Getter
    @Setter
    private String sum = "";
 
+   @Getter
    @Setter
    private String avg = "";
 
+   @Getter
    @Setter
    private String count = "";
 
+   @Getter
    @Setter
    private String fails = "";
 
@@ -51,26 +57,6 @@ public class Graph2 extends BaseEntity<Graph2> {
       }
 
       return false;
-   }
-
-   public String getAvg() {
-      return avg;
-   }
-
-   public String getCount() {
-      return count;
-   }
-
-   public int getDuration() {
-      return duration;
-   }
-
-   public String getFails() {
-      return fails;
-   }
-
-   public String getSum() {
-      return sum;
    }
 
    @Override

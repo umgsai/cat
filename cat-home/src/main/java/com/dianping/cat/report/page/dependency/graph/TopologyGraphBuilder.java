@@ -40,14 +40,21 @@ import com.dianping.cat.home.dependency.graph.entity.TopologyNode;
 
 import jakarta.annotation.Resource;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component
 public class TopologyGraphBuilder extends BaseVisitor {
 
+	@Setter
+	@Accessors(prefix = "dependency", chain = true)
 	@Resource
 	private DependencyItemBuilder dependencyItemBuilder;
 
 	private String domain;
 
+	@Getter
 	private Map<Long, TopologyGraph> graphs = new HashMap<Long, TopologyGraph>();
 
 	private int minute;
@@ -97,10 +104,6 @@ public class TopologyGraphBuilder extends BaseVisitor {
 		}
 
 		return graph;
-	}
-
-	public Map<Long, TopologyGraph> getGraphs() {
-		return graphs;
 	}
 
 	public String mergeDes(String old, String des) {
@@ -187,11 +190,6 @@ public class TopologyGraphBuilder extends BaseVisitor {
 	public void visitSegment(Segment segment) {
 		minute = segment.getId();
 		super.visitSegment(segment);
-	}
-
-	public TopologyGraphBuilder setItemBuilder(DependencyItemBuilder itemBuilder) {
-		dependencyItemBuilder = itemBuilder;
-		return this;
 	}
 
 }

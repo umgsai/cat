@@ -36,6 +36,8 @@ import com.dianping.cat.home.heartbeat.entity.Metric;
 import com.dianping.cat.report.graph.svg.GraphBuilder;
 import com.dianping.cat.report.page.heartbeat.config.HeartbeatDisplayPolicyManager;
 
+import lombok.Getter;
+
 public class HeartbeatSvgGraph {
 
 	private static final String DAL = "dal";
@@ -48,6 +50,7 @@ public class HeartbeatSvgGraph {
 
 	private transient HeartbeatDisplayPolicyManager manager;
 
+	@Getter
 	private GraphBuilder builder;
 
 	private Map<String, Map<String, double[]>> extensions = new LinkedHashMap<String, Map<String, double[]>>();
@@ -278,10 +281,6 @@ public class HeartbeatSvgGraph {
 		return true;
 	}
 
-	public GraphBuilder getBuilder() {
-		return builder;
-	}
-
 	public Map<String, ExtensionGroup> getExtensionGraph() {
 		Map<String, ExtensionGroup> graphs = new LinkedHashMap<String, ExtensionGroup>();
 
@@ -302,11 +301,8 @@ public class HeartbeatSvgGraph {
 	}
 
 	public class ChartGroup {
+		@Getter
 		private List<HeartbeatChart> charts = new java.util.ArrayList<HeartbeatChart>();
-
-		public List<HeartbeatChart> getCharts() {
-			return charts;
-		}
 
 		public int getHeight() {
 			int size = charts.size();
@@ -320,10 +316,13 @@ public class HeartbeatSvgGraph {
 	}
 
 	public static class HeartbeatChart {
+		@Getter
 		private String key;
 
+		@Getter
 		private String label;
 
+		@Getter
 		private String title;
 
 		private double[] values;
@@ -335,18 +334,6 @@ public class HeartbeatSvgGraph {
 			this.values = values == null ? new double[0] : java.util.Arrays.copyOf(values, values.length);
 		}
 
-		public String getKey() {
-			return key;
-		}
-
-		public String getLabel() {
-			return label;
-		}
-
-		public String getTitle() {
-			return title;
-		}
-
 		public double[] getValues() {
 			return java.util.Arrays.copyOf(values, values.length);
 		}
@@ -354,6 +341,7 @@ public class HeartbeatSvgGraph {
 
 	public class ExtensionGroup {
 
+		@Getter
 		private Map<String, String> svgs = new LinkedHashMap<String, String>();
 
 		public int getHeight() {
@@ -368,10 +356,6 @@ public class HeartbeatSvgGraph {
 			} else {
 				return 0;
 			}
-		}
-
-		public Map<String, String> getSvgs() {
-			return svgs;
 		}
 	}
 

@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
+import lombok.Getter;
+
 public class ServerConfig extends BaseEntity<ServerConfig> {
+   @Getter
    private Map<String, Server> servers = new LinkedHashMap<String, Server>();
 
    public ServerConfig() {
@@ -40,10 +43,6 @@ public class ServerConfig extends BaseEntity<ServerConfig> {
 
    public Server findServer(String id) {
       return servers.get(id);
-   }
-
-   public Map<String, Server> getServers() {
-      return servers;
    }
 
    @Override

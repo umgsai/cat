@@ -18,36 +18,25 @@
  */
 package com.dianping.cat.report.page.business.graph;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class CustomInfo {
 
+	@Getter
 	@Setter
 	private String domain;
 
+	@Getter
 	@Setter
 	private String key;
 
+	@Getter
 	@Setter
 	private String type;
 
+	@Getter
 	@Setter
 	private String pattern;
-
-	public String getDomain() {
-		return domain;
-	}
-
-	public String getKey() {
-		return key;
-	}
-
-	public String getType() {
-		return type;
-	}
-
-	public String getPattern() {
-		return pattern;
-	}
 
 }

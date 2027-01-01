@@ -3,32 +3,41 @@ package com.dianping.cat.status.model.entity;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class ThreadsInfo extends BaseEntity<ThreadsInfo> {
+   @Getter
    @Setter
    private int count;
 
+   @Getter
    @Setter
    private int daemonCount;
 
+   @Getter
    @Setter
    private int peekCount;
 
+   @Getter
    @Setter
    private int totalStartedCount;
 
+   @Getter
    @Setter
    private int catThreadCount;
 
+   @Getter
    @Setter
    private int pigeonThreadCount;
 
+   @Getter
    @Setter
    private int httpThreadCount;
 
+   @Getter
    @Setter
    private String dump;
 
@@ -82,38 +91,6 @@ public class ThreadsInfo extends BaseEntity<ThreadsInfo> {
       }
 
       return false;
-   }
-
-   public int getCatThreadCount() {
-      return catThreadCount;
-   }
-
-   public int getCount() {
-      return count;
-   }
-
-   public int getDaemonCount() {
-      return daemonCount;
-   }
-
-   public String getDump() {
-      return dump;
-   }
-
-   public int getHttpThreadCount() {
-      return httpThreadCount;
-   }
-
-   public int getPeekCount() {
-      return peekCount;
-   }
-
-   public int getPigeonThreadCount() {
-      return pigeonThreadCount;
-   }
-
-   public int getTotalStartedCount() {
-      return totalStartedCount;
    }
 
    @Override

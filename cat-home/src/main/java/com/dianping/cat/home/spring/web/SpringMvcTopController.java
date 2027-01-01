@@ -51,6 +51,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -445,10 +446,13 @@ public class SpringMvcTopController {
 	public static class TopItemView {
 		private final TopMetric.Item item;
 
+		@Getter
 		private final String linkStyle;
 
+		@Getter
 		private final String shortDomain;
 
+		@Getter
 		private final String style;
 
 		public TopItemView(TopMetric.Item item) {
@@ -474,18 +478,6 @@ public class SpringMvcTopController {
 
 		public String getErrorInfo() {
 			return item.getErrorInfo();
-		}
-
-		public String getLinkStyle() {
-			return linkStyle;
-		}
-
-		public String getShortDomain() {
-			return shortDomain;
-		}
-
-		public String getStyle() {
-			return style;
 		}
 
 		public double getValue() {

@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.home.storage.BaseEntity;
 import com.dianping.cat.home.storage.IVisitor;
 
+import lombok.Getter;
+
 public class StorageGroupConfig extends BaseEntity<StorageGroupConfig> {
+   @Getter
    private Map<String, StorageGroup> storageGroups = new LinkedHashMap<String, StorageGroup>();
 
    public StorageGroupConfig() {
@@ -40,10 +43,6 @@ public class StorageGroupConfig extends BaseEntity<StorageGroupConfig> {
 
    public StorageGroup findStorageGroup(String id) {
       return storageGroups.get(id);
-   }
-
-   public Map<String, StorageGroup> getStorageGroups() {
-      return storageGroups;
    }
 
    @Override

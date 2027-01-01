@@ -20,18 +20,24 @@ package com.dianping.cat.alarm.spi.sender;
 
 import java.util.List;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class SendMessageEntity {
+	@Getter
 	private String group;
 
+	@Getter
 	private String title;
 
+	@Getter
 	private String type;
 
+	@Getter
 	@Setter
 	private String content;
 
+	@Getter
 	private List<String> receivers;
 
 	public SendMessageEntity(String group, String title, String type, String content, List<String> receivers) {
@@ -40,18 +46,6 @@ public class SendMessageEntity {
 		this.type = type;
 		this.content = content;
 		this.receivers = receivers;
-	}
-
-	public String getContent() {
-		return content;
-	}
-
-	public String getGroup() {
-		return group;
-	}
-
-	public List<String> getReceivers() {
-		return receivers;
 	}
 
 	public String getReceiverString() {
@@ -67,14 +61,6 @@ public class SendMessageEntity {
 		} else {
 			return tmpResult;
 		}
-	}
-
-	public String getTitle() {
-		return title;
-	}
-
-	public String getType() {
-		return type;
 	}
 
 	@Override

@@ -6,7 +6,10 @@ import java.util.List;
 import com.dianping.cat.home.resource.BaseEntity;
 import com.dianping.cat.home.resource.IVisitor;
 
+import lombok.Getter;
+
 public class ResourceConfig extends BaseEntity<ResourceConfig> {
+   @Getter
    private List<Resource> resources = new ArrayList<Resource>();
 
    public ResourceConfig() {
@@ -36,10 +39,6 @@ public class ResourceConfig extends BaseEntity<ResourceConfig> {
       }
 
       return false;
-   }
-
-   public List<Resource> getResources() {
-      return resources;
    }
 
    @Override

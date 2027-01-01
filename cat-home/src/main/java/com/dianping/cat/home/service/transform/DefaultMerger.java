@@ -7,10 +7,13 @@ import com.dianping.cat.home.service.IVisitor;
 import com.dianping.cat.home.service.entity.Domain;
 import com.dianping.cat.home.service.entity.ServiceReport;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private ServiceReport serviceReport;
 
    public DefaultMerger() {
@@ -19,10 +22,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(ServiceReport serviceReport) {
       this.serviceReport = serviceReport;
       objs.push(serviceReport);
-   }
-
-   public ServiceReport getServiceReport() {
-      return serviceReport;
    }
 
    protected Stack<Object> getObjects() {

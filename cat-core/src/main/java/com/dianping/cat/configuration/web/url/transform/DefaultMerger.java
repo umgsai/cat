@@ -8,10 +8,13 @@ import com.dianping.cat.configuration.web.url.entity.Code;
 import com.dianping.cat.configuration.web.url.entity.PatternItem;
 import com.dianping.cat.configuration.web.url.entity.UrlPattern;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private UrlPattern urlPattern;
 
    public DefaultMerger() {
@@ -20,10 +23,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(UrlPattern urlPattern) {
       this.urlPattern = urlPattern;
       objs.push(urlPattern);
-   }
-
-   public UrlPattern getUrlPattern() {
-      return urlPattern;
    }
 
    protected Stack<Object> getObjects() {

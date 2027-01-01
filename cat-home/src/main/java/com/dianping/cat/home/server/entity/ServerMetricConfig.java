@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.home.server.BaseEntity;
 import com.dianping.cat.home.server.IVisitor;
 
+import lombok.Getter;
+
 public class ServerMetricConfig extends BaseEntity<ServerMetricConfig> {
+   @Getter
    private Map<String, Group> groups = new LinkedHashMap<String, Group>();
 
    public ServerMetricConfig() {
@@ -57,10 +60,6 @@ public class ServerMetricConfig extends BaseEntity<ServerMetricConfig> {
       }
 
       return group;
-   }
-
-   public Map<String, Group> getGroups() {
-      return groups;
    }
 
    @Override

@@ -25,11 +25,15 @@ import org.springframework.stereotype.Component;
 import com.dianping.cat.message.spi.BufReleaseHelper;
 import com.dianping.cat.message.spi.MessageTree;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component("messageHandler")
 public class DefaultMessageHandler implements MessageHandler {
+	@Setter
+	@Accessors(prefix = "message")
 	@Resource(name = "messageConsumer")
 	private MessageConsumer messageConsumer;
 
@@ -46,9 +50,5 @@ public class DefaultMessageHandler implements MessageHandler {
 		} catch (Throwable e) {
 			log.error("Error when consuming message, consumer={}, tree={}.", messageConsumer, tree, e);
 		}
-	}
-
-	public void setConsumer(MessageConsumer consumer) {
-		messageConsumer = consumer;
 	}
 }

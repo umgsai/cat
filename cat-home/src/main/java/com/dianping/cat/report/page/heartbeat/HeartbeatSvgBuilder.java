@@ -22,7 +22,10 @@ import java.util.Arrays;
 
 import com.dianping.cat.report.graph.svg.AbstractGraphPayload;
 
+import lombok.Getter;
+
 public class HeartbeatSvgBuilder extends AbstractGraphPayload {
+	@Getter
 	private String idPrefix;
 
 	private int index;
@@ -66,11 +69,6 @@ public class HeartbeatSvgBuilder extends AbstractGraphPayload {
 	@Override
 	public int getDisplayWidth() {
 		return (int) (super.getDisplayWidth() * 0.66);
-	}
-
-	@Override
-	public String getIdPrefix() {
-		return idPrefix;
 	}
 
 	@Override

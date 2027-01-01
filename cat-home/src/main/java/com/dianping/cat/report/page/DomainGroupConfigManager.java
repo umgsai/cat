@@ -37,6 +37,8 @@ import com.dianping.cat.home.group.entity.DomainGroup;
 import com.dianping.cat.home.group.entity.Group;
 import com.dianping.cat.home.group.transform.DefaultSaxParser;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -47,6 +49,8 @@ public class DomainGroupConfigManager {
 	@Resource
 	private ConfigRepository configRepository;
 
+	@Setter
+	@Accessors(prefix = "content")
 	@Resource
 	private ContentFetcher contentFetcher;
 
@@ -62,10 +66,6 @@ public class DomainGroupConfigManager {
 
 	public void setConfigDao(ConfigRepository configDao) {
 		configRepository = configDao;
-	}
-
-	public void setFetcher(ContentFetcher fetcher) {
-		contentFetcher = fetcher;
 	}
 
 	@PostConstruct

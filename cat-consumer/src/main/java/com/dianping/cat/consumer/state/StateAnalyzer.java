@@ -44,13 +44,18 @@ import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + StateAnalyzer.ID)
 @Scope("prototype")
 public class StateAnalyzer extends AbstractMessageAnalyzer<StateReport> {
 	public static final String ID = "state";
 
+	@Getter
+	@Setter
+	@Accessors(prefix = "state")
 	@Resource(name = StateAnalyzer.ID + "ReportManager")
 	private ReportManager<StateReport> stateReportManager;
 
@@ -211,11 +216,6 @@ public class StateAnalyzer extends AbstractMessageAnalyzer<StateReport> {
 	}
 
 	@Override
-	public ReportManager<StateReport> getReportManager() {
-		return stateReportManager;
-	}
-
-	@Override
 	public boolean isEligible(MessageTree tree) {
 		List<Heartbeat> heartbeats = tree.getHeartbeats();
 
@@ -224,10 +224,6 @@ public class StateAnalyzer extends AbstractMessageAnalyzer<StateReport> {
 
 	public void setMIp(String ip) {
 		this.ip = ip;
-	}
-
-	public void setReportManager(ReportManager<StateReport> reportManager) {
-		stateReportManager = reportManager;
 	}
 
 	public void setServerStateManager(ServerStatisticManager serverStateManager) {

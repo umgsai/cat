@@ -8,10 +8,13 @@ import com.dianping.cat.home.group.entity.Domain;
 import com.dianping.cat.home.group.entity.DomainGroup;
 import com.dianping.cat.home.group.entity.Group;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private DomainGroup domainGroup;
 
    public DefaultMerger() {
@@ -20,10 +23,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(DomainGroup domainGroup) {
       this.domainGroup = domainGroup;
       objs.push(domainGroup);
-   }
-
-   public DomainGroup getDomainGroup() {
-      return domainGroup;
    }
 
    protected Stack<Object> getObjects() {

@@ -52,6 +52,7 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 
 	public static final String HARFS_BUCKET = "HarfsMessageBucket";
 
+	@Setter
 	private FileSystemManager fileSystemManager;
 
 	@Setter
@@ -221,10 +222,6 @@ public class HdfsMessageBucketManager implements MessageBucketManager {
 			throw new IllegalStateException("HdfsMessageBucketFactory is required for HDFS logview storage.");
 		}
 		return bucketFactory.createBucket(type, dataFile, date);
-	}
-
-	public void setFileSystemManager(FileSystemManager manager) {
-		fileSystemManager = manager;
 	}
 
 	@Override

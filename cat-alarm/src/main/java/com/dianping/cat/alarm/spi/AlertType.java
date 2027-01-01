@@ -18,6 +18,7 @@
  */
 package com.dianping.cat.alarm.spi;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public enum AlertType {
@@ -32,8 +33,10 @@ public enum AlertType {
 
 	Event("Event", "Event告警");
 
+	@Getter
 	private String name;
 
+	@Getter
 	@Setter
 	private String title;
 
@@ -49,14 +52,6 @@ public enum AlertType {
 			}
 		}
 		return null;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public String getTitle() {
-		return title;
 	}
 
 }

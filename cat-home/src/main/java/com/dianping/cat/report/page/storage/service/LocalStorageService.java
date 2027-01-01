@@ -40,11 +40,19 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component("localStorageService")
 public class LocalStorageService extends LocalModelService<StorageReport> {
 
 	public static final String ID = StorageAnalyzer.ID;
 
+	@Getter(AccessLevel.PRIVATE)
+	@Setter
+	@Accessors(prefix = "report")
 	@Resource(name = "reportBucketManager")
 	private ReportBucketManager reportBucketManager;
 
@@ -122,14 +130,6 @@ public class LocalStorageService extends LocalModelService<StorageReport> {
 			}
 		}
 		return report;
-	}
-
-	private ReportBucketManager getBucketManager() {
-		return reportBucketManager;
-	}
-
-	public void setBucketManager(ReportBucketManager bucketManager) {
-		reportBucketManager = bucketManager;
 	}
 
 	public static class StorageReportFilter extends com.dianping.cat.consumer.storage.model.transform.DefaultXmlBuilder {

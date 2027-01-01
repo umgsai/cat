@@ -26,13 +26,23 @@ import io.netty.buffer.ByteBufAllocator;
 
 import java.nio.charset.Charset;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public abstract class AbstractMessage implements Message {
+    @Getter
+    @Setter
     protected String type;
+    @Getter
+    @Setter
     private String name;
+    @Getter
     private String status = SUCCESS;
     private int statusCode = 1;
     private long timestampInMillis;
     private CharSequence data;
+    @Getter
+    @Setter
     private boolean completed;
 
     AbstractMessage(String type, String name) {
@@ -88,41 +98,13 @@ public abstract class AbstractMessage implements Message {
     }
 
     @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public String getStatus() {
-        return status;
-    }
-
-    @Override
     public long getTimestamp() {
         return timestampInMillis;
     }
 
     @Override
-    public String getType() {
-        return type;
-    }
-
-    @Override
-    public boolean isCompleted() {
-        return completed;
-    }
-
-    @Override
     public boolean isSuccess() {
         return statusCode > 0;
-    }
-
-    public void setCompleted(boolean completed) {
-        this.completed = completed;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     @Override
@@ -150,10 +132,6 @@ public abstract class AbstractMessage implements Message {
 
     public void setTimestamp(long timestamp) {
         timestampInMillis = timestamp;
-    }
-
-    public void setType(String type) {
-        this.type = type;
     }
 
     @Override

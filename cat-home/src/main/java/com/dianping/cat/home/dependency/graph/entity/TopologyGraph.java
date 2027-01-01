@@ -6,25 +6,32 @@ import java.util.Map;
 import com.dianping.cat.home.dependency.graph.BaseEntity;
 import com.dianping.cat.home.dependency.graph.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class TopologyGraph extends BaseEntity<TopologyGraph> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String type;
 
+   @Getter
    @Setter
    private int status;
 
+   @Getter
    @Setter
    private String des;
 
+   @Getter
    private Map<String, TopologyNode> nodes = new LinkedHashMap<String, TopologyNode>();
 
+   @Getter
    private Map<String, TopologyEdge> edges = new LinkedHashMap<String, TopologyEdge>();
 
    public TopologyGraph() {
@@ -121,30 +128,6 @@ public class TopologyGraph extends BaseEntity<TopologyGraph> {
       }
 
       return topologyNode;
-   }
-
-   public String getDes() {
-      return des;
-   }
-
-   public Map<String, TopologyEdge> getEdges() {
-      return edges;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Map<String, TopologyNode> getNodes() {
-      return nodes;
-   }
-
-   public int getStatus() {
-      return status;
-   }
-
-   public String getType() {
-      return type;
    }
 
    @Override

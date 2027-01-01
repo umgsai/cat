@@ -40,13 +40,18 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + TopAnalyzer.ID)
 @Scope("prototype")
 public class TopAnalyzer extends AbstractMessageAnalyzer<TopReport> {
 	public static final String ID = "top";
 
+	@Getter
+	@Setter
+	@Accessors(prefix = "top")
 	@Resource(name = TopAnalyzer.ID + "ReportManager")
 	private ReportManager<TopReport> topReportManager;
 
@@ -70,11 +75,6 @@ public class TopAnalyzer extends AbstractMessageAnalyzer<TopReport> {
 	@Override
 	public TopReport getReport(String domain) {
 		return topReportManager.getHourlyReport(getStartTime(), Constants.CAT, false);
-	}
-
-	@Override
-	public ReportManager<TopReport> getReportManager() {
-		return topReportManager;
 	}
 
 	@Override
@@ -125,10 +125,6 @@ public class TopAnalyzer extends AbstractMessageAnalyzer<TopReport> {
 	@Value("Error,RuntimeException,Exception")
 	public void setErrorType(String type) {
 		errorTypes = Stream.of(type.split(",")).map(String::trim).filter(item -> !item.isEmpty()).collect(Collectors.toSet());
-	}
-
-	public void setReportManager(ReportManager<TopReport> reportManager) {
-		topReportManager = reportManager;
 	}
 
 	@Override

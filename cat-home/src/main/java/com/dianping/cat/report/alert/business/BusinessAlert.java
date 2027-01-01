@@ -59,6 +59,7 @@ import com.dianping.cat.system.page.business.config.BusinessTagConfigManager;
 import jakarta.annotation.Resource;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -77,12 +78,18 @@ public class BusinessAlert implements Task {
 	@Resource
 	private BusinessRuleConfigManager businessRuleConfigManager;
 
+	@Setter
+	@Accessors(prefix = "business")
 	@Resource
 	private BusinessConfigManager businessConfigManager;
 
+	@Setter
+	@Accessors(prefix = "business")
 	@Resource
 	private BusinessTagConfigManager businessTagConfigManager;
 
+	@Setter
+	@Accessors(prefix = "businessReportGroup")
 	@Resource
 	private BusinessReportGroupService businessReportGroupService;
 
@@ -93,6 +100,8 @@ public class BusinessAlert implements Task {
 	@Resource(name = "spiAlertManager")
 	private AlertManager alertManager;
 
+	@Setter
+	@Accessors(prefix = "business")
 	@Resource
 	private BusinessKeyHelper businessKeyHelper;
 
@@ -379,24 +388,8 @@ public class BusinessAlert implements Task {
 		businessRuleConfigManager = alertConfigManager;
 	}
 
-	public void setConfigManager(BusinessConfigManager configManager) {
-		businessConfigManager = configManager;
-	}
-
-	public void setKeyHelper(BusinessKeyHelper keyHelper) {
-		businessKeyHelper = keyHelper;
-	}
-
 	public void setSendManager(AlertManager sendManager) {
 		alertManager = sendManager;
-	}
-
-	public void setService(BusinessReportGroupService service) {
-		businessReportGroupService = service;
-	}
-
-	public void setTagConfigManager(BusinessTagConfigManager tagConfigManager) {
-		businessTagConfigManager = tagConfigManager;
 	}
 
 }

@@ -3,10 +3,12 @@ package com.dianping.cat.configuration.server.entity;
 import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class ConsumerConfig extends BaseEntity<ConsumerConfig> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private LongConfig longConfig;
@@ -33,10 +35,6 @@ public class ConsumerConfig extends BaseEntity<ConsumerConfig> {
       }
 
       return false;
-   }
-
-   public LongConfig getLongConfig() {
-      return longConfig;
    }
 
    @Override

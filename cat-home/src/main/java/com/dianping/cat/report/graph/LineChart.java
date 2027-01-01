@@ -28,6 +28,7 @@ import java.util.Map;
 
 import com.dianping.cat.helper.JsonBuilder;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
@@ -35,28 +36,35 @@ public class LineChart {
 
 	private transient SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy/MM/dd HH:mm");
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private int size;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private long step;
 
+	@Getter
 	private String start;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private List<String> subTitles = new ArrayList<String>();
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String title;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String unit = "Value/分钟";
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String id;
@@ -65,12 +73,15 @@ public class LineChart {
 	@Accessors(chain = true)
 	private String htmlTitle;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private List<double[]> values = new ArrayList<double[]>();
 
+	@Getter
 	private List<Double[]> valueObjects = new ArrayList<Double[]>();
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private List<Map<Long, Double>> datas = new ArrayList<Map<Long, Double>>();
@@ -79,10 +90,12 @@ public class LineChart {
 
 	private Double minYlabel = 0D;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private Double maxYlabel;
 
+	@Getter
 	@Setter
 	private long minTickInterval;
 
@@ -113,10 +126,6 @@ public class LineChart {
 		return this;
 	}
 
-	public List<Map<Long, Double>> getDatas() {
-		return datas;
-	}
-
 	public String getHtmlTitle() {
 		if (htmlTitle == null) {
 			return title;
@@ -125,17 +134,9 @@ public class LineChart {
 		}
 	}
 
-	public String getId() {
-		return id;
-	}
-
 	public String getJsonString() {
 		String json = new JsonBuilder().toJson(this);
 		return json;
-	}
-
-	public Double getMaxYlabel() {
-		return maxYlabel;
 	}
 
 	public Double getMinYlable() {
@@ -147,41 +148,9 @@ public class LineChart {
 		return this;
 	}
 
-	public int getSize() {
-		return size;
-	}
-
-	public String getStart() {
-		return start;
-	}
-
 	public LineChart setStart(Date start) {
 		this.start = dateFormat.format(start);
 		return this;
-	}
-
-	public long getStep() {
-		return step;
-	}
-
-	public List<String> getSubTitles() {
-		return subTitles;
-	}
-
-	public String getTitle() {
-		return title;
-	}
-
-	public String getUnit() {
-		return unit;
-	}
-
-	public List<Double[]> getValueObjects() {
-		return valueObjects;
-	}
-
-	public List<double[]> getValues() {
-		return values;
 	}
 
 	public double[] getValues(int index) {
@@ -213,10 +182,6 @@ public class LineChart {
 
 	public void setyEnabled(boolean yEnabled) {
 		this.yEnabled = yEnabled;
-	}
-
-	public long getMinTickInterval() {
-		return minTickInterval;
 	}
 
 	public double queryMinYlable(final Map<String, Double[]> datas) {

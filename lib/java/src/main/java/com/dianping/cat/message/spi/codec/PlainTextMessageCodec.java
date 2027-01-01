@@ -38,6 +38,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import com.dianping.cat.log.CatLogger;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class PlainTextMessageCodec implements MessageCodec {
     private static final String VERSION = "PT1"; // plain text version 1
     private static final byte TAB = '\t'; // tab character
@@ -506,25 +510,16 @@ public class PlainTextMessageCodec implements MessageCodec {
     }
 
     public static class Context {
+        @Getter
+        @Setter
+        @Accessors(chain = true)
         private ByteBuf buffer;
 
+        @Getter
         private char[] data;
 
         public Context() {
             data = new char[1024];
-        }
-
-        public ByteBuf getBuffer() {
-            return buffer;
-        }
-
-        public char[] getData() {
-            return data;
-        }
-
-        public Context setBuffer(ByteBuf buffer) {
-            this.buffer = buffer;
-            return this;
         }
 
         public void removeBuf() {

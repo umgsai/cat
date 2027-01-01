@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.consumer.all.config.BaseEntity;
 import com.dianping.cat.consumer.all.config.IVisitor;
 
+import lombok.Getter;
+
 public class AllConfig extends BaseEntity<AllConfig> {
+   @Getter
    private Map<String, Report> reports = new LinkedHashMap<String, Report>();
 
    public AllConfig() {
@@ -57,10 +60,6 @@ public class AllConfig extends BaseEntity<AllConfig> {
       }
 
       return report;
-   }
-
-   public Map<String, Report> getReports() {
-      return reports;
    }
 
    @Override

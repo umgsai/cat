@@ -9,14 +9,17 @@ import java.util.List;
 import com.dianping.cat.configuration.reload.BaseEntity;
 import com.dianping.cat.configuration.reload.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class ReportType extends BaseEntity<ReportType> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private List<ReportPeriod> reportPeriods = new ArrayList<ReportPeriod>();
 
    public ReportType() {
@@ -49,14 +52,6 @@ public class ReportType extends BaseEntity<ReportType> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public List<ReportPeriod> getReportPeriods() {
-      return reportPeriods;
    }
 
    @Override

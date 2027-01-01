@@ -6,13 +6,11 @@ import java.util.List;
 import com.dianping.cat.message.Log;
 import com.dianping.cat.message.LogSegment;
 
-public class DefaultLogSegment implements LogSegment {
-	private final List<Log> logs = new ArrayList<>();
+import lombok.Getter;
 
-	@Override
-	public List<Log> getLogs() {
-		return logs;
-	}
+public class DefaultLogSegment implements LogSegment {
+	@Getter
+	private final List<Log> logs = new ArrayList<>();
 
 	@Override
 	public String getDomain() {

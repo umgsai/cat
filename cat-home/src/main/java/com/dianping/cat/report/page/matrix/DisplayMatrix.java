@@ -30,6 +30,8 @@ import com.dianping.cat.consumer.matrix.model.entity.Matrix;
 import com.dianping.cat.consumer.matrix.model.entity.MatrixReport;
 import com.dianping.cat.consumer.matrix.model.entity.Ratio;
 
+import lombok.Getter;
+
 public class DisplayMatrix {
 	private Map<String, MatrixItem> matrix = new TreeMap<String, MatrixItem>();
 
@@ -70,142 +72,79 @@ public class DisplayMatrix {
 	}
 
 	public static class MatrixItem {
+		@Getter
 		private double avg;
 
+		@Getter
 		private double cacheAvg;
 
+		@Getter
 		private int cacheMax;
 
+		@Getter
 		private int cacheMin;
 
+		@Getter
 		private int cacheTime;
 
+		@Getter
 		private double cacheTimePercent;
 
+		@Getter
 		private double callAvg;
 
+		@Getter
 		private int callMax;
 
+		@Getter
 		private int callMin;
 
+		@Getter
 		private int callTime;
 
+		@Getter
 		private String callUrl;
 
+		@Getter
 		private String sqlUrl;
 
+		@Getter
 		private String cacheUrl;
 
+		@Getter
 		private double callTimePercent;
 
+		@Getter
 		private int count;
 
 		private String name;
 
+		@Getter
 		private double sqlAvg;
 
+		@Getter
 		private int sqlMax;
 
+		@Getter
 		private int sqlMin;
 
+		@Getter
 		private int sqlTime;
 
+		@Getter
 		private double sqlTimePercent;
 
 		private String type;
 
+		@Getter
 		private String url;
-
-		public double getAvg() {
-			return avg;
-		}
-
-		public double getCacheAvg() {
-			return cacheAvg;
-		}
-
-		public int getCacheMax() {
-			return cacheMax;
-		}
-
-		public int getCacheMin() {
-			return cacheMin;
-		}
-
-		public int getCacheTime() {
-			return cacheTime;
-		}
-
-		public double getCacheTimePercent() {
-			return cacheTimePercent;
-		}
-
-		public String getCacheUrl() {
-			return cacheUrl;
-		}
-
-		public double getCallAvg() {
-			return callAvg;
-		}
-
-		public int getCallMax() {
-			return callMax;
-		}
-
-		public int getCallMin() {
-			return callMin;
-		}
-
-		public int getCallTime() {
-			return callTime;
-		}
-
-		public double getCallTimePercent() {
-			return callTimePercent;
-		}
-
-		public String getCallUrl() {
-			return callUrl;
-		}
-
-		public int getCount() {
-			return count;
-		}
 
 		public String getName() {
 			return String.valueOf(name);
 		}
 
-		public double getSqlAvg() {
-			return sqlAvg;
-		}
-
-		public int getSqlMax() {
-			return sqlMax;
-		}
-
-		public int getSqlMin() {
-			return sqlMin;
-		}
-
-		public int getSqlTime() {
-			return sqlTime;
-		}
-
-		public double getSqlTimePercent() {
-			return sqlTimePercent;
-		}
-
-		public String getSqlUrl() {
-			return sqlUrl;
-		}
-
 		public String getType() {
 			return String.valueOf(type);
-		}
-
-		public String getUrl() {
-			return url;
 		}
 
 		public void setBaseInfo(Matrix matrix) {

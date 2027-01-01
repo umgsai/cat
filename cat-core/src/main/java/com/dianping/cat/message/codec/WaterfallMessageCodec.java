@@ -31,6 +31,7 @@ import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -508,12 +509,15 @@ public class WaterfallMessageCodec {
 	}
 
 	protected static class Locator {
+		@Getter
 		private int level;
 
+		@Getter
 		private int line;
 
 		private Stack<Boolean> last = new Stack<Boolean>();
 
+		@Getter
 		private Stack<Integer> flags = new Stack<Integer>();
 
 		public void downLevel(boolean atomic) {
@@ -562,20 +566,8 @@ public class WaterfallMessageCodec {
 			level++;
 		}
 
-		public Stack<Integer> getFlags() {
-			return flags;
-		}
-
 		public boolean getLast(int level) {
 			return last.get(level);
-		}
-
-		public int getLevel() {
-			return level;
-		}
-
-		public int getLine() {
-			return line;
 		}
 
 		public boolean isFirst() {
@@ -658,21 +650,28 @@ public class WaterfallMessageCodec {
 	protected static class Ruler {
 		private static final int[] UNITS = { 1, 2, 3, 5 };
 
+		@Getter
 		@Setter
 		public int width;
 
+		@Getter
 		private int maxValue;
 
+		@Getter
 		private int unitNum;
 
+		@Getter
 		private int unitStep;
 
+		@Getter
 		@Setter
 		private int height;
 
+		@Getter
 		@Setter
 		private int offsetX;
 
+		@Getter
 		@Setter
 		private int offsetY;
 
@@ -727,36 +726,8 @@ public class WaterfallMessageCodec {
 			return w + offsetX;
 		}
 
-		public int getHeight() {
-			return height;
-		}
-
-		public int getMaxValue() {
-			return maxValue;
-		}
-
-		public int getOffsetX() {
-			return offsetX;
-		}
-
-		public int getOffsetY() {
-			return offsetY;
-		}
-
 		public double getUnit() {
 			return (width - offsetX - 20) * 1.0 / unitNum;
-		}
-
-		public int getUnitNum() {
-			return unitNum;
-		}
-
-		public int getUnitStep() {
-			return unitStep;
-		}
-
-		public int getWidth() {
-			return width;
 		}
 
 		@Override

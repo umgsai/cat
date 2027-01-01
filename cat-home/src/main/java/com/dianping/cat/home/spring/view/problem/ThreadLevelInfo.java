@@ -18,10 +18,12 @@ import com.dianping.cat.consumer.problem.model.entity.ProblemReport;
 import com.dianping.cat.consumer.problem.model.entity.Segment;
 import com.dianping.cat.report.view.ProblemReportHelper;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class ThreadLevelInfo {
+	@Getter
 	private List<String> datas = new ArrayList<String>();
 
 	private String date;
@@ -99,10 +101,6 @@ public class ThreadLevelInfo {
 		} else {
 			return value;
 		}
-	}
-
-	public List<String> getDatas() {
-		return datas;
 	}
 
 	public List<GroupDisplayInfo> getGroups() {
@@ -196,23 +194,18 @@ public class ThreadLevelInfo {
 
 	@Accessors(chain = true)
 	public static class GroupDisplayInfo {
+		@Getter
 		@Setter
 		private String name;
 
+		@Getter
 		@Setter
 		private int number;
-
-		public String getName() {
-			return name;
-		}
-
-		public int getNumber() {
-			return number;
-		}
 
 	}
 
 	public static class GroupStatistics {
+		@Getter
 		@Setter
 		private Map<String, ThreadStatistics> statistics = new LinkedHashMap<String, ThreadStatistics>();
 
@@ -232,13 +225,10 @@ public class ThreadLevelInfo {
 			}
 		}
 
-		public Map<String, ThreadStatistics> getStatistics() {
-			return statistics;
-		}
-
 	}
 
 	public static class ThreadStatistics {
+		@Getter
 		private Map<Integer, TreeSet<String>> statistics = new LinkedHashMap<Integer, TreeSet<String>>();
 
 		public ThreadStatistics(int lastMinute) {
@@ -260,10 +250,6 @@ public class ThreadLevelInfo {
 				statistics.put(key, result);
 			}
 			return result;
-		}
-
-		public Map<Integer, TreeSet<String>> getStatistics() {
-			return statistics;
 		}
 	}
 }

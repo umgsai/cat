@@ -6,20 +6,25 @@ import static com.dianping.cat.configuration.server.Constants.ENTITY_HDFS;
 import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class HdfsConfig extends BaseEntity<HdfsConfig> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String maxSize = "128M";
 
+   @Getter
    @Setter
    private String serverUri;
 
+   @Getter
    @Setter
    private String baseDir;
 
@@ -48,22 +53,6 @@ public class HdfsConfig extends BaseEntity<HdfsConfig> {
       }
 
       return false;
-   }
-
-   public String getBaseDir() {
-      return baseDir;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public String getMaxSize() {
-      return maxSize;
-   }
-
-   public String getServerUri() {
-      return serverUri;
    }
 
    @Override

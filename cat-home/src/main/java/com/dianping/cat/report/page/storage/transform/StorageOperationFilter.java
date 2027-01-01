@@ -27,8 +27,11 @@ import com.dianping.cat.consumer.storage.model.entity.Segment;
 import com.dianping.cat.consumer.storage.model.entity.StorageReport;
 import com.dianping.cat.consumer.storage.model.transform.BaseVisitor;
 
+import lombok.Getter;
+
 public class StorageOperationFilter extends BaseVisitor {
 
+	@Getter
 	private StorageReport storageReport;
 
 	private String currentMachine;
@@ -41,10 +44,6 @@ public class StorageOperationFilter extends BaseVisitor {
 
 	public StorageOperationFilter(Set<String> ops) {
 		operations = ops;
-	}
-
-	public StorageReport getStorageReport() {
-		return storageReport;
 	}
 
 	private void mergeOperation(Operation operation) {

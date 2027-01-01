@@ -36,6 +36,8 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.ReportReloadConfigManager;
 import com.dianping.cat.helper.TimeHelper;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -45,6 +47,8 @@ public class ReportReloadTask implements Task {
 
 	private static final int EXPECTED_RELOADER_COUNT = 11;
 
+	@Setter
+	@Accessors(prefix = "reportReload")
 	@Resource
 	private ReportReloadConfigManager reportReloadConfigManager;
 
@@ -81,6 +85,8 @@ public class ReportReloadTask implements Task {
 	@Resource(name = "stateReportReloader")
 	private ReportReloader stateReportReloader;
 
+	@Setter
+	@Accessors(prefix = "report")
 	private Map<String, ReportReloader> reportReloaders;
 
 	@Override
@@ -185,13 +191,5 @@ public class ReportReloadTask implements Task {
 	@Override
 	public void shutdown() {
 
-	}
-
-	public void setConfigManager(ReportReloadConfigManager configManager) {
-		reportReloadConfigManager = configManager;
-	}
-
-	public void setReloaders(Map<String, ReportReloader> reloaders) {
-		reportReloaders = reloaders;
 	}
 }

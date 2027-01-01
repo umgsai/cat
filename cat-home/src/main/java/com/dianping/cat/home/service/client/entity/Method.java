@@ -6,35 +6,45 @@ import static com.dianping.cat.home.service.client.Constants.ENTITY_METHOD;
 import com.dianping.cat.home.service.client.BaseEntity;
 import com.dianping.cat.home.service.client.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Method extends BaseEntity<Method> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String service;
 
+   @Getter
    @Setter
    private long totalCount;
 
+   @Getter
    @Setter
    private long failureCount;
 
+   @Getter
    @Setter
    private double failurePercent;
 
+   @Getter
    @Setter
    private double sum;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    @Setter
    private double qps;
 
+   @Getter
    @Setter
    private double timeout;
 
@@ -63,42 +73,6 @@ public class Method extends BaseEntity<Method> {
       }
 
       return false;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public long getFailureCount() {
-      return failureCount;
-   }
-
-   public double getFailurePercent() {
-      return failurePercent;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public double getQps() {
-      return qps;
-   }
-
-   public String getService() {
-      return service;
-   }
-
-   public double getSum() {
-      return sum;
-   }
-
-   public double getTimeout() {
-      return timeout;
-   }
-
-   public long getTotalCount() {
-      return totalCount;
    }
 
    @Override

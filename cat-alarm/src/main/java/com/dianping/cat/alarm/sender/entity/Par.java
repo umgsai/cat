@@ -3,10 +3,12 @@ package com.dianping.cat.alarm.sender.entity;
 import com.dianping.cat.alarm.sender.BaseEntity;
 import com.dianping.cat.alarm.sender.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Par extends BaseEntity<Par> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
@@ -33,10 +35,6 @@ public class Par extends BaseEntity<Par> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

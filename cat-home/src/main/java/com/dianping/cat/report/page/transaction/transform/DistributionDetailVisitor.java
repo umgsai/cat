@@ -31,6 +31,7 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
@@ -106,61 +107,37 @@ public class DistributionDetailVisitor extends BaseVisitor {
 	@Accessors(chain = true)
 	public class DistributionDetail {
 
+		@Getter
 		@Setter
 		private String ip;
 
+		@Getter
 		@Setter
 		private long totalCount;
 
+		@Getter
 		@Setter
 		private long failCount;
 
+		@Getter
 		@Setter
 		private double failPercent;
 
+		@Getter
 		@Setter
 		private double min;
 
+		@Getter
 		@Setter
 		private double max;
 
+		@Getter
 		@Setter
 		private double avg;
 
+		@Getter
 		@Setter
 		private double std;
-
-		public double getAvg() {
-			return avg;
-		}
-
-		public long getFailCount() {
-			return failCount;
-		}
-
-		public double getFailPercent() {
-			return failPercent;
-		}
-
-		public String getIp() {
-			return ip;
-		}
-
-		public double getMax() {
-			return max;
-		}
-
-		public double getMin() {
-			return min;
-		}
-
-		public double getStd() {
-			return std;
-		}
-
-		public long getTotalCount() {
-			return totalCount;
-		}
 
 	}
 }

@@ -41,6 +41,9 @@ import com.dianping.cat.home.storage.entity.StorageGroup;
 import com.dianping.cat.home.storage.entity.StorageGroupConfig;
 import com.dianping.cat.home.storage.transform.DefaultSaxParser;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -57,6 +60,8 @@ public class StorageGroupConfigManager {
 	@Resource
 	private ConfigRepository configRepository;
 
+	@Setter
+	@Accessors(prefix = "content")
 	@Resource
 	private ContentFetcher contentFetcher;
 
@@ -82,10 +87,6 @@ public class StorageGroupConfigManager {
 
 	public void setConfigDao(ConfigRepository configDao) {
 		configRepository = configDao;
-	}
-
-	public void setFetcher(ContentFetcher fetcher) {
-		contentFetcher = fetcher;
 	}
 
 	@PostConstruct
@@ -222,8 +223,10 @@ public class StorageGroupConfigManager {
 
 	public static class Department {
 
+		@Getter
 		private String id;
 
+		@Getter
 		private Map<String, Productline> productlines = new LinkedHashMap<String, Productline>();
 
 		public Department(String id) {
@@ -240,20 +243,14 @@ public class StorageGroupConfigManager {
 			}
 			return product;
 		}
-
-		public String getId() {
-			return id;
-		}
-
-		public Map<String, Productline> getProductlines() {
-			return productlines;
-		}
 	}
 
 	public static class Productline {
 
+		@Getter
 		private String id;
 
+		@Getter
 		private List<String> storages = new LinkedList<String>();
 
 		public Productline(String id) {
@@ -262,14 +259,6 @@ public class StorageGroupConfigManager {
 
 		public List<String> addStorage(String storage) {
 			storages.add(storage);
-			return storages;
-		}
-
-		public String getId() {
-			return id;
-		}
-
-		public List<String> getStorages() {
 			return storages;
 		}
 	}

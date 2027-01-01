@@ -9,23 +9,30 @@ import java.util.Map;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 @Accessors(chain = true)
 public class NetworkPolicy extends BaseEntity<NetworkPolicy> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String title;
 
+   @Getter
    @Setter
    private boolean block = false;
 
+   @Getter
    @Setter
    private String serverGroup;
 
+   @Getter
    private Map<String, Network> networks = new LinkedHashMap<String, Network>();
 
    public NetworkPolicy() {
@@ -81,24 +88,9 @@ public class NetworkPolicy extends BaseEntity<NetworkPolicy> {
       return network;
    }
 
+   @Tolerate
    public boolean getBlock() {
       return block;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Map<String, Network> getNetworks() {
-      return networks;
-   }
-
-   public String getServerGroup() {
-      return serverGroup;
-   }
-
-   public String getTitle() {
-      return title;
    }
 
    @Override
@@ -108,10 +100,6 @@ public class NetworkPolicy extends BaseEntity<NetworkPolicy> {
       hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
-   }
-
-   public boolean isBlock() {
-      return block;
    }
 
    @Override

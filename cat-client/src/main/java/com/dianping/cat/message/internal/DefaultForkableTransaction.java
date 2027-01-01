@@ -10,6 +10,8 @@ import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.TraceContextHelper;
 
+import lombok.Getter;
+
 public class DefaultForkableTransaction extends AbstractMessage implements ForkableTransaction {
 	private String rootMessageId;
 
@@ -17,6 +19,7 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
 
 	private long durationInMicros;
 
+	@Getter
 	private List<Message> children = Collections.synchronizedList(new ArrayList<Message>());
 
 	public DefaultForkableTransaction(String rootMessageId, String parentMessageId) {
@@ -93,11 +96,6 @@ public class DefaultForkableTransaction extends AbstractMessage implements Forka
 		TraceContextHelper.threadLocal().attach(child);
 
 		return child;
-	}
-
-	@Override
-	public List<Message> getChildren() {
-		return children;
 	}
 
 	@Override

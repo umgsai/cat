@@ -9,14 +9,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.event.model.BaseEntity;
 import com.dianping.cat.consumer.event.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Machine extends BaseEntity<Machine> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String ip;
 
+   @Getter
    private Map<String, EventType> types = new ConcurrentHashMap<String, EventType>();
 
    public Machine() {
@@ -70,14 +73,6 @@ public class Machine extends BaseEntity<Machine> {
       }
 
       return type;
-   }
-
-   public String getIp() {
-      return ip;
-   }
-
-   public Map<String, EventType> getTypes() {
-      return types;
    }
 
    @Override

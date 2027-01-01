@@ -38,6 +38,7 @@ import com.dianping.cat.mybatis.ConfigRepository;
 import com.dianping.cat.task.TimerSyncTask;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -50,6 +51,8 @@ public class TpValueStatisticConfigManager {
 	@Resource
 	protected ConfigRepository configRepository;
 
+	@Setter
+	@Accessors(prefix = "content")
 	@Resource
 	protected ContentFetcher contentFetcher;
 
@@ -150,10 +153,6 @@ public class TpValueStatisticConfigManager {
 
 	public void setConfigDao(ConfigRepository configDao) {
 		configRepository = configDao;
-	}
-
-	public void setFetcher(ContentFetcher fetcher) {
-		contentFetcher = fetcher;
 	}
 
 	private void refreshConfig() throws Exception {

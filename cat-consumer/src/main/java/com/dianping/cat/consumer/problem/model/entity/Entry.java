@@ -6,19 +6,24 @@ import java.util.Map;
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Entry extends BaseEntity<Entry> {
+   @Getter
    @Setter
    private String type;
 
+   @Getter
    @Setter
    private String status;
 
+   @Getter
    private Map<Integer, Duration> durations = new LinkedHashMap<Integer, Duration>();
 
+   @Getter
    private Map<String, JavaThread> threads = new LinkedHashMap<String, JavaThread>();
 
    public Entry() {
@@ -107,22 +112,6 @@ public class Entry extends BaseEntity<Entry> {
       }
 
       return thread;
-   }
-
-   public Map<Integer, Duration> getDurations() {
-      return durations;
-   }
-
-   public String getStatus() {
-      return status;
-   }
-
-   public Map<String, JavaThread> getThreads() {
-      return threads;
-   }
-
-   public String getType() {
-      return type;
    }
 
    @Override

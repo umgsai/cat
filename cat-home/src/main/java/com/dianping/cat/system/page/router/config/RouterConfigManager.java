@@ -48,6 +48,8 @@ import java.io.IOException;
 import java.util.*;
 import java.util.Map.Entry;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -60,6 +62,8 @@ public class RouterConfigManager {
 	@Resource
 	private ConfigRepository configRepository;
 
+	@Setter
+	@Accessors(prefix = "content")
 	@Resource
 	private ContentFetcher contentFetcher;
 
@@ -119,10 +123,6 @@ public class RouterConfigManager {
 
 	public void setDailyReportDao(DailyReportRepository dailyReportDao) {
 		dailyReportRepository = dailyReportDao;
-	}
-
-	public void setFetcher(ContentFetcher fetcher) {
-		contentFetcher = fetcher;
 	}
 
 	private void ensureInitialized() {

@@ -3,41 +3,53 @@ package com.dianping.cat.status.model.entity;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class OsInfo extends BaseEntity<OsInfo> {
+   @Getter
    @Setter
    private String name;
 
+   @Getter
    @Setter
    private String arch;
 
+   @Getter
    @Setter
    private String version;
 
+   @Getter
    @Setter
    private int availableProcessors;
 
+   @Getter
    @Setter
    private double systemLoadAverage;
 
+   @Getter
    @Setter
    private long processTime;
 
+   @Getter
    @Setter
    private long totalPhysicalMemory;
 
+   @Getter
    @Setter
    private long freePhysicalMemory;
 
+   @Getter
    @Setter
    private long committedVirtualMemory;
 
+   @Getter
    @Setter
    private long totalSwapSpace;
 
+   @Getter
    @Setter
    private long freeSwapSpace;
 
@@ -103,50 +115,6 @@ public class OsInfo extends BaseEntity<OsInfo> {
       }
 
       return false;
-   }
-
-   public String getArch() {
-      return arch;
-   }
-
-   public int getAvailableProcessors() {
-      return availableProcessors;
-   }
-
-   public long getCommittedVirtualMemory() {
-      return committedVirtualMemory;
-   }
-
-   public long getFreePhysicalMemory() {
-      return freePhysicalMemory;
-   }
-
-   public long getFreeSwapSpace() {
-      return freeSwapSpace;
-   }
-
-   public String getName() {
-      return name;
-   }
-
-   public long getProcessTime() {
-      return processTime;
-   }
-
-   public double getSystemLoadAverage() {
-      return systemLoadAverage;
-   }
-
-   public long getTotalPhysicalMemory() {
-      return totalPhysicalMemory;
-   }
-
-   public long getTotalSwapSpace() {
-      return totalSwapSpace;
-   }
-
-   public String getVersion() {
-      return version;
    }
 
    @Override

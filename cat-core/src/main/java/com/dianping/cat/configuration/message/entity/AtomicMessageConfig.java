@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.configuration.message.BaseEntity;
 import com.dianping.cat.configuration.message.IVisitor;
 
+import lombok.Getter;
+
 public class AtomicMessageConfig extends BaseEntity<AtomicMessageConfig> {
+   @Getter
    private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
    public AtomicMessageConfig() {
@@ -40,10 +43,6 @@ public class AtomicMessageConfig extends BaseEntity<AtomicMessageConfig> {
 
    public Domain findDomain(String id) {
       return domains.get(id);
-   }
-
-   public Map<String, Domain> getDomains() {
-      return domains;
    }
 
    @Override

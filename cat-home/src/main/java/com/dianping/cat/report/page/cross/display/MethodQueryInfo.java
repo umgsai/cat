@@ -25,6 +25,7 @@ import java.util.Map;
 
 import com.dianping.cat.consumer.cross.model.entity.Name;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
@@ -52,75 +53,45 @@ public class MethodQueryInfo {
 	@Accessors(chain = true)
 	public static class Item {
 
+		@Getter
 		@Setter
 		private String ip;
 
+		@Getter
 		@Setter
 		private String domain;
 
+		@Getter
 		@Setter
 		private String method;
 
+		@Getter
 		@Setter
 		private String type;
 
+		@Getter
 		@Setter
 		private double avg;
 
+		@Getter
 		@Setter
 		private long failureCount;
 
+		@Getter
 		@Setter
 		private double failurePercent;
 
+		@Getter
 		@Setter
 		private double sum;
 
+		@Getter
 		@Setter
 		private long totalCount;
 
+		@Getter
 		@Setter
 		private double tps;
-
-		public double getAvg() {
-			return avg;
-		}
-
-		public String getDomain() {
-			return domain;
-		}
-
-		public long getFailureCount() {
-			return failureCount;
-		}
-
-		public double getFailurePercent() {
-			return failurePercent;
-		}
-
-		public String getIp() {
-			return ip;
-		}
-
-		public String getMethod() {
-			return method;
-		}
-
-		public double getSum() {
-			return sum;
-		}
-
-		public long getTotalCount() {
-			return totalCount;
-		}
-
-		public double getTps() {
-			return tps;
-		}
-
-		public String getType() {
-			return type;
-		}
 
 		public void mergeName(Name name) {
 			totalCount += name.getTotalCount();

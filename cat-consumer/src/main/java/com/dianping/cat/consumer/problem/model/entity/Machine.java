@@ -11,16 +11,20 @@ import java.util.Map;
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Machine extends BaseEntity<Machine> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String ip;
 
+   @Getter
    private List<Entry> entries = new ArrayList<Entry>();
 
+   @Getter
    private Map<String, Entity> entities = new LinkedHashMap<String, Entity>();
 
    public Machine() {
@@ -79,18 +83,6 @@ public class Machine extends BaseEntity<Machine> {
       }
 
       return entity;
-   }
-
-   public Map<String, Entity> getEntities() {
-      return entities;
-   }
-
-   public List<Entry> getEntries() {
-      return entries;
-   }
-
-   public String getIp() {
-      return ip;
    }
 
    @Override

@@ -6,29 +6,37 @@ import static com.dianping.cat.consumer.dependency.model.Constants.ENTITY_DEPEND
 import com.dianping.cat.consumer.dependency.model.BaseEntity;
 import com.dianping.cat.consumer.dependency.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Dependency extends BaseEntity<Dependency> {
+   @Getter
    @Setter
    private String type;
 
+   @Getter
    @Setter
    private String target;
 
+   @Getter
    @Setter
    private long totalCount;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    @Setter
    private long errorCount;
 
+   @Getter
    @Setter
    private String key;
 
+   @Getter
    @Setter
    private double sum;
 
@@ -57,34 +65,6 @@ public class Dependency extends BaseEntity<Dependency> {
       }
 
       return false;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public long getErrorCount() {
-      return errorCount;
-   }
-
-   public String getKey() {
-      return key;
-   }
-
-   public double getSum() {
-      return sum;
-   }
-
-   public String getTarget() {
-      return target;
-   }
-
-   public long getTotalCount() {
-      return totalCount;
-   }
-
-   public String getType() {
-      return type;
    }
 
    @Override

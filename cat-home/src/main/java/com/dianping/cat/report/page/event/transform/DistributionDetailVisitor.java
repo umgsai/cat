@@ -31,6 +31,7 @@ import com.dianping.cat.consumer.event.model.entity.EventType;
 import com.dianping.cat.consumer.event.model.entity.Machine;
 import com.dianping.cat.consumer.event.model.transform.BaseVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
@@ -106,33 +107,21 @@ public class DistributionDetailVisitor extends BaseVisitor {
 	@Accessors(chain = true)
 	public class DistributionDetail {
 
+		@Getter
 		@Setter
 		private String ip;
 
+		@Getter
 		@Setter
 		private long totalCount;
 
+		@Getter
 		@Setter
 		private long failCount;
 
+		@Getter
 		@Setter
 		private double failPercent;
-
-		public long getFailCount() {
-			return failCount;
-		}
-
-		public double getFailPercent() {
-			return failPercent;
-		}
-
-		public String getIp() {
-			return ip;
-		}
-
-		public long getTotalCount() {
-			return totalCount;
-		}
 
 	}
 

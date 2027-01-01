@@ -23,20 +23,18 @@ import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class DistributeDetailInfo {
 
+	@Getter
 	@Setter
 	private List<DistributeDetail> items = new LinkedList<DistributeDetail>();
 
 	public void add(DistributeDetail item) {
 		items.add(item);
-	}
-
-	public List<DistributeDetail> getItems() {
-		return items;
 	}
 
 	public List<DistributeDetail> getRequestSortedItems() {
@@ -60,44 +58,29 @@ public class DistributeDetailInfo {
 	}
 
 	public static class DistributeDetail {
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private int id;
 
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private String title;
 
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private double requestSum;
 
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private double ratio;
 
+		@Getter
 		@Setter
 		private double delayAvg;
-
-		public int getId() {
-			return id;
-		}
-
-		public double getRequestSum() {
-			return requestSum;
-		}
-
-		public double getRatio() {
-			return ratio;
-		}
-
-		public String getTitle() {
-			return title;
-		}
-
-		public double getDelayAvg() {
-			return delayAvg;
-		}
 
 	}
 

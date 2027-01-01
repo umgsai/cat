@@ -48,6 +48,7 @@ import com.dianping.cat.service.ProjectService.Department;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -198,15 +199,11 @@ public class SpringMvcTransactionControllerTest {
 	}
 
 	private static class StubSampleConfigManager extends SampleConfigManager {
+		@Getter
 		private final SampleConfig config;
 
 		StubSampleConfigManager(SampleConfig config) {
 			this.config = config;
-		}
-
-		@Override
-		public SampleConfig getConfig() {
-			return config;
 		}
 	}
 

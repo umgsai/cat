@@ -35,12 +35,14 @@ import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 import jakarta.annotation.Resource;
+import lombok.AccessLevel;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -607,14 +609,19 @@ public class SpringMvcStateController {
 	}
 
 	private class HistoryDates {
+		@Getter(AccessLevel.PRIVATE)
 		private final long date;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final Date displayEnd;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final Date end;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final String reportType;
 
+		@Getter(AccessLevel.PRIVATE)
 		private final Date start;
 
 		private HistoryDates(long date, String reportType, Date start, Date end) {
@@ -627,26 +634,6 @@ public class SpringMvcStateController {
 
 		private String getCustomDate() {
 			return "&startDate=" + dayFormat.format(start) + "&endDate=" + dayFormat.format(end);
-		}
-
-		private long getDate() {
-			return date;
-		}
-
-		private Date getDisplayEnd() {
-			return displayEnd;
-		}
-
-		private Date getEnd() {
-			return end;
-		}
-
-		private String getReportType() {
-			return reportType;
-		}
-
-		private Date getStart() {
-			return start;
 		}
 	}
 }

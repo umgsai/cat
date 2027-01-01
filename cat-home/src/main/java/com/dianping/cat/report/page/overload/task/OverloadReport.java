@@ -20,22 +20,17 @@ package com.dianping.cat.report.page.overload.task;
 
 import com.dianping.cat.mybatis.data.DailyReportDO;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class OverloadReport extends DailyReportDO {
 
+	@Getter
 	@Setter
 	private int reportType;
 
+	@Getter
 	@Setter
 	private double reportLength;
-
-	public double getReportLength() {
-		return reportLength;
-	}
-
-	public int getReportType() {
-		return reportType;
-	}
 
 }

@@ -14,6 +14,8 @@ import com.dianping.cat.component.lifecycle.DefaultLogger;
 import com.dianping.cat.component.lifecycle.Logger;
 import com.dianping.cat.component.lifecycle.LoggerWrapper;
 
+import lombok.Getter;
+
 public class DefaultComponentContext implements ComponentContext {
 	private ConcurrentMap<ComponentKey, Object> singletons = new ConcurrentHashMap<>();
 
@@ -186,6 +188,7 @@ public class DefaultComponentContext implements ComponentContext {
 	private static class ComponentKey {
 		public static final String DEFAULT = "default";
 
+		@Getter
 		private Class<?> role;
 
 		private String roleHint;
@@ -220,10 +223,6 @@ public class DefaultComponentContext implements ComponentContext {
 			}
 
 			return false;
-		}
-
-		public Class<?> getRole() {
-			return role;
 		}
 
 		public String getRoleHint() {

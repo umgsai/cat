@@ -18,11 +18,14 @@
  */
 package com.dianping.cat.report.graph.svg;
 
+import lombok.Getter;
+
 public abstract class AbstractGraphPayload implements GraphPayload {
 	private String axisXLabel;
 
 	private String axisYLabel;
 
+	@Getter
 	private String title;
 
 	private double[] values;
@@ -117,11 +120,6 @@ public abstract class AbstractGraphPayload implements GraphPayload {
 	@Override
 	public int getRows() {
 		return 5;
-	}
-
-	@Override
-	public String getTitle() {
-		return title;
 	}
 
 	@Override

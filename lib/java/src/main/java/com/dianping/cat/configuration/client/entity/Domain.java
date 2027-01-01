@@ -5,13 +5,23 @@ import com.dianping.cat.configuration.client.Constants;
 import com.dianping.cat.configuration.client.IVisitor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class Domain extends BaseEntity<Domain> {
+    @Setter
+    @Accessors(chain = true)
     private String id;
+    @Setter
+    @Accessors(chain = true)
     private String ip;
+    @Setter
+    @Accessors(chain = true)
     private boolean enabled = true;
+    @Setter
+    @Accessors(chain = true)
     private int maxMessageSize = 1000;
 
     public Domain() {
@@ -37,26 +47,6 @@ public class Domain extends BaseEntity<Domain> {
         enabled = other.isEnabled();
 
         maxMessageSize = other.getMaxMessageSize();
-    }
-
-    public Domain setEnabled(boolean enabled) {
-        this.enabled = enabled;
-        return this;
-    }
-
-    public Domain setId(String id) {
-        this.id = id;
-        return this;
-    }
-
-    public Domain setIp(String ip) {
-        this.ip = ip;
-        return this;
-    }
-
-    public Domain setMaxMessageSize(int maxMessageSize) {
-        this.maxMessageSize = maxMessageSize;
-        return this;
     }
 
 }

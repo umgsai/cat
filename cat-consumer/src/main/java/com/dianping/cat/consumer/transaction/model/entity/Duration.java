@@ -6,14 +6,17 @@ import static com.dianping.cat.consumer.transaction.model.Constants.ENTITY_DURAT
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Duration extends BaseEntity<Duration> {
+   @Getter
    @Setter
    private int value;
 
+   @Getter
    @Setter
    private int count;
 
@@ -42,14 +45,6 @@ public class Duration extends BaseEntity<Duration> {
       }
 
       return false;
-   }
-
-   public int getCount() {
-      return count;
-   }
-
-   public int getValue() {
-      return value;
    }
 
    @Override

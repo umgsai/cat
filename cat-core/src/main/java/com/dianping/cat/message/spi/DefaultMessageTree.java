@@ -35,6 +35,7 @@ import com.dianping.cat.message.tree.MessageId;
 
 import io.netty.buffer.ByteBuf;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -42,34 +43,45 @@ import lombok.extern.slf4j.Slf4j;
 public class DefaultMessageTree implements MessageTree {
 	private ByteBuf buf;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String domain;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String hostName;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String ipAddress;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private Message message;
 
+	@Getter
 	private String messageId;
 
+	@Getter
 	private String parentMessageId;
 
+	@Getter
 	private String rootMessageId;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String sessionToken;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String threadGroupName;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String threadId;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String threadName;
 
 	@Setter
@@ -78,18 +90,24 @@ public class DefaultMessageTree implements MessageTree {
 	@Setter
 	private boolean discard = true;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private boolean processLoss = false;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private boolean hitSample = false;
 
+	@Getter
 	private List<Event> events = new ArrayList<Event>();
 
+	@Getter
 	private List<Transaction> transactions = new ArrayList<Transaction>();
 
+	@Getter
 	private List<Heartbeat> heartbeats = new ArrayList<Heartbeat>();
 
+	@Getter
 	private List<Metric> metrics = new ArrayList<Metric>();
 
 	@Override
@@ -189,15 +207,6 @@ public class DefaultMessageTree implements MessageTree {
 		this.buf = buf;
 	}
 
-	@Override
-	public String getDomain() {
-		return domain;
-	}
-
-	public List<Event> getEvents() {
-		return events;
-	}
-
 	public MessageId getFormatMessageId() {
 		if (formatMessageId == null) {
 			formatMessageId = MessageId.parse(messageId);
@@ -206,49 +215,11 @@ public class DefaultMessageTree implements MessageTree {
 		return formatMessageId;
 	}
 
-	public List<Heartbeat> getHeartbeats() {
-		return heartbeats;
-	}
-
-	@Override
-	public String getHostName() {
-		return hostName;
-	}
-
-	@Override
-	public String getIpAddress() {
-		return ipAddress;
-	}
-
-	@Override
-	public String getSessionToken() {
-		return sessionToken;
-	}
-
-	@Override
-	public Message getMessage() {
-		return message;
-	}
-
-	@Override
-	public String getMessageId() {
-		return messageId;
-	}
-
 	@Override
 	public void setMessageId(String messageId) {
 		if (StringUtils.isNotEmpty(messageId)) {
 			this.messageId = messageId;
 		}
-	}
-
-	public List<Metric> getMetrics() {
-		return metrics;
-	}
-
-	@Override
-	public String getParentMessageId() {
-		return parentMessageId;
 	}
 
 	@Override
@@ -259,44 +230,10 @@ public class DefaultMessageTree implements MessageTree {
 	}
 
 	@Override
-	public String getRootMessageId() {
-		return rootMessageId;
-	}
-
-	@Override
 	public void setRootMessageId(String rootMessageId) {
 		if (StringUtils.isNotEmpty(rootMessageId)) {
 			this.rootMessageId = rootMessageId;
 		}
-	}
-
-	@Override
-	public String getThreadGroupName() {
-		return threadGroupName;
-	}
-
-	@Override
-	public String getThreadId() {
-		return threadId;
-	}
-
-	@Override
-	public String getThreadName() {
-		return threadName;
-	}
-
-	public List<Transaction> getTransactions() {
-		return transactions;
-	}
-
-	@Override
-	public boolean isProcessLoss() {
-		return processLoss;
-	}
-
-	@Override
-	public boolean isHitSample() {
-		return hitSample;
 	}
 
 	public void setDiscardPrivate(boolean discard) {

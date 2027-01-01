@@ -30,6 +30,7 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.message.Event;
 import com.dianping.cat.message.Transaction;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -106,21 +107,15 @@ public class DatabaseParser {
 
 	public static class Database {
 
+		@Getter
 		private String name;
 
+		@Getter
 		private String ip;
 
 		public Database(String name, String ip) {
 			this.name = name;
 			this.ip = ip;
-		}
-
-		public String getIp() {
-			return ip;
-		}
-
-		public String getName() {
-			return name;
 		}
 
 		@Override

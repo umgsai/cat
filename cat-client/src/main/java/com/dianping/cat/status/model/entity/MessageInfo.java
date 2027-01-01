@@ -3,17 +3,21 @@ package com.dianping.cat.status.model.entity;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class MessageInfo extends BaseEntity<MessageInfo> {
+   @Getter
    @Setter
    private long produced;
 
+   @Getter
    @Setter
    private long overflowed;
 
+   @Getter
    @Setter
    private long bytes;
 
@@ -47,18 +51,6 @@ public class MessageInfo extends BaseEntity<MessageInfo> {
       }
 
       return false;
-   }
-
-   public long getBytes() {
-      return bytes;
-   }
-
-   public long getOverflowed() {
-      return overflowed;
-   }
-
-   public long getProduced() {
-      return produced;
    }
 
    @Override

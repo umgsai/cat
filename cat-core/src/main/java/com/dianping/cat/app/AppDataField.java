@@ -20,6 +20,8 @@ package com.dianping.cat.app;
 
 import org.apache.commons.lang3.StringUtils;
 
+import lombok.Getter;
+
 public enum AppDataField {
 	OPERATOR("operator", "运营商"),
 
@@ -37,8 +39,10 @@ public enum AppDataField {
 
 	CODE("code", "返回码");
 
+	@Getter
 	private String name;
 
+	@Getter
 	private String title;
 
 	AppDataField(String name, String title) {
@@ -66,14 +70,6 @@ public enum AppDataField {
 			}
 		}
 		return null;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public String getTitle() {
-		return title;
 	}
 
 }

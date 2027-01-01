@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.configuration.reload.BaseEntity;
 import com.dianping.cat.configuration.reload.IVisitor;
 
+import lombok.Getter;
+
 public class ReportReloadConfig extends BaseEntity<ReportReloadConfig> {
+   @Getter
    private Map<String, ReportType> reportTypes = new LinkedHashMap<String, ReportType>();
 
    public ReportReloadConfig() {
@@ -40,10 +43,6 @@ public class ReportReloadConfig extends BaseEntity<ReportReloadConfig> {
 
    public ReportType findReportType(String id) {
       return reportTypes.get(id);
-   }
-
-   public Map<String, ReportType> getReportTypes() {
-      return reportTypes;
    }
 
    @Override

@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.alarm.rule.BaseEntity;
 import com.dianping.cat.alarm.rule.IVisitor;
 
+import lombok.Getter;
+
 public class MonitorRules extends BaseEntity<MonitorRules> {
+   @Getter
    private Map<String, Rule> rules = new LinkedHashMap<String, Rule>();
 
    public MonitorRules() {
@@ -57,10 +60,6 @@ public class MonitorRules extends BaseEntity<MonitorRules> {
       }
 
       return rule;
-   }
-
-   public Map<String, Rule> getRules() {
-      return rules;
    }
 
    @Override

@@ -9,10 +9,13 @@ import com.dianping.cat.consumer.all.config.entity.Name;
 import com.dianping.cat.consumer.all.config.entity.Report;
 import com.dianping.cat.consumer.all.config.entity.Type;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private AllConfig allConfig;
 
    public DefaultMerger() {
@@ -21,10 +24,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(AllConfig allConfig) {
       this.allConfig = allConfig;
       objs.push(allConfig);
-   }
-
-   public AllConfig getAllConfig() {
-      return allConfig;
    }
 
    protected Stack<Object> getObjects() {

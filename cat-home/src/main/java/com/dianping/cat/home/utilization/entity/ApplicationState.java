@@ -6,32 +6,41 @@ import static com.dianping.cat.home.utilization.Constants.ENTITY_APPLICATIONSTAT
 import com.dianping.cat.home.utilization.BaseEntity;
 import com.dianping.cat.home.utilization.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class ApplicationState extends BaseEntity<ApplicationState> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private long failureCount;
 
+   @Getter
    @Setter
    private double failurePercent;
 
+   @Getter
    @Setter
    private long count;
 
+   @Getter
    @Setter
    private double maxQps;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    @Setter
    private double sum;
 
+   @Getter
    @Setter
    private double avg95;
 
@@ -60,38 +69,6 @@ public class ApplicationState extends BaseEntity<ApplicationState> {
       }
 
       return false;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public double getAvg95() {
-      return avg95;
-   }
-
-   public long getCount() {
-      return count;
-   }
-
-   public long getFailureCount() {
-      return failureCount;
-   }
-
-   public double getFailurePercent() {
-      return failurePercent;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public double getMaxQps() {
-      return maxQps;
-   }
-
-   public double getSum() {
-      return sum;
    }
 
    @Override

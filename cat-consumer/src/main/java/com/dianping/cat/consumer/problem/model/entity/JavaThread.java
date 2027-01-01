@@ -9,20 +9,25 @@ import java.util.Map;
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class JavaThread extends BaseEntity<JavaThread> {
+   @Getter
    @Setter
    private String groupName;
 
+   @Getter
    @Setter
    private String name;
 
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    private Map<Integer, Segment> segments = new LinkedHashMap<Integer, Segment>();
 
    public JavaThread() {
@@ -76,22 +81,6 @@ public class JavaThread extends BaseEntity<JavaThread> {
       }
 
       return segment;
-   }
-
-   public String getGroupName() {
-      return groupName;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public String getName() {
-      return name;
-   }
-
-   public Map<Integer, Segment> getSegments() {
-      return segments;
    }
 
    @Override

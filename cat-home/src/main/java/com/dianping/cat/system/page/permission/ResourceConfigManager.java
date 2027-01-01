@@ -35,6 +35,8 @@ import com.dianping.cat.home.resource.transform.DefaultSaxParser;
 import com.dianping.cat.task.TimerSyncTask;
 import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -49,6 +51,8 @@ public class ResourceConfigManager {
 	@jakarta.annotation.Resource
 	protected ConfigRepository configRepository;
 
+	@Setter
+	@Accessors(prefix = "content")
 	@jakarta.annotation.Resource
 	protected ContentFetcher contentFetcher;
 
@@ -62,10 +66,6 @@ public class ResourceConfigManager {
 
 	public void setConfigDao(ConfigRepository configDao) {
 		configRepository = configDao;
-	}
-
-	public void setFetcher(ContentFetcher fetcher) {
-		contentFetcher = fetcher;
 	}
 
 	public ResourceConfig getConfig() {

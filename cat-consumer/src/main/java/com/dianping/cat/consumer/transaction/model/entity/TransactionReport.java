@@ -11,24 +11,31 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class TransactionReport extends BaseEntity<TransactionReport> {
+   @Getter
    @Setter
    private String domain;
 
+   @Getter
    @Setter
    private java.util.Date startTime;
 
+   @Getter
    @Setter
    private java.util.Date endTime;
 
+   @Getter
    private Set<String> domainNames = new LinkedHashSet<String>();
 
+   @Getter
    private Map<String, Machine> machines = new ConcurrentHashMap<String, Machine>();
 
+   @Getter
    private Set<String> ips = new LinkedHashSet<String>();
 
    public TransactionReport() {
@@ -92,30 +99,6 @@ public class TransactionReport extends BaseEntity<TransactionReport> {
       }
 
       return machine;
-   }
-
-   public String getDomain() {
-      return domain;
-   }
-
-   public Set<String> getDomainNames() {
-      return domainNames;
-   }
-
-   public java.util.Date getEndTime() {
-      return endTime;
-   }
-
-   public Set<String> getIps() {
-      return ips;
-   }
-
-   public Map<String, Machine> getMachines() {
-      return machines;
-   }
-
-   public java.util.Date getStartTime() {
-      return startTime;
    }
 
    @Override

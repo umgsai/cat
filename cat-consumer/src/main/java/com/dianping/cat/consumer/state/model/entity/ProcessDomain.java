@@ -11,28 +11,36 @@ import java.util.Set;
 import com.dianping.cat.consumer.state.model.BaseEntity;
 import com.dianping.cat.consumer.state.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class ProcessDomain extends BaseEntity<ProcessDomain> {
+   @Getter
    @Setter
    private String name;
 
+   @Getter
    private Set<String> ips = new LinkedHashSet<String>();
 
+   @Getter
    @Setter
    private long total;
 
+   @Getter
    @Setter
    private long totalLoss;
 
+   @Getter
    @Setter
    private double size;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    private Map<Long, Detail> details = new LinkedHashMap<Long, Detail>();
 
    public ProcessDomain() {
@@ -91,34 +99,6 @@ public class ProcessDomain extends BaseEntity<ProcessDomain> {
       }
 
       return detail;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public Map<Long, Detail> getDetails() {
-      return details;
-   }
-
-   public Set<String> getIps() {
-      return ips;
-   }
-
-   public String getName() {
-      return name;
-   }
-
-   public double getSize() {
-      return size;
-   }
-
-   public long getTotal() {
-      return total;
-   }
-
-   public long getTotalLoss() {
-      return totalLoss;
    }
 
    @Override

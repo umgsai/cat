@@ -37,6 +37,7 @@ import com.dianping.cat.message.storage.TokenMappingManager;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class HdfsIndex implements Index {
@@ -61,6 +62,7 @@ public class HdfsIndex implements Index {
 
 	private IndexHelper index = new IndexHelper();
 
+	@Getter
 	private long lastAccessTime;
 
 	@Override
@@ -98,10 +100,6 @@ public class HdfsIndex implements Index {
 		bytes[6] = (byte) ((data >> 48) & 0xff);
 		bytes[7] = (byte) ((data >> 56) & 0xff);
 		return bytes;
-	}
-
-	public long getLastAccessTime() {
-		return lastAccessTime;
 	}
 
 	@Override

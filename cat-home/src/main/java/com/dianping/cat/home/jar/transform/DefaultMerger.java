@@ -9,10 +9,13 @@ import com.dianping.cat.home.jar.entity.Jar;
 import com.dianping.cat.home.jar.entity.JarReport;
 import com.dianping.cat.home.jar.entity.Machine;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private JarReport jarReport;
 
    public DefaultMerger() {
@@ -21,10 +24,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(JarReport jarReport) {
       this.jarReport = jarReport;
       objs.push(jarReport);
-   }
-
-   public JarReport getJarReport() {
-      return jarReport;
    }
 
    protected Stack<Object> getObjects() {

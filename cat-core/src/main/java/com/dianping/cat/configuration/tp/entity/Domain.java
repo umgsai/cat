@@ -9,14 +9,17 @@ import java.util.Set;
 import com.dianping.cat.configuration.tp.BaseEntity;
 import com.dianping.cat.configuration.tp.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Domain extends BaseEntity<Domain> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private Set<String> transactionTypes = new LinkedHashSet<String>();
 
    public Domain() {
@@ -49,14 +52,6 @@ public class Domain extends BaseEntity<Domain> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Set<String> getTransactionTypes() {
-      return transactionTypes;
    }
 
    @Override

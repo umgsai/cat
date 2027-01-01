@@ -9,14 +9,17 @@ import java.util.List;
 import com.dianping.cat.home.business.BaseEntity;
 import com.dianping.cat.home.business.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Tag extends BaseEntity<Tag> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private List<BusinessItem> businessItems = new ArrayList<BusinessItem>();
 
    public Tag() {
@@ -49,14 +52,6 @@ public class Tag extends BaseEntity<Tag> {
       }
 
       return false;
-   }
-
-   public List<BusinessItem> getBusinessItems() {
-      return businessItems;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

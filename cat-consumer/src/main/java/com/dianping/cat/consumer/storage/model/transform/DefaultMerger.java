@@ -11,10 +11,13 @@ import com.dianping.cat.consumer.storage.model.entity.Segment;
 import com.dianping.cat.consumer.storage.model.entity.Sql;
 import com.dianping.cat.consumer.storage.model.entity.StorageReport;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private StorageReport storageReport;
 
    public DefaultMerger() {
@@ -23,10 +26,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(StorageReport storageReport) {
       this.storageReport = storageReport;
       objs.push(storageReport);
-   }
-
-   public StorageReport getStorageReport() {
-      return storageReport;
    }
 
    protected Stack<Object> getObjects() {

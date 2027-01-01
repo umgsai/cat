@@ -41,6 +41,8 @@ import com.dianping.cat.consumer.event.model.entity.Machine;
 import com.dianping.cat.consumer.event.model.entity.Range;
 import com.dianping.cat.consumer.event.model.entity.StatusCode;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -54,6 +56,7 @@ public class DefaultSaxParser extends DefaultHandler {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter(AccessLevel.PRIVATE)
    private IEntity<?> entity;
 
    private StringBuilder text = new StringBuilder();
@@ -202,10 +205,6 @@ public class DefaultSaxParser extends DefaultHandler {
       }
 
       text.setLength(0);
-   }
-
-   private IEntity<?> getEntity() {
-      return entity;
    }
 
    protected String getText() {

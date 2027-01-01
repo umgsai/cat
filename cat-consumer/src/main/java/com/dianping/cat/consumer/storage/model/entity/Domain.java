@@ -9,16 +9,20 @@ import java.util.Map;
 import com.dianping.cat.consumer.storage.model.BaseEntity;
 import com.dianping.cat.consumer.storage.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Domain extends BaseEntity<Domain> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private Map<String, Operation> operations = new LinkedHashMap<String, Operation>();
 
+   @Getter
    private Map<String, Sql> sqls = new LinkedHashMap<String, Sql>();
 
    public Domain() {
@@ -98,18 +102,6 @@ public class Domain extends BaseEntity<Domain> {
       }
 
       return sql;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Map<String, Operation> getOperations() {
-      return operations;
-   }
-
-   public Map<String, Sql> getSqls() {
-      return sqls;
    }
 
    @Override

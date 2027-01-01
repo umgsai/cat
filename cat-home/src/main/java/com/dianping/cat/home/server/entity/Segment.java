@@ -6,17 +6,21 @@ import static com.dianping.cat.home.server.Constants.ENTITY_SEGMENT;
 import com.dianping.cat.home.server.BaseEntity;
 import com.dianping.cat.home.server.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String category;
 
+   @Getter
    @Setter
    private String type;
 
@@ -45,18 +49,6 @@ public class Segment extends BaseEntity<Segment> {
       }
 
       return false;
-   }
-
-   public String getCategory() {
-      return category;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public String getType() {
-      return type;
    }
 
    @Override

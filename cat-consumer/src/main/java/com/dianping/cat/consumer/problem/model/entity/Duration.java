@@ -9,17 +9,21 @@ import java.util.List;
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Duration extends BaseEntity<Duration> {
+   @Getter
    @Setter
    private int value;
 
+   @Getter
    @Setter
    private int count;
 
+   @Getter
    private List<String> messages = new ArrayList<String>();
 
    public Duration() {
@@ -52,18 +56,6 @@ public class Duration extends BaseEntity<Duration> {
       }
 
       return false;
-   }
-
-   public int getCount() {
-      return count;
-   }
-
-   public List<String> getMessages() {
-      return messages;
-   }
-
-   public int getValue() {
-      return value;
    }
 
    @Override

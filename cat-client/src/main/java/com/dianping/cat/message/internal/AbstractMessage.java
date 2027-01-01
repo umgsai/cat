@@ -29,16 +29,22 @@ import io.netty.buffer.ByteBuf;
 import io.netty.buffer.PooledByteBufAllocator;
 
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Tolerate;
 
 public abstract class AbstractMessage implements Message {
 
+	@Getter
 	@Setter
 	private String type;
 
+	@Getter
 	@Setter
 	private String name;
 
+	@Getter
+	@Setter
 	protected String status = "unset";
 
 	private long timestampInMillis;
@@ -46,6 +52,7 @@ public abstract class AbstractMessage implements Message {
 	@Setter(AccessLevel.PROTECTED)
 	private CharSequence data;
 
+	@Getter
 	private boolean completed;
 
 	public AbstractMessage(String type, String name) {
@@ -97,28 +104,8 @@ public abstract class AbstractMessage implements Message {
 	}
 
 	@Override
-	public String getName() {
-		return name;
-	}
-
-	@Override
-	public String getStatus() {
-		return status;
-	}
-
-	@Override
 	public long getTimestamp() {
 		return timestampInMillis;
-	}
-
-	@Override
-	public String getType() {
-		return type;
-	}
-
-	@Override
-	public boolean isCompleted() {
-		return completed;
 	}
 
 	@Override
@@ -130,11 +117,7 @@ public abstract class AbstractMessage implements Message {
 		completed = true;
 	}
 
-	@Override
-	public void setStatus(String status) {
-		this.status = status;
-	}
-
+	@Tolerate
 	@Override
 	public void setStatus(Throwable e) {
 		if (this instanceof Transaction) {

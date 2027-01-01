@@ -35,6 +35,8 @@ import com.dianping.cat.mybatis.ConfigRepository;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -45,6 +47,8 @@ public class SenderConfigManager {
 	@Resource
 	private ConfigRepository configRepository;
 
+	@Setter
+	@Accessors(prefix = "content")
 	@Resource
 	private ContentFetcher contentFetcher;
 
@@ -56,10 +60,6 @@ public class SenderConfigManager {
 
 	public void setConfigDao(ConfigRepository configDao) {
 		configRepository = configDao;
-	}
-
-	public void setFetcher(ContentFetcher fetcher) {
-		contentFetcher = fetcher;
 	}
 
 	public SenderConfig getConfig() {

@@ -6,9 +6,13 @@ import java.util.Map;
 import com.dianping.cat.home.dependency.config.BaseEntity;
 import com.dianping.cat.home.dependency.config.IVisitor;
 
+import lombok.Getter;
+
 public class TopologyGraphConfig extends BaseEntity<TopologyGraphConfig> {
+   @Getter
    private Map<String, NodeConfig> nodeConfigs = new LinkedHashMap<String, NodeConfig>();
 
+   @Getter
    private Map<String, EdgeConfig> edgeConfigs = new LinkedHashMap<String, EdgeConfig>();
 
    public TopologyGraphConfig() {
@@ -89,14 +93,6 @@ public class TopologyGraphConfig extends BaseEntity<TopologyGraphConfig> {
       }
 
       return nodeConfig;
-   }
-
-   public Map<String, EdgeConfig> getEdgeConfigs() {
-      return edgeConfigs;
-   }
-
-   public Map<String, NodeConfig> getNodeConfigs() {
-      return nodeConfigs;
    }
 
    @Override

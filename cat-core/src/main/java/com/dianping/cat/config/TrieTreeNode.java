@@ -21,6 +21,8 @@ package com.dianping.cat.config;
 import java.util.HashMap;
 import java.util.Map;
 
+import lombok.Getter;
+
 public class TrieTreeNode {
 
 	/**
@@ -31,6 +33,7 @@ public class TrieTreeNode {
 	/**
 		* data of node
 		*/
+	@Getter
 	private Map<String, AggregationMessageFormat> formatMap = new HashMap<String, AggregationMessageFormat>();
 
 	public void addFormat(String key, AggregationMessageFormat format) {
@@ -45,10 +48,6 @@ public class TrieTreeNode {
 	public TrieTreeNode getChildNode(char ch, boolean isPrefix) {
 		TrieTreeKey key = new TrieTreeKey(ch, isPrefix);
 		return childMap.get(key);
-	}
-
-	public Map<String, AggregationMessageFormat> getFormatMap() {
-		return formatMap;
 	}
 
 	@Override

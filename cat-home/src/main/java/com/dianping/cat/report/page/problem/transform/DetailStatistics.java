@@ -36,6 +36,7 @@ import com.dianping.cat.consumer.problem.model.entity.Segment;
 import com.dianping.cat.consumer.problem.model.transform.BaseVisitor;
 import com.dianping.cat.helper.SortHelper;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -53,14 +54,11 @@ public class DetailStatistics extends BaseVisitor {
 	@Setter
 	private int minute;
 
+	@Getter
 	private Map<String, TypeStatistics> status = new TreeMap<String, TypeStatistics>();
 
 	@Setter
 	private String threadId;
-
-	public Map<String, TypeStatistics> getStatus() {
-		return status;
-	}
 
 	public String getSubTitle() {
 		StringBuilder sb = new StringBuilder();
@@ -131,12 +129,15 @@ public class DetailStatistics extends BaseVisitor {
 
 	@Accessors(chain = true)
 	public static class StatusStatistics {
+		@Getter
 		@Setter
 		private int count;
 
+		@Getter
 		@Setter
 		private List<String> links = new ArrayList<String>();
 
+		@Getter
 		@Setter
 		private String status;
 
@@ -157,18 +158,6 @@ public class DetailStatistics extends BaseVisitor {
 			links.add(link);
 		}
 
-		public int getCount() {
-			return count;
-		}
-
-		public List<String> getLinks() {
-			return links;
-		}
-
-		public String getStatus() {
-			return status;
-		}
-
 		public void statics(Segment segment) {
 			count += segment.getCount();
 			if (links.size() < 60) {
@@ -181,6 +170,7 @@ public class DetailStatistics extends BaseVisitor {
 	}
 
 	public static class TypeStatistics {
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private int count;
@@ -189,16 +179,13 @@ public class DetailStatistics extends BaseVisitor {
 		@Accessors(chain = false)
 		private Map<String, StatusStatistics> status = new LinkedHashMap<String, StatusStatistics>();
 
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private String type;
 
 		public TypeStatistics(String type) {
 			this.type = type;
-		}
-
-		public int getCount() {
-			return count;
 		}
 
 		public Map<String, StatusStatistics> getStatus() {
@@ -211,10 +198,6 @@ public class DetailStatistics extends BaseVisitor {
 										}
 									});
 			return result;
-		}
-
-		public String getType() {
-			return type;
 		}
 
 		public void statics(String status, Segment segment) {

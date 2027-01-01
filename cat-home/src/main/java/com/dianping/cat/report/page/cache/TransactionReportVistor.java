@@ -29,12 +29,14 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionReport;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class TransactionReportVistor extends BaseVisitor {
 
+	@Getter
 	private CacheReport cacheReport = new CacheReport();
 
 	@Setter
@@ -52,10 +54,6 @@ public class TransactionReportVistor extends BaseVisitor {
 
 	@Setter
 	private String type;
-
-	public CacheReport getCacheReport() {
-		return cacheReport;
-	}
 
 	private boolean isFit(String queryName, String methodName) {
 		String[] args = queryName.split("\\|");

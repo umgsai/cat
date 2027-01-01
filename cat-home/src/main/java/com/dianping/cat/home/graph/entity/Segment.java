@@ -6,26 +6,33 @@ import static com.dianping.cat.home.graph.Constants.ENTITY_SEGMENT;
 import com.dianping.cat.home.graph.BaseEntity;
 import com.dianping.cat.home.graph.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String category;
 
+   @Getter
    @Setter
    private String measure;
 
+   @Getter
    @Setter
    private String endPoint;
 
+   @Getter
    @Setter
    private String tags;
 
+   @Getter
    @Setter
    private String type;
 
@@ -54,30 +61,6 @@ public class Segment extends BaseEntity<Segment> {
       }
 
       return false;
-   }
-
-   public String getCategory() {
-      return category;
-   }
-
-   public String getEndPoint() {
-      return endPoint;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public String getMeasure() {
-      return measure;
-   }
-
-   public String getTags() {
-      return tags;
-   }
-
-   public String getType() {
-      return type;
    }
 
    @Override

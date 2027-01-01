@@ -33,6 +33,7 @@ import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.message.storage.MessageBucket;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -44,8 +45,10 @@ public abstract class AbstractHdfsMessageBucket implements MessageBucket {
 
 	protected MessageBlockReader reader;
 
+	@Getter
 	protected long lastAccessTime;
 
+	@Getter
 	@Setter
 	protected String id = ServerConfigManager.DUMP_DIR;
 
@@ -77,15 +80,6 @@ public abstract class AbstractHdfsMessageBucket implements MessageBucket {
 			log.warn("End of input in AbstractHdfsMessageBucket.findById.", e);
 			return null;
 		}
-	}
-
-	public String getId() {
-		return id;
-	}
-
-	@Override
-	public long getLastAccessTime() {
-		return lastAccessTime;
 	}
 
 	public abstract void initialize(String dataFile) throws IOException;

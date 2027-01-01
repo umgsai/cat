@@ -9,28 +9,36 @@ import java.util.Map;
 import com.dianping.cat.home.dependency.config.BaseEntity;
 import com.dianping.cat.home.dependency.config.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class NodeConfig extends BaseEntity<NodeConfig> {
+   @Getter
    @Setter
    private String type;
 
+   @Getter
    @Setter
    private Integer defaultWarningThreshold;
 
+   @Getter
    @Setter
    private Integer defaultErrorThreshold;
 
+   @Getter
    @Setter
    private Double defaultWarningResponseTime;
 
+   @Getter
    @Setter
    private Double defaultErrorResponseTime;
 
+   @Getter
    private Map<String, DomainConfig> domainConfigs = new LinkedHashMap<String, DomainConfig>();
 
+   @Getter
    @Setter
    private int defaultMinCountThreshold = 100;
 
@@ -85,34 +93,6 @@ public class NodeConfig extends BaseEntity<NodeConfig> {
       }
 
       return domainConfig;
-   }
-
-   public Double getDefaultErrorResponseTime() {
-      return defaultErrorResponseTime;
-   }
-
-   public Integer getDefaultErrorThreshold() {
-      return defaultErrorThreshold;
-   }
-
-   public int getDefaultMinCountThreshold() {
-      return defaultMinCountThreshold;
-   }
-
-   public Double getDefaultWarningResponseTime() {
-      return defaultWarningResponseTime;
-   }
-
-   public Integer getDefaultWarningThreshold() {
-      return defaultWarningThreshold;
-   }
-
-   public Map<String, DomainConfig> getDomainConfigs() {
-      return domainConfigs;
-   }
-
-   public String getType() {
-      return type;
    }
 
    @Override

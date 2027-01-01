@@ -57,6 +57,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -68,9 +69,13 @@ public abstract class BaseRuleConfigManager {
 	@Resource
 	protected UserDefinedRuleManager userDefinedRuleManager;
 
+	@Setter
+	@Accessors(prefix = "baseRule")
 	@Resource
 	protected BaseRuleHelper baseRuleHelper;
 
+	@Setter
+	@Accessors(prefix = "content")
 	@Resource
 	protected ContentFetcher contentFetcher;
 
@@ -84,14 +89,6 @@ public abstract class BaseRuleConfigManager {
 
 	public void setConfigDao(ConfigRepository configDao) {
 		configRepository = configDao;
-	}
-
-	public void setFetcher(ContentFetcher fetcher) {
-		contentFetcher = fetcher;
-	}
-
-	public void setHelper(BaseRuleHelper helper) {
-		baseRuleHelper = helper;
 	}
 
 	@PostConstruct

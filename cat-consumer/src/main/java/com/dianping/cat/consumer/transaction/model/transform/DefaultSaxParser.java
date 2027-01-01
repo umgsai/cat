@@ -51,6 +51,8 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionReport;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -64,6 +66,7 @@ public class DefaultSaxParser extends DefaultHandler {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter(AccessLevel.PRIVATE)
    private IEntity<?> entity;
 
    private StringBuilder text = new StringBuilder();
@@ -216,10 +219,6 @@ public class DefaultSaxParser extends DefaultHandler {
       }
 
       text.setLength(0);
-   }
-
-   private IEntity<?> getEntity() {
-      return entity;
    }
 
    protected String getText() {

@@ -4,6 +4,7 @@ import com.dianping.cat.configuration.property.BaseEntity;
 import com.dianping.cat.configuration.property.IVisitor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -11,6 +12,7 @@ import java.util.Map;
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class PropertyConfig extends BaseEntity<PropertyConfig> {
+    @Getter
     private Map<String, Property> properties = new LinkedHashMap<String, Property>();
 
     public PropertyConfig() {
@@ -28,10 +30,6 @@ public class PropertyConfig extends BaseEntity<PropertyConfig> {
 
     public Property findProperty(String id) {
         return properties.get(id);
-    }
-
-    public Map<String, Property> getProperties() {
-        return properties;
     }
 
     @Override

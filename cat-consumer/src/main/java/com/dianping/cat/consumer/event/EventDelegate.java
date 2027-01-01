@@ -40,6 +40,7 @@ import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -49,6 +50,8 @@ public class EventDelegate implements ReportDelegate<EventReport> {
 	@Resource
 	private TaskManager taskManager;
 
+	@Setter
+	@Accessors(prefix = "serverFilter")
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
@@ -162,10 +165,6 @@ public class EventDelegate implements ReportDelegate<EventReport> {
 	@Override
 	public EventReport parseXml(String xml) throws Exception {
 		return DefaultSaxParser.parse(xml);
-	}
-
-	public void setConfigManager(ServerFilterConfigManager configManager) {
-		serverFilterConfigManager = configManager;
 	}
 
 	public void setAllManager(AllReportConfigManager allManager) {

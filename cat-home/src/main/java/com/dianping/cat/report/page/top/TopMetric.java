@@ -38,6 +38,7 @@ import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.home.exception.entity.ExceptionLimit;
 import com.dianping.cat.report.alert.exception.ExceptionRuleConfigManager;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
@@ -53,6 +54,7 @@ public class TopMetric extends BaseVisitor {
 
 	private transient SimpleDateFormat dateFormat = new SimpleDateFormat("HH:mm");
 
+	@Getter
 	@Setter
 	private MetricItem error;
 
@@ -76,10 +78,6 @@ public class TopMetric extends BaseVisitor {
 	public TopMetric(int count, int tops, ExceptionRuleConfigManager configManager, List<String> excludedDomains) {
 		this(count, tops, configManager);
 		this.excludedDomains = excludedDomains;
-	}
-
-	public MetricItem getError() {
-		return error;
 	}
 
 	@Override
@@ -179,11 +177,14 @@ public class TopMetric extends BaseVisitor {
 
 		private static final String WARN_COLOR = "#bfa22f";
 
+		@Getter
 		@Setter
 		private String domain;
 
+		@Getter
 		private double value;
 
+		@Getter
 		private int alert;
 
 		@Setter
@@ -200,14 +201,6 @@ public class TopMetric extends BaseVisitor {
 			sb.append(str).append("</strong>").append("</span>");
 
 			return sb.toString();
-		}
-
-		public int getAlert() {
-			return alert;
-		}
-
-		public String getDomain() {
-			return domain;
 		}
 
 		public String getErrorInfo() {
@@ -242,10 +235,6 @@ public class TopMetric extends BaseVisitor {
 			return exceptions;
 		}
 
-		public double getValue() {
-			return value;
-		}
-
 		public void setValue(double value) {
 			this.value = value;
 			double warningLimit = -1;
@@ -275,6 +264,7 @@ public class TopMetric extends BaseVisitor {
 
 		private transient Map<String, Map<String, Item>> items = new LinkedHashMap<String, Map<String, Item>>();
 
+		@Getter
 		private Map<String, List<Item>> result;
 
 		public MetricItem(int minuteCount, int itemSize) {
@@ -339,10 +329,6 @@ public class TopMetric extends BaseVisitor {
 			}
 
 			return item;
-		}
-
-		public Map<String, List<Item>> getResult() {
-			return result;
 		}
 	}
 }

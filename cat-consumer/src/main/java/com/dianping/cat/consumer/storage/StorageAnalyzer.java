@@ -44,7 +44,9 @@ import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -53,6 +55,9 @@ import lombok.extern.slf4j.Slf4j;
 public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 	public static final String ID = "storage";
 
+	@Getter
+	@Setter
+	@Accessors(prefix = "storage")
 	@Resource(name = StorageAnalyzer.ID + "ReportManager")
 	private ReportManager<StorageReport> storageReportManager;
 
@@ -60,6 +65,8 @@ public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 	@Resource(name = "databaseParser")
 	private DatabaseParser databaseParser;
 
+	@Setter
+	@Accessors(prefix = "storageReport")
 	@Resource(name = "storageReportUpdater")
 	private StorageReportUpdater storageReportUpdater;
 
@@ -88,19 +95,6 @@ public class StorageAnalyzer extends AbstractMessageAnalyzer<StorageReport> {
 
 		storageReportUpdater.updateStorageIds(id, storageReportManager.getDomains(period), report);
 		return report;
-	}
-
-	@Override
-	public ReportManager<StorageReport> getReportManager() {
-		return storageReportManager;
-	}
-
-	public void setReportManager(ReportManager<StorageReport> reportManager) {
-		storageReportManager = reportManager;
-	}
-
-	public void setUpdater(StorageReportUpdater updater) {
-		storageReportUpdater = updater;
 	}
 
 	@Override

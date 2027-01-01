@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.configuration;
 
+import lombok.Getter;
+
 public enum ProblemLongType {
 
     LONG_CACHE("long-cache", 25) {
@@ -62,8 +64,10 @@ public enum ProblemLongType {
         }
     };
 
+    @Getter
     private String name;
 
+    @Getter
     private int threshold;
 
     protected abstract boolean checkLongType(String type);
@@ -91,14 +95,6 @@ public enum ProblemLongType {
     ProblemLongType(String name, int threshold) {
         this.name = name;
         this.threshold = threshold;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public int getThreshold() {
-        return threshold;
     }
 
 }

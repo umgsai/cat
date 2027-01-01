@@ -33,22 +33,31 @@ import com.dianping.cat.mvc.ApiPayload;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public abstract class LocalModelService<T> {
 	public static final int DEFAULT_SIZE = 32 * 1024;
 
+	@Setter
+	@Accessors(prefix = "server")
 	@Resource(name = "serverConfigManager")
 	protected ServerConfigManager serverConfigManager;
 
+	@Setter
+	@Accessors(prefix = "message")
 	@Resource(name = "messageConsumer")
 	private MessageConsumer messageConsumer;
 
+	@Getter
 	private int analyzerCount = 2;
 
 	private String defaultDomain = Constants.CAT;
 
+	@Getter
 	private String name;
 
 	private volatile boolean initialized;
@@ -59,14 +68,6 @@ public abstract class LocalModelService<T> {
 
 	public abstract String buildReport(ModelRequest request, ModelPeriod period, String domain, ApiPayload payload)
 							throws Exception;
-
-	public int getAnalyzerCount() {
-		return analyzerCount;
-	}
-
-	public String getName() {
-		return name;
-	}
 
 	@SuppressWarnings("unchecked")
 	protected List<T> getReport(ModelPeriod period, String domain) throws Exception {
@@ -131,14 +132,6 @@ public abstract class LocalModelService<T> {
 		defaultDomain = serverConfigManager.getConsoleDefaultDomain();
 		analyzerCount = serverConfigManager.getThreadsOfRealtimeAnalyzer(name);
 		initialized = true;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		serverConfigManager = configManager;
-	}
-
-	public void setConsumer(MessageConsumer consumer) {
-		messageConsumer = consumer;
 	}
 
 	public boolean isEligible(ModelRequest request) {

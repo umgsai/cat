@@ -18,11 +18,14 @@
  */
 package com.dianping.cat.report.page.business;
 
+import lombok.Getter;
+
 public enum Type {
 	Domain("domain"),
 
 	Tag("tag");
 
+	@Getter
 	private String name;
 
 	private Type(String type) {
@@ -37,9 +40,5 @@ public enum Type {
 		}
 
 		return defaultType;
-	}
-
-	public String getName() {
-		return name;
 	}
 }

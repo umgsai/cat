@@ -9,29 +9,37 @@ import java.util.Map;
 import com.dianping.cat.consumer.storage.model.BaseEntity;
 import com.dianping.cat.consumer.storage.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Operation extends BaseEntity<Operation> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private long count;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    @Setter
    private double sum;
 
+   @Getter
    @Setter
    private long error;
 
+   @Getter
    @Setter
    private long longCount;
 
+   @Getter
    private Map<Integer, Segment> segments = new LinkedHashMap<Integer, Segment>();
 
    public Operation() {
@@ -85,34 +93,6 @@ public class Operation extends BaseEntity<Operation> {
       }
 
       return segment;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public long getCount() {
-      return count;
-   }
-
-   public long getError() {
-      return error;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public long getLongCount() {
-      return longCount;
-   }
-
-   public Map<Integer, Segment> getSegments() {
-      return segments;
-   }
-
-   public double getSum() {
-      return sum;
    }
 
    @Override

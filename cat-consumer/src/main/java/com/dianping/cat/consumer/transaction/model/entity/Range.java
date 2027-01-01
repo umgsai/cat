@@ -9,52 +9,69 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 @Accessors(chain = true)
 public class Range extends BaseEntity<Range> {
+   @Getter
    @Setter
    private int value;
 
+   @Getter
    @Setter
    private int count;
 
+   @Getter
    @Setter
    private double sum;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    @Setter
    private int fails;
 
+   @Getter
    @Setter
    private double min = 86400000d;
 
+   @Getter
    @Setter
    private double max = -1d;
 
+   @Getter
    @Setter
    private double line95Value;
 
+   @Getter
    @Setter
    private double line99Value;
 
+   @Getter
    @Setter
    private double line999Value;
 
+   @Getter
    @Setter
    private double line90Value;
 
+   @Getter
    private transient Map<Integer, AllDuration> allDurations = new ConcurrentHashMap<Integer, AllDuration>();
 
+   @Getter
    @Setter
    private transient boolean clearDuration;
 
+   @Getter
    @Setter
    private double line50Value;
 
+   @Getter
    @Setter
    private double line9999Value;
 
@@ -111,64 +128,9 @@ public class Range extends BaseEntity<Range> {
       return allDuration;
    }
 
-   public Map<Integer, AllDuration> getAllDurations() {
-      return allDurations;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
+   @Tolerate
    public boolean getClearDuration() {
       return clearDuration;
-   }
-
-   public int getCount() {
-      return count;
-   }
-
-   public int getFails() {
-      return fails;
-   }
-
-   public double getLine50Value() {
-      return line50Value;
-   }
-
-   public double getLine90Value() {
-      return line90Value;
-   }
-
-   public double getLine95Value() {
-      return line95Value;
-   }
-
-   public double getLine9999Value() {
-      return line9999Value;
-   }
-
-   public double getLine999Value() {
-      return line999Value;
-   }
-
-   public double getLine99Value() {
-      return line99Value;
-   }
-
-   public double getMax() {
-      return max;
-   }
-
-   public double getMin() {
-      return min;
-   }
-
-   public double getSum() {
-      return sum;
-   }
-
-   public int getValue() {
-      return value;
    }
 
    @Override
@@ -198,10 +160,6 @@ public class Range extends BaseEntity<Range> {
    public Range incFails(int fails) {
       this.fails += fails;
       return this;
-   }
-
-   public boolean isClearDuration() {
-      return clearDuration;
    }
 
    @Override

@@ -26,8 +26,11 @@ import com.dianping.cat.consumer.state.model.entity.StateReport;
 import com.dianping.cat.consumer.state.model.transform.BaseVisitor;
 import com.dianping.cat.helper.TimeHelper;
 
+import lombok.Getter;
+
 public class StateHistoryGraphVisitor extends BaseVisitor {
 
+	@Getter
 	private double[] data = null;
 
 	private String ip;
@@ -54,10 +57,6 @@ public class StateHistoryGraphVisitor extends BaseVisitor {
 		}
 		int size = (int) ((end - start) / gap);
 		data = new double[size];
-	}
-
-	public double[] getData() {
-		return data;
 	}
 
 	protected Machine mergerMachine(Machine old, Machine other) {

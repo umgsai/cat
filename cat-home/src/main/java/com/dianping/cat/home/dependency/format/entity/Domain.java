@@ -3,14 +3,17 @@ package com.dianping.cat.home.dependency.format.entity;
 import com.dianping.cat.home.dependency.format.BaseEntity;
 import com.dianping.cat.home.dependency.format.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private Integer colInside;
 
@@ -40,14 +43,6 @@ public class Domain extends BaseEntity<Domain> {
       }
 
       return false;
-   }
-
-   public Integer getColInside() {
-      return colInside;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

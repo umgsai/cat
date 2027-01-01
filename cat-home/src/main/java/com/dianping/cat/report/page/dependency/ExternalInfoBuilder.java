@@ -37,7 +37,8 @@ import lombok.extern.slf4j.Slf4j;
 @Component
 public class ExternalInfoBuilder {
 
-	@Setter(onMethod_ = @Resource(name = "problemModelService"))
+	@Setter
+	@Resource(name = "problemModelService")
 	private ModelService<ProblemReport> problemModelService;
 
 	public void buildExceptionInfoOnGraph(long hour, TopologyGraph graph) {

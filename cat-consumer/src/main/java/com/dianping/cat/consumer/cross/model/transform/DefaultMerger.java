@@ -10,10 +10,13 @@ import com.dianping.cat.consumer.cross.model.entity.Name;
 import com.dianping.cat.consumer.cross.model.entity.Remote;
 import com.dianping.cat.consumer.cross.model.entity.Type;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private CrossReport crossReport;
 
    public DefaultMerger() {
@@ -22,10 +25,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(CrossReport crossReport) {
       this.crossReport = crossReport;
       objs.push(crossReport);
-   }
-
-   public CrossReport getCrossReport() {
-      return crossReport;
    }
 
    protected Stack<Object> getObjects() {

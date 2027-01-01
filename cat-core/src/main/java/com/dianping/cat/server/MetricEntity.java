@@ -23,22 +23,28 @@ import java.util.Map;
 
 import com.dianping.cat.Constants;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class MetricEntity {
 
+	@Getter
 	@Setter
 	private String category;
 
+	@Getter
 	@Setter
 	private String measure;
 
+	@Getter
 	@Setter
 	private long timestamp;
 
+	@Getter
 	@Setter
 	private Map<String, String> tags = new HashMap<String, String>();
 
+	@Getter
 	@Setter
 	private Map<String, Object> fields = new HashMap<String, Object>();
 
@@ -66,28 +72,8 @@ public class MetricEntity {
 		this.tags.putAll(tags);
 	}
 
-	public String getCategory() {
-		return category;
-	}
-
 	public String getEndPoint() {
 		return tags.get(Constants.END_POINT);
-	}
-
-	public Map<String, Object> getFields() {
-		return fields;
-	}
-
-	public String getMeasure() {
-		return measure;
-	}
-
-	public Map<String, String> getTags() {
-		return tags;
-	}
-
-	public long getTimestamp() {
-		return timestamp;
 	}
 
 	@Override

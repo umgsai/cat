@@ -35,6 +35,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -46,6 +47,7 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 
 	public static final String DEFAULT = "unknown";
 
+	@Getter
 	@Setter
 	@Resource(name = "crossReportManager")
 	protected ReportManager<CrossReport> reportManager;
@@ -99,11 +101,6 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 	@Override
 	public CrossReport getReport(String domain) {
 		return reportManager.getHourlyReport(getStartTime(), domain, false);
-	}
-
-	@Override
-	public ReportManager<CrossReport> getReportManager() {
-		return reportManager;
 	}
 
 	@Override
@@ -273,21 +270,26 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 	}
 
 	public static class CrossInfo {
+		@Getter
 		@Setter
 		private String remoteRole;
 
+		@Getter
 		@Setter
 		private String localAddress;
 
+		@Getter
 		@Setter
 		private String remoteAddress;
 
+		@Getter
 		@Setter
 		private String detailType;
 
 		@Setter
 		private String app;
 
+		@Getter
 		@Setter
 		private String clientPort;
 
@@ -297,26 +299,6 @@ public class CrossAnalyzer extends AbstractMessageAnalyzer<CrossReport> {
 			} else {
 				return app;
 			}
-		}
-
-		public String getClientPort() {
-			return clientPort;
-		}
-
-		public String getDetailType() {
-			return detailType;
-		}
-
-		public String getLocalAddress() {
-			return localAddress;
-		}
-
-		public String getRemoteAddress() {
-			return remoteAddress;
-		}
-
-		public String getRemoteRole() {
-			return remoteRole;
 		}
 
 		public boolean validate() {

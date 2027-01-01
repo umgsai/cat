@@ -41,6 +41,7 @@ import com.dianping.cat.report.page.dependency.service.DependencyReportService;
 import com.dianping.cat.report.task.TaskBuilder;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -52,6 +53,8 @@ public class DependencyReportBuilder implements TaskBuilder {
 	@Resource
 	private DependencyReportService reportService;
 
+	@Setter
+	@Accessors(prefix = "topology")
 	@Resource
 	private TopologyGraphBuilder topologyGraphBuilder;
 
@@ -114,10 +117,6 @@ public class DependencyReportBuilder implements TaskBuilder {
 	@Override
 	public boolean buildWeeklyTask(String name, String reportDomain, Date reportPeriod) {
 		throw new UnsupportedOperationException("no week report builder for dependency!");
-	}
-
-	public void setGraphBuilder(TopologyGraphBuilder graphBuilder) {
-		this.topologyGraphBuilder = graphBuilder;
 	}
 
 	public void setTopologyGraphDao(TopologyGraphRepository topologyGraphDao) {

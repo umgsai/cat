@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.home.group.BaseEntity;
 import com.dianping.cat.home.group.IVisitor;
 
+import lombok.Getter;
+
 public class DomainGroup extends BaseEntity<DomainGroup> {
+   @Getter
    private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
    public DomainGroup() {
@@ -40,10 +43,6 @@ public class DomainGroup extends BaseEntity<DomainGroup> {
 
    public Domain findDomain(String id) {
       return domains.get(id);
-   }
-
-   public Map<String, Domain> getDomains() {
-      return domains;
    }
 
    @Override

@@ -35,6 +35,7 @@ import com.dianping.cat.consumer.problem.model.transform.BaseVisitor;
 import com.dianping.cat.helper.SortHelper;
 import com.dianping.cat.report.page.problem.LongConfig;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -42,6 +43,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class ProblemStatistics extends BaseVisitor {
 
+	@Getter
 	private Map<String, TypeStatistics> status = new TreeMap<String, TypeStatistics>(new Comparator<String>() {
 
 		@Override
@@ -73,6 +75,7 @@ public class ProblemStatistics extends BaseVisitor {
 	@Accessors(chain = true)
 	private String ip = "";
 
+	@Getter
 	@Setter
 	private List<String> ips;
 
@@ -118,14 +121,6 @@ public class ProblemStatistics extends BaseVisitor {
 		return durations;
 	}
 
-	public List<String> getIps() {
-		return ips;
-	}
-
-	public Map<String, TypeStatistics> getStatus() {
-		return status;
-	}
-
 	private void statisticsDuration(Entity entity) {
 		String type = entity.getType();
 		String status = entity.getStatus();
@@ -154,12 +149,15 @@ public class ProblemStatistics extends BaseVisitor {
 
 	@Accessors(chain = true)
 	public static class StatusStatistics {
+		@Getter
 		@Setter
 		private int count;
 
+		@Getter
 		@Setter
 		private List<String> links = new ArrayList<String>();
 
+		@Getter
 		@Setter
 		private String status;
 
@@ -171,10 +169,6 @@ public class ProblemStatistics extends BaseVisitor {
 			links.add(link);
 		}
 
-		public int getCount() {
-			return count;
-		}
-
 		public String getEncodeStatus() {
 			try {
 				return URLEncoder.encode(status, "utf-8");
@@ -182,14 +176,6 @@ public class ProblemStatistics extends BaseVisitor {
 				log.warn("StatusStatistics.getEncodeStatus failed.", e);
 				return status;
 			}
-		}
-
-		public List<String> getLinks() {
-			return links;
-		}
-
-		public String getStatus() {
-			return status;
 		}
 
 		public void statics(Duration duration) {
@@ -204,6 +190,7 @@ public class ProblemStatistics extends BaseVisitor {
 	}
 
 	public static class TypeStatistics {
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private int count;
@@ -211,16 +198,13 @@ public class ProblemStatistics extends BaseVisitor {
 		@Setter
 		private Map<String, StatusStatistics> status = new LinkedHashMap<String, StatusStatistics>();
 
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private String type;
 
 		public TypeStatistics(String type) {
 			this.type = type;
-		}
-
-		public int getCount() {
-			return count;
 		}
 
 		public Map<String, StatusStatistics> getStatus() {
@@ -233,10 +217,6 @@ public class ProblemStatistics extends BaseVisitor {
 										}
 									});
 			return result;
-		}
-
-		public String getType() {
-			return type;
 		}
 
 		public void statics(String status, Duration duration) {

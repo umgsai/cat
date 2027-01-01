@@ -25,6 +25,8 @@ import com.dianping.cat.message.spi.DefaultMessageTree;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.report.ReportManager;
 
+import lombok.Getter;
+
 public class PeriodTaskTest {
 
 	@Test
@@ -56,11 +58,8 @@ public class PeriodTaskTest {
 
 	public static class MockAnalyzer extends AbstractMessageAnalyzer<Object> {
 
+		@Getter
 		public int count;
-
-		public int getCount() {
-			return count;
-		}
 
 		@Override
 		public void doCheckpoint(boolean atEnd) {

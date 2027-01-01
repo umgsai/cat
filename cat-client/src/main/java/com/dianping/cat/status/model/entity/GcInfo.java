@@ -3,17 +3,21 @@ package com.dianping.cat.status.model.entity;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class GcInfo extends BaseEntity<GcInfo> {
+   @Getter
    @Setter
    private String name;
 
+   @Getter
    @Setter
    private long count;
 
+   @Getter
    @Setter
    private long time;
 
@@ -47,18 +51,6 @@ public class GcInfo extends BaseEntity<GcInfo> {
       }
 
       return false;
-   }
-
-   public long getCount() {
-      return count;
-   }
-
-   public String getName() {
-      return name;
-   }
-
-   public long getTime() {
-      return time;
    }
 
    @Override

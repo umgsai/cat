@@ -6,32 +6,41 @@ import java.util.Map;
 import com.dianping.cat.consumer.cross.model.BaseEntity;
 import com.dianping.cat.consumer.cross.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Type extends BaseEntity<Type> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private long totalCount;
 
+   @Getter
    @Setter
    private int failCount;
 
+   @Getter
    @Setter
    private double failPercent;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    @Setter
    private double sum;
 
+   @Getter
    @Setter
    private double tps;
 
+   @Getter
    private Map<String, Name> names = new LinkedHashMap<String, Name>();
 
    public Type() {
@@ -110,38 +119,6 @@ public class Type extends BaseEntity<Type> {
       }
 
       return name;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public int getFailCount() {
-      return failCount;
-   }
-
-   public double getFailPercent() {
-      return failPercent;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Map<String, Name> getNames() {
-      return names;
-   }
-
-   public double getSum() {
-      return sum;
-   }
-
-   public long getTotalCount() {
-      return totalCount;
-   }
-
-   public double getTps() {
-      return tps;
    }
 
    @Override

@@ -35,10 +35,16 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.dianping.cat.log.CatLogger;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+
 public class DefaultTransaction extends AbstractMessage implements Transaction {
     private long durationInMicro = -1; // must be less than 0
+    @Setter
     private long durationStart;
     private List<Message> children;
+    @Getter(AccessLevel.PROTECTED)
     private MessageManager manager;
     private static final Map<String, Integer> thresholds = new ConcurrentHashMap<>();
     private static final ConcurrentMap<Long, ConcurrentMap<String, AtomicInteger>> problems = new ConcurrentHashMap<>();
@@ -152,10 +158,6 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
         return getDurationInMicros() / 1000L;
     }
 
-    protected MessageManager getManager() {
-        return manager;
-    }
-
     public long getRawDurationInMicros() {
         return durationInMicro;
     }
@@ -205,10 +207,6 @@ public class DefaultTransaction extends AbstractMessage implements Transaction {
 
     public void setDurationInMillis(long duration) {
         durationInMicro = duration * 1000L;
-    }
-
-    public void setDurationStart(long durationStart) {
-        this.durationStart = durationStart;
     }
 
 }

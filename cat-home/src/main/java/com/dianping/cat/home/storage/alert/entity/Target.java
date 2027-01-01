@@ -9,23 +9,29 @@ import java.util.List;
 import com.dianping.cat.home.storage.alert.BaseEntity;
 import com.dianping.cat.home.storage.alert.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Target extends BaseEntity<Target> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String title;
 
+   @Getter
    @Setter
    private int level;
 
+   @Getter
    @Setter
    private int count;
 
+   @Getter
    private List<Detail> details = new ArrayList<Detail>();
 
    public Target() {
@@ -70,26 +76,6 @@ public class Target extends BaseEntity<Target> {
       }
 
       return null;
-   }
-
-   public int getCount() {
-      return count;
-   }
-
-   public List<Detail> getDetails() {
-      return details;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public int getLevel() {
-      return level;
-   }
-
-   public String getTitle() {
-      return title;
    }
 
    @Override

@@ -33,6 +33,8 @@ import com.dianping.cat.message.Message;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -40,6 +42,8 @@ import lombok.extern.slf4j.Slf4j;
 public class LongExecutionProblemHandler extends ProblemHandler {
 	public static final String ID = "long-execution";
 
+	@Setter
+	@Accessors(prefix = "server")
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
@@ -228,10 +232,6 @@ public class LongExecutionProblemHandler extends ProblemHandler {
 				processTransaction(machine, (Transaction) message, tree);
 			}
 		}
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		serverConfigManager = configManager;
 	}
 
 }

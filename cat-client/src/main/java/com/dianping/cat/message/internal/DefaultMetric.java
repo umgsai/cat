@@ -21,22 +21,29 @@ package com.dianping.cat.message.internal;
 import com.dianping.cat.message.Metric;
 import com.dianping.cat.message.context.MetricContext;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class DefaultMetric implements Metric {
 	private MetricContext metricContext;
 
+	@Getter
 	private String name;
 
+	@Getter
 	@Setter
 	private long timestamp;
 
+	@Getter
 	private Kind kind;
 
+	@Getter
 	private int count;
 
+	@Getter
 	private double sum;
 
+	@Getter
 	private long duration;
 
 	public DefaultMetric(MetricContext ctx, String name) {
@@ -58,36 +65,6 @@ public class DefaultMetric implements Metric {
 		count += quantity;
 		duration += durationInMillis;
 		metricContext.add(this);
-	}
-
-	@Override
-	public int getCount() {
-		return count;
-	}
-
-	@Override
-	public long getDuration() {
-		return duration;
-	}
-
-	@Override
-	public String getName() {
-		return name;
-	}
-
-	@Override
-	public long getTimestamp() {
-		return timestamp;
-	}
-
-	@Override
-	public double getSum() {
-		return sum;
-	}
-
-	@Override
-	public Kind getKind() {
-		return kind;
 	}
 
 	@Override

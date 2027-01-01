@@ -6,29 +6,37 @@ import static com.dianping.cat.consumer.cross.model.Constants.ENTITY_NAME;
 import com.dianping.cat.consumer.cross.model.BaseEntity;
 import com.dianping.cat.consumer.cross.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Name extends BaseEntity<Name> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private long totalCount;
 
+   @Getter
    @Setter
    private int failCount;
 
+   @Getter
    @Setter
    private double failPercent;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    @Setter
    private double sum;
 
+   @Getter
    @Setter
    private double tps;
 
@@ -57,34 +65,6 @@ public class Name extends BaseEntity<Name> {
       }
 
       return false;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public int getFailCount() {
-      return failCount;
-   }
-
-   public double getFailPercent() {
-      return failPercent;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public double getSum() {
-      return sum;
-   }
-
-   public long getTotalCount() {
-      return totalCount;
-   }
-
-   public double getTps() {
-      return tps;
    }
 
    @Override

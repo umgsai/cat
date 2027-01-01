@@ -27,8 +27,11 @@ import com.dianping.cat.consumer.event.model.entity.Machine;
 import com.dianping.cat.consumer.event.model.entity.Range;
 import com.dianping.cat.consumer.event.model.transform.BaseVisitor;
 
+import lombok.Getter;
+
 public class AllNameMerger extends BaseVisitor {
 
+	@Getter
 	public EventReport report;
 
 	public String currentIp;
@@ -40,10 +43,6 @@ public class AllNameMerger extends BaseVisitor {
 	public Integer currentRange;
 
 	public EventReportMerger merger = new EventReportMerger(new EventReport());
-
-	public EventReport getReport() {
-		return report;
-	}
 
 	@Override
 	public void visitEventReport(EventReport eventReport) {

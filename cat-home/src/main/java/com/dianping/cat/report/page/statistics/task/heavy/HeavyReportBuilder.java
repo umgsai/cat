@@ -44,6 +44,7 @@ import com.dianping.cat.report.task.TaskBuilder;
 import com.dianping.cat.report.task.TaskHelper;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -59,6 +60,8 @@ public class HeavyReportBuilder implements TaskBuilder {
 	@Resource
 	protected MatrixReportService matrixReportService;
 
+	@Setter
+	@Accessors(prefix = "serverFilter")
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
@@ -181,10 +184,6 @@ public class HeavyReportBuilder implements TaskBuilder {
 		com.dianping.cat.home.heavy.entity.HeavyReport heavyReport = merger.getHeavyReport();
 
 		return heavyReport;
-	}
-
-	public void setConfigManager(ServerFilterConfigManager configManager) {
-		this.serverFilterConfigManager = configManager;
 	}
 
 }

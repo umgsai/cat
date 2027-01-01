@@ -30,6 +30,7 @@ import com.dianping.cat.message.Metric;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.context.MetricContextHelper;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public abstract class MockMessageBuilder {
@@ -126,15 +127,20 @@ public abstract class MockMessageBuilder {
 	}
 
 	protected static abstract class AbstractMessageHolder implements MessageHolder {
+		@Getter
 		private String type;
 
+		@Getter
 		private String name;
 
+		@Getter
 		private String data;
 
-		@Setter(onMethod_ = @Override)
+		@Getter
+		@Setter
 		private long timestampInMicros;
 
+		@Getter
 		@Setter
 		private String status = "0";
 
@@ -157,29 +163,8 @@ public abstract class MockMessageBuilder {
 			}
 		}
 
-		public String getData() {
-			return data;
-		}
-
-		public String getName() {
-			return name;
-		}
-
-		public String getStatus() {
-			return status;
-		}
-
-		@Override
-		public long getTimestampInMicros() {
-			return timestampInMicros;
-		}
-
 		public long getTimestampInMillis() {
 			return timestampInMicros / 1000;
-		}
-
-		public String getType() {
-			return type;
 		}
 	}
 
@@ -257,8 +242,10 @@ public abstract class MockMessageBuilder {
 	}
 
 	protected class TransactionHolder extends AbstractMessageHolder {
+		@Getter
 		private long durationInMicros;
 
+		@Getter
 		private long currentTimestampInMicros;
 
 		private List<MessageHolder> children = new ArrayList<MessageHolder>();
@@ -319,14 +306,6 @@ public abstract class MockMessageBuilder {
 		public TransactionHolder data(String key, String value) {
 			addData(key, value);
 			return this;
-		}
-
-		public long getCurrentTimestampInMicros() {
-			return currentTimestampInMicros;
-		}
-
-		public long getDurationInMicros() {
-			return durationInMicros;
 		}
 
 		public TransactionHolder mark() {

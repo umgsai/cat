@@ -6,32 +6,41 @@ import java.util.Map;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class StatusInfo extends BaseEntity<StatusInfo> {
+   @Getter
    @Setter
    private java.util.Date timestamp;
 
+   @Getter
    @Setter
    private RuntimeInfo runtime;
 
+   @Getter
    @Setter
    private OsInfo os;
 
+   @Getter
    @Setter
    private DiskInfo disk;
 
+   @Getter
    @Setter
    private MemoryInfo memory;
 
+   @Getter
    @Setter
    private ThreadsInfo thread;
 
+   @Getter
    @Setter
    private MessageInfo message;
 
+   @Getter
    private Map<String, Extension> extensions = new LinkedHashMap<String, Extension>();
 
    public StatusInfo() {
@@ -110,38 +119,6 @@ public class StatusInfo extends BaseEntity<StatusInfo> {
       }
 
       return extension;
-   }
-
-   public DiskInfo getDisk() {
-      return disk;
-   }
-
-   public Map<String, Extension> getExtensions() {
-      return extensions;
-   }
-
-   public MemoryInfo getMemory() {
-      return memory;
-   }
-
-   public MessageInfo getMessage() {
-      return message;
-   }
-
-   public OsInfo getOs() {
-      return os;
-   }
-
-   public RuntimeInfo getRuntime() {
-      return runtime;
-   }
-
-   public ThreadsInfo getThread() {
-      return thread;
-   }
-
-   public java.util.Date getTimestamp() {
-      return timestamp;
    }
 
    @Override

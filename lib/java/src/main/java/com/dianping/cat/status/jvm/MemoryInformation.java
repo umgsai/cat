@@ -26,21 +26,37 @@ import java.lang.management.MemoryUsage;
 
 import com.dianping.cat.log.CatLogger;
 
+import lombok.Getter;
+
 public class MemoryInformation {
+    @Getter
     private final long usedMemory;
+    @Getter
     private final long maxMemory;
+    @Getter
     private final long usedOldGen;
+    @Getter
     private final long maxOldGen;
+    @Getter
     private final long usedPermGen;
+    @Getter
     private final long maxPermGen;
+    @Getter
     private final long usedEdenSpace;
+    @Getter
     private final long maxEdenSpace;
+    @Getter
     private final long usedSurvivorSpace;
+    @Getter
     private final long maxSurvivorSpace;
+    @Getter
     private final long usedMetaSpace;
     private final long maxMetaSpace;
+    @Getter
     private final long usedNonHeapMemory;
+    @Getter
     private final long maxNonHeapMemory;
+    @Getter
     private long usedCodeCache;
     private long maxCodeCache;
     private MBeanServer mbeanServer = ManagementFactory.getPlatformMBeanServer();
@@ -136,30 +152,6 @@ public class MemoryInformation {
         return null;
     }
 
-    public long getMaxEdenSpace() {
-        return maxEdenSpace;
-    }
-
-    public long getMaxMemory() {
-        return maxMemory;
-    }
-
-    public long getMaxNonHeapMemory() {
-        return maxNonHeapMemory;
-    }
-
-    public long getMaxOldGen() {
-        return maxOldGen;
-    }
-
-    public long getMaxPermGen() {
-        return maxPermGen;
-    }
-
-    public long getMaxSurvivorSpace() {
-        return maxSurvivorSpace;
-    }
-
     private MemoryPoolMXBean getMetaspaceMemoryPool() {
         for (final MemoryPoolMXBean memoryPool : ManagementFactory.getMemoryPoolMXBeans()) {
             if (memoryPool.getName().endsWith("Metaspace")) {
@@ -196,10 +188,6 @@ public class MemoryInformation {
         return null;
     }
 
-    public long getUsedCodeCache() {
-        return usedCodeCache;
-    }
-
     public double getUsedCodeCachePercentage() {
         if (usedCodeCache > 0 && maxCodeCache > 0) {
             return 100d * usedCodeCache / maxCodeCache;
@@ -216,10 +204,6 @@ public class MemoryInformation {
             CatLogger.getInstance().warn("MemoryInformation.getUsedDirectBufferSize failed.", e);
         }
         return directBufferSize;
-    }
-
-    public long getUsedEdenSpace() {
-        return usedEdenSpace;
     }
 
     public double getUsedEdenSpacePercentage() {
@@ -240,16 +224,8 @@ public class MemoryInformation {
         return mappedBufferSize;
     }
 
-    public long getUsedMemory() {
-        return usedMemory;
-    }
-
     public double getUsedMemoryPercentage() {
         return 100d * usedMemory / maxMemory;
-    }
-
-    public long getUsedMetaSpace() {
-        return usedMetaSpace;
     }
 
     public double getUsedMetaSpacePercentage() {
@@ -259,19 +235,11 @@ public class MemoryInformation {
         return 0d;
     }
 
-    public long getUsedNonHeapMemory() {
-        return usedNonHeapMemory;
-    }
-
     public double getUsedNonHeapPercentage() {
         if (usedNonHeapMemory > 0 && maxNonHeapMemory > 0) {
             return 100d * usedNonHeapMemory / maxNonHeapMemory;
         }
         return 0d;
-    }
-
-    public long getUsedOldGen() {
-        return usedOldGen;
     }
 
     public double getUsedOldGenPercentage() {
@@ -281,19 +249,11 @@ public class MemoryInformation {
         return 0d;
     }
 
-    public long getUsedPermGen() {
-        return usedPermGen;
-    }
-
     public double getUsedPermGenPercentage() {
         if (usedPermGen > 0 && maxPermGen > 0) {
             return 100d * usedPermGen / maxPermGen;
         }
         return 0d;
-    }
-
-    public long getUsedSurvivorSpace() {
-        return usedSurvivorSpace;
     }
 
     public double getUsedSurvivorSpacePercentage() {

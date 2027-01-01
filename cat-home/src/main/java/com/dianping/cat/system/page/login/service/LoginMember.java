@@ -18,21 +18,16 @@
  */
 package com.dianping.cat.system.page.login.service;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class LoginMember {
 
+	@Getter
 	@Setter
 	private String userName;
 
+	@Getter
 	@Setter
 	private String realName;
-
-	public String getRealName() {
-		return this.realName;
-	}
-
-	public String getUserName() {
-		return this.userName;
-	}
 }

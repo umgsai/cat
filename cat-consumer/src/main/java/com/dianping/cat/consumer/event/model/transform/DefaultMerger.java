@@ -12,10 +12,13 @@ import com.dianping.cat.consumer.event.model.entity.Range;
 import com.dianping.cat.consumer.event.model.entity.StatusCode;
 import com.dianping.cat.consumer.event.model.entity.EventType;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private EventReport eventReport;
 
    public DefaultMerger() {
@@ -24,10 +27,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(EventReport eventReport) {
       this.eventReport = eventReport;
       objs.push(eventReport);
-   }
-
-   public EventReport getEventReport() {
-      return eventReport;
    }
 
    protected Stack<Object> getObjects() {

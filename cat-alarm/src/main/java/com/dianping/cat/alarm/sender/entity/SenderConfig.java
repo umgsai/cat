@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.alarm.sender.BaseEntity;
 import com.dianping.cat.alarm.sender.IVisitor;
 
+import lombok.Getter;
+
 public class SenderConfig extends BaseEntity<SenderConfig> {
+   @Getter
    private Map<String, Sender> senders = new LinkedHashMap<String, Sender>();
 
    public SenderConfig() {
@@ -40,10 +43,6 @@ public class SenderConfig extends BaseEntity<SenderConfig> {
 
    public Sender findSender(String id) {
       return senders.get(id);
-   }
-
-   public Map<String, Sender> getSenders() {
-      return senders;
    }
 
    @Override

@@ -9,79 +9,104 @@ import java.util.Map;
 import com.dianping.cat.consumer.top.model.BaseEntity;
 import com.dianping.cat.consumer.top.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
+   @Getter
    @Setter
    private Integer id;
 
+   @Getter
    @Setter
    private long error;
 
+   @Getter
    @Setter
    private long url;
 
+   @Getter
    @Setter
    private double urlDuration;
 
+   @Getter
    @Setter
    private long service;
 
+   @Getter
    @Setter
    private double serviceDuration;
 
+   @Getter
    @Setter
    private long sql;
 
+   @Getter
    @Setter
    private double sqlDuration;
 
+   @Getter
    @Setter
    private long call;
 
+   @Getter
    @Setter
    private double callDuration;
 
+   @Getter
    @Setter
    private long cache;
 
+   @Getter
    @Setter
    private double cacheDuration;
 
+   @Getter
    @Setter
    private long urlError;
 
+   @Getter
    @Setter
    private double urlSum;
 
+   @Getter
    @Setter
    private long serviceError;
 
+   @Getter
    @Setter
    private double serviceSum;
 
+   @Getter
    @Setter
    private long sqlError;
 
+   @Getter
    @Setter
    private double sqlSum;
 
+   @Getter
    @Setter
    private long callError;
 
+   @Getter
    @Setter
    private double callSum;
 
+   @Getter
    @Setter
    private long cacheError;
 
+   @Getter
    @Setter
    private double cacheSum;
 
+   @Getter
    private Map<String, Error> errors = new LinkedHashMap<String, Error>();
 
+   @Getter
    private Map<String, Machine> machines = new LinkedHashMap<String, Machine>();
 
    public Segment() {
@@ -161,102 +186,6 @@ public class Segment extends BaseEntity<Segment> {
       }
 
       return machine;
-   }
-
-   public long getCache() {
-      return cache;
-   }
-
-   public double getCacheDuration() {
-      return cacheDuration;
-   }
-
-   public long getCacheError() {
-      return cacheError;
-   }
-
-   public double getCacheSum() {
-      return cacheSum;
-   }
-
-   public long getCall() {
-      return call;
-   }
-
-   public double getCallDuration() {
-      return callDuration;
-   }
-
-   public long getCallError() {
-      return callError;
-   }
-
-   public double getCallSum() {
-      return callSum;
-   }
-
-   public long getError() {
-      return error;
-   }
-
-   public Map<String, Error> getErrors() {
-      return errors;
-   }
-
-   public Integer getId() {
-      return id;
-   }
-
-   public Map<String, Machine> getMachines() {
-      return machines;
-   }
-
-   public long getService() {
-      return service;
-   }
-
-   public double getServiceDuration() {
-      return serviceDuration;
-   }
-
-   public long getServiceError() {
-      return serviceError;
-   }
-
-   public double getServiceSum() {
-      return serviceSum;
-   }
-
-   public long getSql() {
-      return sql;
-   }
-
-   public double getSqlDuration() {
-      return sqlDuration;
-   }
-
-   public long getSqlError() {
-      return sqlError;
-   }
-
-   public double getSqlSum() {
-      return sqlSum;
-   }
-
-   public long getUrl() {
-      return url;
-   }
-
-   public double getUrlDuration() {
-      return urlDuration;
-   }
-
-   public long getUrlError() {
-      return urlError;
-   }
-
-   public double getUrlSum() {
-      return urlSum;
    }
 
    @Override

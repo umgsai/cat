@@ -26,8 +26,11 @@ import com.dianping.cat.consumer.storage.model.entity.Segment;
 import com.dianping.cat.consumer.storage.model.entity.StorageReport;
 import com.dianping.cat.consumer.storage.model.transform.BaseVisitor;
 
+import lombok.Getter;
+
 public class AllDomainMerger extends BaseVisitor {
 
+	@Getter
 	private StorageReport storageReport;
 
 	private String currentMachine;
@@ -35,10 +38,6 @@ public class AllDomainMerger extends BaseVisitor {
 	private String currentOperation;
 
 	private String currentDomain;
-
-	public StorageReport getStorageReport() {
-		return storageReport;
-	}
 
 	private void mergeOperation(Operation operation, String domain) {
 		Operation to = storageReport.findOrCreateMachine(currentMachine).findOrCreateDomain(domain)

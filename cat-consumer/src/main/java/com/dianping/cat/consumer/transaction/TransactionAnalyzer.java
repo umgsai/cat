@@ -56,6 +56,7 @@ import org.apache.commons.collections.CollectionUtils;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -625,10 +626,13 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 	}
 
 	public static class DurationMeta {
+		@Getter
 		private Map<Integer, Integer> durations = new LinkedHashMap<Integer, Integer>();
 
+		@Getter
 		private double min = Integer.MAX_VALUE;
 
+		@Getter
 		private double max = -1;
 
 		public void add(Integer key, Integer value) {
@@ -646,18 +650,6 @@ public class TransactionAnalyzer extends AbstractMessageAnalyzer<TransactionRepo
 			min = Integer.MAX_VALUE;
 			max = -1;
 			durations.clear();
-		}
-
-		public Map<Integer, Integer> getDurations() {
-			return durations;
-		}
-
-		public double getMax() {
-			return max;
-		}
-
-		public double getMin() {
-			return min;
 		}
 	}
 

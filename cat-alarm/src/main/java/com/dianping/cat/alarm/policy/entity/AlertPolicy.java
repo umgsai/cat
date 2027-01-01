@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.alarm.policy.BaseEntity;
 import com.dianping.cat.alarm.policy.IVisitor;
 
+import lombok.Getter;
+
 public class AlertPolicy extends BaseEntity<AlertPolicy> {
+   @Getter
    private Map<String, Type> types = new LinkedHashMap<String, Type>();
 
    public AlertPolicy() {
@@ -57,10 +60,6 @@ public class AlertPolicy extends BaseEntity<AlertPolicy> {
       }
 
       return type;
-   }
-
-   public Map<String, Type> getTypes() {
-      return types;
    }
 
    @Override

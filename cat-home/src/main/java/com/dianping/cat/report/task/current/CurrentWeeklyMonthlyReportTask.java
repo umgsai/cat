@@ -30,11 +30,13 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.message.Transaction;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class CurrentWeeklyMonthlyReportTask implements Task {
+	@Getter
 	private static CurrentWeeklyMonthlyReportTask instance = new CurrentWeeklyMonthlyReportTask();
 
 	private List<CurrentWeeklyMonthlyTask> tasks = new ArrayList<CurrentWeeklyMonthlyTask>();
@@ -43,10 +45,6 @@ public class CurrentWeeklyMonthlyReportTask implements Task {
 
 	@Setter
 	private List<String> domains;
-
-	public static CurrentWeeklyMonthlyReportTask getInstance() {
-		return instance;
-	}
 
 	@Override
 	public String getName() {

@@ -37,6 +37,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.zip.GZIPInputStream;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -51,6 +52,7 @@ public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSuppo
 	@Setter
 	private String host;
 
+	@Getter
 	private String name;
 
 	@Setter
@@ -84,11 +86,6 @@ public abstract class BaseRemoteModelService<T> extends ModelServiceWithCalSuppo
 		      request.getDomain(), request.getPeriod(), sb.toString());
 
 		return new URL(url);
-	}
-
-	@Override
-	public String getName() {
-		return name;
 	}
 
 	@Override

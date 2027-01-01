@@ -40,6 +40,7 @@ import com.dianping.cat.message.Trace;
 import com.dianping.cat.message.Transaction;
 import com.dianping.cat.message.spi.MessageTree;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -556,11 +557,8 @@ public class HtmlMessageCodec {
 	}
 
 	protected static class LineCounter {
+		@Getter
 		private int count;
-
-		public int getCount() {
-			return count;
-		}
 
 		public void inc() {
 			count++;

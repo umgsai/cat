@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.mvc;
 
+import lombok.Getter;
+
 public enum HistoryNav {
 
 	MONTH("month", "-1m", "+1m"),
@@ -26,10 +28,13 @@ public enum HistoryNav {
 
 	DAY("day", "-1d", "+1d");
 
+	@Getter
 	private String last;
 
+	@Getter
 	private String next;
 
+	@Getter
 	private String title;
 
 	private HistoryNav(String name, String last, String next) {
@@ -45,17 +50,5 @@ public enum HistoryNav {
 			}
 		}
 		return HistoryNav.DAY;
-	}
-
-	public String getLast() {
-		return last;
-	}
-
-	public String getNext() {
-		return next;
-	}
-
-	public String getTitle() {
-		return title;
 	}
 }

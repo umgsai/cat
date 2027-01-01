@@ -48,6 +48,7 @@ import io.netty.channel.socket.nio.NioServerSocketChannel;
 import io.netty.handler.codec.ByteToMessageDecoder;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -57,6 +58,8 @@ public final class TcpSocketReceiver {
 	@Resource(name = "serverConfigManager")
 	protected ServerConfigManager serverConfigManager;
 
+	@Setter
+	@Accessors(prefix = "message")
 	@Resource(name = "messageHandler")
 	private MessageHandler messageHandler;
 
@@ -142,10 +145,6 @@ public final class TcpSocketReceiver {
 		} catch (Exception e) {
 			error("Started Netty Server Failed:" + port, e);
 		}
-	}
-
-	public void setHandler(MessageHandler handler) {
-		messageHandler = handler;
 	}
 
 	public void setServerStateManager(ServerStatisticManager serverStateManager) {

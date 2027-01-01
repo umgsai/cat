@@ -36,6 +36,7 @@ import com.dianping.cat.message.storage.TokenMapping;
 import com.dianping.cat.Cat;
 import com.dianping.cat.helper.TimeHelper;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -63,6 +64,7 @@ public class LocalTokenMapping implements TokenMapping {
 
 	private ByteBuf data;
 
+	@Getter
 	private long lastAccessTime;
 
 	private boolean dirty;
@@ -111,11 +113,6 @@ public class LocalTokenMapping implements TokenMapping {
 			file.write(data.array());
 			dirty = false;
 		}
-	}
-
-	@Override
-	public long getLastAccessTime() {
-		return lastAccessTime;
 	}
 
 	private void loadFrom(ByteBuf buf, int length) throws IOException {

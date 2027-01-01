@@ -4,22 +4,30 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.dianping.cat.message.Metric;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public final class DecodedMetric implements Metric {
+	@Getter
 	private final long timestamp;
 
+	@Getter
 	private final String name;
 
+	@Getter
 	private final Kind kind;
 
+	@Getter
 	private final int count;
 
+	@Getter
 	private final double sum;
 
+	@Getter
 	private final long duration;
 
+	@Getter
 	private final String tags;
 
 	DecodedMetric(long timestamp, String name, Kind kind, int count, double sum, long duration, String tags) {
@@ -63,10 +71,6 @@ public final class DecodedMetric implements Metric {
 		return null;
 	}
 
-	public String getTags() {
-		return tags;
-	}
-
 	@Override
 	public void add(Metric metric) {
 	}
@@ -77,36 +81,6 @@ public final class DecodedMetric implements Metric {
 
 	@Override
 	public void duration(int count, long durationInMillis) {
-	}
-
-	@Override
-	public int getCount() {
-		return count;
-	}
-
-	@Override
-	public long getDuration() {
-		return duration;
-	}
-
-	@Override
-	public Kind getKind() {
-		return kind;
-	}
-
-	@Override
-	public String getName() {
-		return name;
-	}
-
-	@Override
-	public double getSum() {
-		return sum;
-	}
-
-	@Override
-	public long getTimestamp() {
-		return timestamp;
 	}
 
 	@Override

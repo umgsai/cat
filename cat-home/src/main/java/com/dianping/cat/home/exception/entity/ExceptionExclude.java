@@ -6,17 +6,21 @@ import static com.dianping.cat.home.exception.Constants.ENTITY_EXCEPTION_EXCLUDE
 import com.dianping.cat.home.exception.BaseEntity;
 import com.dianping.cat.home.exception.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class ExceptionExclude extends BaseEntity<ExceptionExclude> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String domain;
 
+   @Getter
    @Setter
    private String name;
 
@@ -45,18 +49,6 @@ public class ExceptionExclude extends BaseEntity<ExceptionExclude> {
       }
 
       return false;
-   }
-
-   public String getDomain() {
-      return domain;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public String getName() {
-      return name;
    }
 
    @Override

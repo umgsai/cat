@@ -25,6 +25,8 @@ import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.report.ReportManager;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -39,6 +41,7 @@ public abstract class AbstractMessageAnalyzer<R> implements MessageAnalyzer {
 	@Setter
 	protected ServerConfigManager serverConfigManager;
 
+	@Getter
 	protected long startTime;
 
 	protected long duration;
@@ -46,6 +49,7 @@ public abstract class AbstractMessageAnalyzer<R> implements MessageAnalyzer {
 	@Setter
 	protected int index;
 
+	@Getter(AccessLevel.PROTECTED)
 	private long extraTime;
 
 	private long errors = 0;
@@ -110,16 +114,7 @@ public abstract class AbstractMessageAnalyzer<R> implements MessageAnalyzer {
 		return serverConfigManager.getThreadsOfRealtimeAnalyzer(name);
 	}
 
-	protected long getExtraTime() {
-		return extraTime;
-	}
-
 	public abstract R getReport(String domain);
-
-	@Override
-	public long getStartTime() {
-		return startTime;
-	}
 
 	@Override
 	public void initialize(long startTime, long duration, long extraTime) {

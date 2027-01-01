@@ -12,6 +12,9 @@ import javax.servlet.http.HttpServletResponse;
 import org.junit.Assert;
 import org.junit.Test;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+
 public class SpringMvcHomeControllerTest {
 	@Test
 	public void shouldRedirectMvcRootToTopPage() throws Exception {
@@ -108,15 +111,12 @@ public class SpringMvcHomeControllerTest {
 	}
 
 	private static class StubHomeController extends SpringMvcHomeController {
+		@Getter(AccessLevel.PACKAGE)
 		private boolean checkpointCalled;
 
 		@Override
 		void checkpoint() {
 			checkpointCalled = true;
-		}
-
-		boolean isCheckpointCalled() {
-			return checkpointCalled;
 		}
 	}
 }

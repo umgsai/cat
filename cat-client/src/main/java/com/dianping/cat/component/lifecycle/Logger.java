@@ -2,6 +2,8 @@ package com.dianping.cat.component.lifecycle;
 
 import com.dianping.cat.apiguardian.api.API;
 
+import lombok.Getter;
+
 @API(status = API.Status.INTERNAL, since = "3.1")
 public interface Logger {
 	void debug(String format, Object... args);
@@ -33,14 +35,11 @@ public interface Logger {
 
 		ERROR(3);
 
+		@Getter
 		private int level;
 
 		private Level(int level) {
 			this.level = level;
-		}
-
-		public int getLevel() {
-			return level;
 		}
 
 		public boolean isDebugEnabled() {

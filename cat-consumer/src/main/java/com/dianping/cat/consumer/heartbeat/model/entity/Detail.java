@@ -6,14 +6,17 @@ import static com.dianping.cat.consumer.heartbeat.model.Constants.ENTITY_DETAIL;
 import com.dianping.cat.consumer.heartbeat.model.BaseEntity;
 import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Detail extends BaseEntity<Detail> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private double value;
 
@@ -42,14 +45,6 @@ public class Detail extends BaseEntity<Detail> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public double getValue() {
-      return value;
    }
 
    @Override

@@ -6,14 +6,17 @@ import static com.dianping.cat.home.user.Constants.ENTITY_USER;
 import com.dianping.cat.home.user.BaseEntity;
 import com.dianping.cat.home.user.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class User extends BaseEntity<User> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private int role;
 
@@ -42,14 +45,6 @@ public class User extends BaseEntity<User> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public int getRole() {
-      return role;
    }
 
    @Override

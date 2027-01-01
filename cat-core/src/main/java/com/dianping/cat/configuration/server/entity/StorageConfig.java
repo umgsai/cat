@@ -6,32 +6,43 @@ import java.util.Map;
 import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 @Accessors(chain = true)
 public class StorageConfig extends BaseEntity<StorageConfig> {
+   @Getter
    @Setter
    private String localBaseDir = "target/bucket";
 
+   @Getter
    @Setter
    private int maxHdfsStorageTime = 15;
 
+   @Getter
    @Setter
    private int localReportStorageTime = 3;
 
+   @Getter
    @Setter
    private int localLogivewStorageTime = 7;
 
+   @Getter
    @Setter
    private boolean harMode = true;
 
+   @Getter
    private Map<String, HdfsConfig> hdfses = new LinkedHashMap<String, HdfsConfig>();
 
+   @Getter
    private Map<String, HarfsConfig> harfses = new LinkedHashMap<String, HarfsConfig>();
 
+   @Getter
    private Map<String, Property> properties = new LinkedHashMap<String, Property>();
 
+   @Getter
    @Setter
    private int uploadThread = 5;
 
@@ -118,40 +129,9 @@ public class StorageConfig extends BaseEntity<StorageConfig> {
       return properties.get(name);
    }
 
-   public Map<String, HarfsConfig> getHarfses() {
-      return harfses;
-   }
-
+   @Tolerate
    public boolean getHarMode() {
       return harMode;
-   }
-
-   public Map<String, HdfsConfig> getHdfses() {
-      return hdfses;
-   }
-
-   public String getLocalBaseDir() {
-      return localBaseDir;
-   }
-
-   public int getLocalLogivewStorageTime() {
-      return localLogivewStorageTime;
-   }
-
-   public int getLocalReportStorageTime() {
-      return localReportStorageTime;
-   }
-
-   public int getMaxHdfsStorageTime() {
-      return maxHdfsStorageTime;
-   }
-
-   public Map<String, Property> getProperties() {
-      return properties;
-   }
-
-   public int getUploadThread() {
-      return uploadThread;
    }
 
    @Override
@@ -169,10 +149,6 @@ public class StorageConfig extends BaseEntity<StorageConfig> {
       hash = hash * 31 + uploadThread;
 
       return hash;
-   }
-
-   public boolean isHarMode() {
-      return harMode;
    }
 
    @Override

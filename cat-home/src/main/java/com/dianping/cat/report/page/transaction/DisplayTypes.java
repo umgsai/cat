@@ -32,13 +32,16 @@ import com.dianping.cat.consumer.transaction.model.entity.Machine;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionReport;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class DisplayTypes {
 
+	@Getter
 	private Set<String> ips = new HashSet<String>();
 
+	@Getter
 	private List<TransactionTypeModel> results = new ArrayList<TransactionTypeModel>();
 
 	public DisplayTypes display(String sorted, String ip, TransactionReport report) {
@@ -59,14 +62,6 @@ public class DisplayTypes {
 		}
 		Collections.sort(results, new TransactionTypeComparator(sorted));
 		return this;
-	}
-
-	public Set<String> getIps() {
-		return ips;
-	}
-
-	public List<TransactionTypeModel> getResults() {
-		return results;
 	}
 
 	public static class TransactionTypeComparator implements Comparator<TransactionTypeModel> {
@@ -122,6 +117,7 @@ public class DisplayTypes {
 	}
 
 	public static class TransactionTypeModel {
+		@Getter
 		private TransactionType detail;
 
 		private String type;
@@ -132,10 +128,6 @@ public class DisplayTypes {
 		public TransactionTypeModel(String str, TransactionType detail) {
 			type = str;
 			this.detail = detail;
-		}
-
-		public TransactionType getDetail() {
-			return detail;
 		}
 
 		public String getType() {

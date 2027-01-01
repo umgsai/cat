@@ -37,10 +37,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import com.dianping.cat.log.CatLogger;
 
+import lombok.Setter;
+
 public class MessageIdFactory {
     private volatile long timestamp = getTimestamp();
     private volatile AtomicInteger index = new AtomicInteger(0);
+    @Setter
     private String domain = "UNKNOWN";
+    @Setter
     private String ipAddress;
     private MappedByteBuffer byteBuffer;
     private RandomAccessFile markFile;
@@ -280,14 +284,6 @@ public class MessageIdFactory {
         } catch (Throwable e) {
             CatLogger.getInstance().warn("MessageIdFactory.saveMark failed.", e);
         }
-    }
-
-    public void setDomain(String domain) {
-        this.domain = domain;
-    }
-
-    public void setIpAddress(String ipAddress) {
-        this.ipAddress = ipAddress;
     }
 
 }

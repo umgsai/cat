@@ -9,14 +9,17 @@ import java.util.List;
 import com.dianping.cat.home.group.BaseEntity;
 import com.dianping.cat.home.group.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Group extends BaseEntity<Group> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private List<String> ips = new ArrayList<String>();
 
    public Group() {
@@ -49,14 +52,6 @@ public class Group extends BaseEntity<Group> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public List<String> getIps() {
-      return ips;
    }
 
    @Override

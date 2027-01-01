@@ -31,27 +31,60 @@ import java.util.List;
 
 import com.dianping.cat.log.CatLogger;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public class DefaultMessageTree implements MessageTree {
     private ByteBuf buf;
+    @Getter
+    @Setter
     private String domain;
+    @Getter
+    @Setter
     private String hostName;
+    @Getter
+    @Setter
     private String ipAddress;
+    @Getter
+    @Setter
     private Message message;
+    @Getter
+    @Setter
     private String messageId;
+    @Getter
+    @Setter
     private String parentMessageId;
+    @Getter
+    @Setter
     private String rootMessageId;
+    @Getter
+    @Setter
     private String sessionToken;
+    @Getter
+    @Setter
     private String threadGroupName;
+    @Getter
+    @Setter
     private String threadId;
+    @Getter
+    @Setter
     private String threadName;
+    @Setter
     private MessageId formatMessageId;
     private boolean discard = true;
+    @Getter
+    @Setter
     private boolean hitSample = false;
 
+    @Getter
     private List<Transaction> transactions;
+    @Getter
     private List<Event> events;
+    @Getter
     private List<Heartbeat> heartbeats;
+    @Getter
     private List<Metric> metrics;
+    @Getter
     private List<ForkableTransaction> forkableTransactions;
 
     @Override
@@ -167,77 +200,12 @@ public class DefaultMessageTree implements MessageTree {
         return buf;
     }
 
-    @Override
-    public String getDomain() {
-        return domain;
-    }
-
-    @Override
-    public List<ForkableTransaction> getForkableTransactions() {
-        return forkableTransactions;
-    }
-
     public MessageId getFormatMessageId() {
         if (formatMessageId == null) {
             formatMessageId = MessageId.parse(messageId);
         }
 
         return formatMessageId;
-    }
-
-    @Override
-    public String getHostName() {
-        return hostName;
-    }
-
-    @Override
-    public String getIpAddress() {
-        return ipAddress;
-    }
-
-    @Override
-    public Message getMessage() {
-        return message;
-    }
-
-    @Override
-    public String getMessageId() {
-        return messageId;
-    }
-
-    @Override
-    public String getParentMessageId() {
-        return parentMessageId;
-    }
-
-    @Override
-    public String getRootMessageId() {
-        return rootMessageId;
-    }
-
-    @Override
-    public String getSessionToken() {
-        return sessionToken;
-    }
-
-    @Override
-    public String getThreadGroupName() {
-        return threadGroupName;
-    }
-
-    @Override
-    public String getThreadId() {
-        return threadId;
-    }
-
-    @Override
-    public String getThreadName() {
-        return threadName;
-    }
-
-    @Override
-    public boolean isHitSample() {
-        return hitSample;
     }
 
     public void setBuffer(ByteBuf buf) {
@@ -249,88 +217,8 @@ public class DefaultMessageTree implements MessageTree {
     }
 
     @Override
-    public void setDomain(String domain) {
-        this.domain = domain;
-    }
-
-    public void setFormatMessageId(MessageId formatMessageId) {
-        this.formatMessageId = formatMessageId;
-    }
-
-    @Override
-    public void setHitSample(boolean hitSample) {
-        this.hitSample = hitSample;
-    }
-
-    @Override
-    public void setHostName(String hostName) {
-        this.hostName = hostName;
-    }
-
-    @Override
-    public void setIpAddress(String ipAddress) {
-        this.ipAddress = ipAddress;
-    }
-
-    @Override
-    public void setMessage(Message message) {
-        this.message = message;
-    }
-
-    @Override
-    public void setMessageId(String messageId) {
-        this.messageId = messageId;
-    }
-
-    @Override
-    public void setParentMessageId(String parentMessageId) {
-        this.parentMessageId = parentMessageId;
-    }
-
-    @Override
-    public void setRootMessageId(String rootMessageId) {
-        this.rootMessageId = rootMessageId;
-    }
-
-    @Override
-    public void setSessionToken(String sessionToken) {
-        this.sessionToken = sessionToken;
-    }
-
-    @Override
-    public void setThreadGroupName(String threadGroupName) {
-        this.threadGroupName = threadGroupName;
-    }
-
-    @Override
-    public void setThreadId(String threadId) {
-        this.threadId = threadId;
-    }
-
-    @Override
-    public void setThreadName(String threadName) {
-        this.threadName = threadName;
-    }
-
-    @Override
     public String toString() {
         return PlainTextMessageCodec.encodeTree(this);
-    }
-
-    public List<Event> getEvents() {
-        return events;
-    }
-
-    public List<Heartbeat> getHeartbeats() {
-        return heartbeats;
-    }
-
-    public List<Metric> getMetrics() {
-        return metrics;
-    }
-
-    public List<Transaction> getTransactions() {
-        return transactions;
     }
 
 }

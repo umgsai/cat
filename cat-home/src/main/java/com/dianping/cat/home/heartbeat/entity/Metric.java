@@ -6,29 +6,38 @@ import static com.dianping.cat.home.heartbeat.Constants.ENTITY_METRIC;
 import com.dianping.cat.home.heartbeat.BaseEntity;
 import com.dianping.cat.home.heartbeat.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 @Accessors(chain = true)
 public class Metric extends BaseEntity<Metric> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String unit = "1";
 
+   @Getter
    @Setter
    private boolean delta = false;
 
+   @Getter
    @Setter
    private int order;
 
+   @Getter
    @Setter
    private String title;
 
+   @Getter
    @Setter
    private String lable = "MB";
 
+   @Getter
    @Setter
    private boolean alert = false;
 
@@ -59,32 +68,14 @@ public class Metric extends BaseEntity<Metric> {
       return false;
    }
 
+   @Tolerate
    public boolean getAlert() {
       return alert;
    }
 
+   @Tolerate
    public boolean getDelta() {
       return delta;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public String getLable() {
-      return lable;
-   }
-
-   public int getOrder() {
-      return order;
-   }
-
-   public String getTitle() {
-      return title;
-   }
-
-   public String getUnit() {
-      return unit;
    }
 
    @Override
@@ -94,14 +85,6 @@ public class Metric extends BaseEntity<Metric> {
       hash = hash * 31 + (id == null ? 0 : id.hashCode());
 
       return hash;
-   }
-
-   public boolean isAlert() {
-      return alert;
-   }
-
-   public boolean isDelta() {
-      return delta;
    }
 
    @Override

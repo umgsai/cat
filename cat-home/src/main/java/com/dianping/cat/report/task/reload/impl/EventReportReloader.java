@@ -39,9 +39,14 @@ import com.dianping.cat.report.ReportManager;
 import com.dianping.cat.report.task.reload.AbstractReportReloader;
 import com.dianping.cat.report.task.reload.ReportReloadEntity;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component("eventReportReloader")
 public class EventReportReloader extends AbstractReportReloader {
 
+	@Setter
+	@Accessors(prefix = "event")
 	@Resource(name = EventAnalyzer.ID + "ReportManager")
 	protected ReportManager<EventReport> eventReportManager;
 
@@ -110,9 +115,5 @@ public class EventReportReloader extends AbstractReportReloader {
 			results.add(entity);
 		}
 		return results;
-	}
-
-	public void setReportManager(ReportManager<EventReport> reportManager) {
-		eventReportManager = reportManager;
 	}
 }

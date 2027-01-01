@@ -28,40 +28,51 @@ import com.dianping.cat.message.encoder.PlainTextMessageTreeEncoder;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.PooledByteBufAllocator;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class DefaultMessageTree implements MessageTree {
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String domain;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String hostName;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String ipAddress;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private Message message;
 
-	@Setter(onMethod_ = @Override)
+	@Setter
 	private String messageId;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String parentMessageId;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String rootMessageId;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String sessionToken;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String threadGroupName;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String threadId;
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private String threadName;
 
 	private MessageIdFactory factory;
@@ -89,62 +100,12 @@ public class DefaultMessageTree implements MessageTree {
 	}
 
 	@Override
-	public String getDomain() {
-		return domain;
-	}
-
-	@Override
-	public String getHostName() {
-		return hostName;
-	}
-
-	@Override
-	public String getIpAddress() {
-		return ipAddress;
-	}
-
-	@Override
-	public Message getMessage() {
-		return message;
-	}
-
-	@Override
 	public String getMessageId() {
 		if (messageId == null) {
 			messageId = factory.getNextId();
 		}
 
 		return messageId;
-	}
-
-	@Override
-	public String getParentMessageId() {
-		return parentMessageId;
-	}
-
-	@Override
-	public String getRootMessageId() {
-		return rootMessageId;
-	}
-
-	@Override
-	public String getSessionToken() {
-		return sessionToken;
-	}
-
-	@Override
-	public String getThreadGroupName() {
-		return threadGroupName;
-	}
-
-	@Override
-	public String getThreadId() {
-		return threadId;
-	}
-
-	@Override
-	public String getThreadName() {
-		return threadName;
 	}
 
 	public void reset() {

@@ -31,6 +31,7 @@ import com.dianping.cat.consumer.event.model.entity.GraphTrend;
 import com.dianping.cat.consumer.event.model.entity.Machine;
 import com.dianping.cat.consumer.event.model.transform.BaseVisitor;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -47,16 +48,13 @@ public class EventTrendGraphBuilder {
 
 		private String name;
 
+		@Getter
 		private Map<String, double[]> datas = new HashMap<String, double[]>();
 
 		public EventReportVisitor(String ip, String type, String name) {
 			this.ip = ip;
 			this.type = type;
 			this.name = name;
-		}
-
-		public Map<String, double[]> getDatas() {
-			return datas;
 		}
 
 		private double[] parseToDouble(String str) {

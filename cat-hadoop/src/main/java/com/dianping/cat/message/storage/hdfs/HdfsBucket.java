@@ -38,6 +38,7 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 import com.dianping.cat.message.tree.MessageId;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -60,6 +61,7 @@ public class HdfsBucket implements Bucket {
 
 	private IndexHelper index = new IndexHelper();
 
+	@Getter
 	private long lastAccessTime;
 
 	@Override
@@ -96,10 +98,6 @@ public class HdfsBucket implements Bucket {
 
 			return block.unpack(id);
 		}
-	}
-
-	public long getLastAccessTime() {
-		return lastAccessTime;
 	}
 
 	public boolean initialize(String domain, String ip, int hour) throws IOException {

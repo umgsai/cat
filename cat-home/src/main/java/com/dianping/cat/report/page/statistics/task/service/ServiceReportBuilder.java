@@ -50,6 +50,7 @@ import com.dianping.cat.report.task.TaskBuilder;
 import com.dianping.cat.report.task.TaskHelper;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -67,6 +68,8 @@ public class ServiceReportBuilder implements TaskBuilder {
 
 	Map<String, Domain> stat = new HashMap<String, Domain>();
 
+	@Setter
+	@Accessors(prefix = "serverFilter")
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
@@ -215,10 +218,6 @@ public class ServiceReportBuilder implements TaskBuilder {
 	private boolean validataService(TypeDetailInfo typeInfo) {
 		return typeInfo.getProjectName().equalsIgnoreCase(ProjectInfo.ALL_SERVER)	|| typeInfo.getProjectName()
 								.equalsIgnoreCase("UnknownProject");
-	}
-
-	public void setConfigManager(ServerFilterConfigManager configManager) {
-		this.serverFilterConfigManager = configManager;
 	}
 
 }

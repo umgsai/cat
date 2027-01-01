@@ -39,9 +39,14 @@ import com.dianping.cat.report.ReportManager;
 import com.dianping.cat.report.task.reload.AbstractReportReloader;
 import com.dianping.cat.report.task.reload.ReportReloadEntity;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component("problemReportReloader")
 public class ProblemReportReloader extends AbstractReportReloader {
 
+	@Setter
+	@Accessors(prefix = "problem")
 	@Resource(name = ProblemAnalyzer.ID + "ReportManager")
 	protected ReportManager<ProblemReport> problemReportManager;
 
@@ -110,9 +115,5 @@ public class ProblemReportReloader extends AbstractReportReloader {
 			results.add(entity);
 		}
 		return results;
-	}
-
-	public void setReportManager(ReportManager<ProblemReport> reportManager) {
-		problemReportManager = reportManager;
 	}
 }

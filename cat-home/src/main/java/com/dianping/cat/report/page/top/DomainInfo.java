@@ -21,11 +21,13 @@ package com.dianping.cat.report.page.top;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class DomainInfo {
 
+	@Getter
 	public Map<String, Metric> metrics = new LinkedHashMap<String, Metric>();
 
 	public Metric getMetric(String key) {
@@ -38,32 +40,19 @@ public class DomainInfo {
 		return m;
 	}
 
-	public Map<String, Metric> getMetrics() {
-		return metrics;
-	}
-
 	public static class Item {
+		@Getter
 		private long count;
 
+		@Getter
 		private double avg;
 
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private long fail;
 
 		private double sum;
-
-		public double getAvg() {
-			return avg;
-		}
-
-		public long getCount() {
-			return count;
-		}
-
-		public long getFail() {
-			return fail;
-		}
 
 		public Item setValue(long count, double sum) {
 			this.count = this.count + count;
@@ -78,6 +67,7 @@ public class DomainInfo {
 
 	public static class Metric {
 
+		@Getter
 		@Setter
 		private int exception;
 
@@ -95,10 +85,6 @@ public class DomainInfo {
 				items.put(key, item);
 			}
 			return item;
-		}
-
-		public int getException() {
-			return exception;
 		}
 
 	}

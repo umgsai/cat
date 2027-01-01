@@ -31,6 +31,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -290,21 +291,15 @@ public class SpringMvcBusinessReportController {
 	}
 
 	public static class RangeOption {
+		@Getter
 		private final String title;
 
+		@Getter
 		private final int duration;
 
 		public RangeOption(String title, int duration) {
 			this.title = title;
 			this.duration = duration;
-		}
-
-		public int getDuration() {
-			return duration;
-		}
-
-		public String getTitle() {
-			return title;
 		}
 	}
 }

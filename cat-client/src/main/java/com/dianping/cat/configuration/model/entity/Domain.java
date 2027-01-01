@@ -6,23 +6,30 @@ import java.util.Map;
 import com.dianping.cat.configuration.model.BaseEntity;
 import com.dianping.cat.configuration.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 @Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
+   @Getter
    @Setter
    private String name;
 
+   @Getter
    @Setter
    private Integer id;
 
+   @Getter
    @Setter
    private String tenantToken;
 
+   @Getter
    @Setter
    private boolean enabled = true;
 
+   @Getter
    private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public Domain() {
@@ -68,24 +75,9 @@ public class Domain extends BaseEntity<Domain> {
       return dynamicAttributes.get(name);
    }
 
-   public Map<String, String> getDynamicAttributes() {
-      return dynamicAttributes;
-   }
-
+   @Tolerate
    public boolean getEnabled() {
       return enabled;
-   }
-
-   public Integer getId() {
-      return id;
-   }
-
-   public String getName() {
-      return name;
-   }
-
-   public String getTenantToken() {
-      return tenantToken;
    }
 
    @Override
@@ -99,10 +91,6 @@ public class Domain extends BaseEntity<Domain> {
       hash = hash * 31 + dynamicAttributes.hashCode();
 
       return hash;
-   }
-
-   public boolean isEnabled() {
-      return enabled;
    }
 
    @Override

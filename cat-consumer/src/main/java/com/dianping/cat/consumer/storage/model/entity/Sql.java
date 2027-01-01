@@ -6,17 +6,21 @@ import static com.dianping.cat.consumer.storage.model.Constants.ENTITY_SQL;
 import com.dianping.cat.consumer.storage.model.BaseEntity;
 import com.dianping.cat.consumer.storage.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Sql extends BaseEntity<Sql> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String statement;
 
+   @Getter
    @Setter
    private int count;
 
@@ -45,18 +49,6 @@ public class Sql extends BaseEntity<Sql> {
       }
 
       return false;
-   }
-
-   public int getCount() {
-      return count;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public String getStatement() {
-      return statement;
    }
 
    @Override

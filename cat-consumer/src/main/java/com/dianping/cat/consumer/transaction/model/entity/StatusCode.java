@@ -6,14 +6,17 @@ import static com.dianping.cat.consumer.transaction.model.Constants.ENTITY_STATU
 import com.dianping.cat.consumer.transaction.model.BaseEntity;
 import com.dianping.cat.consumer.transaction.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class StatusCode extends BaseEntity<StatusCode> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private long count;
 
@@ -42,14 +45,6 @@ public class StatusCode extends BaseEntity<StatusCode> {
       }
 
       return false;
-   }
-
-   public long getCount() {
-      return count;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

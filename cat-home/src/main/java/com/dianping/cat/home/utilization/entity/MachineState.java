@@ -6,23 +6,29 @@ import static com.dianping.cat.home.utilization.Constants.ENTITY_MACHINESTATE;
 import com.dianping.cat.home.utilization.BaseEntity;
 import com.dianping.cat.home.utilization.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class MachineState extends BaseEntity<MachineState> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private long count;
 
+   @Getter
    @Setter
    private double sum;
 
+   @Getter
    @Setter
    private double avg;
 
+   @Getter
    @Setter
    private double avgMax;
 
@@ -51,26 +57,6 @@ public class MachineState extends BaseEntity<MachineState> {
       }
 
       return false;
-   }
-
-   public double getAvg() {
-      return avg;
-   }
-
-   public double getAvgMax() {
-      return avgMax;
-   }
-
-   public long getCount() {
-      return count;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public double getSum() {
-      return sum;
    }
 
    @Override

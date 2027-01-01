@@ -9,14 +9,17 @@ import java.util.Map;
 import com.dianping.cat.alarm.policy.BaseEntity;
 import com.dianping.cat.alarm.policy.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Type extends BaseEntity<Type> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private Map<String, Group> groups = new LinkedHashMap<String, Group>();
 
    public Type() {
@@ -70,14 +73,6 @@ public class Type extends BaseEntity<Type> {
       }
 
       return group;
-   }
-
-   public Map<String, Group> getGroups() {
-      return groups;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

@@ -6,7 +6,10 @@ import java.util.List;
 import com.dianping.cat.home.dependency.format.BaseEntity;
 import com.dianping.cat.home.dependency.format.IVisitor;
 
+import lombok.Getter;
+
 public class TopoGraphFormatConfig extends BaseEntity<TopoGraphFormatConfig> {
+   @Getter
    private List<ProductLine> productLines = new ArrayList<ProductLine>();
 
    public TopoGraphFormatConfig() {
@@ -36,10 +39,6 @@ public class TopoGraphFormatConfig extends BaseEntity<TopoGraphFormatConfig> {
       }
 
       return false;
-   }
-
-   public List<ProductLine> getProductLines() {
-      return productLines;
    }
 
    @Override

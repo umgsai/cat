@@ -26,6 +26,8 @@ import org.springframework.stereotype.Component;
 
 import com.dianping.cat.report.graph.metric.DataExtractor;
 
+import lombok.Getter;
+
 @Component("dataExtractor")
 public class DataExtractorImpl implements DataExtractor {
 
@@ -33,6 +35,7 @@ public class DataExtractorImpl implements DataExtractor {
 
 	private static final int MAX_POINT_NUMBER = 180;
 
+	@Getter
 	private int step;
 
 	@Override
@@ -83,11 +86,6 @@ public class DataExtractorImpl implements DataExtractor {
 			result.put(entry.getKey(), extract(entry.getValue()));
 		}
 		return result;
-	}
-
-	@Override
-	public int getStep() {
-		return step;
 	}
 
 }

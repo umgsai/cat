@@ -11,63 +11,83 @@ import java.util.Map;
 import com.dianping.cat.consumer.heartbeat.model.BaseEntity;
 import com.dianping.cat.consumer.heartbeat.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Period extends BaseEntity<Period> {
+   @Getter
    @Setter
    private int minute;
 
+   @Getter
    @Setter
    private int threadCount;
 
+   @Getter
    @Setter
    private int daemonCount;
 
+   @Getter
    @Setter
    private int totalStartedCount;
 
+   @Getter
    @Setter
    private int catThreadCount;
 
+   @Getter
    @Setter
    private int pigeonThreadCount;
 
+   @Getter
    @Setter
    private int httpThreadCount;
 
+   @Getter
    @Setter
    private long newGcCount;
 
+   @Getter
    @Setter
    private long oldGcCount;
 
+   @Getter
    @Setter
    private long memoryFree;
 
+   @Getter
    @Setter
    private long heapUsage;
 
+   @Getter
    @Setter
    private long noneHeapUsage;
 
+   @Getter
    @Setter
    private double systemLoadAverage;
 
+   @Getter
    @Setter
    private long catMessageProduced;
 
+   @Getter
    @Setter
    private long catMessageOverflow;
 
+   @Getter
    @Setter
    private double catMessageSize;
 
+   @Getter
    private List<Disk> disks = new ArrayList<Disk>();
 
+   @Getter
    private Map<String, Extension> extensions = new LinkedHashMap<String, Extension>();
 
+   @Getter
    private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public Period() {
@@ -142,82 +162,6 @@ public class Period extends BaseEntity<Period> {
 
    public String getDynamicAttribute(String name) {
       return dynamicAttributes.get(name);
-   }
-
-   public Map<String, String> getDynamicAttributes() {
-      return dynamicAttributes;
-   }
-
-   public long getCatMessageOverflow() {
-      return catMessageOverflow;
-   }
-
-   public long getCatMessageProduced() {
-      return catMessageProduced;
-   }
-
-   public double getCatMessageSize() {
-      return catMessageSize;
-   }
-
-   public int getCatThreadCount() {
-      return catThreadCount;
-   }
-
-   public int getDaemonCount() {
-      return daemonCount;
-   }
-
-   public List<Disk> getDisks() {
-      return disks;
-   }
-
-   public Map<String, Extension> getExtensions() {
-      return extensions;
-   }
-
-   public long getHeapUsage() {
-      return heapUsage;
-   }
-
-   public int getHttpThreadCount() {
-      return httpThreadCount;
-   }
-
-   public long getMemoryFree() {
-      return memoryFree;
-   }
-
-   public int getMinute() {
-      return minute;
-   }
-
-   public long getNewGcCount() {
-      return newGcCount;
-   }
-
-   public long getNoneHeapUsage() {
-      return noneHeapUsage;
-   }
-
-   public long getOldGcCount() {
-      return oldGcCount;
-   }
-
-   public int getPigeonThreadCount() {
-      return pigeonThreadCount;
-   }
-
-   public double getSystemLoadAverage() {
-      return systemLoadAverage;
-   }
-
-   public int getThreadCount() {
-      return threadCount;
-   }
-
-   public int getTotalStartedCount() {
-      return totalStartedCount;
    }
 
    @Override

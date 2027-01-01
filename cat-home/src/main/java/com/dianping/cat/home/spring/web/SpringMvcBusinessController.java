@@ -41,6 +41,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 import lombok.AccessLevel;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -50,9 +51,13 @@ public class SpringMvcBusinessController {
 	@Resource
 	private ProjectService projectService;
 
+	@Setter(AccessLevel.PACKAGE)
+	@Accessors(prefix = "business")
 	@Resource
 	private BusinessConfigManager businessConfigManager;
 
+	@Setter(AccessLevel.PACKAGE)
+	@Accessors(prefix = "business")
 	@Resource
 	private BusinessTagConfigManager businessTagConfigManager;
 
@@ -361,14 +366,6 @@ public class SpringMvcBusinessController {
 				.setAlarm(booleanParameter(request, "customConfig.alarm", false))
 				.setPrivilege(booleanParameter(request, "customConfig.privilege", false))
 				.setPattern(parameter(request, "customConfig.pattern", ""));
-	}
-
-	void setConfigManager(BusinessConfigManager configManager) {
-		this.businessConfigManager = configManager;
-	}
-
-	void setTagConfigManager(BusinessTagConfigManager tagConfigManager) {
-		this.businessTagConfigManager = tagConfigManager;
 	}
 
 	private String domain(HttpServletRequest request) {

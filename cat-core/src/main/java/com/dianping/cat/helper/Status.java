@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.helper;
 
+import lombok.Getter;
+
 public enum Status {
 
 	NO_MAP(0),
@@ -34,14 +36,11 @@ public enum Status {
 
 	FAILED(4); // 反混淆失败
 
+	@Getter
 	private int status;
 
 	private Status(int status) {
 		this.status = status;
-	}
-
-	public int getStatus() {
-		return status;
 	}
 
 }

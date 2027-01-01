@@ -11,22 +11,28 @@ import java.util.Set;
 import com.dianping.cat.consumer.matrix.model.BaseEntity;
 import com.dianping.cat.consumer.matrix.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class MatrixReport extends BaseEntity<MatrixReport> {
+   @Getter
    @Setter
    private String domain;
 
+   @Getter
    @Setter
    private java.util.Date startTime;
 
+   @Getter
    @Setter
    private java.util.Date endTime;
 
+   @Getter
    private Set<String> domainNames = new LinkedHashSet<String>();
 
+   @Getter
    private Map<String, Matrix> matrixs = new LinkedHashMap<String, Matrix>();
 
    public MatrixReport() {
@@ -85,26 +91,6 @@ public class MatrixReport extends BaseEntity<MatrixReport> {
       }
 
       return matrix;
-   }
-
-   public String getDomain() {
-      return domain;
-   }
-
-   public Set<String> getDomainNames() {
-      return domainNames;
-   }
-
-   public java.util.Date getEndTime() {
-      return endTime;
-   }
-
-   public Map<String, Matrix> getMatrixs() {
-      return matrixs;
-   }
-
-   public java.util.Date getStartTime() {
-      return startTime;
    }
 
    @Override

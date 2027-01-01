@@ -34,6 +34,7 @@ import com.dianping.cat.consumer.cross.model.entity.Type;
 import com.dianping.cat.consumer.cross.model.transform.BaseVisitor;
 import com.dianping.cat.service.HostinfoService;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
@@ -45,6 +46,7 @@ public class MethodInfo extends BaseVisitor {
 
 	private Map<String, NameDetailInfo> serviceProjectsInfo = new LinkedHashMap<String, NameDetailInfo>();
 
+	@Getter
 	private Map<String, NameDetailInfo> callerProjectsInfo = new LinkedHashMap<String, NameDetailInfo>();
 
 	@Setter
@@ -62,8 +64,10 @@ public class MethodInfo extends BaseVisitor {
 	@Accessors(chain = true)
 	private String remoteIp;
 
+	@Getter
 	private long reportDuration;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String query;
@@ -136,23 +140,11 @@ public class MethodInfo extends BaseVisitor {
 		all.mergeName(name);
 	}
 
-	public Map<String, NameDetailInfo> getCallerProjectsInfo() {
-		return callerProjectsInfo;
-	}
-
 	public Collection<NameDetailInfo> getCallProjectsInfo() {
 		List<NameDetailInfo> values = new ArrayList<NameDetailInfo>(callProjectsInfo.values());
 
 		Collections.sort(values, new NameComparator(callSortBy));
 		return values;
-	}
-
-	public String getQuery() {
-		return query;
-	}
-
-	public long getReportDuration() {
-		return reportDuration;
 	}
 
 	public List<NameDetailInfo> getServiceProjectsInfo() {

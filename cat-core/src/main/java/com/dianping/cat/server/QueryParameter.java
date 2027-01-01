@@ -22,69 +22,55 @@ import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class QueryParameter {
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String category;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String measurement;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String tags;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private MetricType type;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String interval;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private Date start;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private Date end;
 
+	@Getter
 	@Setter
 	private String groupBy;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String fillValue = "0";
-
-	public String getCategory() {
-		return category;
-	}
-
-	public Date getEnd() {
-		return end;
-	}
-
-	public String getFillValue() {
-		return fillValue;
-	}
-
-	public String getGroupBy() {
-		return groupBy;
-	}
-
-	public String getInterval() {
-		return interval;
-	}
-
-	public String getMeasurement() {
-		return measurement;
-	}
 
 	public String getSqlTags() {
 		String tag = "";
@@ -109,17 +95,5 @@ public class QueryParameter {
 		}
 
 		return tags;
-	}
-
-	public Date getStart() {
-		return start;
-	}
-
-	public String getTags() {
-		return tags;
-	}
-
-	public MetricType getType() {
-		return type;
 	}
 }

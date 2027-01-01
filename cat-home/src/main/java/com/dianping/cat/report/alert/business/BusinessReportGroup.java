@@ -26,18 +26,22 @@ import com.dianping.cat.consumer.business.model.entity.BusinessReport;
 import com.dianping.cat.consumer.business.model.entity.Segment;
 import com.dianping.cat.helper.MetricType;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class BusinessReportGroup {
 
+	@Getter
 	@Setter
 	private BusinessReport last;
 
+	@Getter
 	@Setter
 	private BusinessReport current;
 
+	@Getter
 	@Setter
 	private boolean dataReady;
 
@@ -66,18 +70,6 @@ public class BusinessReportGroup {
 		}
 
 		return value;
-	}
-
-	public BusinessReport getCurrent() {
-		return current;
-	}
-
-	public BusinessReport getLast() {
-		return last;
-	}
-
-	public boolean isDataReady() {
-		return dataReady;
 	}
 
 	public double[] mergerArray(double[] from, double[] to) {

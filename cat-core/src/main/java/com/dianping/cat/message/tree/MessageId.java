@@ -20,13 +20,19 @@ package com.dianping.cat.message.tree;
 
 import org.apache.commons.lang3.StringUtils;
 
+import lombok.Getter;
+
 public class MessageId {
+	@Getter
 	private String domain;
 
+	@Getter
 	private String ipAddressInHex;
 
+	@Getter
 	private int hour;
 
+	@Getter
 	private int index;
 
 	public MessageId(String domain, String ipAddressInHex, int hour, int index) {
@@ -105,18 +111,6 @@ public class MessageId {
 		return false;
 	}
 
-	public String getDomain() {
-		return domain;
-	}
-
-	public int getHour() {
-		return hour;
-	}
-
-	public int getIndex() {
-		return index;
-	}
-
 	public String getIpAddress() {
 		StringBuilder sb = new StringBuilder();
 		String local = ipAddressInHex;
@@ -153,10 +147,6 @@ public class MessageId {
 		}
 
 		return sb.toString();
-	}
-
-	public String getIpAddressInHex() {
-		return ipAddressInHex;
 	}
 
 	public int getIpAddressValue() {

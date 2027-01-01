@@ -9,24 +9,31 @@ import java.util.Map;
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Entity extends BaseEntity<Entity> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String type;
 
+   @Getter
    @Setter
    private String status;
 
+   @Getter
    private Map<String, JavaThread> threads = new LinkedHashMap<String, JavaThread>();
 
+   @Getter
    private Map<Integer, Duration> durations = new LinkedHashMap<Integer, Duration>();
 
+   @Getter
    @Setter
    private GraphTrend graphTrend;
 
@@ -107,30 +114,6 @@ public class Entity extends BaseEntity<Entity> {
       }
 
       return thread;
-   }
-
-   public Map<Integer, Duration> getDurations() {
-      return durations;
-   }
-
-   public GraphTrend getGraphTrend() {
-      return graphTrend;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public String getStatus() {
-      return status;
-   }
-
-   public Map<String, JavaThread> getThreads() {
-      return threads;
-   }
-
-   public String getType() {
-      return type;
    }
 
    @Override

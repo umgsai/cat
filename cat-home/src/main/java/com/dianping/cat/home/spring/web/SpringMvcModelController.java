@@ -24,6 +24,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -188,28 +189,19 @@ public class SpringMvcModelController {
 	}
 
 	static class PathParts {
+		@Getter
 		private final String domain;
 
+		@Getter
 		private final ModelPeriod period;
 
+		@Getter
 		private final String report;
 
 		PathParts(String report, String domain, String period) {
 			this.report = report;
 			this.domain = domain;
 			this.period = period == null ? ModelPeriod.CURRENT : ModelPeriod.getByName(period, ModelPeriod.CURRENT);
-		}
-
-		public String getDomain() {
-			return domain;
-		}
-
-		public ModelPeriod getPeriod() {
-			return period;
-		}
-
-		public String getReport() {
-			return report;
 		}
 	}
 }

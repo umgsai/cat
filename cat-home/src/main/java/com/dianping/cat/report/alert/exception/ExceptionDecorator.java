@@ -36,6 +36,8 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -47,12 +49,10 @@ public class ExceptionDecorator extends ProjectDecorator {
 
 	protected DateFormat linkFormat = new SimpleDateFormat("yyyyMMddHH");
 
+	@Setter
+	@Accessors(prefix = "alertSummary")
 	@Resource
 	private AlertSummaryExecutor alertSummaryExecutor;
-
-	public void setExecutor(AlertSummaryExecutor executor) {
-		alertSummaryExecutor = executor;
-	}
 
 	@Override
 	public String generateContent(AlertEntity alert) {

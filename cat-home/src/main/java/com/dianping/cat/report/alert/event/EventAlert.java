@@ -58,6 +58,7 @@ import com.dianping.cat.report.service.ModelService;
 import jakarta.annotation.Resource;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -75,6 +76,8 @@ public class EventAlert implements Task {
 
 	private static final String FAIL_RATIO = "failRatio";
 
+	@Setter
+	@Accessors(prefix = "event")
 	@Resource
 	protected EventRuleConfigManager eventRuleConfigManager;
 
@@ -85,9 +88,13 @@ public class EventAlert implements Task {
 	@Resource(name = "spiAlertManager")
 	protected AlertManager alertManager;
 
+	@Setter
+	@Accessors(prefix = "eventModel")
 	@Resource(name = "eventModelService")
 	private ModelService<EventReport> eventModelService;
 
+	@Setter
+	@Accessors(prefix = "event")
 	@Resource
 	private EventMergeHelper eventMergeHelper;
 
@@ -307,20 +314,8 @@ public class EventAlert implements Task {
 	public void shutdown() {
 	}
 
-	public void setMergeHelper(EventMergeHelper mergeHelper) {
-		eventMergeHelper = mergeHelper;
-	}
-
-	public void setRuleConfigManager(EventRuleConfigManager ruleConfigManager) {
-		eventRuleConfigManager = ruleConfigManager;
-	}
-
 	public void setSendManager(AlertManager sendManager) {
 		alertManager = sendManager;
-	}
-
-	public void setService(ModelService<EventReport> service) {
-		eventModelService = service;
 	}
 
 }

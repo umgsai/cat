@@ -22,12 +22,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 public class Properties {
     public static StringPropertyAccessor forString() {
         return new StringPropertyAccessor();
     }
 
     public static class MapPropertyProvider<T> implements PropertyProvider {
+        @Setter
+        @Accessors(chain = true)
         private String name;
         private Map<String, T> map;
 
@@ -48,11 +53,6 @@ public class Properties {
             }
 
             return value;
-        }
-
-        public MapPropertyProvider<T> setName(String name) {
-            this.name = name;
-            return this;
         }
     }
 
@@ -126,6 +126,8 @@ public class Properties {
     public static class SystemPropertyProvider implements PropertyProvider {
         private boolean properties;
         private boolean env;
+        @Setter
+        @Accessors(chain = true)
         private String name;
 
         public SystemPropertyProvider(boolean properties, boolean env) {
@@ -150,11 +152,6 @@ public class Properties {
             }
 
             return value;
-        }
-
-        public SystemPropertyProvider setName(String name) {
-            this.name = name;
-            return this;
         }
     }
 }

@@ -32,12 +32,14 @@ import com.dianping.cat.Cat;
 import com.dianping.cat.message.spi.MessageTree;
 import com.dianping.cat.statistic.ServerStatisticManager;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class Period {
 	private static final int QUEUE_SIZE = 30000;
 
+	@Getter
 	private long startTime;
 
 	private long endTime;
@@ -158,10 +160,6 @@ public class Period {
 		}
 
 		return analyzers;
-	}
-
-	public long getStartTime() {
-		return startTime;
 	}
 
 	public boolean isIn(long timestamp) {

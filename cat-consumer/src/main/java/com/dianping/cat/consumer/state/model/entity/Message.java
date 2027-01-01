@@ -6,50 +6,65 @@ import static com.dianping.cat.consumer.state.model.Constants.ENTITY_MESSAGE;
 import com.dianping.cat.consumer.state.model.BaseEntity;
 import com.dianping.cat.consumer.state.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Message extends BaseEntity<Message> {
+   @Getter
    @Setter
    private Long id;
 
+   @Getter
    @Setter
    private java.util.Date time;
 
+   @Getter
    @Setter
    private long total;
 
+   @Getter
    @Setter
    private long totalLoss;
 
+   @Getter
    @Setter
    private long dump;
 
+   @Getter
    @Setter
    private long dumpLoss;
 
+   @Getter
    @Setter
    private double size;
 
+   @Getter
    @Setter
    private double delaySum;
 
+   @Getter
    @Setter
    private int delayCount;
 
+   @Getter
    @Setter
    private long pigeonTimeError;
 
+   @Getter
    @Setter
    private long networkTimeError;
 
+   @Getter
    @Setter
    private long blockTotal;
 
+   @Getter
    @Setter
    private long blockLoss;
 
+   @Getter
    @Setter
    private long blockTime;
 
@@ -78,62 +93,6 @@ public class Message extends BaseEntity<Message> {
       }
 
       return false;
-   }
-
-   public long getBlockLoss() {
-      return blockLoss;
-   }
-
-   public long getBlockTime() {
-      return blockTime;
-   }
-
-   public long getBlockTotal() {
-      return blockTotal;
-   }
-
-   public int getDelayCount() {
-      return delayCount;
-   }
-
-   public double getDelaySum() {
-      return delaySum;
-   }
-
-   public long getDump() {
-      return dump;
-   }
-
-   public long getDumpLoss() {
-      return dumpLoss;
-   }
-
-   public Long getId() {
-      return id;
-   }
-
-   public long getNetworkTimeError() {
-      return networkTimeError;
-   }
-
-   public long getPigeonTimeError() {
-      return pigeonTimeError;
-   }
-
-   public double getSize() {
-      return size;
-   }
-
-   public java.util.Date getTime() {
-      return time;
-   }
-
-   public long getTotal() {
-      return total;
-   }
-
-   public long getTotalLoss() {
-      return totalLoss;
    }
 
    @Override

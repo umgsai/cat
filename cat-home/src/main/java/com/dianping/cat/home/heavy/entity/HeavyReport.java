@@ -6,26 +6,33 @@ import static com.dianping.cat.home.heavy.Constants.ENTITY_HEAVY_REPORT;
 import com.dianping.cat.home.heavy.BaseEntity;
 import com.dianping.cat.home.heavy.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class HeavyReport extends BaseEntity<HeavyReport> {
+   @Getter
    @Setter
    private String domain;
 
+   @Getter
    @Setter
    private java.util.Date startTime;
 
+   @Getter
    @Setter
    private java.util.Date endTime;
 
+   @Getter
    @Setter
    private HeavySql heavySql;
 
+   @Getter
    @Setter
    private HeavyCall heavyCall;
 
+   @Getter
    @Setter
    private HeavyCache heavyCache;
 
@@ -54,30 +61,6 @@ public class HeavyReport extends BaseEntity<HeavyReport> {
       }
 
       return false;
-   }
-
-   public String getDomain() {
-      return domain;
-   }
-
-   public java.util.Date getEndTime() {
-      return endTime;
-   }
-
-   public HeavyCache getHeavyCache() {
-      return heavyCache;
-   }
-
-   public HeavyCall getHeavyCall() {
-      return heavyCall;
-   }
-
-   public HeavySql getHeavySql() {
-      return heavySql;
-   }
-
-   public java.util.Date getStartTime() {
-      return startTime;
    }
 
    @Override

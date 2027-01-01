@@ -3,17 +3,21 @@ package com.dianping.cat.home.router.entity;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Server extends BaseEntity<Server> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private int port;
 
+   @Getter
    @Setter
    private double weight = 1d;
 
@@ -47,18 +51,6 @@ public class Server extends BaseEntity<Server> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public int getPort() {
-      return port;
-   }
-
-   public double getWeight() {
-      return weight;
    }
 
    @Override

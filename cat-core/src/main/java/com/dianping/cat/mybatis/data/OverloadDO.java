@@ -3,11 +3,15 @@ package com.dianping.cat.mybatis.data;
 import java.util.Date;
 
 import lombok.Data;
+import lombok.Setter;
+import lombok.experimental.Tolerate;
 
 @Data
 public class OverloadDO {
+	@Setter
 	private Long id;
 
+	@Setter
 	private Long reportId;
 
 	private Integer reportType;
@@ -20,8 +24,10 @@ public class OverloadDO {
 
 	private Date updateTime;
 
+	@Setter
 	private Long maxId;
 
+	@Setter
 	private Long count;
 
 	private Date startTime;
@@ -30,35 +36,23 @@ public class OverloadDO {
 
 	private Integer type;
 
+	@Tolerate
 	public void setCount(Integer count) {
 		this.count = count == null ? null : count.longValue();
 	}
 
-	public void setCount(Long count) {
-		this.count = count;
-	}
-
+	@Tolerate
 	public void setId(Integer id) {
 		this.id = id == null ? null : id.longValue();
 	}
 
-	public void setId(Long id) {
-		this.id = id;
-	}
-
+	@Tolerate
 	public void setMaxId(Integer maxId) {
 		this.maxId = maxId == null ? null : maxId.longValue();
 	}
 
-	public void setMaxId(Long maxId) {
-		this.maxId = maxId;
-	}
-
+	@Tolerate
 	public void setReportId(Integer reportId) {
 		this.reportId = reportId == null ? null : reportId.longValue();
-	}
-
-	public void setReportId(Long reportId) {
-		this.reportId = reportId;
 	}
 }

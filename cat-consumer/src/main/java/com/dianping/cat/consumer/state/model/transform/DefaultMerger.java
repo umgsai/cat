@@ -10,10 +10,13 @@ import com.dianping.cat.consumer.state.model.entity.Message;
 import com.dianping.cat.consumer.state.model.entity.ProcessDomain;
 import com.dianping.cat.consumer.state.model.entity.StateReport;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private StateReport stateReport;
 
    public DefaultMerger() {
@@ -22,10 +25,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(StateReport stateReport) {
       this.stateReport = stateReport;
       objs.push(stateReport);
-   }
-
-   public StateReport getStateReport() {
-      return stateReport;
    }
 
    protected Stack<Object> getObjects() {

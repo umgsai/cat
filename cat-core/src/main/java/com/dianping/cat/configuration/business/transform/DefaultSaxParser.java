@@ -28,6 +28,8 @@ import com.dianping.cat.configuration.business.entity.BusinessItemConfig;
 import com.dianping.cat.configuration.business.entity.BusinessReportConfig;
 import com.dianping.cat.configuration.business.entity.CustomConfig;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -41,6 +43,7 @@ public class DefaultSaxParser extends DefaultHandler {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter(AccessLevel.PRIVATE)
    private IEntity<?> entity;
 
    private StringBuilder text = new StringBuilder();
@@ -171,10 +174,6 @@ public class DefaultSaxParser extends DefaultHandler {
       }
 
       text.setLength(0);
-   }
-
-   private IEntity<?> getEntity() {
-      return entity;
    }
 
    protected String getText() {

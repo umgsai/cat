@@ -6,14 +6,17 @@ import static com.dianping.cat.sample.Constants.ENTITY_DOMAIN;
 import com.dianping.cat.sample.BaseEntity;
 import com.dianping.cat.sample.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Domain extends BaseEntity<Domain> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private Double sample;
 
@@ -42,14 +45,6 @@ public class Domain extends BaseEntity<Domain> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Double getSample() {
-      return sample;
    }
 
    @Override

@@ -18,22 +18,17 @@
  */
 package com.dianping.cat.report.service;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class ModelResponse<M> {
+	@Getter
 	@Setter
 	private Exception exception;
 
+	@Getter
 	@Setter
 	private M model;
-
-	public Exception getException() {
-		return exception;
-	}
-
-	public M getModel() {
-		return model;
-	}
 
 	@Override
 	public String toString() {

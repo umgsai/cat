@@ -18,114 +18,70 @@
  */
 package com.dianping.cat.mvc;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class ApiPayload {
 
+	@Getter
 	@Setter
 	private String ipAddress;
 
+	@Getter
 	@Setter
 	private String messageId;
 
+	@Getter
 	@Setter
 	private boolean waterfall;
 
+	@Getter
 	@Setter
 	private String name;
 
+	@Getter
 	@Setter
 	private String city;
 
+	@Getter
 	@Setter
 	private String channel;
 
+	@Getter
 	@Setter
 	private String threadId;
 
+	@Getter
 	@Setter
 	private String type;
 
+	@Getter
 	@Setter
 	private String metricType;
 
+	@Getter
 	@Setter
 	private String database;
 
+	@Getter
 	@Setter
 	private String province;
 
+	@Getter
 	@Setter
 	private String queryType;
 
+	@Getter
 	@Setter
 	private int min = -1;
 
+	@Getter
 	@Setter
 	private int max = -1;
 
+	@Getter
 	@Setter
 	private String cdn = "ALL";
-
-	public String getCdn() {
-		return cdn;
-	}
-
-	public String getChannel() {
-		return channel;
-	}
-
-	public String getCity() {
-		return city;
-	}
-
-	public String getDatabase() {
-		return database;
-	}
-
-	public String getIpAddress() {
-		return ipAddress;
-	}
-
-	public int getMax() {
-		return max;
-	}
-
-	public String getMessageId() {
-		return messageId;
-	}
-
-	public String getMetricType() {
-		return metricType;
-	}
-
-	public int getMin() {
-		return min;
-	}
-
-	public String getName() {
-		return name;
-	}
-
-	public String getProvince() {
-		return province;
-	}
-
-	public String getQueryType() {
-		return queryType;
-	}
-
-	public String getThreadId() {
-		return threadId;
-	}
-
-	public String getType() {
-		return type;
-	}
-
-	public boolean isWaterfall() {
-		return waterfall;
-	}
 
 	public void setMeticType(String metricType) {
 		setMetricType(metricType);

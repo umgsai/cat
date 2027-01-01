@@ -10,6 +10,8 @@ import com.dianping.cat.component.lifecycle.Initializable;
 import com.dianping.cat.component.lifecycle.Logger;
 import com.dianping.cat.configuration.ConfigureManager;
 
+import lombok.Getter;
+
 // Component
 public class DefaultMessagePipeline extends MessageHandlerAdaptor implements MessagePipeline, Initializable {
 	// Inject
@@ -104,15 +106,11 @@ public class DefaultMessagePipeline extends MessageHandlerAdaptor implements Mes
 	}
 
 	private class Source implements MessageSource {
+		@Getter
 		private Object message;
 
 		public Source(Object message) {
 			this.message = message;
-		}
-
-		@Override
-		public Object getMessage() {
-			return message;
 		}
 
 		@Override

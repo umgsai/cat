@@ -31,6 +31,7 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
@@ -54,6 +55,7 @@ public class TransactionStatisticsComputer extends BaseVisitor {
 
 	private boolean clearAll = false;
 
+	@Getter
 	@Setter
 	private int maxDurationMinute = 1;
 
@@ -104,10 +106,6 @@ public class TransactionStatisticsComputer extends BaseVisitor {
 		}
 
 		return lineValue;
-	}
-
-	public int getMaxDurationMinute() {
-		return maxDurationMinute;
 	}
 
 	public Map<Integer, AllDuration> sortMap(Map<Integer, AllDuration> durations) {

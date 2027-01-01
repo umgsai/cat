@@ -20,21 +20,17 @@ package com.dianping.cat.system.page.login.service;
 
 import com.dianping.cat.system.page.login.spi.ICredential;
 
+import lombok.Getter;
+
 public class Credential implements ICredential {
+	@Getter
 	private String account;
 
+	@Getter
 	private String password;
 
 	public Credential(String account, String password) {
 		this.account = account;
 		this.password = password;
-	}
-
-	public String getAccount() {
-		return account;
-	}
-
-	public String getPassword() {
-		return password;
 	}
 }

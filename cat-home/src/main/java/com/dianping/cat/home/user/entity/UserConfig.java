@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.home.user.BaseEntity;
 import com.dianping.cat.home.user.IVisitor;
 
+import lombok.Getter;
+
 public class UserConfig extends BaseEntity<UserConfig> {
+   @Getter
    private Map<String, User> users = new LinkedHashMap<String, User>();
 
    public UserConfig() {
@@ -40,10 +43,6 @@ public class UserConfig extends BaseEntity<UserConfig> {
 
    public User findUser(String id) {
       return users.get(id);
-   }
-
-   public Map<String, User> getUsers() {
-      return users;
    }
 
    @Override

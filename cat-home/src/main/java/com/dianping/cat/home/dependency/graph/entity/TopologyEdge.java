@@ -6,38 +6,50 @@ import static com.dianping.cat.home.dependency.graph.Constants.ENTITY_TOPOLOGY_E
 import com.dianping.cat.home.dependency.graph.BaseEntity;
 import com.dianping.cat.home.dependency.graph.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 @Accessors(chain = true)
 public class TopologyEdge extends BaseEntity<TopologyEdge> {
+   @Getter
    @Setter
    private String key;
 
+   @Getter
    @Setter
    private String type;
 
+   @Getter
    @Setter
    private String target;
 
+   @Getter
    @Setter
    private boolean opposite;
 
+   @Getter
    @Setter
    private int weight;
 
+   @Getter
    @Setter
    private int status;
 
+   @Getter
    @Setter
    private String des = "";
 
+   @Getter
    @Setter
    private String link = "";
 
+   @Getter
    @Setter
    private String self;
 
+   @Getter
    @Setter
    private boolean dashed = false;
 
@@ -68,44 +80,14 @@ public class TopologyEdge extends BaseEntity<TopologyEdge> {
       return false;
    }
 
+   @Tolerate
    public boolean getDashed() {
       return dashed;
    }
 
-   public String getDes() {
-      return des;
-   }
-
-   public String getKey() {
-      return key;
-   }
-
-   public String getLink() {
-      return link;
-   }
-
+   @Tolerate
    public boolean getOpposite() {
       return opposite;
-   }
-
-   public String getSelf() {
-      return self;
-   }
-
-   public int getStatus() {
-      return status;
-   }
-
-   public String getTarget() {
-      return target;
-   }
-
-   public String getType() {
-      return type;
-   }
-
-   public int getWeight() {
-      return weight;
    }
 
    @Override
@@ -115,14 +97,6 @@ public class TopologyEdge extends BaseEntity<TopologyEdge> {
       hash = hash * 31 + (key == null ? 0 : key.hashCode());
 
       return hash;
-   }
-
-   public boolean isDashed() {
-      return dashed;
-   }
-
-   public boolean isOpposite() {
-      return opposite;
    }
 
    @Override

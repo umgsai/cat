@@ -25,15 +25,18 @@ import java.util.List;
 
 import com.dianping.cat.helper.JsonBuilder;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class PieChart {
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String title;
 
+	@Getter
 	private List<Item> items = new ArrayList<Item>();
 
 	private transient int size = 30;
@@ -60,16 +63,8 @@ public class PieChart {
 		}
 	}
 
-	public List<Item> getItems() {
-		return items;
-	}
-
 	public String getJsonString() {
 		return new JsonBuilder().toJson(this);
-	}
-
-	public String getTitle() {
-		return title;
 	}
 
 	public PieChart setMaxSize(int size) {
@@ -78,28 +73,19 @@ public class PieChart {
 	}
 
 	public static class Item {
+		@Getter
 		@Setter
 		private int id;
 
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private String title;
 
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private double number;
-
-		public int getId() {
-			return id;
-		}
-
-		public double getNumber() {
-			return number;
-		}
-
-		public String getTitle() {
-			return title;
-		}
 
 	}
 

@@ -6,9 +6,13 @@ import java.util.Map;
 import com.dianping.cat.configuration.web.url.BaseEntity;
 import com.dianping.cat.configuration.web.url.IVisitor;
 
+import lombok.Getter;
+
 public class UrlPattern extends BaseEntity<UrlPattern> {
+   @Getter
    private Map<String, PatternItem> patternItems = new LinkedHashMap<String, PatternItem>();
 
+   @Getter
    private Map<Integer, Code> codes = new LinkedHashMap<Integer, Code>();
 
    public UrlPattern() {
@@ -89,14 +93,6 @@ public class UrlPattern extends BaseEntity<UrlPattern> {
       }
 
       return patternItem;
-   }
-
-   public Map<Integer, Code> getCodes() {
-      return codes;
-   }
-
-   public Map<String, PatternItem> getPatternItems() {
-      return patternItems;
    }
 
    @Override

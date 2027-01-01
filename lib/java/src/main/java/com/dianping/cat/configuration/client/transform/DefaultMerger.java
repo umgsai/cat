@@ -6,10 +6,15 @@ import com.dianping.cat.configuration.client.entity.*;
 
 import java.util.Stack;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
+    @Getter(AccessLevel.PROTECTED)
     private Stack<Object> objects = new Stack<Object>();
 
+    @Getter
     private ClientConfig config;
 
     public DefaultMerger() {
@@ -18,14 +23,6 @@ public class DefaultMerger implements IVisitor {
     public DefaultMerger(ClientConfig config) {
         this.config = config;
         objects.push(config);
-    }
-
-    public ClientConfig getConfig() {
-        return config;
-    }
-
-    protected Stack<Object> getObjects() {
-        return objects;
     }
 
     public <T> void merge(IEntity<T> to, IEntity<T> from) {

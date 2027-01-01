@@ -58,6 +58,7 @@ import com.dianping.cat.service.ProjectService;
 import jakarta.annotation.Resource;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -67,6 +68,8 @@ public class HeartbeatAlert implements Task {
 
 	private static final int DATA_ALREADY_MINUTE = 1;
 
+	@Setter
+	@Accessors(prefix = "heartbeat")
 	@Resource
 	protected HeartbeatRuleConfigManager heartbeatRuleConfigManager;
 
@@ -428,10 +431,6 @@ public class HeartbeatAlert implements Task {
 
 	public void setHeartbeatService(ModelService<HeartbeatReport> heartbeatService) {
 		heartbeatModelService = heartbeatService;
-	}
-
-	public void setRuleConfigManager(HeartbeatRuleConfigManager ruleConfigManager) {
-		heartbeatRuleConfigManager = ruleConfigManager;
 	}
 
 	public void setSendManager(AlertManager sendManager) {

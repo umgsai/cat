@@ -3,14 +3,17 @@ package com.dianping.cat.alarm.server.entity;
 import com.dianping.cat.alarm.server.BaseEntity;
 import com.dianping.cat.alarm.server.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class SubCondition extends BaseEntity<SubCondition> {
+   @Getter
    @Setter
    private String type;
 
+   @Getter
    @Setter
    private String value;
 
@@ -40,14 +43,6 @@ public class SubCondition extends BaseEntity<SubCondition> {
       }
 
       return false;
-   }
-
-   public String getType() {
-      return type;
-   }
-
-   public String getValue() {
-      return value;
    }
 
    @Override

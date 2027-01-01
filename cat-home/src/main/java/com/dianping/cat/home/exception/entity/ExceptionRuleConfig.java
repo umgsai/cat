@@ -6,9 +6,13 @@ import java.util.Map;
 import com.dianping.cat.home.exception.BaseEntity;
 import com.dianping.cat.home.exception.IVisitor;
 
+import lombok.Getter;
+
 public class ExceptionRuleConfig extends BaseEntity<ExceptionRuleConfig> {
+   @Getter
    private Map<String, ExceptionLimit> exceptionLimits = new LinkedHashMap<String, ExceptionLimit>();
 
+   @Getter
    private Map<String, ExceptionExclude> exceptionExcludes = new LinkedHashMap<String, ExceptionExclude>();
 
    public ExceptionRuleConfig() {
@@ -89,14 +93,6 @@ public class ExceptionRuleConfig extends BaseEntity<ExceptionRuleConfig> {
       }
 
       return exceptionLimit;
-   }
-
-   public Map<String, ExceptionExclude> getExceptionExcludes() {
-      return exceptionExcludes;
-   }
-
-   public Map<String, ExceptionLimit> getExceptionLimits() {
-      return exceptionLimits;
    }
 
    @Override

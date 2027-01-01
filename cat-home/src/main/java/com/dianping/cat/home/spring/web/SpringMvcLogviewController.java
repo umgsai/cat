@@ -18,22 +18,29 @@ import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 import jakarta.annotation.Resource;
+import lombok.AccessLevel;
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Controller
 public class SpringMvcLogviewController {
+	@Setter(AccessLevel.PACKAGE)
+	@Accessors(prefix = "server")
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
 	@Resource
 	private JsonBuilder jsonBuilder;
 
+	@Setter(AccessLevel.PACKAGE)
+	@Accessors(prefix = "logviewModel")
 	@Resource(name = "logviewModelService")
 	private ModelService<String> logviewModelService;
 
@@ -156,14 +163,6 @@ public class SpringMvcLogviewController {
 
 	private String view(boolean showHeader) {
 		return showHeader ? "/jsp/spring/report/logview/logview.jsp" : "/jsp/spring/report/logview/logviewFragment.jsp";
-	}
-
-	void setConfigManager(ServerConfigManager configManager) {
-		serverConfigManager = configManager;
-	}
-
-	void setService(ModelService<String> service) {
-		logviewModelService = service;
 	}
 
 	private String rewriteVueLogViewLinks(HttpServletRequest request, String logView) {

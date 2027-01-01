@@ -35,6 +35,7 @@ import com.dianping.cat.message.context.MetricContextHelper;
 import com.dianping.cat.message.context.TraceContextHelper;
 import com.dianping.cat.message.internal.NullMessage;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -341,6 +342,7 @@ public class Cat {
 
 		public static final String ROOT_ID = "x-cat-root-id";
 
+		@Getter
 		private String title;
 
 		private Map<String, String> properties = new HashMap<>();
@@ -369,10 +371,6 @@ public class Cat {
 			for (Map.Entry<String, String> e : properties.entrySet()) {
 				consumer.accept(e.getKey(), e.getValue());
 			}
-		}
-
-		public String getTitle() {
-			return title;
 		}
 	}
 }

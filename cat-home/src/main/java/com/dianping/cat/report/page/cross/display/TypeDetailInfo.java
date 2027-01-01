@@ -20,37 +20,47 @@ package com.dianping.cat.report.page.cross.display;
 
 import com.dianping.cat.consumer.cross.model.entity.Type;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class TypeDetailInfo {
 
+	@Getter
 	@Setter
 	private double avg;
 
+	@Getter
 	@Setter
 	private long failureCount;
 
+	@Getter
 	@Setter
 	private double failurePercent;
 
+	@Getter
 	@Setter
 	private String projectName;
 
 	private long seconds;
 
+	@Getter
 	@Setter
 	private double sum;
 
+	@Getter
 	@Setter
 	private long totalCount;
 
+	@Getter
 	private double tps;
 
+	@Getter
 	@Setter
 	private String type;
 
+	@Getter
 	@Setter
 	private String ip;
 
@@ -61,42 +71,6 @@ public class TypeDetailInfo {
 	public TypeDetailInfo(long seconds, String projectName) {
 		this.seconds = seconds;
 		this.projectName = projectName;
-	}
-
-	public double getAvg() {
-		return avg;
-	}
-
-	public long getFailureCount() {
-		return failureCount;
-	}
-
-	public double getFailurePercent() {
-		return failurePercent;
-	}
-
-	public String getIp() {
-		return ip;
-	}
-
-	public String getProjectName() {
-		return projectName;
-	}
-
-	public double getSum() {
-		return sum;
-	}
-
-	public long getTotalCount() {
-		return totalCount;
-	}
-
-	public double getTps() {
-		return tps;
-	}
-
-	public String getType() {
-		return type;
 	}
 
 	public TypeDetailInfo mergeType(Type type) {

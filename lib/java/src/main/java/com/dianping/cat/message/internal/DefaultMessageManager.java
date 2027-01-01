@@ -34,14 +34,19 @@ import com.dianping.cat.message.spi.internal.DefaultMessageTree;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public class DefaultMessageManager implements MessageManager {
     private long throttleTimes;
+    @Getter
     private String domain;
     private String hostName;
     private String ip;
     private boolean firstMessage = true;
     private static final int SIZE = 2000;
     private static final long HOUR = 3600 * 1000L;
+    @Getter
     private ClientConfigService configService = DefaultClientConfigService.getInstance();
     private TcpSocketSender sender = TcpSocketSender.getInstance();
     private MessageIdFactory factory = MessageIdFactory.getInstance();
@@ -93,10 +98,6 @@ public class DefaultMessageManager implements MessageManager {
         }
     }
 
-    public ClientConfigService getConfigService() {
-        return configService;
-    }
-
     public Context getContext() {
         Context ctx = context.get();
 
@@ -108,11 +109,6 @@ public class DefaultMessageManager implements MessageManager {
             context.set(ctx);
             return ctx;
         }
-    }
-
-    @Override
-    public String getDomain() {
-        return domain;
     }
 
     public String getMetricType() {
@@ -250,9 +246,13 @@ public class DefaultMessageManager implements MessageManager {
     public class Context {
         private MessageTree tree;
         private Stack<Transaction> stack;
+        @Getter
         private int length;
+        @Getter
+        @Setter
         private boolean traceMode;
         private long totalDurationInMicros;
+        @Getter
         private Set<Throwable> knownExceptions;
 
         public Context(String domain, String hostName, String ipAddress) {
@@ -380,18 +380,6 @@ public class DefaultMessageManager implements MessageManager {
             return false;
         }
 
-        public Set<Throwable> getKnownExceptions() {
-            return knownExceptions;
-        }
-
-        public int getLength() {
-            return length;
-        }
-
-        public boolean isTraceMode() {
-            return traceMode;
-        }
-
         public boolean notExsitCause(Throwable e) {
             if (knownExceptions == null) {
                 knownExceptions = new HashSet<Throwable>();
@@ -445,10 +433,6 @@ public class DefaultMessageManager implements MessageManager {
             } else {
                 tree.setHitSample(false);
             }
-        }
-
-        public void setTraceMode(boolean traceMode) {
-            this.traceMode = traceMode;
         }
 
         public void start(Transaction transaction, boolean forked) {

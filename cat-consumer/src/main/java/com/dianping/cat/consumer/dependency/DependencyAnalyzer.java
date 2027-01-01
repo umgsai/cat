@@ -44,11 +44,16 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import lombok.Getter;
+import lombok.experimental.Accessors;
+
 @Component(ContainerMessageAnalyzerFactory.ANALYZER_BEAN_PREFIX + DependencyAnalyzer.ID)
 @Scope("prototype")
 public class DependencyAnalyzer extends AbstractMessageAnalyzer<DependencyReport> {
 	public static final String ID = "dependency";
 
+	@Getter
+	@Accessors(prefix = "dependency")
 	@Resource(name = DependencyAnalyzer.ID + "ReportManager")
 	private ReportManager<DependencyReport> dependencyReportManager;
 
@@ -79,11 +84,6 @@ public class DependencyAnalyzer extends AbstractMessageAnalyzer<DependencyReport
 	@Override
 	public DependencyReport getReport(String domain) {
 		return dependencyReportManager.getHourlyReport(getStartTime(), domain, false);
-	}
-
-	@Override
-	public ReportManager<DependencyReport> getReportManager() {
-		return dependencyReportManager;
 	}
 
 	private boolean isCache(String type) {

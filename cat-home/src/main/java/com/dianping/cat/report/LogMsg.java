@@ -23,6 +23,7 @@ import java.util.List;
 
 import com.google.gson.annotations.SerializedName;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class LogMsg implements Comparable<LogMsg> {
@@ -30,12 +31,15 @@ public class LogMsg implements Comparable<LogMsg> {
 	@SerializedName("MAX_ID_COUNT")
 	private final int maxIdCount = 60;
 
+	@Getter
 	@Setter
 	private String msg;
 
+	@Getter
 	@Setter
 	private int count;
 
+	@Getter
 	@Setter
 	private List<Integer> ids = new ArrayList<Integer>();
 
@@ -52,18 +56,6 @@ public class LogMsg implements Comparable<LogMsg> {
 	@Override
 	public int compareTo(LogMsg o) {
 		return o.getCount() - count;
-	}
-
-	public int getCount() {
-		return count;
-	}
-
-	public List<Integer> getIds() {
-		return ids;
-	}
-
-	public String getMsg() {
-		return msg;
 	}
 
 }

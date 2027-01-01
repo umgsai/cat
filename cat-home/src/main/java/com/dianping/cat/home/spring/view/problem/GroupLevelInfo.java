@@ -15,7 +15,10 @@ import com.dianping.cat.consumer.problem.model.entity.Segment;
 import com.dianping.cat.helper.SortHelper;
 import com.dianping.cat.report.view.ProblemReportHelper;
 
+import lombok.Getter;
+
 public class GroupLevelInfo {
+	@Getter
 	private List<String> datas = new ArrayList<String>();
 
 	private String date;
@@ -85,10 +88,6 @@ public class GroupLevelInfo {
 		}
 	}
 
-	public List<String> getDatas() {
-		return datas;
-	}
-
 	public List<String> getGroups() {
 		return SortHelper.sortDomain(groupStatistics.keySet());
 	}
@@ -130,6 +129,7 @@ public class GroupLevelInfo {
 	}
 
 	public static class GroupStatistics {
+		@Getter
 		private Map<Integer, TreeSet<String>> statistics = new LinkedHashMap<Integer, TreeSet<String>>();
 
 		public GroupStatistics(int lastMinute) {
@@ -151,10 +151,6 @@ public class GroupLevelInfo {
 				statistics.put(key, result);
 			}
 			return result;
-		}
-
-		public Map<Integer, TreeSet<String>> getStatistics() {
-			return statistics;
 		}
 
 		public TreeSet<String> getTag(int minutes) {

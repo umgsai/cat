@@ -57,21 +57,30 @@ import com.dianping.cat.report.service.ModelService;
 import com.dianping.cat.service.ProjectService;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
 public class TopologyGraphManager {
 
+	@Setter
+	@Accessors(prefix = "dependencyModel")
 	@Resource(name = "dependencyModelService")
 	private ModelService<DependencyReport> dependencyModelService;
 
+	@Setter
+	@Accessors(prefix = "dependency")
 	@Resource
 	private DependencyItemBuilder dependencyItemBuilder;
 
+	@Setter
+	@Accessors(prefix = "topoGraphFormat")
 	@Resource
 	private TopoGraphFormatConfigManager topoGraphFormatConfigManager;
 
+	@Setter
+	@Accessors(prefix = "serverConfig")
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
@@ -332,22 +341,6 @@ public class TopologyGraphManager {
 		@Override
 		public void shutdown() {
 		}
-	}
-
-	public void setConfigManager(TopoGraphFormatConfigManager configManager) {
-		topoGraphFormatConfigManager = configManager;
-	}
-
-	public void setItemBuilder(DependencyItemBuilder itemBuilder) {
-		dependencyItemBuilder = itemBuilder;
-	}
-
-	public void setManager(ServerConfigManager manager) {
-		serverConfigManager = manager;
-	}
-
-	public void setService(ModelService<DependencyReport> service) {
-		dependencyModelService = service;
 	}
 
 	public void setTopologyGraphDao(TopologyGraphRepository topologyGraphDao) {

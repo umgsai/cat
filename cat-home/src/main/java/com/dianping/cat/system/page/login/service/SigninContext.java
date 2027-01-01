@@ -23,21 +23,17 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.dianping.cat.system.page.login.spi.IContext;
 
+import lombok.Getter;
+
 public class SigninContext implements IContext {
+	@Getter
 	private HttpServletRequest request;
 
+	@Getter
 	private HttpServletResponse response;
 
 	public SigninContext(HttpServletRequest request, HttpServletResponse response) {
 		this.request = request;
 		this.response = response;
-	}
-
-	public HttpServletRequest getRequest() {
-		return request;
-	}
-
-	public HttpServletResponse getResponse() {
-		return response;
 	}
 }

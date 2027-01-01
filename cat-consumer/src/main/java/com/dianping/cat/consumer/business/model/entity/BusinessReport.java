@@ -9,20 +9,25 @@ import java.util.Map;
 import com.dianping.cat.consumer.business.model.BaseEntity;
 import com.dianping.cat.consumer.business.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class BusinessReport extends BaseEntity<BusinessReport> {
+   @Getter
    @Setter
    private String domain;
 
+   @Getter
    @Setter
    private java.util.Date startTime;
 
+   @Getter
    @Setter
    private java.util.Date endTime;
 
+   @Getter
    private Map<String, BusinessItem> businessItems = new LinkedHashMap<String, BusinessItem>();
 
    public BusinessReport() {
@@ -76,22 +81,6 @@ public class BusinessReport extends BaseEntity<BusinessReport> {
       }
 
       return businessItem;
-   }
-
-   public Map<String, BusinessItem> getBusinessItems() {
-      return businessItems;
-   }
-
-   public String getDomain() {
-      return domain;
-   }
-
-   public java.util.Date getEndTime() {
-      return endTime;
-   }
-
-   public java.util.Date getStartTime() {
-      return startTime;
    }
 
    @Override

@@ -9,19 +9,24 @@ import java.util.Map;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Extension extends BaseEntity<Extension> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String description;
 
+   @Getter
    private Map<String, ExtensionDetail> details = new LinkedHashMap<String, ExtensionDetail>();
 
+   @Getter
    private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public Extension() {
@@ -79,22 +84,6 @@ public class Extension extends BaseEntity<Extension> {
 
    public String getDynamicAttribute(String name) {
       return dynamicAttributes.get(name);
-   }
-
-   public Map<String, String> getDynamicAttributes() {
-      return dynamicAttributes;
-   }
-
-   public String getDescription() {
-      return description;
-   }
-
-   public Map<String, ExtensionDetail> getDetails() {
-      return details;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

@@ -9,20 +9,25 @@ import java.util.Map;
 import com.dianping.cat.consumer.top.model.BaseEntity;
 import com.dianping.cat.consumer.top.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class TopReport extends BaseEntity<TopReport> {
+   @Getter
    @Setter
    private String domain;
 
+   @Getter
    @Setter
    private java.util.Date startTime;
 
+   @Getter
    @Setter
    private java.util.Date endTime;
 
+   @Getter
    private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
    public TopReport() {
@@ -76,22 +81,6 @@ public class TopReport extends BaseEntity<TopReport> {
       }
 
       return domain;
-   }
-
-   public String getDomain() {
-      return domain;
-   }
-
-   public Map<String, Domain> getDomains() {
-      return domains;
-   }
-
-   public java.util.Date getEndTime() {
-      return endTime;
-   }
-
-   public java.util.Date getStartTime() {
-      return startTime;
    }
 
    @Override

@@ -47,6 +47,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -67,6 +68,8 @@ public class AlertManager {
 	@Resource
 	protected AlertService alertService;
 
+	@Setter
+	@Accessors(prefix = "alert")
 	@Resource
 	private AlertPolicyManager alertPolicyManager;
 
@@ -78,6 +81,8 @@ public class AlertManager {
 	@Resource
 	private ContactorManager contactorManager;
 
+	@Setter
+	@Accessors(prefix = "server")
 	@Resource
 	private ServerConfigManager serverConfigManager;
 
@@ -148,14 +153,6 @@ public class AlertManager {
 			}
 		}
 		return false;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		serverConfigManager = configManager;
-	}
-
-	public void setPolicyManager(AlertPolicyManager policyManager) {
-		alertPolicyManager = policyManager;
 	}
 
 	public void setSplitterManager(SpliterManager splitterManager) {

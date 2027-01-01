@@ -33,13 +33,17 @@ import com.dianping.cat.message.Transaction;
 import com.dianping.cat.report.server.RemoteServersManager;
 import jakarta.annotation.Resource;
 
+import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public abstract class BaseCompositeModelService<T> extends ModelServiceWithCalSupport
 						implements ModelService<T> {
 
+	@Setter
+	@Accessors(prefix = "server")
 	@Resource(name = "serverConfigManager")
 	protected ServerConfigManager serverConfigManager;
 
@@ -51,6 +55,7 @@ public abstract class BaseCompositeModelService<T> extends ModelServiceWithCalSu
 
 	private List<ModelService<T>> allServices = new ArrayList<ModelService<T>>();
 
+	@Getter
 	private String name;
 
 	private volatile boolean initialized;
@@ -60,11 +65,6 @@ public abstract class BaseCompositeModelService<T> extends ModelServiceWithCalSu
 	}
 
 	protected abstract BaseRemoteModelService<T> createRemoteService();
-
-	@Override
-	public String getName() {
-		return name;
-	}
 
 	private void ensureInitialized() {
 		if (!initialized) {
@@ -230,10 +230,6 @@ public abstract class BaseCompositeModelService<T> extends ModelServiceWithCalSu
 		sb.append(']');
 
 		return sb.toString();
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		serverConfigManager = configManager;
 	}
 
 	public void setServerManager(RemoteServersManager serverManager) {

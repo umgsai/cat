@@ -31,6 +31,7 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.consumer.transaction.model.transform.BaseVisitor;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -50,16 +51,13 @@ public class TransactionTrendGraphBuilder {
 
 		private String name;
 
+		@Getter
 		private Map<String, double[]> datas = new HashMap<String, double[]>();
 
 		public TransactionReportVisitor(String ip, String type, String name) {
 			this.ip = ip;
 			this.type = type;
 			this.name = name;
-		}
-
-		public Map<String, double[]> getDatas() {
-			return datas;
 		}
 
 		private double[] parseToDouble(String str) {

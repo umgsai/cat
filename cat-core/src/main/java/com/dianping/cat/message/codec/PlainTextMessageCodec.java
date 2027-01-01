@@ -50,6 +50,7 @@ import com.dianping.cat.message.spi.MessageTree;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.UnpooledByteBufAllocator;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
@@ -566,22 +567,16 @@ public class PlainTextMessageCodec implements MessageCodec {
 	}
 
 	public static class Context {
+		@Getter
 		@Setter
 		@Accessors(chain = true)
 		private ByteBuf buffer;
 
+		@Getter
 		private char[] data;
 
 		public Context() {
 			data = new char[1024 * 1024];
-		}
-
-		public ByteBuf getBuffer() {
-			return buffer;
-		}
-
-		public char[] getData() {
-			return data;
 		}
 	}
 

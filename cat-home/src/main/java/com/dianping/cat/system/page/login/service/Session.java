@@ -20,15 +20,14 @@ package com.dianping.cat.system.page.login.service;
 
 import com.dianping.cat.system.page.login.spi.ISession;
 
+import lombok.Getter;
+
 public class Session implements ISession {
 
+	@Getter
 	private LoginMember member;
 
 	public Session(LoginMember member) {
 		this.member = member;
-	}
-
-	public LoginMember getMember() {
-		return this.member;
 	}
 }

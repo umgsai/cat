@@ -6,14 +6,17 @@ import java.util.List;
 import com.dianping.cat.home.storage.BaseEntity;
 import com.dianping.cat.home.storage.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Link extends BaseEntity<Link> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String url;
 
+   @Getter
    private List<String> pars = new ArrayList<String>();
 
    public Link() {
@@ -47,14 +50,6 @@ public class Link extends BaseEntity<Link> {
       }
 
       return false;
-   }
-
-   public List<String> getPars() {
-      return pars;
-   }
-
-   public String getUrl() {
-      return url;
    }
 
    @Override

@@ -9,60 +9,79 @@ import java.util.Map;
 import com.dianping.cat.consumer.state.model.BaseEntity;
 import com.dianping.cat.consumer.state.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Machine extends BaseEntity<Machine> {
+   @Getter
    @Setter
    private String ip;
 
+   @Getter
    private Map<String, ProcessDomain> processDomains = new LinkedHashMap<String, ProcessDomain>();
 
+   @Getter
    private Map<Long, Message> messages = new LinkedHashMap<Long, Message>();
 
+   @Getter
    @Setter
    private long total;
 
+   @Getter
    @Setter
    private long totalLoss;
 
+   @Getter
    @Setter
    private double maxTps;
 
+   @Getter
    @Setter
    private double avgTps;
 
+   @Getter
    @Setter
    private long blockTotal;
 
+   @Getter
    @Setter
    private long blockLoss;
 
+   @Getter
    @Setter
    private long blockTime;
 
+   @Getter
    @Setter
    private long pigeonTimeError;
 
+   @Getter
    @Setter
    private long networkTimeError;
 
+   @Getter
    @Setter
    private long dump;
 
+   @Getter
    @Setter
    private long dumpLoss;
 
+   @Getter
    @Setter
    private double size;
 
+   @Getter
    @Setter
    private double delaySum;
 
+   @Getter
    @Setter
    private double delayAvg;
 
+   @Getter
    @Setter
    private int delayCount;
 
@@ -143,78 +162,6 @@ public class Machine extends BaseEntity<Machine> {
       }
 
       return processDomain;
-   }
-
-   public double getAvgTps() {
-      return avgTps;
-   }
-
-   public long getBlockLoss() {
-      return blockLoss;
-   }
-
-   public long getBlockTime() {
-      return blockTime;
-   }
-
-   public long getBlockTotal() {
-      return blockTotal;
-   }
-
-   public double getDelayAvg() {
-      return delayAvg;
-   }
-
-   public int getDelayCount() {
-      return delayCount;
-   }
-
-   public double getDelaySum() {
-      return delaySum;
-   }
-
-   public long getDump() {
-      return dump;
-   }
-
-   public long getDumpLoss() {
-      return dumpLoss;
-   }
-
-   public String getIp() {
-      return ip;
-   }
-
-   public double getMaxTps() {
-      return maxTps;
-   }
-
-   public Map<Long, Message> getMessages() {
-      return messages;
-   }
-
-   public long getNetworkTimeError() {
-      return networkTimeError;
-   }
-
-   public long getPigeonTimeError() {
-      return pigeonTimeError;
-   }
-
-   public Map<String, ProcessDomain> getProcessDomains() {
-      return processDomains;
-   }
-
-   public double getSize() {
-      return size;
-   }
-
-   public long getTotal() {
-      return total;
-   }
-
-   public long getTotalLoss() {
-      return totalLoss;
    }
 
    @Override

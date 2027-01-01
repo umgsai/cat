@@ -11,10 +11,13 @@ import com.dianping.cat.home.heavy.entity.HeavySql;
 import com.dianping.cat.home.heavy.entity.Service;
 import com.dianping.cat.home.heavy.entity.Url;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private HeavyReport heavyReport;
 
    public DefaultMerger() {
@@ -23,10 +26,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(HeavyReport heavyReport) {
       this.heavyReport = heavyReport;
       objs.push(heavyReport);
-   }
-
-   public HeavyReport getHeavyReport() {
-      return heavyReport;
    }
 
    protected Stack<Object> getObjects() {

@@ -6,9 +6,13 @@ import java.util.Map;
 import com.dianping.cat.home.heavy.BaseEntity;
 import com.dianping.cat.home.heavy.IVisitor;
 
+import lombok.Getter;
+
 public class HeavyCache extends BaseEntity<HeavyCache> {
+   @Getter
    private Map<String, Url> urls = new LinkedHashMap<String, Url>();
 
+   @Getter
    private Map<String, Service> services = new LinkedHashMap<String, Service>();
 
    public HeavyCache() {
@@ -89,14 +93,6 @@ public class HeavyCache extends BaseEntity<HeavyCache> {
       }
 
       return url;
-   }
-
-   public Map<String, Service> getServices() {
-      return services;
-   }
-
-   public Map<String, Url> getUrls() {
-      return urls;
    }
 
    @Override

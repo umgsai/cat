@@ -28,8 +28,11 @@ import com.dianping.cat.consumer.event.model.entity.Machine;
 import com.dianping.cat.consumer.event.model.entity.Range;
 import com.dianping.cat.consumer.event.model.transform.BaseVisitor;
 
+import lombok.Getter;
+
 public class AllMachineMerger extends BaseVisitor {
 
+	@Getter
 	public EventReport report;
 
 	public String currentType = null;
@@ -39,10 +42,6 @@ public class AllMachineMerger extends BaseVisitor {
 	public Integer currentRange;
 
 	public EventReportMerger merger = new EventReportMerger(new EventReport());
-
-	public EventReport getReport() {
-		return report;
-	}
 
 	@Override
 	public void visitEventReport(EventReport eventReport) {

@@ -9,14 +9,17 @@ import java.util.Map;
 import com.dianping.cat.home.graph.BaseEntity;
 import com.dianping.cat.home.graph.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Graph extends BaseEntity<Graph> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private Map<String, Item> items = new LinkedHashMap<String, Item>();
 
    public Graph() {
@@ -53,14 +56,6 @@ public class Graph extends BaseEntity<Graph> {
 
    public Item findItem(String id) {
       return items.get(id);
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Map<String, Item> getItems() {
-      return items;
    }
 
    @Override

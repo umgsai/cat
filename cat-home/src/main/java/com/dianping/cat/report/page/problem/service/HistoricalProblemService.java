@@ -28,11 +28,14 @@ import com.dianping.cat.report.service.ModelRequest;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 
 @Component("problem-historical")
 public class HistoricalProblemService extends BaseHistoricalModelService<ProblemReport> {
 
+	@Getter(AccessLevel.PRIVATE)
 	@Setter
 	@Resource
 	private ProblemReportService reportService;
@@ -56,10 +59,6 @@ public class HistoricalProblemService extends BaseHistoricalModelService<Problem
 
 		return reportService == null ? new ProblemReport(domain)
 		      : reportService.queryReport(domain, new Date(timestamp), new Date(timestamp + TimeHelper.ONE_HOUR));
-	}
-
-	private ProblemReportService getReportService() {
-		return reportService;
 	}
 
 }

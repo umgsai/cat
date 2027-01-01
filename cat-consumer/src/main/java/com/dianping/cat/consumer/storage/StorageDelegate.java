@@ -35,6 +35,7 @@ import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -44,9 +45,13 @@ public class StorageDelegate implements ReportDelegate<StorageReport> {
 	@Resource
 	private TaskManager taskManager;
 
+	@Setter
+	@Accessors(prefix = "serverFilter")
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
+	@Setter
+	@Accessors(prefix = "storage")
 	@Resource
 	private StorageReportUpdater storageReportUpdater;
 
@@ -124,14 +129,6 @@ public class StorageDelegate implements ReportDelegate<StorageReport> {
 	@Override
 	public StorageReport parseXml(String xml) throws Exception {
 		return DefaultSaxParser.parse(xml);
-	}
-
-	public void setConfigManager(ServerFilterConfigManager configManager) {
-		serverFilterConfigManager = configManager;
-	}
-
-	public void setReportUpdater(StorageReportUpdater reportUpdater) {
-		storageReportUpdater = reportUpdater;
 	}
 
 }

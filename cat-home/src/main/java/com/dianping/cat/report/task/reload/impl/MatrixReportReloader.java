@@ -39,9 +39,14 @@ import com.dianping.cat.report.ReportManager;
 import com.dianping.cat.report.task.reload.AbstractReportReloader;
 import com.dianping.cat.report.task.reload.ReportReloadEntity;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component("matrixReportReloader")
 public class MatrixReportReloader extends AbstractReportReloader {
 
+	@Setter
+	@Accessors(prefix = "matrix")
 	@Resource(name = MatrixAnalyzer.ID + "ReportManager")
 	protected ReportManager<MatrixReport> matrixReportManager;
 
@@ -110,9 +115,5 @@ public class MatrixReportReloader extends AbstractReportReloader {
 			results.add(entity);
 		}
 		return results;
-	}
-
-	public void setReportManager(ReportManager<MatrixReport> reportManager) {
-		matrixReportManager = reportManager;
 	}
 }

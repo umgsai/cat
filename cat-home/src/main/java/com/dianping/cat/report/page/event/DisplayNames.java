@@ -30,11 +30,13 @@ import com.dianping.cat.consumer.event.model.entity.EventName;
 import com.dianping.cat.consumer.event.model.entity.EventReport;
 import com.dianping.cat.consumer.event.model.entity.EventType;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class DisplayNames {
 
+	@Getter
 	private List<EventNameModel> results = new ArrayList<EventNameModel>();
 
 	public DisplayNames display(String sorted, String type, String ip, EventReport report) {
@@ -63,10 +65,6 @@ public class DisplayNames {
 		}
 		results.add(0, new EventNameModel("TOTAL", all));
 		return this;
-	}
-
-	public List<EventNameModel> getResults() {
-		return results;
 	}
 
 	public void mergeName(EventName old, EventName other) {
@@ -113,17 +111,15 @@ public class DisplayNames {
 	}
 
 	public static class EventNameModel {
+		@Getter
 		private EventName detail;
 
+		@Getter
 		private String type;
 
 		public EventNameModel(String str, EventName detail) {
 			type = str;
 			this.detail = detail;
-		}
-
-		public EventName getDetail() {
-			return detail;
 		}
 
 		public String getName() {
@@ -135,10 +131,6 @@ public class DisplayNames {
 				log.warn("EventNameModel.getName failed.", e);
 				return id;
 			}
-		}
-
-		public String getType() {
-			return type;
 		}
 	}
 

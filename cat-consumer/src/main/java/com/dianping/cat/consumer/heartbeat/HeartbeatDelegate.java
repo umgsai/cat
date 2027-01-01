@@ -35,6 +35,7 @@ import com.dianping.cat.task.TaskManager;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 
 @Component("heartbeatDelegate")
 public class HeartbeatDelegate implements ReportDelegate<HeartbeatReport> {
@@ -43,6 +44,8 @@ public class HeartbeatDelegate implements ReportDelegate<HeartbeatReport> {
 	@Resource
 	private TaskManager taskManager;
 
+	@Setter
+	@Accessors(prefix = "serverFilter")
 	@Resource
 	private ServerFilterConfigManager serverFilterConfigManager;
 
@@ -106,9 +109,5 @@ public class HeartbeatDelegate implements ReportDelegate<HeartbeatReport> {
 	@Override
 	public HeartbeatReport parseXml(String xml) throws Exception {
 		return DefaultSaxParser.parse(xml);
-	}
-
-	public void setConfigManager(ServerFilterConfigManager manager) {
-		serverFilterConfigManager = manager;
 	}
 }

@@ -39,9 +39,14 @@ import com.dianping.cat.report.ReportManager;
 import com.dianping.cat.report.task.reload.AbstractReportReloader;
 import com.dianping.cat.report.task.reload.ReportReloadEntity;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component("heartbeatReportReloader")
 public class HeartbeatReportReloader extends AbstractReportReloader {
 
+	@Setter
+	@Accessors(prefix = "heartbeat")
 	@Resource(name = HeartbeatAnalyzer.ID + "ReportManager")
 	protected ReportManager<HeartbeatReport> heartbeatReportManager;
 
@@ -110,9 +115,5 @@ public class HeartbeatReportReloader extends AbstractReportReloader {
 			results.add(entity);
 		}
 		return results;
-	}
-
-	public void setReportManager(ReportManager<HeartbeatReport> reportManager) {
-		heartbeatReportManager = reportManager;
 	}
 }

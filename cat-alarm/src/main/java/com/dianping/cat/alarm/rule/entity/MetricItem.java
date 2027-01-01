@@ -3,23 +3,29 @@ package com.dianping.cat.alarm.rule.entity;
 import com.dianping.cat.alarm.rule.BaseEntity;
 import com.dianping.cat.alarm.rule.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class MetricItem extends BaseEntity<MetricItem> {
+   @Getter
    @Setter
    private Boolean monitorCount;
 
+   @Getter
    @Setter
    private Boolean monitorSum;
 
+   @Getter
    @Setter
    private Boolean monitorAvg;
 
+   @Getter
    @Setter
    private String metricItemText;
 
+   @Getter
    @Setter
    private String productText;
 
@@ -61,26 +67,6 @@ public class MetricItem extends BaseEntity<MetricItem> {
       }
 
       return false;
-   }
-
-   public String getMetricItemText() {
-      return metricItemText;
-   }
-
-   public Boolean getMonitorAvg() {
-      return monitorAvg;
-   }
-
-   public Boolean getMonitorCount() {
-      return monitorCount;
-   }
-
-   public Boolean getMonitorSum() {
-      return monitorSum;
-   }
-
-   public String getProductText() {
-      return productText;
    }
 
    @Override

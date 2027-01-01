@@ -6,17 +6,21 @@ import java.util.Map;
 import com.dianping.cat.home.alert.summary.BaseEntity;
 import com.dianping.cat.home.alert.summary.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class AlertSummary extends BaseEntity<AlertSummary> {
+   @Getter
    @Setter
    private java.util.Date alertDate;
 
+   @Getter
    @Setter
    private String domain;
 
+   @Getter
    private Map<String, Category> categories = new LinkedHashMap<String, Category>();
 
    public AlertSummary() {
@@ -75,18 +79,6 @@ public class AlertSummary extends BaseEntity<AlertSummary> {
       }
 
       return category;
-   }
-
-   public java.util.Date getAlertDate() {
-      return alertDate;
-   }
-
-   public Map<String, Category> getCategories() {
-      return categories;
-   }
-
-   public String getDomain() {
-      return domain;
    }
 
    @Override

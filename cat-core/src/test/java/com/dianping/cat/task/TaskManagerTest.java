@@ -31,6 +31,8 @@ import org.junit.Test;
 import com.dianping.cat.mybatis.TaskRepository;
 import com.dianping.cat.task.TaskManager.TaskPolicy;
 
+import lombok.Getter;
+
 public class TaskManagerTest {
 	private static final long HOUR = 60 * 60 * 1000L;
 
@@ -74,6 +76,7 @@ public class TaskManagerTest {
 	}
 
 	public static class MockTaskManager extends TaskManager {
+		@Getter
 		private Map<Integer, Set<String>> results = new HashMap<Integer, Set<String>>();
 
 		private SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm");
@@ -92,10 +95,6 @@ public class TaskManagerTest {
 			}
 
 			lists.add(sdf.format(period));
-		}
-
-		public Map<Integer, Set<String>> getResults() {
-			return results;
 		}
 
 	}

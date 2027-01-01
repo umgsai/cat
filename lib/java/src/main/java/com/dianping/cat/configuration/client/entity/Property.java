@@ -4,11 +4,17 @@ import com.dianping.cat.configuration.client.BaseEntity;
 import com.dianping.cat.configuration.client.IVisitor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class Property extends BaseEntity<Property> {
+    @Setter
+    @Accessors(chain = true)
     private String name;
+    @Setter
+    @Accessors(chain = true)
     private String text;
 
     public Property() {
@@ -24,16 +30,6 @@ public class Property extends BaseEntity<Property> {
         if (other.getName() != null) {
             name = other.getName();
         }
-    }
-
-    public Property setName(String name) {
-        this.name = name;
-        return this;
-    }
-
-    public Property setText(String text) {
-        this.text = text;
-        return this;
     }
 
 }

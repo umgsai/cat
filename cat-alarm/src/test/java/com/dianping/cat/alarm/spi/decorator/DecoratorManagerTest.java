@@ -34,9 +34,12 @@ import org.junit.Test;
 import com.dianping.cat.alarm.spi.AlertEntity;
 import com.dianping.cat.alarm.spi.AlertType;
 
+import lombok.Getter;
+
 public class DecoratorManagerTest {
 
 	private static class FakeDecorator extends Decorator {
+		@Getter
 		private final String id;
 
 		FakeDecorator(String id) {
@@ -46,11 +49,6 @@ public class DecoratorManagerTest {
 		@Override
 		public String generateTitle(AlertEntity alert) {
 			return "T:" + alert.getMetric();
-		}
-
-		@Override
-		public String getId() {
-			return id;
 		}
 	}
 

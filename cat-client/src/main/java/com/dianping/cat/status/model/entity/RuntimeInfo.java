@@ -3,26 +3,33 @@ package com.dianping.cat.status.model.entity;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class RuntimeInfo extends BaseEntity<RuntimeInfo> {
+   @Getter
    @Setter
    private long startTime;
 
+   @Getter
    @Setter
    private long upTime;
 
+   @Getter
    @Setter
    private String javaVersion;
 
+   @Getter
    @Setter
    private String userName;
 
+   @Getter
    @Setter
    private String userDir;
 
+   @Getter
    @Setter
    private String javaClasspath;
 
@@ -68,30 +75,6 @@ public class RuntimeInfo extends BaseEntity<RuntimeInfo> {
       }
 
       return false;
-   }
-
-   public String getJavaClasspath() {
-      return javaClasspath;
-   }
-
-   public String getJavaVersion() {
-      return javaVersion;
-   }
-
-   public long getStartTime() {
-      return startTime;
-   }
-
-   public long getUpTime() {
-      return upTime;
-   }
-
-   public String getUserDir() {
-      return userDir;
-   }
-
-   public String getUserName() {
-      return userName;
    }
 
    @Override

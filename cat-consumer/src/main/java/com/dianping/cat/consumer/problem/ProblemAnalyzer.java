@@ -36,6 +36,9 @@ import jakarta.annotation.Resource;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -44,9 +47,14 @@ import lombok.extern.slf4j.Slf4j;
 public class ProblemAnalyzer extends AbstractMessageAnalyzer<ProblemReport> {
 	public static final String ID = "problem";
 
+	@Getter
+	@Setter
+	@Accessors(prefix = "problem")
 	@Resource(name = ProblemAnalyzer.ID + "ReportManager")
 	private ReportManager<ProblemReport> problemReportManager;
 
+	@Setter
+	@Accessors(prefix = "problem")
 	@Resource
 	private List<ProblemHandler> problemHandlers;
 
@@ -68,11 +76,6 @@ public class ProblemAnalyzer extends AbstractMessageAnalyzer<ProblemReport> {
 	@Override
 	public ProblemReport getReport(String domain) {
 		return problemReportManager.getHourlyReport(getStartTime(), domain, false);
-	}
-
-	@Override
-	public ReportManager<ProblemReport> getReportManager() {
-		return problemReportManager;
 	}
 
 	private void ensureInitialized() {
@@ -112,14 +115,6 @@ public class ProblemAnalyzer extends AbstractMessageAnalyzer<ProblemReport> {
 		for (ProblemHandler handler : problemHandlers) {
 			handler.handle(machine, tree);
 		}
-	}
-
-	public void setHandlers(List<ProblemHandler> handlers) {
-		problemHandlers = handlers;
-	}
-
-	public void setReportManager(ReportManager<ProblemReport> reportManager) {
-		problemReportManager = reportManager;
 	}
 
 	@Override

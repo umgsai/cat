@@ -24,17 +24,25 @@ import com.dianping.cat.message.Transaction;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.Resource;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public abstract class BaseHistoricalModelService<T> extends ModelServiceWithCalSupport
 						implements ModelService<T> {
 
+	@Setter
+	@Accessors(prefix = "server")
 	@Resource(name = "serverConfigManager")
 	protected ServerConfigManager serverConfigManager;
 
+	@Getter(AccessLevel.PROTECTED)
 	private boolean localMode = true;
 
+	@Getter
 	private String name;
 
 	private volatile boolean initialized;
@@ -44,11 +52,6 @@ public abstract class BaseHistoricalModelService<T> extends ModelServiceWithCalS
 	}
 
 	protected abstract T buildModel(ModelRequest request) throws Exception;
-
-	@Override
-	public String getName() {
-		return name;
-	}
 
 	private void ensureInitialized() {
 		if (!initialized) {
@@ -99,14 +102,6 @@ public abstract class BaseHistoricalModelService<T> extends ModelServiceWithCalS
 		ensureInitialized();
 
 		return request.getPeriod().isHistorical();
-	}
-
-	protected boolean isLocalMode() {
-		return localMode;
-	}
-
-	public void setConfigManager(ServerConfigManager configManager) {
-		serverConfigManager = configManager;
 	}
 
 	@Override

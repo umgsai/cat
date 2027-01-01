@@ -41,7 +41,9 @@ import org.apache.commons.collections.CollectionUtils;
 import org.springframework.context.annotation.Scope;
 import org.springframework.stereotype.Component;
 
+import lombok.Getter;
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -51,6 +53,9 @@ public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
 
 	public static final String ID = "event";
 
+	@Getter
+	@Setter
+	@Accessors(prefix = "event")
 	@Resource(name = EventAnalyzer.ID + "ReportManager")
 	private ReportManager<EventReport> eventReportManager;
 
@@ -192,15 +197,6 @@ public class EventAnalyzer extends AbstractMessageAnalyzer<EventReport> {
 		} else {
 			return status;
 		}
-	}
-
-	@Override
-	public ReportManager<EventReport> getReportManager() {
-		return eventReportManager;
-	}
-
-	public void setReportManager(ReportManager<EventReport> reportManager) {
-		eventReportManager = reportManager;
 	}
 
 	@Override

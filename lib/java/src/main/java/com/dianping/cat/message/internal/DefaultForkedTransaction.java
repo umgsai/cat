@@ -29,10 +29,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import lombok.Getter;
+import lombok.Setter;
+
 public class DefaultForkedTransaction extends AbstractMessage implements ForkedTransaction {
     private String rootMessageId;
     private String parentMessageId;
+    @Getter
+    @Setter
     private String messageId;
+    @Setter
     private long durationInMicros;
     private List<Message> children;
     private AtomicBoolean joined = new AtomicBoolean();
@@ -134,11 +140,6 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
     }
 
     @Override
-    public String getMessageId() {
-        return messageId;
-    }
-
-    @Override
     public long getRawDurationInMicros() {
         return durationInMicros;
     }
@@ -169,10 +170,6 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
         }
     }
 
-    public void setDurationInMicros(long duration) {
-        durationInMicros = duration;
-    }
-
     @Override
     public void setDurationInMillis(long duration) {
         durationInMicros = duration;
@@ -181,10 +178,5 @@ public class DefaultForkedTransaction extends AbstractMessage implements ForkedT
     @Override
     public void setDurationStart(long durationStart) {
         throw new UnsupportedOperationException();
-    }
-
-    @Override
-    public void setMessageId(String messageId) {
-        this.messageId = messageId;
     }
 }

@@ -37,6 +37,7 @@ import org.springframework.stereotype.Component;
 
 import java.util.List;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -45,6 +46,7 @@ import lombok.extern.slf4j.Slf4j;
 public class BusinessAnalyzer extends AbstractMessageAnalyzer<BusinessReport> {
 	public static final String ID = "business";
 
+	@Getter
 	@Resource(name = BusinessAnalyzer.ID + "ReportManager")
 	private ReportManager<BusinessReport> reportManager;
 
@@ -64,11 +66,6 @@ public class BusinessAnalyzer extends AbstractMessageAnalyzer<BusinessReport> {
 	public BusinessReport getReport(String domain) {
 		long period = getStartTime();
 		return reportManager.getHourlyReport(period, domain, false);
-	}
-
-	@Override
-	public ReportManager<BusinessReport> getReportManager() {
-		return reportManager;
 	}
 
 	@Override

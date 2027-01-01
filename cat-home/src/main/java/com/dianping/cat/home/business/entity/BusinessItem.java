@@ -3,14 +3,17 @@ package com.dianping.cat.home.business.entity;
 import com.dianping.cat.home.business.BaseEntity;
 import com.dianping.cat.home.business.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class BusinessItem extends BaseEntity<BusinessItem> {
+   @Getter
    @Setter
    private String domain;
 
+   @Getter
    @Setter
    private String itemId;
 
@@ -40,14 +43,6 @@ public class BusinessItem extends BaseEntity<BusinessItem> {
       }
 
       return false;
-   }
-
-   public String getDomain() {
-      return domain;
-   }
-
-   public String getItemId() {
-      return itemId;
    }
 
    @Override

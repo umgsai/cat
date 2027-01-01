@@ -24,6 +24,8 @@ import com.dianping.cat.system.page.router.config.RouterConfigHandler;
 import com.dianping.cat.system.page.router.config.RouterConfigManager;
 import com.dianping.cat.system.page.router.service.CachedRouterConfigService;
 
+import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -153,14 +155,11 @@ public class SpringMvcRouterControllerTest {
 	private static class StubRouterConfigHandler extends RouterConfigHandler {
 		private final boolean result;
 
+		@Getter(AccessLevel.PACKAGE)
 		private Date period;
 
 		StubRouterConfigHandler(boolean result) {
 			this.result = result;
-		}
-
-		Date getPeriod() {
-			return period;
 		}
 
 		@Override

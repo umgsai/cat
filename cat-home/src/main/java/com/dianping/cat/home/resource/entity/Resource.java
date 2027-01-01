@@ -3,17 +3,21 @@ package com.dianping.cat.home.resource.entity;
 import com.dianping.cat.home.resource.BaseEntity;
 import com.dianping.cat.home.resource.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Resource extends BaseEntity<Resource> {
+   @Getter
    @Setter
    private String path;
 
+   @Getter
    @Setter
    private String op;
 
+   @Getter
    @Setter
    private int role;
 
@@ -47,18 +51,6 @@ public class Resource extends BaseEntity<Resource> {
       }
 
       return false;
-   }
-
-   public String getOp() {
-      return op;
-   }
-
-   public String getPath() {
-      return path;
-   }
-
-   public int getRole() {
-      return role;
    }
 
    @Override

@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.report.page.metric;
 
+import lombok.Getter;
+
 public enum Range {
 	ONE("1小时", 1),
 
@@ -35,8 +37,10 @@ public enum Range {
 
 	TWO_DAY("48小时", 48),;
 
+	@Getter
 	private String title;
 
+	@Getter
 	private int duration;
 
 	private Range(String title, int duration) {
@@ -51,13 +55,5 @@ public enum Range {
 			}
 		}
 		return defaultRange;
-	}
-
-	public int getDuration() {
-		return duration;
-	}
-
-	public String getTitle() {
-		return title;
 	}
 }

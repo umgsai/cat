@@ -9,10 +9,13 @@ import com.dianping.cat.home.storage.entity.Storage;
 import com.dianping.cat.home.storage.entity.StorageGroup;
 import com.dianping.cat.home.storage.entity.StorageGroupConfig;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private StorageGroupConfig storageGroupConfig;
 
    public DefaultMerger() {
@@ -21,10 +24,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(StorageGroupConfig storageGroupConfig) {
       this.storageGroupConfig = storageGroupConfig;
       objs.push(storageGroupConfig);
-   }
-
-   public StorageGroupConfig getStorageGroupConfig() {
-      return storageGroupConfig;
    }
 
    protected Stack<Object> getObjects() {

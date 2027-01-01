@@ -21,22 +21,18 @@ package com.dianping.cat.report.page;
 import java.util.List;
 import java.util.Map;
 
+import lombok.Getter;
+
 public class DataSequence<T> {
 
+	@Getter
 	protected int duration;
 
+	@Getter
 	protected Map<Integer, List<T>> records;
 
 	public DataSequence(int duration, Map<Integer, List<T>> records) {
 		this.duration = duration;
 		this.records = records;
-	}
-
-	public int getDuration() {
-		return duration;
-	}
-
-	public Map<Integer, List<T>> getRecords() {
-		return records;
 	}
 }

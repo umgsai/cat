@@ -20,36 +20,46 @@ package com.dianping.cat.report.page.cross.display;
 
 import com.dianping.cat.consumer.cross.model.entity.Name;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class NameDetailInfo {
 
+	@Getter
 	@Setter
 	private String type;
 
+	@Getter
 	@Setter
 	private double avg;
 
+	@Getter
 	@Setter
 	private long failureCount;
 
+	@Getter
 	@Setter
 	private double failurePercent;
 
+	@Getter
 	@Setter
 	private String id;
 
+	@Getter
 	@Setter
 	private String ip;
 
 	private long seconds;
 
+	@Getter
 	@Setter
 	private double sum;
 
+	@Getter
 	@Setter
 	private long totalCount;
 
+	@Getter
 	private double tps;
 
 	public NameDetailInfo(long seconds, String id, String ip, String type) {
@@ -57,42 +67,6 @@ public class NameDetailInfo {
 		this.id = id;
 		this.ip = ip;
 		this.type = type;
-	}
-
-	public double getAvg() {
-		return avg;
-	}
-
-	public long getFailureCount() {
-		return failureCount;
-	}
-
-	public double getFailurePercent() {
-		return failurePercent;
-	}
-
-	public String getId() {
-		return id;
-	}
-
-	public String getIp() {
-		return ip;
-	}
-
-	public double getSum() {
-		return sum;
-	}
-
-	public long getTotalCount() {
-		return totalCount;
-	}
-
-	public double getTps() {
-		return tps;
-	}
-
-	public String getType() {
-		return type;
 	}
 
 	public void mergeName(Name name) {

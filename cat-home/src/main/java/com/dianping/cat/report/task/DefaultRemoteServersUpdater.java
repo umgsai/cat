@@ -43,12 +43,17 @@ import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component("remoteServersUpdater")
 public class DefaultRemoteServersUpdater implements ServersUpdater {
 
+	@Setter
+	@Accessors(prefix = "stateModel")
 	@Resource(name = "stateModelService")
 	private ModelService<StateReport> stateModelService;
 
@@ -95,23 +100,16 @@ public class DefaultRemoteServersUpdater implements ServersUpdater {
 		}
 	}
 
-	public void setService(ModelService<StateReport> service) {
-		stateModelService = service;
-	}
-
 	public void setLocalService(LocalModelService<StateReport> localService) {
 		localStateService = localService;
 	}
 
 	public static class StateReportVisitor extends BaseVisitor {
 
+		@Getter
 		private Map<String, Set<String>> servers = new ConcurrentHashMap<String, Set<String>>();
 
 		private String ip;
-
-		public Map<String, Set<String>> getServers() {
-			return servers;
-		}
 
 		@Override
 		public void visitMachine(Machine machine) {

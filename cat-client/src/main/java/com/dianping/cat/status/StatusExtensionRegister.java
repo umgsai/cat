@@ -21,17 +21,16 @@ package com.dianping.cat.status;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.Getter;
+
 public class StatusExtensionRegister {
 
+	@Getter
 	public static StatusExtensionRegister instance = new StatusExtensionRegister();
 
 	private List<StatusExtension> extensions = new ArrayList<StatusExtension>();
 
 	private StatusExtensionRegister() {
-	}
-
-	public static StatusExtensionRegister getInstance() {
-		return instance;
 	}
 
 	public List<StatusExtension> getStatusExtension() {

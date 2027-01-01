@@ -19,11 +19,15 @@ import java.util.Stack;
 
 import com.dianping.cat.log.CatLogger;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+
 public class DefaultSaxParser extends DefaultHandler {
     private DefaultLinker linker = new DefaultLinker(true);
     private DefaultSaxMaker maker = new DefaultSaxMaker();
     private Stack<String> tags = new Stack<String>();
     private Stack<Object> objects = new Stack<Object>();
+    @Getter(AccessLevel.PRIVATE)
     private IEntity<?> entity;
     private StringBuilder text = new StringBuilder();
 
@@ -118,10 +122,6 @@ public class DefaultSaxParser extends DefaultHandler {
         }
 
         text.setLength(0);
-    }
-
-    private IEntity<?> getEntity() {
-        return entity;
     }
 
     protected String getText() {

@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.message.storage.internals;
 
+import lombok.Getter;
+
 public enum CompressTye {
 
 	GZIP("gzip"),
@@ -26,6 +28,7 @@ public enum CompressTye {
 
 	SNAPPY("snappy");
 
+	@Getter
 	private String name;
 
 	private CompressTye(String name) {
@@ -39,10 +42,6 @@ public enum CompressTye {
 			}
 		}
 		return GZIP;
-	}
-
-	public String getName() {
-		return name;
 	}
 
 }

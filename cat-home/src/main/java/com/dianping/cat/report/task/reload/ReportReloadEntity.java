@@ -20,27 +20,22 @@ package com.dianping.cat.report.task.reload;
 
 import com.dianping.cat.mybatis.data.HourlyReportDO;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class ReportReloadEntity {
 
+	@Getter
 	@Setter
 	private HourlyReportDO report;
 
+	@Getter
 	@Setter
 	private byte[] reportContent;
 
 	public ReportReloadEntity(HourlyReportDO report, byte[] reportContent) {
 		this.report = report;
 		this.reportContent = reportContent;
-	}
-
-	public HourlyReportDO getReport() {
-		return report;
-	}
-
-	public byte[] getReportContent() {
-		return reportContent;
 	}
 
 }

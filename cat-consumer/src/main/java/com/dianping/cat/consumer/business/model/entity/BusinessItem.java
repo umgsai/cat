@@ -9,17 +9,21 @@ import java.util.Map;
 import com.dianping.cat.consumer.business.model.BaseEntity;
 import com.dianping.cat.consumer.business.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class BusinessItem extends BaseEntity<BusinessItem> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String type;
 
+   @Getter
    private Map<Integer, Segment> segments = new LinkedHashMap<Integer, Segment>();
 
    public BusinessItem() {
@@ -73,18 +77,6 @@ public class BusinessItem extends BaseEntity<BusinessItem> {
       }
 
       return segment;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Map<Integer, Segment> getSegments() {
-      return segments;
-   }
-
-   public String getType() {
-      return type;
    }
 
    @Override

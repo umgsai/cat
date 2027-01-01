@@ -6,16 +6,20 @@ import java.util.Map;
 import com.dianping.cat.configuration.business.BaseEntity;
 import com.dianping.cat.configuration.business.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class BusinessReportConfig extends BaseEntity<BusinessReportConfig> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private Map<String, BusinessItemConfig> businessItemConfigs = new LinkedHashMap<String, BusinessItemConfig>();
 
+   @Getter
    private Map<String, CustomConfig> customConfigs = new LinkedHashMap<String, CustomConfig>();
 
    public BusinessReportConfig() {
@@ -66,18 +70,6 @@ public class BusinessReportConfig extends BaseEntity<BusinessReportConfig> {
 
    public CustomConfig findCustomConfig(String id) {
       return customConfigs.get(id);
-   }
-
-   public Map<String, BusinessItemConfig> getBusinessItemConfigs() {
-      return businessItemConfigs;
-   }
-
-   public Map<String, CustomConfig> getCustomConfigs() {
-      return customConfigs;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

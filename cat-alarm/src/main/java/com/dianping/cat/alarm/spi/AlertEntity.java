@@ -22,11 +22,14 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 public class AlertEntity {
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private Date date;
@@ -35,16 +38,22 @@ public class AlertEntity {
 	@Accessors(chain = true)
 	private String type;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String group;
 
+	@Getter
+	@Setter
+	@Accessors(chain = true)
 	private AlertLevel level;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String metric;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private String content;
@@ -56,6 +65,7 @@ public class AlertEntity {
 	@Setter
 	private String contactGroup;
 
+	@Getter
 	@Setter
 	@Accessors(chain = true)
 	private Map<String, Object> paras = new HashMap<String, Object>();
@@ -84,14 +94,6 @@ public class AlertEntity {
 		}
 	}
 
-	public String getContent() {
-		return content;
-	}
-
-	public Date getDate() {
-		return date;
-	}
-
 	public String getDomain() {
 		if (domain != null) {
 			return domain;
@@ -100,33 +102,18 @@ public class AlertEntity {
 		}
 	}
 
-	public String getGroup() {
-		return group;
-	}
-
 	public String getKey() {
 		return level + ":" + type + ":" + group + ":" + metric;
 	}
 
-	public AlertLevel getLevel() {
-		return level;
-	}
-
+	@Tolerate
 	public AlertEntity setLevel(String level) {
 		this.level = AlertLevel.findByName(level);
 		return this;
 	}
 
-	public String getMetric() {
-		return metric;
-	}
-
 	public Object getPara(String key) {
 		return paras.get(key);
-	}
-
-	public Map<String, Object> getParas() {
-		return paras;
 	}
 
 	public AlertType getType() {
@@ -140,11 +127,6 @@ public class AlertEntity {
 		result = prime * result + ((group == null) ? 0 : group.hashCode());
 		result = prime * result + ((metric == null) ? 0 : metric.hashCode());
 		return result;
-	}
-
-	public AlertEntity setLevel(AlertLevel level) {
-		this.level = level;
-		return this;
 	}
 
 	@Override

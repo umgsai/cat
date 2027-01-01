@@ -6,14 +6,17 @@ import static com.dianping.cat.consumer.top.model.Constants.ENTITY_MACHINE;
 import com.dianping.cat.consumer.top.model.BaseEntity;
 import com.dianping.cat.consumer.top.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Machine extends BaseEntity<Machine> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private int count;
 
@@ -42,14 +45,6 @@ public class Machine extends BaseEntity<Machine> {
       }
 
       return false;
-   }
-
-   public int getCount() {
-      return count;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

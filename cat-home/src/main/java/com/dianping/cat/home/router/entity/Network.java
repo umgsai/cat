@@ -6,10 +6,12 @@ import static com.dianping.cat.home.router.Constants.ENTITY_NETWORK;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Network extends BaseEntity<Network> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
@@ -39,10 +41,6 @@ public class Network extends BaseEntity<Network> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

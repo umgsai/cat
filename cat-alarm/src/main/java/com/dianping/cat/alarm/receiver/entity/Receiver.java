@@ -9,23 +9,30 @@ import java.util.List;
 import com.dianping.cat.alarm.receiver.BaseEntity;
 import com.dianping.cat.alarm.receiver.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Receiver extends BaseEntity<Receiver> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private Boolean enable;
 
+   @Getter
    private List<String> emails = new ArrayList<String>();
 
+   @Getter
    private List<String> dxs = new ArrayList<String>();
 
+   @Getter
    private List<String> phones = new ArrayList<String>();
 
+   @Getter
    private List<String> weixins = new ArrayList<String>();
 
    public Receiver() {
@@ -73,30 +80,6 @@ public class Receiver extends BaseEntity<Receiver> {
       }
 
       return false;
-   }
-
-   public List<String> getDxs() {
-      return dxs;
-   }
-
-   public List<String> getEmails() {
-      return emails;
-   }
-
-   public Boolean getEnable() {
-      return enable;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public List<String> getPhones() {
-      return phones;
-   }
-
-   public List<String> getWeixins() {
-      return weixins;
    }
 
    @Override

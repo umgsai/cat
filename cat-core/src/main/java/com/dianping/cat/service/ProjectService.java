@@ -32,6 +32,7 @@ import java.util.*;
 import java.util.Map.Entry;
 import java.util.concurrent.ConcurrentHashMap;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -320,6 +321,7 @@ public class ProjectService {
 
 	public static class Department {
 
+		@Getter
 		private Map<String, ProjectLine> projectLines = new TreeMap<String, ProjectLine>();
 
 		public ProjectLine findOrCreateProjectLine(String projectLine) {
@@ -332,21 +334,14 @@ public class ProjectService {
 			}
 			return line;
 		}
-
-		public Map<String, ProjectLine> getProjectLines() {
-			return projectLines;
-		}
 	}
 
 	public static class ProjectLine {
+		@Getter
 		private List<String> lineDomains = new ArrayList<String>();
 
 		public void addDomain(String name) {
 			lineDomains.add(name);
-		}
-
-		public List<String> getLineDomains() {
-			return lineDomains;
 		}
 	}
 

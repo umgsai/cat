@@ -21,6 +21,7 @@ package com.dianping.cat.config;
 import java.util.ArrayList;
 import java.util.List;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public enum Level {
@@ -31,9 +32,11 @@ public enum Level {
 
 	private static List<String> levels;
 
+	@Getter
 	@Setter
 	private int code;
 
+	@Getter
 	@Setter
 	private String name;
 
@@ -69,14 +72,6 @@ public enum Level {
 			}
 		}
 		return levels;
-	}
-
-	public int getCode() {
-		return code;
-	}
-
-	public String getName() {
-		return name;
 	}
 
 }

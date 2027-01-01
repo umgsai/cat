@@ -35,18 +35,22 @@ import com.dianping.cat.consumer.transaction.model.entity.TransactionName;
 import com.dianping.cat.consumer.transaction.model.entity.TransactionType;
 import com.dianping.cat.helper.JsonBuilder;
 
+import lombok.Getter;
 import lombok.Setter;
 
 public class CacheReport {
 
 	private static final String ALL = "ALL";
 
+	@Getter
 	@Setter
 	private String domain;
 
+	@Getter
 	@Setter
 	private java.util.Date endTime;
 
+	@Getter
 	@Setter
 	private Set<String> ips = new LinkedHashSet<String>();
 
@@ -55,11 +59,13 @@ public class CacheReport {
 	@Setter
 	private String sortBy;
 
+	@Getter
 	@Setter
 	private java.util.Date startTime;
 
 	private Map<String, CacheTypeItem> typeItems = new HashMap<String, CacheTypeItem>();
 
+	@Getter
 	private Set<String> methods = new LinkedHashSet<String>();
 
 	public void addNewNameItem(TransactionName transactionName, EventName eventName) {
@@ -106,30 +112,10 @@ public class CacheReport {
 		return input.substring(0, 1).toUpperCase() + input.substring(1);
 	}
 
-	public String getDomain() {
-		return domain;
-	}
-
-	public java.util.Date getEndTime() {
-		return endTime;
-	}
-
-	public Set<String> getIps() {
-		return ips;
-	}
-
-	public Set<String> getMethods() {
-		return methods;
-	}
-
 	public List<CacheNameItem> getNameItems() {
 		List<CacheNameItem> result = new ArrayList<CacheNameItem>(nameItems.values());
 		Collections.sort(result, new CacheNameItemCompator(sortBy));
 		return result;
-	}
-
-	public java.util.Date getStartTime() {
-		return startTime;
 	}
 
 	public List<CacheTypeItem> getTypeItems() {
@@ -143,17 +129,22 @@ public class CacheReport {
 	}
 
 	public static class CacheNameItem {
+		@Getter
 		@Setter
 		private double hited = 1;
 
+		@Getter
 		@Setter
 		private long missed;
 
+		@Getter
 		private Map<String, Long> methodCounts = new HashMap<String, Long>();
 
+		@Getter
 		@Setter
 		private TransactionName name;
 
+		@Getter
 		private String category;
 
 		public void add(TransactionName transactionName, EventName eventName, String method) {
@@ -174,14 +165,6 @@ public class CacheReport {
 			}
 		}
 
-		public String getCategory() {
-			return category;
-		}
-
-		public double getHited() {
-			return hited;
-		}
-
 		private Long getMethodCount(String field) {
 			Long value = methodCounts.get(field);
 
@@ -191,18 +174,6 @@ public class CacheReport {
 				methodCounts.put(field, value);
 			}
 			return value;
-		}
-
-		public Map<String, Long> getMethodCounts() {
-			return methodCounts;
-		}
-
-		public long getMissed() {
-			return missed;
-		}
-
-		public TransactionName getName() {
-			return name;
 		}
 
 		private long incMethodCount(String method, Long value) {
@@ -257,26 +228,17 @@ public class CacheReport {
 	}
 
 	public static class CacheTypeItem {
+		@Getter
 		@Setter
 		private double hited;
 
+		@Getter
 		@Setter
 		private long missed;
 
+		@Getter
 		@Setter
 		private TransactionType type;
-
-		public double getHited() {
-			return hited;
-		}
-
-		public long getMissed() {
-			return missed;
-		}
-
-		public TransactionType getType() {
-			return type;
-		}
 
 	}
 

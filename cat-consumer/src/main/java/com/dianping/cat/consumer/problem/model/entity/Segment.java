@@ -9,17 +9,21 @@ import java.util.List;
 import com.dianping.cat.consumer.problem.model.BaseEntity;
 import com.dianping.cat.consumer.problem.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Segment extends BaseEntity<Segment> {
+   @Getter
    @Setter
    private Integer id;
 
+   @Getter
    @Setter
    private int count;
 
+   @Getter
    private List<String> messages = new ArrayList<String>();
 
    public Segment() {
@@ -52,18 +56,6 @@ public class Segment extends BaseEntity<Segment> {
       }
 
       return false;
-   }
-
-   public int getCount() {
-      return count;
-   }
-
-   public Integer getId() {
-      return id;
-   }
-
-   public List<String> getMessages() {
-      return messages;
    }
 
    @Override

@@ -3,20 +3,26 @@ package com.dianping.cat.configuration.model.entity;
 import com.dianping.cat.configuration.model.BaseEntity;
 import com.dianping.cat.configuration.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 @Accessors(chain = true)
 public class Host extends BaseEntity<Host> {
+   @Getter
    @Setter
    private String name;
 
+   @Getter
    @Setter
    private String ip;
 
+   @Getter
    @Setter
    private Integer id;
 
+   @Getter
    @Setter
    private boolean enabled = true;
 
@@ -56,20 +62,9 @@ public class Host extends BaseEntity<Host> {
       return false;
    }
 
+   @Tolerate
    public boolean getEnabled() {
       return enabled;
-   }
-
-   public Integer getId() {
-      return id;
-   }
-
-   public String getIp() {
-      return ip;
-   }
-
-   public String getName() {
-      return name;
    }
 
    @Override
@@ -82,10 +77,6 @@ public class Host extends BaseEntity<Host> {
       hash = hash * 31 + (enabled ? 1 : 0);
 
       return hash;
-   }
-
-   public boolean isEnabled() {
-      return enabled;
    }
 
    @Override

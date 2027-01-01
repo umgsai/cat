@@ -9,20 +9,25 @@ import java.util.Map;
 import com.dianping.cat.home.storage.alert.BaseEntity;
 import com.dianping.cat.home.storage.alert.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Storage extends BaseEntity<Storage> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private int level;
 
+   @Getter
    @Setter
    private int count;
 
+   @Getter
    private Map<String, Machine> machines = new LinkedHashMap<String, Machine>();
 
    public Storage() {
@@ -76,22 +81,6 @@ public class Storage extends BaseEntity<Storage> {
       }
 
       return machine;
-   }
-
-   public int getCount() {
-      return count;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public int getLevel() {
-      return level;
-   }
-
-   public Map<String, Machine> getMachines() {
-      return machines;
    }
 
    @Override

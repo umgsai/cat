@@ -30,10 +30,13 @@ import com.dianping.cat.helper.JsonBuilder;
 import com.dianping.cat.home.dependency.graph.entity.TopologyEdge;
 import com.dianping.cat.home.dependency.graph.entity.TopologyNode;
 
+import lombok.Getter;
+
 public class ProductLinesDashboard {
 
 	private Map<String, List<TopologyNode>> productLines = new LinkedHashMap<String, List<TopologyNode>>();
 
+	@Getter
 	private List<TopologyEdge> edges = new ArrayList<TopologyEdge>();
 
 	private transient Map<String, TopologyNode> nodes = new LinkedHashMap<String, TopologyNode>();
@@ -57,10 +60,6 @@ public class ProductLinesDashboard {
 
 	public boolean exsit(TopologyNode node) {
 		return nodes.containsKey(node.getId());
-	}
-
-	public List<TopologyEdge> getEdges() {
-		return edges;
 	}
 
 	public Map<String, List<TopologyNode>> getNodes() {

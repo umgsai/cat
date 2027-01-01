@@ -9,14 +9,17 @@ import java.util.List;
 import com.dianping.cat.home.alert.summary.BaseEntity;
 import com.dianping.cat.home.alert.summary.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Category extends BaseEntity<Category> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String name;
 
+   @Getter
    private List<Alert> alerts = new ArrayList<Alert>();
 
    public Category() {
@@ -49,14 +52,6 @@ public class Category extends BaseEntity<Category> {
       }
 
       return false;
-   }
-
-   public List<Alert> getAlerts() {
-      return alerts;
-   }
-
-   public String getName() {
-      return name;
    }
 
    @Override

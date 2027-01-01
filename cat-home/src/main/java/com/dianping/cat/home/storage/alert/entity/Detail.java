@@ -6,14 +6,17 @@ import static com.dianping.cat.home.storage.alert.Constants.ENTITY_DETAIL;
 import com.dianping.cat.home.storage.alert.BaseEntity;
 import com.dianping.cat.home.storage.alert.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Detail extends BaseEntity<Detail> {
+   @Getter
    @Setter
    private String content;
 
+   @Getter
    @Setter
    private int level;
 
@@ -42,14 +45,6 @@ public class Detail extends BaseEntity<Detail> {
       }
 
       return false;
-   }
-
-   public String getContent() {
-      return content;
-   }
-
-   public int getLevel() {
-      return level;
    }
 
    @Override

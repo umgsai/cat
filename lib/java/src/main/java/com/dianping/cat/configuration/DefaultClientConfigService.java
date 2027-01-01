@@ -40,9 +40,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import lombok.Getter;
+
 public class DefaultClientConfigService implements ClientConfigService {
     private volatile ClientConfig config;
+    @Getter
     private volatile String routers;
+    @Getter
     private volatile double samplingRate = 1d;
     private volatile boolean block = false;
     private volatile Runnable discardPendingMessages = () -> { };
@@ -50,11 +54,8 @@ public class DefaultClientConfigService implements ClientConfigService {
     private MessageTreeTypeParser treeParser = new MessageTreeTypeParser();
     private Map<String, List<Integer>> longConfigs = new LinkedHashMap<String, List<Integer>>();
     private static final CatLogger LOGGER = CatLogger.getInstance();
+    @Getter
     private static DefaultClientConfigService instance = new DefaultClientConfigService();
-
-    public static DefaultClientConfigService getInstance() {
-        return instance;
-    }
 
     private DefaultClientConfigService() {
         String config = System.getProperty(Cat.CLIENT_CONFIG);
@@ -114,15 +115,6 @@ public class DefaultClientConfigService implements ClientConfigService {
         }
 
         return -1;
-    }
-
-    @Override
-    public String getRouters() {
-        return routers;
-    }
-
-    public double getSamplingRate() {
-        return samplingRate;
     }
 
     private String getServerConfigUrl(ClientConfig config, int index) {

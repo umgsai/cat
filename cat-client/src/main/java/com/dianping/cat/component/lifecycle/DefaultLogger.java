@@ -2,6 +2,7 @@ package com.dianping.cat.component.lifecycle;
 
 import com.dianping.cat.apiguardian.api.API;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -9,7 +10,8 @@ import lombok.extern.slf4j.Slf4j;
 public class DefaultLogger implements Logger {
 	private Output output = new ConsoleOutput();
 
-	@Setter(onMethod_ = @Override)
+	@Getter
+	@Setter
 	private Level level = Level.INFO;
 
 	@Override
@@ -54,11 +56,6 @@ public class DefaultLogger implements Logger {
 				output.write(Level.ERROR, String.format(format, args), cause);
 			}
 		}
-	}
-
-	@Override
-	public Level getLevel() {
-		return level;
 	}
 
 	@Override

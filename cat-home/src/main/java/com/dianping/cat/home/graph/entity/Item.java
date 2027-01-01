@@ -9,17 +9,21 @@ import java.util.Map;
 import com.dianping.cat.home.graph.BaseEntity;
 import com.dianping.cat.home.graph.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Item extends BaseEntity<Item> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String view;
 
+   @Getter
    private Map<String, Segment> segments = new LinkedHashMap<String, Segment>();
 
    public Item() {
@@ -56,18 +60,6 @@ public class Item extends BaseEntity<Item> {
 
    public Segment findSegment(String id) {
       return segments.get(id);
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Map<String, Segment> getSegments() {
-      return segments;
-   }
-
-   public String getView() {
-      return view;
    }
 
    @Override

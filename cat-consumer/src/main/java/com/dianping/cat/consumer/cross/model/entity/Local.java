@@ -9,14 +9,17 @@ import java.util.Map;
 import com.dianping.cat.consumer.cross.model.BaseEntity;
 import com.dianping.cat.consumer.cross.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Local extends BaseEntity<Local> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private Map<String, Remote> remotes = new LinkedHashMap<String, Remote>();
 
    public Local() {
@@ -70,14 +73,6 @@ public class Local extends BaseEntity<Local> {
       }
 
       return remote;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Map<String, Remote> getRemotes() {
-      return remotes;
    }
 
    @Override

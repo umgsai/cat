@@ -6,19 +6,24 @@ import java.util.List;
 import com.dianping.cat.alarm.rule.BaseEntity;
 import com.dianping.cat.alarm.rule.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Condition extends BaseEntity<Condition> {
+   @Getter
    @Setter
    private Integer minute = 3;
 
+   @Getter
    private List<SubCondition> subConditions = new ArrayList<SubCondition>();
 
+   @Getter
    @Setter
    private String title;
 
+   @Getter
    @Setter
    private String alertType = "error";
 
@@ -61,22 +66,6 @@ public class Condition extends BaseEntity<Condition> {
       }
 
       return false;
-   }
-
-   public String getAlertType() {
-      return alertType;
-   }
-
-   public Integer getMinute() {
-      return minute;
-   }
-
-   public List<SubCondition> getSubConditions() {
-      return subConditions;
-   }
-
-   public String getTitle() {
-      return title;
    }
 
    @Override

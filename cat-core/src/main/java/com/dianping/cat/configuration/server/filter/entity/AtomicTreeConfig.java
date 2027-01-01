@@ -3,14 +3,17 @@ package com.dianping.cat.configuration.server.filter.entity;
 import com.dianping.cat.configuration.server.filter.BaseEntity;
 import com.dianping.cat.configuration.server.filter.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class AtomicTreeConfig extends BaseEntity<AtomicTreeConfig> {
+   @Getter
    @Setter
    private String startTypes;
 
+   @Getter
    @Setter
    private String matchTypes;
 
@@ -40,14 +43,6 @@ public class AtomicTreeConfig extends BaseEntity<AtomicTreeConfig> {
       }
 
       return false;
-   }
-
-   public String getMatchTypes() {
-      return matchTypes;
-   }
-
-   public String getStartTypes() {
-      return startTypes;
    }
 
    @Override

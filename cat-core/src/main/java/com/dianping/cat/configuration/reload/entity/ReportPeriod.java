@@ -3,10 +3,12 @@ package com.dianping.cat.configuration.reload.entity;
 import com.dianping.cat.configuration.reload.BaseEntity;
 import com.dianping.cat.configuration.reload.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class ReportPeriod extends BaseEntity<ReportPeriod> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
@@ -33,10 +35,6 @@ public class ReportPeriod extends BaseEntity<ReportPeriod> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
    }
 
    @Override

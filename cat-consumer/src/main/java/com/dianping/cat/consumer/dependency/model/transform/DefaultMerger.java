@@ -9,10 +9,13 @@ import com.dianping.cat.consumer.dependency.model.entity.DependencyReport;
 import com.dianping.cat.consumer.dependency.model.entity.Index;
 import com.dianping.cat.consumer.dependency.model.entity.Segment;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private DependencyReport dependencyReport;
 
    public DefaultMerger() {
@@ -21,10 +24,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(DependencyReport dependencyReport) {
       this.dependencyReport = dependencyReport;
       objs.push(dependencyReport);
-   }
-
-   public DependencyReport getDependencyReport() {
-      return dependencyReport;
    }
 
    protected Stack<Object> getObjects() {

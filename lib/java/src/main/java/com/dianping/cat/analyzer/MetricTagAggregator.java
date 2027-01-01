@@ -35,7 +35,12 @@ import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import com.dianping.cat.log.CatLogger;
 
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.Setter;
+
 public class MetricTagAggregator {
+    @Getter
     private static final MetricTagAggregator instance = new MetricTagAggregator();
     public static int MAX_KEY_SIZE = 1000;
     private static final String OTHERS = "others";
@@ -43,10 +48,6 @@ public class MetricTagAggregator {
     private final ReentrantReadWriteLock window = new ReentrantReadWriteLock();
     private Map<String, Map<String, MetricTagItem>> metrics = new ConcurrentHashMap<>();
     private ConcurrentHashMap<String, Integer> metricThresholds = new ConcurrentHashMap<String, Integer>();
-
-    public static MetricTagAggregator getInstance() {
-        return instance;
-    }
 
     public void addCountMetric(String name, int quantity, Map<String, String> tags) {
         String tagKey = buildTagKey(tags);
@@ -226,47 +227,26 @@ public class MetricTagAggregator {
 
     public class MetricTagItem {
 
+        @Getter(AccessLevel.PACKAGE)
+        @Setter(AccessLevel.PACKAGE)
         private String key;
 
+        @Getter(AccessLevel.PACKAGE)
+        @Setter(AccessLevel.PACKAGE)
         private int slowThreshold;
         private volatile boolean timer;
 
+        @Getter(AccessLevel.PACKAGE)
+        @Setter(AccessLevel.PACKAGE)
         private AtomicInteger count = new AtomicInteger();
 
         private AtomicInteger slowCount = new AtomicInteger();
 
+        @Getter(AccessLevel.PACKAGE)
         private AtomicLong sum = new AtomicLong();
-
-        AtomicInteger getCount() {
-            return count;
-        }
-
-        String getKey() {
-            return key;
-        }
-
-        AtomicLong getSum() {
-            return sum;
-        }
 
         int getSlowCount() {
             return slowCount.get();
-        }
-
-        int getSlowThreshold() {
-            return slowThreshold;
-        }
-
-        void setCount(AtomicInteger count) {
-            this.count = count;
-        }
-
-        void setKey(String key) {
-            this.key = key;
-        }
-
-        void setSlowThreshold(int slowThreshold) {
-            this.slowThreshold = slowThreshold;
         }
 
     }

@@ -13,10 +13,13 @@ import com.dianping.cat.consumer.problem.model.entity.ProblemReport;
 import com.dianping.cat.consumer.problem.model.entity.Segment;
 import com.dianping.cat.consumer.problem.model.entity.JavaThread;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private ProblemReport problemReport;
 
    public DefaultMerger() {
@@ -25,10 +28,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(ProblemReport problemReport) {
       this.problemReport = problemReport;
       objs.push(problemReport);
-   }
-
-   public ProblemReport getProblemReport() {
-      return problemReport;
    }
 
    protected Stack<Object> getObjects() {

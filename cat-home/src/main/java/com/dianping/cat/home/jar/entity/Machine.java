@@ -9,14 +9,17 @@ import java.util.List;
 import com.dianping.cat.home.jar.BaseEntity;
 import com.dianping.cat.home.jar.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class Machine extends BaseEntity<Machine> {
+   @Getter
    @Setter
    @Accessors(chain = true)
    private String id;
 
+   @Getter
    private List<Jar> jars = new ArrayList<Jar>();
 
    public Machine() {
@@ -49,14 +52,6 @@ public class Machine extends BaseEntity<Machine> {
       }
 
       return false;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public List<Jar> getJars() {
-      return jars;
    }
 
    @Override

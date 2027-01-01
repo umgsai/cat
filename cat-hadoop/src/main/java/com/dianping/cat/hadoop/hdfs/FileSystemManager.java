@@ -33,6 +33,7 @@ import org.apache.hadoop.security.UserGroupInformation;
 import com.dianping.cat.Cat;
 import com.dianping.cat.config.server.ServerConfigManager;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 
@@ -47,6 +48,7 @@ public class FileSystemManager {
 
 	private Map<String, HarConnectionPool> harConnPools = new HashMap<String, HarConnectionPool>();
 
+	@Getter
 	private Configuration config;
 
 	public FileSystem getFileSystem(String id, StringBuilder basePath) throws IOException {
@@ -154,9 +156,5 @@ public class FileSystemManager {
 		} else {
 			config = new Configuration();
 		}
-	}
-
-	public Configuration getConfig() {
-		return config;
 	}
 }

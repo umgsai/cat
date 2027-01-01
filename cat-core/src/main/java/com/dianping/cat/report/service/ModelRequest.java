@@ -21,14 +21,20 @@ package com.dianping.cat.report.service;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import lombok.Getter;
+
 public class ModelRequest {
 
+	@Getter
 	private String domain;
 
+	@Getter
 	private long startTime;
 
+	@Getter
 	private ModelPeriod period;
 
+	@Getter
 	private Map<String, String> properties = new LinkedHashMap<String, String>();
 
 	public ModelRequest(String domain, long startTime) {
@@ -43,18 +49,6 @@ public class ModelRequest {
 		startTime = period.getStartTime();
 	}
 
-	public String getDomain() {
-		return domain;
-	}
-
-	public ModelPeriod getPeriod() {
-		return period;
-	}
-
-	public Map<String, String> getProperties() {
-		return properties;
-	}
-
 	public String getProperty(String name) {
 		return getProperty(name, null);
 	}
@@ -65,10 +59,6 @@ public class ModelRequest {
 		} else {
 			return defaultValue;
 		}
-	}
-
-	public long getStartTime() {
-		return startTime;
 	}
 
 	public ModelRequest setProperty(String name, String value) {

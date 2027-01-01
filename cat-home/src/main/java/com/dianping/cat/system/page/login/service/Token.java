@@ -20,12 +20,16 @@ package com.dianping.cat.system.page.login.service;
 
 import com.dianping.cat.system.page.login.spi.IToken;
 
+import lombok.Getter;
+
 public class Token implements IToken {
 
 	public static final String TOKEN = "ct";
 
+	@Getter
 	private String realName;
 
+	@Getter
 	private String userName;
 
 	public Token(String realName, String userName) {
@@ -36,13 +40,5 @@ public class Token implements IToken {
 	@Override
 	public String getName() {
 		return TOKEN;
-	}
-
-	public String getRealName() {
-		return realName;
-	}
-
-	public String getUserName() {
-		return userName;
 	}
 }

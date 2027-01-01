@@ -57,6 +57,7 @@ import java.util.Map.Entry;
 import jakarta.annotation.Resource;
 
 import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -74,6 +75,8 @@ public class TransactionAlert implements Task {
 
 	private static final String FAIL_RATIO = "failRatio";
 
+	@Setter
+	@Accessors(prefix = "transaction")
 	@Resource
 	protected TransactionRuleConfigManager transactionRuleConfigManager;
 
@@ -84,9 +87,13 @@ public class TransactionAlert implements Task {
 	@Resource(name = "spiAlertManager")
 	protected AlertManager alertManager;
 
+	@Setter
+	@Accessors(prefix = "transactionModel")
 	@Resource(name = "transactionModelService")
 	private ModelService<TransactionReport> transactionModelService;
 
+	@Setter
+	@Accessors(prefix = "transaction")
 	@Resource
 	private TransactionMergeHelper transactionMergeHelper;
 
@@ -312,20 +319,8 @@ public class TransactionAlert implements Task {
 	public void shutdown() {
 	}
 
-	public void setMergeHelper(TransactionMergeHelper mergeHelper) {
-		transactionMergeHelper = mergeHelper;
-	}
-
-	public void setRuleConfigManager(TransactionRuleConfigManager ruleConfigManager) {
-		transactionRuleConfigManager = ruleConfigManager;
-	}
-
 	public void setSendManager(AlertManager sendManager) {
 		alertManager = sendManager;
-	}
-
-	public void setService(ModelService<TransactionReport> service) {
-		transactionModelService = service;
 	}
 
 }

@@ -39,9 +39,14 @@ import com.dianping.cat.report.ReportManager;
 import com.dianping.cat.report.task.reload.AbstractReportReloader;
 import com.dianping.cat.report.task.reload.ReportReloadEntity;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
+
 @Component("storageReportReloader")
 public class StorageReportReloader extends AbstractReportReloader {
 
+	@Setter
+	@Accessors(prefix = "storage")
 	@Resource(name = StorageAnalyzer.ID + "ReportManager")
 	protected ReportManager<StorageReport> storageReportManager;
 
@@ -110,9 +115,5 @@ public class StorageReportReloader extends AbstractReportReloader {
 			results.add(entity);
 		}
 		return results;
-	}
-
-	public void setReportManager(ReportManager<StorageReport> reportManager) {
-		storageReportManager = reportManager;
 	}
 }

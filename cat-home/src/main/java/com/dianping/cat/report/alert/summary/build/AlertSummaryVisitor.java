@@ -33,10 +33,13 @@ import com.dianping.cat.home.alert.summary.entity.AlertSummary;
 import com.dianping.cat.home.alert.summary.entity.Category;
 import com.dianping.cat.home.alert.summary.transform.BaseVisitor;
 
+import lombok.Getter;
+
 public class AlertSummaryVisitor extends BaseVisitor {
 
 	public static final String LONG_CALL_NAME = "超时依赖调用";
 
+	@Getter
 	private Map<Object, Object> result = new HashMap<Object, Object>();
 
 	private Map<Object, Object> categoryMap = new LinkedHashMap<Object, Object>();
@@ -66,10 +69,6 @@ public class AlertSummaryVisitor extends BaseVisitor {
 		}
 
 		return "";
-	}
-
-	public Map<Object, Object> getResult() {
-		return result;
 	}
 
 	@Override

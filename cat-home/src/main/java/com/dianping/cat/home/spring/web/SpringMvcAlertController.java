@@ -9,6 +9,7 @@ import com.dianping.cat.mybatis.AlertRepository;
 import com.dianping.cat.mybatis.data.AlertDO;
 import jakarta.annotation.Resource;
 import lombok.AccessLevel;
+import lombok.Getter;
 import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -308,6 +309,7 @@ public class SpringMvcAlertController {
 	}
 
 	public static class AlertDomain {
+		@Getter
 		private final String name;
 
 		private final Map<String, List<AlertDO>> alertsByCategory = new HashMap<String, List<AlertDO>>();
@@ -339,15 +341,12 @@ public class SpringMvcAlertController {
 			}
 			return count;
 		}
-
-		public String getName() {
-			return name;
-		}
 	}
 
 	public static class AlertMinute {
 		private final Map<String, AlertDomain> domains = new HashMap<String, AlertDomain>();
 
+		@Getter
 		private final String time;
 
 		AlertMinute(String time) {
@@ -375,10 +374,6 @@ public class SpringMvcAlertController {
 				}
 			});
 			return alertDomains;
-		}
-
-		public String getTime() {
-			return time;
 		}
 	}
 }

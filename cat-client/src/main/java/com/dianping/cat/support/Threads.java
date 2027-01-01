@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.LockSupport;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -157,6 +158,7 @@ public class Threads {
 	static class DefaultThreadFactory implements ThreadFactory {
 		private ThreadGroup threadGroup;
 
+		@Getter
 		private String name;
 
 		private AtomicInteger index = new AtomicInteger();
@@ -171,10 +173,6 @@ public class Threads {
 		public DefaultThreadFactory(ThreadGroup threadGroup) {
 			this.threadGroup = threadGroup;
 			name = threadGroup.getName();
-		}
-
-		public String getName() {
-			return name;
 		}
 
 		@Override
@@ -201,6 +199,7 @@ public class Threads {
 
 		private List<ThreadListener> listeners = new CopyOnWriteArrayList<ThreadListener>();
 
+		@Getter
 		private ThreadPoolManager threadPoolManager;
 
 		public Manager() {
@@ -242,10 +241,6 @@ public class Threads {
 			}
 
 			return groupManager;
-		}
-
-		public ThreadPoolManager getThreadPoolManager() {
-			return threadPoolManager;
 		}
 
 		public void onThreadGroupCreated(ThreadGroup group, String name) {
@@ -315,6 +310,7 @@ public class Threads {
 	static class RunnableThread extends Thread {
 		private static ThreadLocal<String> callerThreadLocal = new ThreadLocal<String>();
 
+		@Getter
 		private Runnable target;
 
 		private String caller;
@@ -360,10 +356,6 @@ public class Threads {
 			return null;
 		}
 
-		public Runnable getTarget() {
-			return target;
-		}
-
 		@Override
 		public void run() {
 			callerThreadLocal.set(caller);
@@ -386,8 +378,10 @@ public class Threads {
 	public static class ThreadGroupManager {
 		private DefaultThreadFactory factory;
 
+		@Getter
 		private ThreadGroup threadGroup;
 
+		@Getter
 		private boolean active;
 
 		private boolean daemon;
@@ -428,14 +422,6 @@ public class Threads {
 					break;
 				}
 			}
-		}
-
-		public ThreadGroup getThreadGroup() {
-			return threadGroup;
-		}
-
-		public boolean isActive() {
-			return active;
 		}
 
 		public ThreadGroupManager nonDaemon() {

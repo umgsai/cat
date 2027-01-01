@@ -43,6 +43,7 @@ import com.dianping.cat.status.model.entity.StatusInfo;
 import com.dianping.cat.status.model.entity.ThreadsInfo;
 import com.dianping.cat.status.model.transform.BaseVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
@@ -59,6 +60,7 @@ public class StatusInfoCollector extends BaseVisitor {
 
 	private StatusInfo statusInfo;
 
+	@Getter
 	private String jstackInfo;
 
 	public StatusInfoCollector(MessageStatistics statistics, String jars) {
@@ -92,10 +94,6 @@ public class StatusInfoCollector extends BaseVisitor {
 		}
 
 		return count;
-	}
-
-	public String getJstackInfo() {
-		return jstackInfo;
 	}
 
 	private String getThreadDump(ThreadInfo[] threads) {

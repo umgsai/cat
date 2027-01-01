@@ -38,6 +38,8 @@ import com.dianping.cat.report.service.ModelRequest;
 import com.dianping.cat.report.service.ModelResponse;
 import com.dianping.cat.report.service.ModelService;
 
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -45,6 +47,8 @@ import lombok.extern.slf4j.Slf4j;
 public class FailureSummaryBuilder extends SummaryBuilder {
 	public static final String ID = "FailureDecorator";
 
+	@Setter
+	@Accessors(prefix = "problemModel")
 	@Resource(name = "problemModelService")
 	private ModelService<ProblemReport> problemModelService;
 
@@ -125,10 +129,6 @@ public class FailureSummaryBuilder extends SummaryBuilder {
 	@Override
 	protected String getTemplateAddress() {
 		return "errorInfo.ftl";
-	}
-
-	public void setService(ModelService<ProblemReport> service) {
-		problemModelService = service;
 	}
 
 }

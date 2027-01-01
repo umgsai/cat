@@ -6,7 +6,10 @@ import java.util.Map;
 import com.dianping.cat.home.business.BaseEntity;
 import com.dianping.cat.home.business.IVisitor;
 
+import lombok.Getter;
+
 public class BusinessTagConfig extends BaseEntity<BusinessTagConfig> {
+   @Getter
    private Map<String, Tag> tags = new LinkedHashMap<String, Tag>();
 
    public BusinessTagConfig() {
@@ -40,10 +43,6 @@ public class BusinessTagConfig extends BaseEntity<BusinessTagConfig> {
 
    public Tag findTag(String id) {
       return tags.get(id);
-   }
-
-   public Map<String, Tag> getTags() {
-      return tags;
    }
 
    @Override

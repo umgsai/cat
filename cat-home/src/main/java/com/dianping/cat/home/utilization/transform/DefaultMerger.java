@@ -9,10 +9,13 @@ import com.dianping.cat.home.utilization.entity.Domain;
 import com.dianping.cat.home.utilization.entity.MachineState;
 import com.dianping.cat.home.utilization.entity.UtilizationReport;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private UtilizationReport utilizationReport;
 
    public DefaultMerger() {
@@ -21,10 +24,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(UtilizationReport utilizationReport) {
       this.utilizationReport = utilizationReport;
       objs.push(utilizationReport);
-   }
-
-   public UtilizationReport getUtilizationReport() {
-      return utilizationReport;
    }
 
    protected Stack<Object> getObjects() {

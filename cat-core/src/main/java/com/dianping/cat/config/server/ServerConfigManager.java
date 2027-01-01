@@ -62,6 +62,9 @@ import com.dianping.cat.support.Threads;
 import com.dianping.cat.task.TimerSyncTask;
 import com.dianping.cat.task.TimerSyncTask.SyncHandler;
 
+import lombok.Getter;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -94,6 +97,8 @@ public class ServerConfigManager {
 	@Resource(name = "configRepository")
 	protected ConfigRepository configRepository;
 
+	@Setter
+	@Accessors(prefix = "content")
 	@Resource(name = "contentFetcher")
 	protected ContentFetcher contentFetcher;
 
@@ -105,6 +110,7 @@ public class ServerConfigManager {
 
 	private volatile Server currentServer;
 
+	@Getter
 	private Set<String> forcedStatisticTypePrefixes = new HashSet<>();
 
 	private volatile boolean initialized;
@@ -113,10 +119,6 @@ public class ServerConfigManager {
 
 	public void setConfigDao(ConfigRepository configDao) {
 		configRepository = configDao;
-	}
-
-	public void setFetcher(ContentFetcher fetcher) {
-		contentFetcher = fetcher;
 	}
 
 	public ServerConfig getConfig() {
@@ -677,10 +679,6 @@ public class ServerConfigManager {
 		Pattern pattern = Pattern.compile(
 		      "^((\\d|[1-9]\\d|1\\d\\d|2[0-4]\\d|25[0-5]|[*])\\.){3}(\\d|[1-9]\\d|1\\d\\d|2[0-4]\\d|25[0-5]|[*])$");
 		return pattern.matcher(str).matches();
-	}
-
-	public Set<String> getForcedStatisticTypePrefixes() {
-		return forcedStatisticTypePrefixes;
 	}
 
 }

@@ -6,19 +6,24 @@ import java.util.Map;
 import com.dianping.cat.configuration.server.BaseEntity;
 import com.dianping.cat.configuration.server.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class LongConfig extends BaseEntity<LongConfig> {
+   @Getter
    @Setter
    private int defaultUrlThreshold = 1000;
 
+   @Getter
    @Setter
    private int defaultSqlThreshold = 100;
 
+   @Getter
    private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
+   @Getter
    @Setter
    private int defaultServiceThreshold = 50;
 
@@ -65,22 +70,6 @@ public class LongConfig extends BaseEntity<LongConfig> {
 
    public Domain findDomain(String name) {
       return domains.get(name);
-   }
-
-   public int getDefaultServiceThreshold() {
-      return defaultServiceThreshold;
-   }
-
-   public int getDefaultSqlThreshold() {
-      return defaultSqlThreshold;
-   }
-
-   public int getDefaultUrlThreshold() {
-      return defaultUrlThreshold;
-   }
-
-   public Map<String, Domain> getDomains() {
-      return domains;
    }
 
    @Override

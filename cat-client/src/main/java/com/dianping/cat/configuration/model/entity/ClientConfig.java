@@ -8,24 +8,32 @@ import java.util.Map;
 import com.dianping.cat.configuration.model.BaseEntity;
 import com.dianping.cat.configuration.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
+import lombok.experimental.Tolerate;
 
 @Accessors(chain = true)
 public class ClientConfig extends BaseEntity<ClientConfig> {
+   @Getter
    @Setter
    private boolean enabled = true;
 
+   @Getter
    @Setter
    private Host host;
 
+   @Getter
    @Setter
    private Domain domain;
 
+   @Getter
    private List<Server> servers = new ArrayList<Server>();
 
+   @Getter
    private Map<String, Property> properties = new LinkedHashMap<String, Property>();
 
+   @Getter
    private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public ClientConfig() {
@@ -135,28 +143,9 @@ public class ClientConfig extends BaseEntity<ClientConfig> {
       return dynamicAttributes.get(name);
    }
 
-   public Map<String, String> getDynamicAttributes() {
-      return dynamicAttributes;
-   }
-
-   public Domain getDomain() {
-      return domain;
-   }
-
+   @Tolerate
    public boolean getEnabled() {
       return enabled;
-   }
-
-   public Host getHost() {
-      return host;
-   }
-
-   public Map<String, Property> getProperties() {
-      return properties;
-   }
-
-   public List<Server> getServers() {
-      return servers;
    }
 
    @Override
@@ -174,10 +163,6 @@ public class ClientConfig extends BaseEntity<ClientConfig> {
       hash = hash * 31 + dynamicAttributes.hashCode();
 
       return hash;
-   }
-
-   public boolean isEnabled() {
-      return enabled;
    }
 
    @Override

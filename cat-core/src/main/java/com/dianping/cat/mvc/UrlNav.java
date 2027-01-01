@@ -18,6 +18,8 @@
  */
 package com.dianping.cat.mvc;
 
+import lombok.Getter;
+
 public enum UrlNav {
 	SEVEN_DAY_BEFORE("-7d", -24 * 7),
 
@@ -31,20 +33,14 @@ public enum UrlNav {
 
 	SEVEN_DAY_LATER("+7d", 24 * 7);
 
+	@Getter
 	private int hours;
 
+	@Getter
 	private String title;
 
 	private UrlNav(String title, int hours) {
 		this.title = title;
 		this.hours = hours;
-	}
-
-	public int getHours() {
-		return hours;
-	}
-
-	public String getTitle() {
-		return title;
 	}
 }

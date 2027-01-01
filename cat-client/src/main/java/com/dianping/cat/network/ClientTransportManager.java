@@ -33,6 +33,7 @@ import io.netty.channel.nio.NioEventLoopGroup;
 import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 // Component
@@ -271,6 +272,7 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 
 		private int lastThreshold;
 
+		@Getter
 		private int current;
 
 		private int watermark;
@@ -279,10 +281,6 @@ public class ClientTransportManager implements Initializable, LogEnabled, Dispos
 			this.watermark = watermark;
 
 			reset();
-		}
-
-		public int getCurrent() {
-			return current;
 		}
 
 		public boolean isEligible() {

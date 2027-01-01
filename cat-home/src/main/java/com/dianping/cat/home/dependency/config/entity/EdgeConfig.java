@@ -6,35 +6,45 @@ import static com.dianping.cat.home.dependency.config.Constants.ENTITY_EDGE_CONF
 import com.dianping.cat.home.dependency.config.BaseEntity;
 import com.dianping.cat.home.dependency.config.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class EdgeConfig extends BaseEntity<EdgeConfig> {
+   @Getter
    @Setter
    private String key;
 
+   @Getter
    @Setter
    private String type;
 
+   @Getter
    @Setter
    private String from;
 
+   @Getter
    @Setter
    private String to;
 
+   @Getter
    @Setter
    private int warningThreshold;
 
+   @Getter
    @Setter
    private int errorThreshold;
 
+   @Getter
    @Setter
    private double warningResponseTime;
 
+   @Getter
    @Setter
    private double errorResponseTime;
 
+   @Getter
    @Setter
    private int minCountThreshold = 100;
 
@@ -63,42 +73,6 @@ public class EdgeConfig extends BaseEntity<EdgeConfig> {
       }
 
       return false;
-   }
-
-   public double getErrorResponseTime() {
-      return errorResponseTime;
-   }
-
-   public int getErrorThreshold() {
-      return errorThreshold;
-   }
-
-   public String getFrom() {
-      return from;
-   }
-
-   public String getKey() {
-      return key;
-   }
-
-   public int getMinCountThreshold() {
-      return minCountThreshold;
-   }
-
-   public String getTo() {
-      return to;
-   }
-
-   public String getType() {
-      return type;
-   }
-
-   public double getWarningResponseTime() {
-      return warningResponseTime;
-   }
-
-   public int getWarningThreshold() {
-      return warningThreshold;
    }
 
    @Override

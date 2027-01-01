@@ -9,17 +9,21 @@ import java.util.Map;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class ServerGroup extends BaseEntity<ServerGroup> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String title;
 
+   @Getter
    private Map<String, GroupServer> groupServers = new LinkedHashMap<String, GroupServer>();
 
    public ServerGroup() {
@@ -73,18 +77,6 @@ public class ServerGroup extends BaseEntity<ServerGroup> {
       }
 
       return groupServer;
-   }
-
-   public Map<String, GroupServer> getGroupServers() {
-      return groupServers;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public String getTitle() {
-      return title;
    }
 
    @Override

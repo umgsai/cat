@@ -6,26 +6,33 @@ import static com.dianping.cat.home.exception.Constants.ENTITY_EXCEPTION_LIMIT;
 import com.dianping.cat.home.exception.BaseEntity;
 import com.dianping.cat.home.exception.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class ExceptionLimit extends BaseEntity<ExceptionLimit> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String domain;
 
+   @Getter
    @Setter
    private String name;
 
+   @Getter
    @Setter
    private int warning;
 
+   @Getter
    @Setter
    private int error;
 
+   @Getter
    @Setter
    private Boolean available;
 
@@ -54,30 +61,6 @@ public class ExceptionLimit extends BaseEntity<ExceptionLimit> {
       }
 
       return false;
-   }
-
-   public Boolean getAvailable() {
-      return available;
-   }
-
-   public String getDomain() {
-      return domain;
-   }
-
-   public int getError() {
-      return error;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public String getName() {
-      return name;
-   }
-
-   public int getWarning() {
-      return warning;
    }
 
    @Override

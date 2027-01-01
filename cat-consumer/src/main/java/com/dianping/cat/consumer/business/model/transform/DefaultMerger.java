@@ -8,10 +8,13 @@ import com.dianping.cat.consumer.business.model.entity.BusinessItem;
 import com.dianping.cat.consumer.business.model.entity.BusinessReport;
 import com.dianping.cat.consumer.business.model.entity.Segment;
 
+import lombok.Getter;
+
 public class DefaultMerger implements IVisitor {
 
    private Stack<Object> objs = new Stack<Object>();
 
+   @Getter
    private BusinessReport businessReport;
 
    public DefaultMerger() {
@@ -20,10 +23,6 @@ public class DefaultMerger implements IVisitor {
    public DefaultMerger(BusinessReport businessReport) {
       this.businessReport = businessReport;
       objs.push(businessReport);
-   }
-
-   public BusinessReport getBusinessReport() {
-      return businessReport;
    }
 
    protected Stack<Object> getObjects() {

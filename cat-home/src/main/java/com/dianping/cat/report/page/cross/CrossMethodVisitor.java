@@ -27,6 +27,8 @@ import com.dianping.cat.consumer.cross.model.entity.Remote;
 import com.dianping.cat.consumer.cross.model.transform.BaseVisitor;
 import com.dianping.cat.report.page.cross.display.MethodQueryInfo;
 
+import lombok.Getter;
+
 public class CrossMethodVisitor extends BaseVisitor {
 
 	public static final String UNKNOWN_PROJECT = "UnknownProject";
@@ -41,6 +43,7 @@ public class CrossMethodVisitor extends BaseVisitor {
 
 	private String app;
 
+	@Getter
 	private MethodQueryInfo info = new MethodQueryInfo();
 
 	public CrossMethodVisitor(String method) {
@@ -50,10 +53,6 @@ public class CrossMethodVisitor extends BaseVisitor {
 	public CrossMethodVisitor(String method, String clientIp) {
 		this.method = method == null ? "" : method;
 		this.clientIp = clientIp;
-	}
-
-	public MethodQueryInfo getInfo() {
-		return info;
 	}
 
 	@Override

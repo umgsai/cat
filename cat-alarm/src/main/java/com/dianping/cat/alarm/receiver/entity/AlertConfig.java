@@ -6,12 +6,15 @@ import java.util.Map;
 import com.dianping.cat.alarm.receiver.BaseEntity;
 import com.dianping.cat.alarm.receiver.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 public class AlertConfig extends BaseEntity<AlertConfig> {
+   @Getter
    private Map<String, Receiver> receivers = new LinkedHashMap<String, Receiver>();
 
+   @Getter
    @Setter
    @Accessors(chain = true)
    private Boolean enable;
@@ -68,14 +71,6 @@ public class AlertConfig extends BaseEntity<AlertConfig> {
       }
 
       return receiver;
-   }
-
-   public Boolean getEnable() {
-      return enable;
-   }
-
-   public Map<String, Receiver> getReceivers() {
-      return receivers;
    }
 
    @Override

@@ -11,32 +11,42 @@ import java.util.Set;
 import com.dianping.cat.consumer.storage.model.BaseEntity;
 import com.dianping.cat.consumer.storage.model.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class StorageReport extends BaseEntity<StorageReport> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private String name;
 
+   @Getter
    @Setter
    private String type;
 
+   @Getter
    @Setter
    private java.util.Date startTime;
 
+   @Getter
    @Setter
    private java.util.Date endTime;
 
+   @Getter
    private Set<String> ids = new LinkedHashSet<String>();
 
+   @Getter
    private Set<String> ips = new LinkedHashSet<String>();
 
+   @Getter
    private Set<String> ops = new LinkedHashSet<String>();
 
+   @Getter
    private Map<String, Machine> machines = new LinkedHashMap<String, Machine>();
 
    public StorageReport() {
@@ -105,42 +115,6 @@ public class StorageReport extends BaseEntity<StorageReport> {
       }
 
       return machine;
-   }
-
-   public java.util.Date getEndTime() {
-      return endTime;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public Set<String> getIds() {
-      return ids;
-   }
-
-   public Set<String> getIps() {
-      return ips;
-   }
-
-   public Map<String, Machine> getMachines() {
-      return machines;
-   }
-
-   public String getName() {
-      return name;
-   }
-
-   public Set<String> getOps() {
-      return ops;
-   }
-
-   public java.util.Date getStartTime() {
-      return startTime;
-   }
-
-   public String getType() {
-      return type;
    }
 
    @Override

@@ -2,6 +2,8 @@ package com.dianping.cat.status.model.entity;
 
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.Setter;
+import lombok.experimental.Accessors;
 import com.dianping.cat.status.model.BaseEntity;
 import com.dianping.cat.status.model.IVisitor;
 
@@ -11,10 +13,20 @@ import java.util.List;
 @Data
 @EqualsAndHashCode(callSuper = true)
 public class MemoryInfo extends BaseEntity<MemoryInfo> {
+    @Setter
+    @Accessors(chain = true)
     private long max;
+    @Setter
+    @Accessors(chain = true)
     private long total;
+    @Setter
+    @Accessors(chain = true)
     private long free;
+    @Setter
+    @Accessors(chain = true)
     private long heapUsage;
+    @Setter
+    @Accessors(chain = true)
     private long nonHeapUsage;
     private List<GcInfo> gcs = new ArrayList<GcInfo>();
 
@@ -42,31 +54,6 @@ public class MemoryInfo extends BaseEntity<MemoryInfo> {
         heapUsage = other.getHeapUsage();
 
         nonHeapUsage = other.getNonHeapUsage();
-    }
-
-    public MemoryInfo setFree(long free) {
-        this.free = free;
-        return this;
-    }
-
-    public MemoryInfo setHeapUsage(long heapUsage) {
-        this.heapUsage = heapUsage;
-        return this;
-    }
-
-    public MemoryInfo setMax(long max) {
-        this.max = max;
-        return this;
-    }
-
-    public MemoryInfo setNonHeapUsage(long nonHeapUsage) {
-        this.nonHeapUsage = nonHeapUsage;
-        return this;
-    }
-
-    public MemoryInfo setTotal(long total) {
-        this.total = total;
-        return this;
     }
 
 }

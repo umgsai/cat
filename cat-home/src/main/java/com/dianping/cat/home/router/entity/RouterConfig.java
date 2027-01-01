@@ -9,31 +9,41 @@ import java.util.Map;
 import com.dianping.cat.home.router.BaseEntity;
 import com.dianping.cat.home.router.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class RouterConfig extends BaseEntity<RouterConfig> {
+   @Getter
    @Setter
    private String backupServer;
 
+   @Getter
    @Setter
    private int backupServerPort;
 
+   @Getter
    private Map<String, DefaultServer> defaultServers = new LinkedHashMap<String, DefaultServer>();
 
+   @Getter
    private Map<String, NetworkPolicy> networkPolicies = new LinkedHashMap<String, NetworkPolicy>();
 
+   @Getter
    private Map<String, ServerGroup> serverGroups = new LinkedHashMap<String, ServerGroup>();
 
+   @Getter
    private Map<String, Domain> domains = new LinkedHashMap<String, Domain>();
 
+   @Getter
    @Setter
    private java.util.Date startTime;
 
+   @Getter
    @Setter
    private String domain;
 
+   @Getter
    @Setter
    private java.util.Date endTime;
 
@@ -149,42 +159,6 @@ public class RouterConfig extends BaseEntity<RouterConfig> {
       }
 
       return serverGroup;
-   }
-
-   public String getBackupServer() {
-      return backupServer;
-   }
-
-   public int getBackupServerPort() {
-      return backupServerPort;
-   }
-
-   public Map<String, DefaultServer> getDefaultServers() {
-      return defaultServers;
-   }
-
-   public String getDomain() {
-      return domain;
-   }
-
-   public Map<String, Domain> getDomains() {
-      return domains;
-   }
-
-   public java.util.Date getEndTime() {
-      return endTime;
-   }
-
-   public Map<String, NetworkPolicy> getNetworkPolicies() {
-      return networkPolicies;
-   }
-
-   public Map<String, ServerGroup> getServerGroups() {
-      return serverGroups;
-   }
-
-   public java.util.Date getStartTime() {
-      return startTime;
    }
 
    @Override

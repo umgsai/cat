@@ -37,6 +37,8 @@ import com.dianping.cat.helper.TimeHelper;
 import com.dianping.cat.report.graph.LineChart;
 import com.dianping.cat.report.page.storage.StorageConstants;
 
+import lombok.Getter;
+
 public class HourlyLineChartVisitor extends BaseVisitor {
 
 	private static final int SIZE = 60;
@@ -167,38 +169,23 @@ public class HourlyLineChartVisitor extends BaseVisitor {
 
 	public static class LineChartData {
 
+		@Getter
 		private String operation;
 
+		@Getter
 		private Map<Integer, Double> counts = new LinkedHashMap<Integer, Double>();
 
+		@Getter
 		private Map<Integer, Double> errors = new LinkedHashMap<Integer, Double>();
 
+		@Getter
 		private Map<Integer, Double> longs = new LinkedHashMap<Integer, Double>();
 
+		@Getter
 		private Map<Integer, Double> sums = new LinkedHashMap<Integer, Double>();
 
 		public LineChartData(String operation) {
 			this.operation = operation;
-		}
-
-		public Map<Integer, Double> getCounts() {
-			return counts;
-		}
-
-		public Map<Integer, Double> getErrors() {
-			return errors;
-		}
-
-		public Map<Integer, Double> getLongs() {
-			return longs;
-		}
-
-		public String getOperation() {
-			return operation;
-		}
-
-		public Map<Integer, Double> getSums() {
-			return sums;
 		}
 
 		public void incCounts(int min, long value) {

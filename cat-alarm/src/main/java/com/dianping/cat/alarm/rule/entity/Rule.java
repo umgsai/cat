@@ -11,21 +11,27 @@ import java.util.Map;
 import com.dianping.cat.alarm.rule.BaseEntity;
 import com.dianping.cat.alarm.rule.IVisitor;
 
+import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
 
 @Accessors(chain = true)
 public class Rule extends BaseEntity<Rule> {
+   @Getter
    @Setter
    private String id;
 
+   @Getter
    @Setter
    private Boolean available;
 
+   @Getter
    private List<MetricItem> metricItems = new ArrayList<MetricItem>();
 
+   @Getter
    private List<Config> configs = new ArrayList<Config>();
 
+   @Getter
    private Map<String, String> dynamicAttributes = new LinkedHashMap<String, String>();
 
    public Rule() {
@@ -67,26 +73,6 @@ public class Rule extends BaseEntity<Rule> {
 
    public String getDynamicAttribute(String name) {
       return dynamicAttributes.get(name);
-   }
-
-   public Map<String, String> getDynamicAttributes() {
-      return dynamicAttributes;
-   }
-
-   public Boolean getAvailable() {
-      return available;
-   }
-
-   public List<Config> getConfigs() {
-      return configs;
-   }
-
-   public String getId() {
-      return id;
-   }
-
-   public List<MetricItem> getMetricItems() {
-      return metricItems;
    }
 
    @Override

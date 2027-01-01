@@ -9,6 +9,7 @@ import com.dianping.cat.component.ComponentContext.InstantiationStrategy;
 import com.dianping.cat.component.ComponentException;
 import com.dianping.cat.component.lifecycle.Disposable;
 
+import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -191,6 +192,7 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 	protected static class ComponentKey {
 		public static final String DEFAULT = "default";
 
+		@Getter
 		private Class<?> role;
 
 		private String roleHint;
@@ -225,10 +227,6 @@ public abstract class ComponentFactorySupport implements RoleHintedComponentFact
 			}
 
 			return false;
-		}
-
-		public Class<?> getRole() {
-			return role;
 		}
 
 		@Override
