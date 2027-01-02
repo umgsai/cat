@@ -29,10 +29,10 @@
 - 高吞吐：海量监控数据的收集，需要高吞吐能力做保证
 - 可扩展：支持分布式、跨 IDC 部署，横向扩展的监控系统
 
-要获取 CAT 4.3.0 的源码，可直接检出发布标签。
+当前开发版本为 `4.4.0-SNAPSHOT`。以下命令检出开发分支。要构建正式版 `4.3.0`，请将分支名替换为发布标签 `v4.3.0`。
 
 ```bash
-git clone --depth=1 --branch v4.3.0 https://github.com/umgsai/cat.git
+git clone --depth=1 --branch dev_202701_update https://github.com/umgsai/cat.git
 ```
 
 ### 更新日志
@@ -82,9 +82,9 @@ git clone --depth=1 --branch v4.3.0 https://github.com/umgsai/cat.git
 
 ### Quick Start
 
-#### 构建 CAT 4.3.0
+#### 构建 CAT 4.4.0-SNAPSHOT
 
-服务端使用 JDK 25 和 Maven 3.9.0 及以上版本。`cat-client` 的编译目标为 Java 21。前端使用 Node.js 和 npm，本次发布使用 Node.js 26.15.1。请在仓库根目录依次执行以下命令，先生成前端资源，再将其打包进服务端。若已有服务正在使用 `target` 下的文件，请在另一份源码目录中构建。
+服务端使用 JDK 25 和 Maven 3.9.0 及以上版本。`cat-client` 的编译目标为 Java 21。前端使用 Node.js 和 npm，已验证的 Node.js 版本为 26.15.1。请在仓库根目录依次执行以下命令，先生成前端资源，再将其打包进服务端。若已有服务正在使用 `target` 下的文件，请在另一份源码目录中构建。
 
 ```bash
 npm --prefix cat-home/frontend ci
@@ -92,7 +92,7 @@ npm --prefix cat-home/frontend run build
 mvn -B -ntp clean verify
 ```
 
-构建产物为 `cat-boot/target/cat-boot-4.3.0.jar`。启动前请按环境配置数据库和 `cat.home`。[升级与启动说明](docs/RELEASE_v4.3.0.md) · [Docker 部署](docker/README.md) · [核心回归测试](docs/CORE_REGRESSION_TESTS.md)
+构建产物为 `cat-boot/target/cat-boot-4.4.0-SNAPSHOT.jar`。启动前请按环境配置数据库和 `cat.home`。[4.3.0 升级与启动说明](docs/RELEASE_v4.3.0.md) · [Docker 部署](docker/README.md) · [核心回归测试](docs/CORE_REGRESSION_TESTS.md)
 
 - [部署FAQ](https://github.com/dianping/cat/wiki/cat_faq)
 

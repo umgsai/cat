@@ -4,7 +4,7 @@
 
 ## 如何运行
 
-在仓库根目录用 PowerShell 执行。CAT 4.3.0 使用 JDK 25 和 Maven 3.9.0 及以上版本，首次检出时先按 [README](../README.md) 构建前端。端到端测试使用 Node.js 内置测试框架和 Windows 版 XAMPP 的 MariaDB 工具，`CAT_TEST_MYSQL_BIN` 指向含 `mysql_install_db.exe`、`mysqld.exe`、`mysql.exe` 的目录。
+在仓库根目录用 PowerShell 执行。CAT 4.4.0-SNAPSHOT 使用 JDK 25 和 Maven 3.9.0 及以上版本，首次检出时先按 [README](../README.md) 构建前端。端到端测试使用 Node.js 内置测试框架和 Windows 版 XAMPP 的 MariaDB 工具，`CAT_TEST_MYSQL_BIN` 指向含 `mysql_install_db.exe`、`mysqld.exe`、`mysql.exe` 的目录。
 
 ```powershell
 $env:CAT_TEST_MYSQL_BIN = 'D:\Tools\xampp\mysql\bin'
@@ -12,7 +12,7 @@ mvn -B -ntp '-Dmaven.javadoc.skip=true' clean verify
 if ($LASTEXITCODE -eq 0) { node --test script/core-regression.test.mjs }
 ```
 
-Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，4.3.0 对应 `cat-boot-4.3.0.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、跳过项为 0，并确认 60 个端到端子用例全部通过。
+Node 脚本读取 `cat-boot/target` 下唯一的版本号 JAR，当前为 `cat-boot-4.4.0-SNAPSHOT.jar`。若有服务正在使用 `target` 下的文件，请在独立源码目录构建。核对 Maven 构建成功、跳过项为 0，并确认 60 个端到端子用例全部通过。
 
 跨版本验收时，在 `clean` 前将旧版 JAR 放到构建目录之外，运行测试前将 `CAT_TEST_BASELINE_JAR` 设为该文件的绝对路径。首次启动用旧版写入样本，两次重启均用当前构建，沿用同一临时数据库和数据目录。常规回归前执行 `Remove-Item Env:CAT_TEST_BASELINE_JAR -ErrorAction SilentlyContinue` 清除该变量。
 
